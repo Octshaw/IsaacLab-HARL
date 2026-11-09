@@ -72,3 +72,22 @@ _build
 
 # Teleop Recorded Dataset
 datasets
+
+# Human-authored development records: exact exceptions, not run-data inclusion.
+!/results/TENSORBOARD_METRICS_GUIDE_ASSIGNMENT_RL.md
+!/logs/scan_assignment/
+/logs/scan_assignment/**
+!/logs/scan_assignment/20261012_cr12_transport_envelope_runtime/
+!/logs/scan_assignment/20261012_cr12_transport_envelope_runtime/repro/
+!/logs/scan_assignment/20261012_cr12_transport_envelope_runtime/repro/call_gate_audit.md
+!/logs/scan_assignment/20261028_cr12_two_task_continuation_plan/
+!/logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/
+!/logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/control_handoff_notes.txt
+!/logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/canonical_n2_source_notes.txt
+!/logs/scan_assignment/20261030_cr12_shared_task_evaluation_plan/
+!/logs/scan_assignment/20261030_cr12_shared_task_evaluation_plan/repro/
+!/logs/scan_assignment/20261030_cr12_shared_task_evaluation_plan/repro/metrics_design_notes.md
+!/logs/scan_assignment/20261105_cr12_fixed5s_handoff/
+!/logs/scan_assignment/20261105_cr12_fixed5s_handoff/repro/
+!/logs/scan_assignment/20261105_cr12_fixed5s_handoff/repro/notes_formal_cpu.md
+!/logs/scan_assignment/20261105_cr12_fixed5s_handoff/repro/notes_postowned_core_grace_cpu.md

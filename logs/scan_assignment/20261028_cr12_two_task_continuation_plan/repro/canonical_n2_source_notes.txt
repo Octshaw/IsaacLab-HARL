@@ -1,0 +1,208 @@
+CR12 TWO TASK CONTINUATION - CANONICAL BUSINESS SOURCE NOTES
+Scope: SOURCE_CONFIRMED + isolated CPU. No production/Q/profile edits or App.
+Current workspace source, 2026-10-28. All paths relative to repository root.
+
+1. One recommended adapter route
+
+T/assignment_cr12_execution_adapter.py:189-205 supports exactly:
+  single_m1n2=(1,1,2), dual_m2n4=(1,2,4), shared_m2n1=(1,2,1), mobile_m1n1=(1,1,1).
+No mobile_m1n2 exists. Actual CPU rejects both nonexistent mobile_m1n2 and
+mobile_m1n1 on an N2 domain. single_m1n2 constructs legally with the original
+exact port/domain checks. execution_profile has no static-base-only branch:
+the only additional behavior branches are shared_m2n1 at :469/:489. Therefore
+the ONE future mobile profile should reuse formal single_m1n2 as its business
+adapter; no alias/support-table modification is needed.
+
+This does NOT mean the existing mobile bridge supports N2. Current
+E/_cr12_lifecycle_reconnection_bridge.py:72/:76 fixes num_tasks=1/mobile_m1n1.
+Its task geometry, scale, AVAILABLE reset layout, and task0-only proposal are
+also N1. A proposed explicit cr12_task_station_lifecycle_m1n2_v1 must parameterize
+those inputs and use the already supported canonical single_m1n2 adapter.
+
+2. Actual lifecycle behavior and the C0 boundary
+
+T/assignment_lifecycle_transaction_runtime.py:1739-1755 derives all_completed
+over the whole task dimension. One completed task in N2 is not all completed.
+Current canonical source CPU gives:
+  initial: episode0, transition-1, tasks[AVAILABLE,AVAILABLE], count0.
+  ordinary0: transition0, count0.
+  C0: episode0, transition1, Store4, tasks[COMPLETED,AVAILABLE], owner[-1,-1],
+      robot NEEDS_ASSIGNMENT, count1, coverage [true,false], terminated=false.
+  claim1 + ordinary1: episode0, task0 remains COMPLETED, transition2.
+  C1: episode0, transition3, Store7, tasks[COMPLETED,COMPLETED], owner[-1,-1],
+      robot WAITING_FOR_TASK, count2, coverage [true,true], terminated=true.
+  only then logical rebuild: episode1, transition3 preserved, Store8, reset
+      tasks/count, one terminal history row copied/ACKed. No physics added.
+Two claims observed tokens0/1 in this fixture; token inequality is not a
+contract assertion. The true identity includes domain/episode/robot/task,
+genuine birth artifact and binding. Same run/attempt is retained; goal/capture
+IDs and receipt/custody instances are distinct. Pixels may be identical.
+
+The original facade/coordinator split is executed, not reconstructed with fake
+factory tokens. T/assignment_event_runtime_facade.py:631 begin_resolved_proposals,
+:744 finish_pending_step, :839 begin_without_new_claim remain the real route.
+At C0, finish completes the current Ak and exposes the next OPEN. Only after
+delivery/retirement succeeds does the proposed dispatcher resolve/claim task1.
+Native/global interval count, block count and progress stay monotonic. The
+short positive has (2,14], (14,26], (26,38], (38,50]: 48 SYNTHETIC intervals.
+
+3. Why a preclaim delivery gate is specifically necessary
+
+The domain's B1 claim port owns lifecycle state, not Camera retirement. Actual
+CPU intentionally bypasses the proposed gate after a real C0/ack but before
+retirement: original facade commits claim1, then adapter.bind rejects its old
+live delivery (unacknowledged_transition) and original admission poisons.
+This is not an atomic claim1 refusal. C0 remains in its actual outcome; the
+extra committed claim is retained in the discriminator's evidence.
+
+Thus the normal candidate must check BEFORE resolving/committing task1, at
+healthy OPEN: exact receipt0 binding/result/pending-custody identities, receipt0
+present in adapter history, successful Camera retirement associated with that
+same receipt, adapter binding/pending slot cleared, immutable data0 retained.
+Checking only completed=True or non-null receipt is insufficient. The repro
+does this locally; it does not add Camera ownership to authority/Store/P2.
+
+Original adapter gates remain unchanged: :291-347 bind requires exact active
+admission/current provenance and no outstanding report/delivery/pending;
+:359-398 pending validates exact binding and custody request identity;
+:504-546 ack requires the actual committed outcome; :548-554 retire requires
+the exact acknowledged receipt/pending and then clears only that request slot.
+Same-outcome ack remains idempotent; a second adapter retire remains rejection.
+
+Completed task0 selection: original proposal adapter :579-589 returns
+task_not_available and selected_env_ids empty. Both task pairs are explicitly
+SYNTHETIC feasible inputs, not runtime IK/collision evidence. Cost is actual
+Euclidean distance from the current SYNTHETIC numeric scanner pose to each
+fixed WORLD goal. The same original resolver validates these inputs.
+Initial-claim validation also enforces AVAILABLE/unowned at
+T/assignment_initial_claim_runtime.py:723-733.
+
+4. Current mobile N1 behaviors requiring per-task/final separation
+
+Current bridge:
+- :89 retains single binding/custody/receipt slots; :174 start is single-use.
+- :150 onward builder refuses a second new binding while self.binding is not
+  None even after adapter retirement. Retired data needs a task record/archive;
+  next binding is a new active slot, not overwrite of the old record.
+- :258 prepare_completion refuses a second custody; use one typed object per
+  task and retain both custody/receipt pairs by binding identity.
+- :310 writes_closed=True is task completion. New task obtains a new write
+  capability only from a fresh admitted binding; do not clear all stop flags.
+- :359-367 rebuild already depends on genuine terminal; retain this rule.
+- :373-385 nonterminal path blindly starts continuation. After C0 it must
+  instead return to an OPEN dispatcher for NEW_CLAIM, since task0 is completed
+  and adapter binding retired. Ordinary unfinished blocks still continue.
+- :376 finished/history ACK is whole-episode completion, not every receipt.
+
+Current E/_cr12_lifecycle_reconnection_runtime.py:
+- :65-71 _bind_request rejects an existing request; archive request0 and
+  introduce request1 at its actual new binding. Do not call c1 start again.
+- :73-114 _start_business includes one-App cold startup checks; split only
+  the reusable task-admission part, not another Stage/PLAY/cold-start cycle.
+- :186-212 final feedback closes lifecycle_write_closed/camera_final_done for
+  request0; task1 must acquire a new explicit task write scope rather than
+  wiping global stop/source-failure flags or resetting the controller.
+- :264 lifecycle_completion_attempted and :304 lifecycle_artifact_attempted
+  are currently singleton latches; move to retained task records.
+- :289-296 terminal branch sets lifecycle_terminal, saves, latches global
+  stop and seals. Keep global stop/seal/final close only after genuine C1
+  terminal and history ACK. Per-task save/retire has separate lifecycle.
+- :312 fixed capture/rgba.png + metadata.json would collide/overwrite in two
+  tasks. Proposed paths capture/task_0/... and capture/task_1/... are per-task
+  artifacts, not extra Apps. Saving is still outside authority and a failure
+  cannot roll back C0/C1 or discard held raw data.
+- :339-351 close_camera releases the device. Reuse Camera/product across C0
+  under the separately audited rearm contract; release once after final task.
+
+Existing older E/_cr12_lifecycle_host.py:457-495 provides useful narrow delivery
+precedent: real receipt -> Camera retire -> adapter retire -> retained request
+record -> runner/action-binding cleared. Its active physics stepping loop is
+NOT reused or imported by this candidate.
+
+5. Identity projection discovery and failure preservation
+
+canonical_n2_01 executed 10 methods with 9 passing/1 failure. The fixture wrongly
+asserted `domain.identity is old_domain_identity`. Current domain.identity at
+T/assignment_event_profile_runtime_domain.py:1611-1619 returns a fresh immutable
+DomainSpec projection on each access. The retained opaque identity is
+current_read_port.domain_identity (:745-746); this is the actual identity used
+by adapters/factories. Fix only the repro assertion. canonical_n2_02: 10/10 PASS,
+production sources unchanged. Later runs separately record added checks.
+
+The current production mobile bridge diagnostic `id(self.domain.identity)` is
+also a spec-projection object ID rather than retained opaque domain identity.
+Do not reinterpret old historical raw as if this field were the canonical
+opaque ID. Future diagnostic proposal: emit the stable current_read_port identity
+and optionally separate domain-spec dimensions. No production fix this round;
+the actual binding/domain validation already uses the correct retained identity.
+
+6. Evidence boundaries
+
+Formal components actually executed: exact canonical constructors, legal
+resolver/production claim, current P2/Store, original same-context admission
+split and latches, adapter report, producer/authority outcomes, real receipts,
+adapter retirement, required physical-sidecar input, terminal rebuild/copy/ACK.
+
+Proposed/repro only: task-boundary dispatcher, preclaim external-delivery gate,
+per-task slots/write scope/artifact destinations. All physical motion, sampled
+actual, writes and Camera/pixels in the short lifecycle fixture are SYNTHETIC.
+Runs01/02 used two distinct toy numeric goals as lifecycle-only inputs.
+Runs03/04 bind the principal positive and integrated Camera positive to the
+control agent's complete frozen two-task geometry fixture, retaining both
+4x4 WORLD goals and quaternion orientations. All sampled actuals, feasible
+flags and propagation still remain SYNTHETIC; no native admission is inferred.
+No old 41-method suite, 138-block raw run or 633-command historical replay.
+No App, runtime preparation, attempt, production/Q/profile/Git/native changes.
+
+7. Final targeted CPU result and preserved failures
+
+Command (PowerShell, repository root):
+& 'D:\miniconda3\Scripts\conda.exe' run --no-capture-output -p 'C:\isaacenvs\isaac45_harl' python -X utf8 -B 'logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/canonical_n2.py' 04
+
+canonical_n2_03.json/txt: 13 methods, 11 PASS/2 ERROR; source stable. Both errors
+were in the newly integrated Camera candidate retire validator, after genuine
+authority/ack: it expected receipt.outcome/acquired. The true original receipt
+stores these in receipt.pending (T/assignment_cr12_execution_adapter.py:137-149).
+The Camera agent corrected only its repro candidate and checked exact pending
+binding/custody as well. Existing known same-frame/same-time duplicates retain
+their original nonsticky semantics; unknown old/window-gap events are rejected.
+Neither failed run nor an authority result was rewritten.
+
+canonical_n2_04.json/txt: 13/13 PASS, 0.4196189s unittest work; exit0; 24 directly
+used/audited source inputs and the frozen geometry JSON unchanged before/after.
+The same process invokes real canonical domain/facade/coordinator/resolver/
+claim/admission/adapter/producer/authority/receipt/terminal-copy/ACK alongside
+the proposed Camera rearm subclass, whose original guard/retire/OFF methods run
+against the supplied SYNTHETIC backend. This is not current production N2
+mobile capability and does not establish same-device native rearm timing.
+
+The joint positive uses the actual supported single_m1n2 adapter. Its two
+formal receipts are exactly the objects in adapter.history and Camera archives;
+guard sequence1/2 has source frame101/201, request generation0/1, no active
+callback/operation, confirmed OFF and accepted fresh data. Camera prepare,
+Camera/product/observer creation, initialize and final release each occur once;
+begin/OFF/per-request retirement each twice. 60 supplied global opportunities
+and 48 supplied physics intervals are SYNTHETIC counters, not engine execution.
+After C0 there is no global release/rebuild/terminal ACK; after C1 the one
+historical row retains tasks[4,4], count2, coverage[true,true], while C1's
+completed_delta is [false,true] and released_delta [false,false]. The old-epoch
+history survives the logical epoch1 rebuild, and terminal pending slots are
+empty after the original ACK.
+
+Targeted negatives include unsupported profile/dimension; task0 reselect;
+receipt/retirement gate; exact foreign-domain genuine receipt identity; old
+binding/custody/receipt misuse; missing receipt after real C0; illegal global
+stop/rebuild at C0; partial task1 failure; C1 artifact-save failure; and global
+clock continuity. A late unknown frame151/source7.5 Camera error is injected
+after C0: OPEN preclaim readiness refuses task1 before resolver/claim, preserves
+one claim, tasks[4,0], C0 receipt/custody, and retains the sticky error.
+
+The preclaim current Camera check and subsequent binding recheck are proposed
+orchestration. A real callback race between them is NOT CPU/native proven:
+future implementation must retain the readiness revision and fail closed on
+bind-publication mismatch; no claim rollback or authority semantic changes.
+
+Result counts do not accumulate: 01=9/10 (identity projection fixture failure),
+02=10/10 earlier toy scope, 03=11/13 (Camera receipt shape failure), 04=13/13
+final scope. The independent Camera agent suite overlaps and is reported
+separately. No old 41-method suite or historical 138-block sequence reran.

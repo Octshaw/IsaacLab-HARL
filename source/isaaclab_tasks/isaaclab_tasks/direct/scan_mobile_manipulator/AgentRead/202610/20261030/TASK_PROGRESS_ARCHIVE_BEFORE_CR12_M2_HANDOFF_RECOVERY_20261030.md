@@ -1,0 +1,488 @@
+# 2026-10-30 CR12 固定规模双机器人 baseline 实施与有界运行交接
+
+前轮M2设计已获限定接受；本轮明确授权的正式接线、定向CPU、两次owned尝试及独立复核已完成，**完整四任务闭环未建立，新增实现/修复/结果待用户/GPT审阅**。2/2槽、累计223.438/9000秒：App01构造前空诊断声明被原入口拒绝；唯一恢复App02建立双实例/共同NumPy view/两Camera、c1真实nearest[0,2]及claim，双方各360carrier提交/消费；c362第30D12已收12区间但未finalize，c363主线程服务未完成门停止。363physics、362source、29finalize，C/receipt/退役/ACK/图像均0。首次完整增量复核42,234行/187,398,918B/77.89s，verified failure prefix，完整链false；原自动导入错误与摘要KeyError保留，退出后纯工程修正已有CPU，调度时序未改。启动前CPU58方法/89子例；退出后3/4及独立导入5/10检查通过，不累加。App02 40held身份全exit0、force/残留0；监督exit1、core时刻缺口、资源合同未通过及STOP_UNCONFIRMED保持。不再启动App或进入训练/下一实验。详见[本轮主报告](202610/20261030/CR12_FIXED_SCALE_MULTI_ROBOT_BASELINE_INTEGRATION_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧正文按字节保留。
+
+---
+
+# 2026-10-29 CR12 固定规模双机器人 baseline 接入设计交接
+
+前轮单App双任务及资源关闭已获用户限定报告级接受；旧失败、待审文字与未知项不回写。本轮SOURCE＋CPU设计完成，**新增方案与CPU结果待审，NEW_COMBINATION_RUNTIME_UNVERIFIED**。唯一推荐正式dual_m2n4＋原nearest、E1/M2/N4分区fixture、共同domain/authority/physics时钟、两独立移动NumPy执行槽与Camera；每台有两个合法候选，顺序由当前Scanner距离及原resolver决定，不称共享竞争或性能优势。最终CPU42方法/42子例PASS；主入口3个共同D12/36个合成区间，覆盖peer等待图像、下一块双C、idle保持及四任务/唯一团队ACK，部分写入和C后保存失败保真。最重要待实施口为共享Ak的移动plural bridge/统一dispatcher及明确device维护权限。未来每App业务≤5676、总physics≤5684、每机carrier≤1945、PLAY≤4000s/owned tree≤4500s，正常1＋最多1工程恢复/累计9000s仅为建议，未授运行权。App/native/真实Camera/生产/Q/profile/Git写均0，无attempt或旧raw解码；132项直接保护及HEAD/index保持。详见[本轮唯一主报告](202610/20261029/CR12_FIXED_SCALE_MULTI_ROBOT_BASELINE_INTEGRATION_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节保留。
+
+---
+
+# 2026-10-28 CR12 双任务工程恢复与独立运行交接
+
+本轮新授权的工程修复、定向CPU、旧失败前缀补证及fresh双任务验证已完成，**新增实现与结果待用户/GPT审阅**。独立run group用1/2 App、804.875/4800秒；同App/episode完成C0/c1658→claim1→第二运输903区间→C1/c3194及唯一ACK，266个D12／3192业务区间、2169笔关节提交与反馈、两份RGBA/metadata成立。原自动reviewer漏N2 endpoint分支、首次缓存复核漏运输预测附加包；原失败/exit1/账本保留，离线修复后同缓存完整独立复核通过，raw仅解码1次。40个held身份实际exit0，force/残留0；app.close返回未观察、PARK未建立、DEVIATION及STOP_UNCONFIRMED保持。启动前CPU48/62、最终离线修复CPU11/19通过，重叠覆盖不累加。旧App02一次raw补证为VERIFIED_LIMITED_FAILURE_PREFIX，旧poison失败、26退出码UNKNOWN、精确elapsed及completed ledger缺失不回填。旧资产/installed/真实配置/历史与HEAD/index保护，未用剩余App槽、无训练/Git写或下一阶段。详见[本轮主报告](202610/20261028/CR12_TWO_TASK_ENGINEERING_RECOVERY_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节保留。
+
+---
+
+# 2026-10-28 CR12 同App两任务实施与有界运行交接
+
+前轮双任务设计已获本轮指令限定接受；正式N2/session/Camera接续及运行后修复已实施，**新增实现与实际结果待用户/GPT审阅，真实两任务闭环未建立**。2/2 Apps：App01构造窗口120×0/native崩溃；唯一同配置恢复App02完成903移动消费与121点观察，c1025首次arm预测phase接线错误停止，joint commit/C/receipt/第二任务/图像均0。实际85完整D12＋partial2，末失败source不补业务消费。phase、异常cause及空artifact reviewer已修复并通过最终定向CPU，修复后无真实复验。自动reviewer异常使App02完整raw复核及最终supervisor/ledger完成行缺失；仅113项compact内部检查通过，未重新hydrate大raw。40原进程身份当前均退出，14个exit0有证据、26个辅助退出码UNKNOWN；RESOURCE_INCOMPLETE、PARK未建立、DEVIATION2及STOP_UNCONFIRMED保持。本轮预算用尽并停止，无第三App/训练/Git写。详见[实施与运行主报告](202610/20261028/CR12_TWO_TASK_SAME_APP_CONTINUATION_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方历史交接按字节保留。
+
+---
+
+# 2026-10-28 CR12 同一 App、同一 episode 两任务接续设计交接
+
+前轮单请求正常闭环及本次资源关闭已获限定报告级接受，旧报告待审文字与失败记录保持。本轮SOURCE＋CPU完成，**唯一双任务方案与CPU结果待审，真实组合RUNTIME_UNVERIFIED**。推荐复用正式single_m1n2，在同domain/episode中C0非terminal后合法claim1；固定第二站位[0.45,0.10,0.053,π/6]，同controller保留previous/trust/generation，第二段903区间采用关节参考保持，再定位至预先固定WORLD goal；同Camera/product逐请求退役并隔离晚到事件。正式业务CPU13方法、Camera候选10方法、控制18项、调度预算3方法分别通过，重叠不累加。App/attempt/真实native/Camera、生产/Q/profile及Git写均0，直接保护186项与HEAD/index未变。下一轮单App两任务、physics≤5552、每树2400s及最多1普通工程恢复仅为建议，未授运行权。详见[本轮双任务接续主方案](202610/20261028/CR12_TWO_TASK_SAME_APP_CONTINUATION_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节保留。
+
+---
+
+# 2026-10-28 CR12 单请求执行到生命周期重连接实施与有界运行交接
+
+前轮重连接设计已获限定接受，本轮正式split/bridge/Camera guard及融合D12尾部按明确授权实施，**新增实现和结果待用户/GPT审阅**。CPU06为41方法/51子例PASS；唯一App01完成合法claim先于首写、同binding的138个D12/1656区间、唯一C/receipt、Camera与adapter退役及terminal history/ACK。本次903carrier消费，n600/c1625定位、fresh frame1650、n631 OFF，尾部2区间至命令633/c1658末反馈，无pending。离线独立物理/Camera/业务复核完整通过；原supervisor及首次离线reviewer失败保留，普通接线修复未启动新App。1/2 Apps、owned tree472.765/2500s；40所属进程全部自然exit0、force/残留0，RESOURCE_CLOSEOUT PASS。supervisor原exit1、app.close返回未观察、PARK未建立、两条DEVIATION及STOP_UNCONFIRMED分别保留；旧telemetry/资源FAIL不回写。PNG/metadata已保存；不宣称扫描质量、实体设备、第二任务、多机器人或学习验证，不使用剩余App槽。详见[本轮实施与运行主报告](202610/20261028/CR12_SINGLE_REQUEST_EXECUTION_LIFECYCLE_RECONNECTION_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+# 2026-10-28 CR12 单请求执行到生命周期重连接设计交接
+
+前轮独立保持/单帧RGBA采集已获用户/GPT限定报告级接受，旧报告待审文字保持。本轮SOURCE＋CPU设计完成，**唯一主方案及CPU结果待审，新组合RUNTIME_UNVERIFIED**。推荐原主线程同context拆分业务begin/finish，合法claim先于首任务写，同binding贯穿D12、采集/OFF；原adapter/producer/authority完成及receipt退役保持唯一。隔离CPU已执行正式单任务claim→3×12合成区间→C/receipt/退役→terminal history/ACK；原失败与定向修复分列。关键待实施口为live完成消费边界及Camera晚到资格串行化。融合末反馈的尾部建议≤12区间/10s，future业务2832/source2836/总physics2840，1主＋1恢复/2500s仅建议。App/attempt/真实native/Camera、生产/Q/profile、策略学习及Git写均0；不追认历史C，不运行下一阶段。详见[本轮重连接主方案](202610/20261028/CR12_SINGLE_REQUEST_EXECUTION_LIFECYCLE_RECONNECTION_PLAN.md)及[主题导航](REPORT_INDEX.md)。
+
+---
+
+# 2026-10-25 CR12 定位后保持与Camera采集实施及有界运行交接
+
+前轮保持/采集设计已获限定接受，本轮实施与实际运行由用户明确授权；现已完成，**结果待用户/GPT审阅**。显式 `cr12_task_station_hold_camera_v1` 已接线并通过定向CPU。2/2 Apps：App01初始化调度FAIL保留；修复原owner完成等待后，App02 fresh c1625/n600 POSITIONED，同controller延续至命令632/c1657末反馈。独立复核确认当前保持、两次实际图形检查、单请求fresh RGBA、OFF首30/30及末31/31、不可变custody与PNG/metadata对应。图像黑色外观，不代表扫描质量或三维测量。累计owned tree453.563/2500s，全部owned退出且无强杀/残留，但telemetry exit1、CORE/RESOURCE FAIL、app.close返回UNKNOWN、STOP_UNCONFIRMED、PARK未建立及本次两条DEVIATION保持。Host/MRTA/learning NOT_RUN；App槽已用完，不继续第二请求或下一任务。详见[本轮实施与真实采集报告](202610/20261025/CR12_POST_POSITIONING_HOLD_AND_CAMERA_ACQUISITION_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节保留。
+
+---
+
+2026-10-25（最新交接：CR12定位后保持与Camera采集设计）：前轮600事务及POSITIONED已获本轮用户限定报告级接受；本轮SOURCE＋CPU完成，**唯一同controller固定WORLD goal保持方案及Camera最小连接待设计审阅，当前组合RUNTIME_UNVERIFIED**。一次1MiB尾部定向提取后，历史c1625上的离线601候选通过原数值检查，previous/trust/gen600不重锚；14项终态/候选、18项SYNTHETIC请求/数据/OFF、3项单outer机会防批量quiet回归及9项配置纯检查PASS，均非真实保持/采集。推荐复用现单请求RGBA和不可变custody，适配Fabric-off实际图形lineage、Camera-only安装及原主循环真实render机会；不接Host/authority。下一轮建议动态nP≤960后capture≤600/60s、OFF≤240/30s、末笔反馈≤1，总physics≤2832/source≤2828/双目标事务≤1801；PLAY850s、owned1250s，正常1 App＋至多1普通工程恢复/累计2500s，仅新建议无授权。原PARK未成立、两次MOVE DEVIATION、telemetry资源FAIL与STOP_UNCONFIRMED保持。App/真实physics/native/render/Camera/commit、生产/正式Q/profile修改及Git写均0，无attempt，不用旧剩余额度。详见[本轮保持与采集主方案](202610/20261025/CR12_POST_POSITIONING_HOLD_AND_CAMERA_ACQUISITION_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方原交接按字节保留，其中待审文字为形成时历史。
+
+---
+
+2026-10-25（最新交接：CR12 Post-Arrival Arm Takeover — Implementation and Bounded Positioning Runtime）：前轮单NumPy设计已获本轮用户限定接受；正式新profile、定向CPU及一次fresh真实闭环完成，**POSITIONED／MILESTONE_STOP，新增实现、权限与结果待GPT／用户审阅**。CPU01 46方法／109子例；离线修复CPU02 8／25、CPU03 15／58，重叠覆盖不累加。实际1/2 App、所属树374.703s/2400s；fresh b2、903 carrier消费、121点／120停发前缀完整，旧PARK NOT_ESTABLISHED（0/121）保留。c1025一次controller转交；600笔双目标None返回／精确读回、600 commit和下一actual反馈，gen600、pending/partial0。独立raw复算确认n600／c1625 POSITIONED，末Scanner误差0.024482702mm／0.000833545°、dq最大0.000498307229rad/s、稳定121点／1.000000052s；physics1626=init2+prefix1023+arm600+drain1。原两次MOVE加速度DEVIATION、telemetry exit1及RESOURCE_CLOSEOUT FAIL保持，40所属身份全退出、force/残留0，app.close返回UNKNOWN，PHYSICAL_STOP=STOP_UNCONFIRMED。原自动及离线01投影失败保留，reviewer接线修复后仅离线复核，未再开App。Camera／Host／MRTA／learning NOT_RUN；不自动采集、调参或使用剩余App。历史、installed、资产、真实配置、AGENTS、HEAD/index保护；无Git写。详见[本轮接管与有界定位主报告](202610/20261025/CR12_POST_ARRIVAL_ARM_TAKEOVER_AND_BOUNDED_POSITIONING_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节完整保留，其设计待审文字为形成时历史。
+
+---
+
+2026-10-25（最新交接：CR12到站后Arm接管设计与CPU验证）：sleep-off有限绕过和完整观察已获限定接受；本轮SOURCE＋CPU完成，**唯一NumPy arm定位候选及CPU结果待用户设计审阅**。最新r1023/c1025 snapshot与原preview精确复现，19项原检查通过；Scanner仍距固定goal4.821504mm/0.201438°，首q_cmd相对actual最大0.002119283rad、相对native零target最大0.000200325rad，不等于已经写入或收敛。候选沿单NumPy view/原DLS/CommandIntegrator，在新fresh App观察终点stop/seal前一次继承controller并转交，position→velocity→native读回→commit→下一actual；保留部分写入和commit后日志失败事实。拟议新有限准入不以旧PARK证书为前置，运输/被动守卫按用途转换，均待审。CPU端口/几何接触18/18、SYNTHETIC事务47/47、原monitor/预算8/8通过；生产/正式Q/profile修改0、App/真实physics/native/commit0，无attempt。下一轮建议单App闭环最多960 arm ticks，source1987、physics1991含drain4，PLAY720s/owned1200s；1主App+至多1普通工程恢复、累计2400s，仅建议无授权。旧PARK NOT_ESTABLISHED、两次DEVIATION、telemetry exit1、RESOURCE_CLOSEOUT FAIL与汇总INCOMPLETE保持；不接Camera/Host/MRTA/学习。详见[本轮接管与有界定位方案](202610/20261025/CR12_POST_ARRIVAL_ARM_TAKEOVER_AND_BOUNDED_POSITIONING_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-24（最新交接：CR12 Automatic-Sleep-Off有限干预）：本轮用户明确授权仅当前articulation自动休眠阈值置0，覆盖旧“sleep不改”边界；正式实施、CPU32方法／63子例、1/2 App及独立raw复核完成，**有限绕过候选SUPPORTED_IN_THIS_BOUNDED_RUN，新增结果待GPT／用户审阅**。/World/CR12/agv articulation sleepThreshold在首次PLAY前由composed 4.999999873689376e-05改为匿名session 0，edit target恢复、原资产保持，非native阈值读回。r919/c921及r1023/c1025均实际bool False；1025组原source全COMPLETE、逐分量root/body差0、未见完整link全零，原guard无首错。903消费及到站PASS，固定121点／120真停发区间COMPLETE；PARK仍NOT_ESTABLISHED（0合格），无权限snapshot EXPORTED、CPU_PREVIEW_ACCEPTED，两次加速度DEVIATION保留，control_authority NONE、actual arm BLOCKED。所属树217.125s/1800s、physics1026=2+1023+1，query2、额外velocity/update/physics0；40身份全退出、无force/残留，主Python/Conda0及8个CORE成员全0，但UNKNOWN telemetry exit1使原CORE汇总/RESOURCE_CLOSEOUT FAIL，app.close返回UNKNOWN。独立review errors[]/protocol完整/干预verified；退出后CPU复核449.5s。旧source FAIL、sleep共现、资源FAIL及历史预算不回写；本轮有效结果不使用恢复槽。建议仅保留独立profile供审阅，不永久默认、不继续第二物理参数或arm/Camera/Host。详见[本轮sleep-off实施与有界比较报告](202610/20261024/CR12_SLEEP_OFF_INTERVENTION_IMPLEMENTATION_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-24（最新交接：CR12首次速度分歧一次sleep查询）：前轮API审查与C方案已获限定接受；本轮最小正式接线、定向CPU29方法／84子例、唯一fresh App及独立raw复核完成，**诊断COMPLETE／API_REPORTED_TRUE，原source PARTIAL／FAIL，新增结果待GPT／用户审阅**。fresh b=2，r919/c921原R0非零、完整7×6 L0为零；当前Stage9223006／/World/CR12/agv／编码67109889，is_sleeping实际bool True，查询1次、旧L→R补读0；context与原sample保持，原1.4909461606293917e-4>1e-4门仍失败。只支持sleep报告与分歧共现，不证明因果或任一路真值。903消费到站PASS、16点／15区间PREFIX_ONLY、PARK未建立、snapshot／preview NOT_RUN及2次DEVIATION保持；actual arm BLOCKED。1/1 App、所属树220.969s/900s、physics922=2+919+1；44身份均退出、force／残留0，43个exit0、UNKNOWN telemetry exit1使原CORE汇总／RESOURCE_CLOSEOUT FAIL保持，app.close返回UNKNOWN；未重分类或追加App。独立review errors[]、valid_failure_prefix及sleep independently_verified=true；退出后CPU复核532.578s不计为新物理。下一步仅建议确认匹配版本sleep期间两API更新与有效性语义，不自动修复source、选canonical、使能arm或对外发送。详见[本轮一次sleep查询实施与真实报告](202610/20261024/CR12_ROOT_LINK_SLEEP_STATE_IMPLEMENTATION_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-23（最新交接：CR12 Root–Link Velocity API有效性审查）：前轮同boundary补读诊断已获限定接受；本轮版本对应、受支持用法与唯一C类补证方案完成，**新资料与方案待GPT／用户审阅**。实际加载interface／PhysX tensors backend均106.5.7；FrontendNumpy／ordinal −1满足CPU数据管线条件，不能把GPU dynamics误判为不支持。未取得本版本全零link语义、两getter共同状态保证或匹配修复；不选canonical，不追加refresh。唯一优先补证为首次精确分歧原包保存后，对已有AGV link查询一次IPhysxSimulation.is_sleeping，随后仍由原sample执行原guard并收口；无额外速度补读、update或physics。这是待审设计，尚未接线；True／False只说明接口报告sleep共现／不共现，UNKNOWN不转正常零。原source PARTIAL／FAIL、903消费到站PASS、16点15区间PREFIX_ONLY、PARK未建立、snapshot／preview NOT_RUN及两次DEVIATION保持。静态绑定和保护完成；本轮App／真实native／生产与正式Q修改均0，无attempt，无对外发送；英文问题草稿仅存主报告。下一轮建议1个新有界App，仅获取这一缺失状态量，不自动执行。详见[本轮API有效性与最小补证方案](202610/20261023/CR12_ROOT_LINK_VELOCITY_API_VALIDITY_AND_RECOVERY_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-23（最新交接：CR12 Root–Body COM Twist同boundary一次补读）：前轮C类设计及最终03候选已获限定接受；本轮实施、定向CPU28方法／63子例、有界真实1/2 App及独立离线复核完成，**诊断取证COMPLETE／原source PARTIAL与原门FAIL并存，待GPT／用户审阅**。fresh b=2，row919/c921首次触发，固定link→root各1次；R1精确等于R0，L1精确等于L0、完整7×6仍全零，原sample与返回buffer前后不变。原max_abs=0.00014909461606293917>1e-4仍停止；不选canonical、不归因sleep/cache。903提交／返回／消费及到站通过，停车16点／15停发区间PREFIX_ONLY、0合格，PARK未建立，snapshot／preview NOT_RUN；918模型区间、两次DEVIATION及row919 UNKNOWN保持。真实922physics=2+919+1，所属树208.093s/1800s；40身份全自然0，force／残留0，app.close返回UNKNOWN，原supervisor exit1保留。自动reviewer静态／观测identity schema假拒绝只作退出后最小修复，监督CPU9方法／23子例通过；新offline_review_01独立认证errors[]、valid_failure_prefix及诊断true，原raw/result/supervisor/ledger不覆盖、不再App。下一步只建议两API的backend更新代际／全零返回有效性契约取证，不自动运行或使能arm。详见[本轮同boundary补读实施与有界报告](202610/20261023/CR12_ROOT_BODY_COM_TWIST_SAME_BOUNDARY_REREAD_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-21（最新交接：CR12 Root–Body COM Twist源码定位）：前轮16点／15停发区间有效观察前缀已获限定接受；本轮SOURCE＋CPU定位及唯一C类补证候选完成，**待GPT／用户审阅**。一次定向raw读取确认c1…920两路逐值相等；r919/c921首次分歧、body0及全7×6 link速度精确全零、首次超原门同时发生，root非零。原绑定_check_spatial精确复现max_abs=0.00014909461606293917、argmax4/wy；原包至sample复制／映射一致，未发现明确repo接线或异常补零错误。对象及world COM语义有依据，backend速度更新代际／sleep仍UNKNOWN；既有地址稳定不重叠，不凭较小速度挑canonical。唯一待审方向：原首读封存后，同合法boundary最多固定link→root一次诊断补读，额外读取不替换原sample、不改变原停止或控制资格；候选CPU反例通过，runtime未接线。旧PREFIX_ONLY／r919 PARTIAL／模型UNKNOWN与2次DEVIATION／snapshot和preview NOT_RUN／App01和02退出事实均保持。本轮App、真实physics、runtime native读写、生产／正式Q／installed修改及Git写均0；无profile或attempt。详见[本轮源码定位与最小补证方案](202610/20261021/CR12_ROOT_BODY_COM_TWIST_SOURCE_LOCALIZATION_AND_REPAIR_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节保留。
+
+---
+2026-10-21（最新交接：CR12 Task-Station Parking Observation）：前轮SOURCE＋CPU方案已获限定接受；本轮在明确的新实施及2-App／1800s授权下完成正式接线、定向CPU 65方法／184子例PASS和有界真实验证，**有效硬失败前缀／MILESTONE_STOP，待GPT／用户审阅；2/2 Apps、累计247.438s/1800s**。App01构造期D3D12 swapchain／ContentBrowser访问冲突，CORE FAIL及total_physics=null保持；所属树已退出后，仅一次同源码／物理／私有配置fresh恢复。App02 fresh b=2，903提交／返回／合格消费，平移／yaw／固定witness／任务站位PASS；新速度处置实际继续至16个完整停车点r903…918、15个完整真停发区间，原资格0/16，PARK NOT_ESTABLISHED。r919/c921因保留的root与首body COM六维速度一致性max_abs=0.000149094616>1e-4硬停，属于partial，不是四项停车速度资格门；完整121点未取得、有效跨度约0.125000007s。snapshot未导出、preview NOT_RUN，实际arm始终BLOCKED。两次MOVE加速度DEVIATION保留，918个已记录区间＋r919 UNKNOWN；物理922=2+919+1，920完整source＋1partial。已封存前缀并完成独立复核及退出核对；App01非零退出事实不被App02收口覆盖。未延窗、调门或追加App；完整终点只读分析的真实验证仍未完成。详见[本轮实施与停车观察有界验证](202610/20261021/CR12_TASK_STATION_PARKING_OBSERVATION_IMPLEMENTATION_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节保留。
+
+---
+2026-10-21（最新交接：CR12 Parking and Consumer Admission）：本轮SOURCE＋CPU定向审查完成，PARKING_CONSUMER_REVIEW_COMPLETE／TERMINAL_SAMPLE_RECOMPUTED／READONLY_PREVIEW_SUPPORTED／REVISION_CANDIDATE_CPU_SUPPORTED；63项候选检查通过，新增结果待GPT／用户审阅。c905原root停车线／角失败精确复现，COM换点未发现接线错误；历史actual首proposal通过原数值检查，不补发runtime handoff或控制资格。唯一候选保持四项1e-4和固定rows903…1023，只把四速度不合格与继续120个真停发区间的观察处置分开；旧证书失败锁存，source／clock／站位／tracking／FD／contact／geometry／joint等原保护仍硬停；只读snapshot独立验真，arm／Camera始终BLOCKED。前轮903目标合格消费、到站运动、两次DEVIATION与关闭已获本轮任务书限定接受；旧PARK首样本FAIL及后120新区间缺失保持。App／真实physics／runtime读写／生产与正式Q修改／Git写均0，无attempt。下一轮仅建议明确新合同后实施原有限观察，正常1 App、至多1次普通工程恢复／1800s为新的待审预算，不继承旧余额，不自动启动。详见[停车消费者审查与唯一修订方案](202610/20261021/CR12_PARKING_CONSUMER_CONTRACT_REVIEW_AND_REVISION_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节保留。
+
+---
+2026-10-21（最新交接：CR12 Task-Station Acceleration Diagnostics）：前轮SOURCE＋CPU候选已获限定接受；本轮显式新授权下，正式策略接线、针对性CPU **99方法／220子例通过**及fresh有界真实判别完成，**1/3 App、226.454s/2700s；有效物理失败前缀／MILESTONE_STOP，待GPT／用户审阅**。fresh b=2，903提交／返回／合格消费、903测量，平移／yaw／固定四行witness／任务站位PASS；两次MOVE线加速度偏离（rows695、723，峰值0.104475410064m/s²，最长连续1区间）记录后继续执行，模型一致性DEVIATION。row903先保存到站运动事实，随后PARK样本1的root线速度0.000104605878375m/s、角速度0.000180939116012rad/s均超过原1e-4门，固定PARK未建立，0个合格／1个尝试样本，额外停发区间0；handoff未导出、preview NOT_RUN，actual arm始终BLOCKED。独立复核确认完整source与有效失败前缀；未延窗、未调门、未追加App筛选成功。旧任务站位FAIL及695提交／694消费／partial、旧2mm PASS、Phase B CLOSED均保持。下一步仅建议就PARK速度参考点、驻停目标与1e-4工程值适用性作有界证据审查，不能自动修改门限、追加settling或使能arm。详见[本轮实施、有界运行与分阶段判别](202610/20261021/CR12_TASK_STATION_ACCELERATION_DIAGNOSTIC_IMPLEMENTATION_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节完整保留。
+
+---
+2026-10-21（最新交接：CR12 Acceleration Constraint Review）：SOURCE＋CPU审查与候选完成，**ACCELERATION_SOURCE_AND_ROLE_REVIEW_COMPLETE／FAILURE_PAIR_REPRODUCED／DEPENDENCIES_IDENTIFIED／REVISION_CANDIDATE_CPU_SUPPORTED／RUNTIME_UNVERIFIED，待GPT／用户审阅**。认证697采集／696区间，原冻结函数精确复现root world link-origin首错0.1030393947562796>0.1012；COM分解残差≤1.95e−16，未发现足以解释该首错的读取／时钟／换点错误。0.1/0.3为未经硬件标定的工程候选，同日已用于actual协议；未找到该数值对应独立即停的损伤依据。唯一待审方案是新有限仿真profile：输入、fresh准入、N900和原数值不变，仅post-admission rows1…1023的root实际加速度超界逐步记MODEL_BUDGET_EXCEEDED并锁存DEVIATION，其他硬门和UNKNOWN阻断保持；FD作为固定独立一致性门，不宣称连续actual上界。CPU旧／新规则与反例分开，partial不补消费；旧完整FAIL、旧2mm PASS、PARK未到达和历史额度不回写。本轮App／真实physics／runtime写／生产与正式Q修改／Git写均0，无attempt，不用旧剩余App。下一步只审阅报告中的明确实施清单及新独立有界预算，不自动实施或运行。详见[本轮加速度来源、复算与修订方案](202610/20261021/CR12_ACCELERATION_CONSTRAINT_REVIEW_AND_REVISION_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节完整保留。
+
+---
+2026-10-20（最新交接：CR12 Task-Station Planar Motion — Implementation, Fixed Parking Verdict and Read-only Handoff）：前轮SOURCE+CPU方案及补充合同已获限定接受；本轮正式新profile实施、定向CPU有效覆盖 **71方法／130子例**、真实 **2/3 Apps／187.484s/2700s** 完成。**有效物理失败前缀／MILESTONE_STOP，待GPT／用户审阅**。App01构造期ContentBrowser访问冲突、无物理数据，CORE退出FAIL保持；缺trace监督复核按实际缺失修复后，App02同物理合同／私有配置fresh b=2准入，695提交／正常返回、694合格消费，697采集=696完整source+1partial。固定rows450…453两对象线角witness PASS；c697／row695原线加速度0.103039394756>0.1012m/s²停止。最后合法row694 AGV位移0.274931943044m、yaw0.239921815827rad，距固定站位25.068361mm／21.877572mrad；未到row903，最终到位、固定PARK、只读handoff均NOT_ESTABLISHED，CPU preview NOT_RUN。physics698=init2+measurement695+drain1；App02的40身份全自然0、force／残留0，closing2.438s，app.close返回及postclose clock UNKNOWN。ACTUAL_ARM_ENABLE BLOCKED，Scanner/Camera/Host/learning NOT_RUN，停止提交不授予安全停车或释放。已取得有效判别，不用第3槽，不改物理／阈值或重跑筛选成功。旧2mm PASS、旧PARK未建立、历史FAIL／报告／额度保持。详见[本轮实施与任务站位有界真实报告](202610/20261020/CR12_TASK_STATION_PLANAR_MOTION_AND_READONLY_HANDOFF_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。下方原交接正文按字节完整保留。
+
+---
+2026-10-20（最新交接：CR12 Task-oriented Planar Motion and Arrival-to-Arm Handoff Design）：**TASK_MOTION_AND_HANDOFF_DESIGN_COMPLETE / PLANAR_INPUT_CPU_FEASIBLE_UNDER_ASSUMPTIONS / ARRIVAL_CONSUMER_CONTRACT_PROPOSED，待GPT/用户审阅**。本轮仅SOURCE+CPU；App/真实physics/runtime控制写入/Git写均0，无attempt。唯一候选取自原M1N1固定任务站位：AGV约0.3m平移＋world-Z 15°、N900/7.500000391s、903个float32目标；固定121停车样本及同boundary只读交接，未来上限1031physics/1027source acquisition仅为待审建议。两时长比较、2709名义几何、13响应、2种速度相位、首边界6项、停发/预算/站位19项、真实终点controller preview和29项接口检查完成。CPU preview受支持，实际arm接管仍BLOCKED；新路线/完整PARK/Camera与Host组合RUNTIME_UNVERIFIED。用户已接受前轮LIMITED_TRANSLATION_PROTOCOL_PASS；旧2/8静止、pair0、历史FAIL/报告/额度保持，新设计未放宽旧门，不自动实施或运行。详见[本轮任务移动与交接方案](202610/20261020/CR12_TASK_ORIENTED_PLANAR_MOTION_AND_ARRIVAL_HANDOFF_PLAN.md)及[主题导航](REPORT_INDEX.md)。下方旧交接正文按字节完整保留。
+
+---
+
+2026-10-20（最新交接：CR12 Mounted Identifiable Translation）：本轮已获明确实施及新3-App/2700s授权；正式新profile实施、CPU **56方法/95子例PASS**及真实 **1/3 App、45.156s/2700s** 完成，**LIMITED_TRANSLATION_PROTOCOL_PASS / MILESTONE_STOP，待GPT/用户审阅**。fresh b=2准入；83尝试/正常返回/消费、91测量、8真停发，physics94=2+91+1；row83 carrier/AGV沿X位移2.000000095/1.998540945 mm，gain0.999270425，M0传播峰值1.734627µm；四个固定中央速度区间通过。停发旧静止观测仅2/8、内部连续pair0，不授予PARK。43所属身份全自然0、force/残留0；app.close返回及post-close clock UNKNOWN。关闭后旧comparison投影遗漏只作离线修正，原raw/result/账本保持，不再使用2剩余App。旧readiness/CORE124/Fabric-on R1及完整机制资格不改，不运行NAV/PARK/扫描/学习。详见[本轮实施与有界真实报告](202610/20261020/CR12_MOUNTED_IDENTIFIABLE_TRANSLATION_IMPLEMENTATION_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。前轮设计/CPU限定接受与本轮真实证据分开，下方原交接正文按字节完整保留。
+
+---
+
+2026-10-19（最新交接：CR12 Mounted Motion Admission and Identifiable Short-Trajectory Co-design）：**JOINT_DESIGN_AND_CPU_CHECK_COMPLETE / CANDIDATE_FEASIBLE_UNDER_STATED_ASSUMPTIONS，待GPT/用户审阅**。本轮仅SOURCE+CPU，App/真实physics/runtime目标/Git写均0，无attempt。唯一候选为保持原authored arm targets、fresh双合法状态及残余预算准入、世界+X 2 mm/80区间五次轨迹；83提交+8真正停发，建议最大99physics仅供后续审阅。float32峰值v=.00562266417 m/s、a=.02596880970 m/s²；中央速度证据具正余量。60状态/控制preview、4980名义几何、8准入负例、17+3响应负例及两种速度正模型检查完成；新结果不代表实际挂载运动、速度相位或PARK通过。旧1e-4 readiness、c6…11短暂合格后回落、旧3 CORE124关闭FAIL及新4步关闭的限定接受全部保持。下一步只审阅明确的新启动/控制/轨迹/响应合同及预算，不自动实施或使用旧App额度。详见[本轮运动准入与可辨识轨迹方案](202610/20261019/CR12_MOUNTED_MOTION_ADMISSION_AND_IDENTIFIABLE_TRAJECTORY_PLAN.md)和[主题导航](REPORT_INDEX.md)。下方原交接正文按字节完整保留。
+
+---
+
+# TASK_PROGRESS
+
+## Current status
+
+PHASE-B-FINAL-CLOSURE: **GPT REVIEW PASS / CLOSED**.
+Phase B: **COMPLETE / GPT REVIEW PASS / CLOSED**.
+Phase-B engineering closeout: **COMPLETE / LOCAL COMMITS RECORDED**.
+Classification: `PHASE-B-ENGINEERING-GIT-CLOSEOUT-COMMITTED`.
+
+2026-10-19（CR12 Compact Evidence Sealing and Native Closeout Recovery，当前）：前轮完整60样本观察已获用户限定接受，旧3 CORE force124／关闭FAIL保持。本轮显式紧凑封存与私有退出接线完成，合并CPU45方法／67子例PASS；同一旧60样本raw／完整summary／统计精确重建，result44,276,245→483,873B、probe20,794,745→158,711B。fresh仅1/3 App、32.672s/2700s，4合法样本／48项目标匹配／零控制写入，物理5=init4+drain1；停止意图至app.close调用0.343s、至所属树全部退出4.250s。41身份（CORE9／AUX30／UNKNOWN2）全部自然exit0、force／残留0，**NATIVE_CLOSEOUT_SMOKE_PASS／MILESTONE_STOP，待GPT用户审阅**。60数据量仅CPU复放、4步native关闭实测，未复测60步实态耦合关闭；app.close返回及post-close clock UNKNOWN，旧唯一关闭原因仍未定位。motion_qualification=false，q_ref／目标／运动／hold／NAV/PARK／扫描／学习NOT_RUN；剩余2槽不使用。详见[紧凑证据封存与原生关闭恢复报告](202610/20261019/CR12_COMPACT_SEALING_AND_NATIVE_CLOSEOUT_RECOVERY_REPORT.md)及[主题导航](REPORT_INDEX.md)。旧raw／报告／预算／快照、installed／资产／真实配置和HEAD/index保持；下方旧60步条目原文不回写。下一步仅审阅本轮结果，不自动进入后续试验。
+
+2026-10-19（CR12 Mounted Passive Settling Window，当前）：前轮四样本Scheme C目标取证已获用户限定接受；新显式60步实施、CPU58方法／73子例PASS及1/3 fresh App、99.516s/2700s已完成。**完整观察1…60／整体关闭FAIL／MILESTONE_STOP，待GPT用户审阅**。原readiness仅6…11合格，首次pair6/7、c12角速回落、之后无恢复；最长6样本跨0.04166666884s，末尾段为空。targets各60成功、720项均精确0匹配；采样硬保护60/60、runtime写入0；物理61=init60+drain1。41所属身份38自然0、3 CORE强制124，target/Conda124、supervisor1、残留0；不冒称辅助回收或整体PASS，app.close尾部UNKNOWN。完整窗口已取得，不再使用剩余App；唯一建议先审阅封存—关闭链的记录开销及未完成边界，不执行后续物理／运动。详见[60步被动观察与持续性报告](202610/20261019/CR12_MOUNTED_PASSIVE_SETTLING_WINDOW_REPORT.md)及[主题导航](REPORT_INDEX.md)。旧raw/报告/预算/HEAD/index保持，下方旧四步结果和建议原文不回写。
+
+2026-10-19（CR12 Mounted Native Drive Target Evidence，当前）：Scheme C实施、CPU **31方法／56子例PASS**及 **1/3 fresh App、57.969s/2700s** 完成，**NATIVE_DRIVE_TARGET_CAPTURE_COMPLETE／SAMPLED_NATIVE_DRIVE_TARGETS_MATCH_SOURCE／MILESTONE_STOP，待GPT用户审阅**。同原view两个getter各4次成功；completed1…4六轴位置／速度目标均0，与pre-PLAY authored位置目标0及fallback速度目标0精确匹配，48项对照通过。readiness仍0/4、角速度四次超1e-4；q_ref／joint/carrier target／commit及状态／外力写入0。物理5=init4+measurement0+drain1（drain上限4）；42所属身份全自然exit0、target/Conda/supervisor0、force/残留0；app.close尾部UNKNOWN保持。非关键property stack/source layers因时间参数绑定异常记录UNKNOWN，不追加App补元数据。唯一建议另审最多60completed、约0.5s被动稳定窗口，本轮不执行；step-0、短运动、hold、NAV/PARK、扫描／学习仍未建立或NOT_RUN。详见[本轮native drive目标取证报告](202610/20261019/CR12_MOUNTED_NATIVE_DRIVE_TARGET_EVIDENCE_REPORT.md)及[主题导航](REPORT_INDEX.md)。旧raw/失败/预算、22installed／30资产／19直接历史、真实配置和HEAD/index保持；下方历史条目不回写。
+
+2026-10-18（CR12 Mounted Initial Dynamics，当前）：只读源码与封存四样本CPU诊断完成，**SOURCE_AND_CPU_DIAGNOSIS_COMPLETE，待GPT用户审阅**。68项复算通过，COM→link-origin差为0；source初态/drive默认均0，实际native targets与step-0状态未采集，分类 **INITIAL_DRIVE_TARGET_UNKNOWN**。mount/world anchor未见明确接线异常；net接触与禁止配对matrix含义不同，非零角速度原因仍UNKNOWN。1e-4源自停车及局部短目标工程门，fresh适用性尚未独立验证；旧fixed-root主动保持120tick不构成floating被动收敛证明。唯一推荐C：另审同view补读两个native drive target及pre-PLAY状态属性，保持原4初始化区间、零业务写入，取证后停止；本轮未实施。详见[本轮初始动力学源码与CPU诊断](202610/20261018/CR12_MOUNTED_INITIAL_DYNAMICS_SOURCE_AND_CPU_DIAGNOSIS_REPORT.md)及[主题导航](REPORT_INDEX.md)。App/真实physics/目标/训练/Git写均0；旧readiness FAIL、目标/FD/hold NOT_RUN、预算与退出码保持。下方历史条目不回写，不自动进入下一阶段。
+
+2026-10-15（论文方法只读一致性审计）：已按用户附件逐项核对Section III与IV-A–IV-D的当前源码、Phase B历史关闭和CR12 L1–L3/共享转交证据，形成[论文方法审查报告](202610/20261015/LIFECYCLE_MRTA_PAPER_METHOD_READONLY_AUDIT_REPORT.md)。方法骨架可继续写作；登记P0 1项、P1 7项、P2 2项、DOCUMENTATION 4项，区分实现缺口、定义差异和未验证实验，不将其全部称为运行缺陷。优先讨论通用stall/pair失败反馈闭环、有限H与TIME_LIMIT bootstrap/折扣、执行准入与合法Claim、释放后重试及公平共享任务实验。当前未提供独立论文v0.2.1原稿，审查目标为附件契约；未修改生产/测试/配置，未运行测试/仿真/训练，无Git写，仅报告与最小导航更新。既有CR12当前状态与Phase B CLOSED保持，不开始下一阶段。
+
+2026-10-16（CR12 Mounted Initialization Readiness，当前）：新显式readiness v2实施、最终CPU **36方法／147子例PASS**及 **1/4 fresh Apps、28.531s/3600s** 完成，**MOUNTED_INITIALIZATION_READINESS_NOT_ESTABLISHED／MILESTONE_STOP，待GPT用户审阅**。本次四个原生初始化样本的agv-frame包络、root/agv、FK/J、瞬时twist、joint、mount及禁止接触对门通过；线速度后两次≤1e-4，但角速度四次均>1e-4，完整通过0/4。q_ref／joint提交／commit／carrier target均0，短目标、运动FD与两hold均NOT_RUN，不是目标API失败。物理5=init4+measurement0+drain1，4对合法owner entry/exit、2次串行迁移；40所属身份全自然exit0，target/Conda0、supervisor1，无force或残留。六时钟及全部早期样本保留；不使用剩3槽、不追加第5初始化样本、不进NAV/PARK/扫描/学习。四样本非单调，不能推断持续振荡或长期收敛；下一项只建议利用已有raw做初始化状态／约束来源的只读CPU诊断，尚无已证实可直接实施的物理修复。详见[本轮readiness与条件短目标报告](202610/20261016/CR12_MOUNTED_INITIALIZATION_READINESS_AND_CONDITIONAL_MOTION_REPORT.md)及[主题导航](REPORT_INDEX.md)。冻结80份repo输入／60份installed／30资产；基线59installed／30资产／806历史、真实配置和HEAD/index保持，无Git写。
+
+以下机制迁移条目保留形成时的“未fresh重验”与旧额度；本轮已fresh确认四个初始化几何样本，但速度readiness未成立，旧FAIL/raw/报告不回写。
+
+2026-10-16（CR12 Carrier Mechanism Transfer，当前）：实施、定向CPU与真实 **2/4 Apps、69.797s/3600s** 已完成，**MILESTONE_STOP，待GPT用户审阅**。A取得 **MINIMAL_RIGID_CARRIER_TARGET_POSE_PROTOCOL_PASS**：独立shaped rigid carrier、GPU dynamics／CPU NumPy／Fabric-off、三目标下一callback响应及两hold；物理7。B同一NumPy view的floating CR12／原参数／FK/J／瞬时twist／接触读侧成立，但c1包络门前缀停止、target0、物理2，**挂载运动与动态速度资格未建立**。root/agv微差误入B坐标的接线已局部修复，CPU9方法/50子例及封存重放通过；同样本link线速度0.00010742、角速度0.00017242又都超过冻结初态1e-4门，属离线补充判读，原几何首错/监督exit1保持。A核心自然、辅助8个exit124受控回收；B40身份全自然0，两树零残留。启动前CPU A39/174、B48/185（含A回归），不追加App或进入NAV/PARK/扫描/学习。详见[CR12最小载体机制迁移与条件挂载探针](202610/20261016/CR12_RIGID_CARRIER_MECHANISM_TRANSFER_AND_MOUNTED_PROBE_REPORT.md)及[主题导航](REPORT_INDEX.md)。下一项仅建议明确有界初始化readiness／输入可行性合同，保持原控制和门限；当前修复未fresh重验。installed59／资产30／历史478／真实配置／HEAD/index保持，无Git写。
+
+以下2026-10-15串行Poisson条目保留形成时的待审标签和旧额度；其完整正例已获本轮用户限定报告级接受，当前迁移结果以上方为准，不回写旧raw或报告。
+
+2026-10-15（CR12 Sequential Legacy，当前）：已完成新 `cr12_fabric_off_sequential_legacy_v2` 显式串行所有权合同、定向CPU **37方法／166子例通过**及一次fresh完整目标验证。真实 **1/4 Apps、47.281s/3600s**；6对完整entry/exit、**4次串行线程迁移**，T1/T2/T3在原下一legacy观察点精确响应，两次no-submission hold通过，**OBSERVATION_CONTRACT_PASS／FABRIC_OFF_NUMPY_TARGET_POSE_PROTOCOL_PASS；MILESTONE_STOP，待GPT用户审阅**。物理7=init1+measurement5+drain1、pending0；CORE8／AUXILIARY30／UNKNOWN2共40身份全部自然exit0，无强杀／残留。速度单位／参考点／phase仍UNKNOWN，app.close尾部NOT_OBSERVED保留；旧默认同线程门不变。详见[当前串行回调与完整目标协议报告](202610/20261015/CR12_SEQUENTIAL_LEGACY_CALLBACK_AND_TARGET_PROTOCOL_REPORT.md)及[主题导航](REPORT_INDEX.md)。本轮有效判别后停止，不使用剩余3槽；原Fabric-on R1未建立，D1／CR12移动／扫描／学习未运行。installed、资产、真实配置、252份历史文件、HEAD/index保持，无Git写。
+
+以下2026-10-14条目保留形成时的旧同线程合同、目标INCONCLUSIVE及原下一步；本轮用户另行授权的新profile只允许有完整退出与物理身份的串行迁移。旧03 c3仍不能判定迁移／重入／残留，T2 UNKNOWN、RECOVERY_PENDING／exit1、3/4账本及原raw不回写。
+
+2026-10-14（CR12 Fabric-off Execution，当前）：本轮已完成新 `cr12_fabric_off_reference_exec_v1`、role-aware closeout、针对性CPU及真实 **3/4 Apps、累计70.750s/3600s**。01有效初态后记录／监督关闭失败，原unknown force和资格false保留；工程窄修复后fresh02 **非插桩初始化PASS**、41所属身份自然0。fresh03实际提交T1/T2，T1在下一合法legacy边界响应，c3在读取前被原“重入或线程改变”组合门拒绝，**完整目标协议INCONCLUSIVE／观察合同边界STOP，待GPT用户审阅**；T2响应未知，T3／两hold未完成。03核心自然0，**辅助进程受控回收**13个实际124、3个终止请求失败而实际0，全部owned最终关闭；监督exit1、all-natural=false保持。原legacy同线程门属于已审合同，不能直接放宽或用剩余1App筛选调度。详见[当前非插桩执行与目标响应报告](202610/20261014/CR12_FABRIC_OFF_EXECUTION_AND_TARGET_RESPONSE_REPORT.md)及[主题导航](REPORT_INDEX.md)。下一步仅需审阅legacy线程／非重入观察合同取舍；本轮不改该合同、不再启动，原R1资格未建立，D1／CR12移动／扫描／学习未运行。installed、资产、真实配置、139份前轮文件、HEAD/index保持，无Git写。
+
+以下Fabric干预条目保留形成时的待审、仅建议设计与关闭候选STOP状态；其有限初始化证据已获本轮用户报告级接受，新关闭合同与目标授权以上方为准，旧G失败／CLOSEOUT_PARTIAL／2/4预算及原raw不回写。
+
+2026-10-13（CR12 Fabric Intervention，当前）：用户已授权独立Fabric-off干预；社区与兼容性只读核对及最小实施完成。真实 **2/4 Apps、累计151.923s/3600s**；两次均仅停用omni.physx.fabric、完整Poisson条件匹配，原tensor_start/view/初态读回成立，target0、init1+drain1，**A–F通过、G关闭项失败／CLOSEOUT_PARTIAL，待GPT用户审阅**。01目标/Conda自然0但15个子身份强制124；02完整扩展关闭False实测有效但未解决收口，目标/Conda也为124；两树最终全部关闭。**非插桩CONFIRM、ON_MATCH、正式R1/D1、CR12及学习NOT_RUN**，原R1资格未建立。关闭候选停止，剩余2槽未使用，不回写原始FAIL/PARTIAL或放宽G。详见[本轮Fabric-off干预与社区证据主报告](202610/20261013/CR12_FABRIC_OFF_INTERVENTION_AND_COMMUNITY_EVIDENCE_REPORT.md)。下一项仅建议独立Fabric-off执行配置准入设计，明确关闭/非插桩前提后另审目标响应；不自动升级或接回生产。旧预算、直接installed/资产/真实配置/历史文件保持，无Git写。
+
+以下原生诊断条目保留形成时的Fabric-off未实施、2/6额度及待审状态；本轮新授权和真实结果以上方为准，不回写旧报告。
+
+2026-10-13（CR12 Native Initialization Diagnosis，当前）：本轮实施独立native预算、driver错误日志及唯一CUPTI callback补充，针对性CPU通过；真实诊断取得非空cuMemFreeHost→1、同context的cuMemcpyDtoH→700参数、PhysXGpu／Fabric调用栈及softbody内核启动序列，**NATIVE_DIAGNOSTIC_EVIDENCE_ACQUIRED / LOCALIZATION_PARTIAL**。copy源匹配成功分配；kernel启动return0不证明执行完成或唯一故障源。原Fabric配置和加载顺序无已证明的repo接线错误，初始化恢复仍未建立。**新额度2/6 Apps（DIAG 2/3）、累计53.953s／7200s，MILESTONE_STOP：无当前合同内有效推进路径，PENDING_GPT_USER_REVIEW**。两次各pre1/post1、target/view/tensor_start0；82条所属身份全自然退出，无强杀／残留。**正式R1 NOT_ESTABLISHED，D1 NOT_RUN**，未普通重跑或接回CR12。当前唯一建议为另审一次Fabric-off独立短DIAG的合同变化，其结果不能当原R1或解锁D1；本轮未实施／运行。详见[原生初始化诊断与参考恢复主报告](202610/20261013/CR12_NATIVE_INITIALIZATION_DIAGNOSTICS_AND_REFERENCE_RECOVERY_REPORT.md)。旧6/6、历史raw／报告／退出码、真实配置及资产保持，无installed／系统／Git写。
+
+以下旧启动恢复6/6条目保留形成时的额度耗尽、原下一步及待审状态；本轮独立授权与两次native采集以上方为准，不回写旧证据。
+
+2026-10-13（CR12 Reference Recovery Milestone，当前）：用户已将启动、初始化、记录与关闭的工程恢复纳入本轮完整里程碑。已实施早期首错记录、停止态资源就绪、Carb事件类型修复、进程局部DIAG、原Viewport延迟创建及250ms停止态轮询；定向CPU检查通过。独立新额度真实执行 **6/6 Apps、累计133.530s／3600s，MILESTONE_STOP（App额度耗尽），PENDING_GPT_USER_REVIEW**。04—06窗口恢复通过，05/06资源就绪通过；正式R1（05）与同步DIAG（06）首次PLAY仍在tensor/view/target前GPU700，**REFERENCE_CONFIGURATION_NOT_ESTABLISHED；R1响应未建立，D1 NOT_RUN**。02/05/06各仅公开pre1/post1，init0／measurement0／drain1，不证明求解成功；01/03为120×0构造异常，04停止态120update预算耗尽。六次所属进程全部退出、无强杀；01/03异常退出，其余自然退出，post-close仍UNKNOWN。旧raw／报告／预算与Phase B CLOSED保持，无Git写、升级、物理合同变更或CR12接回。详见[本轮启动恢复与R1/D1里程碑报告](202610/20261013/CR12_REFERENCE_STARTUP_RECOVERY_AND_R1_D1_MILESTONE_REPORT.md)及[主题导航](REPORT_INDEX.md)。本轮已完成额度内恢复实施与诊断；如继续，需另定native初始化定位的具体工具与新有界额度，不能追加第7次App或默认升级／删beam。
+
+以下2026-10-12及更早条目保留形成时的状态与规则；旧“native错误即整轮停止／下一轮只读”已被本轮用户授权替代，仅适用于历史任务，不回写旧原始证据。
+
+2026-10-12（CR12 Carrier Poisson R1 Runtime，当前）：前轮来源／CPU及R1/D1设计已获用户限定接受。本轮新增窄派生核心、薄入口和复用owned-process的监督分支，CPU准入33方法／86子例通过；真实R1 **App1/3后STOP，PENDING_GPT_USER_REVIEW**。原create及USD/settings完成，但首个c1之前PhysX GPU700，**REFERENCE_CONFIGURATION_NOT_ESTABLISHED**；原tensor_start／view／target／actual均0，不能判目标API未实现。首错pre1/post0封存，末态只有1对pre/post事件；按journal互斥归类init0／measurement0／drain1，原init1+drain1字段重叠保留并作离线计数窄修复，未重跑物理。41所属进程自然exit0，target／Conda0、监督1；构造28.156s／整树36.171s／收口4.156s，无强杀；app.close返回NOT_OBSERVED、post-close clock UNKNOWN。D1及恢复App未执行，剩余额度不自动使用；CR12／mount／停车／扫描／学习NOT_RUN。详见[本轮Poisson参考运行报告](202610/20261012/CR12_CARRIER_POISSON_REFERENCE_AND_FRONTEND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。唯一下一步建议为另审GPU启动首错前置链的只读诊断；原raw／旧预算／FAIL／PARTIAL保持，无Git写。
+
+以下参考例方案条目保留形成时待审／NOT_RUN及原下一步；其来源／CPU和R1/D1设计已获当前用户限定接受，本轮真实结果以上方为准。
+
+2026-10-12（CR12 Carrier Reference Example，当前）：前轮GC配置、CPU原始读回、正常None与首目标一步未响应已获用户限定接受；消费／可观察性／fixture原因仍UNKNOWN，旧关闭PARTIAL及1/2不转用。本轮完成安装参考例完整调用链与R0/R1/C差异审计，唯一主选为Poisson示例的刚体MovingBody路径；保留完整scene、原NumPy独立view与异步callback，前三原目标＋两个停发interval，只有真实R1成立后才在fresh App比较NumPy→Torch CPU frontend／buffer／descriptor机制组。**SOURCE_REFERENCE_AUDIT_COMPLETE / CPU_ANALYSIS_CHECKS_PASS（10方法／47子例）/ REFERENCE_REPRO_PLAN_CONDITIONAL / REFERENCE_RUNTIME_NOT_RUN，方案待审**。源例没有独立native运动断言，本轮fake不当本机正对照。App／physics／CUDA操作／真实setter／Git写均0，未prepare或创建attempt；旧资产、生产、installed、配置、raw、退出码及余额保持。详见[当前参考例与唯一差异验证方案](202610/20261012/CR12_CARRIER_REFERENCE_EXAMPLE_AND_DIFFERENTIAL_PROBE_PLAN.md)及[主题导航](REPORT_INDEX.md)。下一轮仅建议另审R1一次、通过后D1一次的全新独立有界额度；本轮不实施、不启动、不接回CR12。
+
+以下GC条目保留形成时待审标签及未审参考例的原下一步；其限定实测结论已获当前用户接受，原报告／raw／关闭PARTIAL／exit码不回写，当前参考方案以上方为准。
+
+2026-10-12（CR12 Carrier GC Pipeline，当前）：前轮USD限定结论已获用户接受，原强制收口124/124/1和旧预算保持。本轮明确授权的GPU dynamics＋CPU tensor pipeline候选已实施；CPU35方法／99子例通过。真实新App **1/2后STOP，PENDING_USER_REVIEW**：GC配置、原始CPU tensor／ordinal−1成立，setter真实正常None返回1次，但首目标一步后native仍为B0，**TARGET_CALL_ACCEPTED / TARGET_POSE_RESPONSE_NOT_OBSERVED**，首错POST_STEP_TARGET_MISMATCH。初始化2＋probe1＝已记录3步；后两目标／两hold NOT_RUN，速度相位未建立。sim.stop实际返回；43所属进程自然exit0（target／Conda0、监督1），整树25.672s、收口6.250s、无强杀；app.close后标记及最终clock缺失，G PARTIAL，不宣称完整cleanup PASS。无CR12／mount／业务／claim／扫描／学习。旧USD1/2、carrier2/2、移动4/4、静止1/2、pose-only1/2及原文件保持，无Git写。详见[当前GC CPU pipeline能力报告](202610/20261012/CR12_CARRIER_GPU_DYNAMICS_CPU_PIPELINE_CAPABILITY_REPORT.md)及[主题导航](REPORT_INDEX.md)。唯一下一步建议：另审本机CPU target示例对无shape bare fixture／共享view／初始化时序的适用前提，先形成可区分差异；不自动追加App、CPU dynamics、升级或接回CR12。
+
+以下USD条目保留形成时待审、未切pipeline及强制收口记录；其限定结论已获本轮用户接受，当前GC结果以上方为准，不回写旧raw／退出码／预算。
+
+2026-10-12（CR12 Carrier Target Capability，当前）：前轮carrier初始化／双view／参数／floating J及GPU setter明确不支持结论已获限定接受，原FAIL／exit1和2/2保持。本轮完成安装源码定向审计、同GPU dynamics／pipeline的唯一USD Xform候选、独立bare carrier探针与CPU准入（协议11方法、入口9方法／37子例、core-USD输入3项）。真实App **1/2 后STOP，待审**：Set尝试1／返回true1；初始化2＋诊断1＝已观察3步，post-step native位姿仍在B0，**TARGET_CALL_ACCEPTED / TARGET_CONSUMPTION_NOT_OBSERVED**；没有本次UNSUPPORTED错误。首错后未发后两目标、未做停发hold，无CR12／mount／业务／claim／扫描／学习。关闭回调接线缺陷导致root验证所属PID后强制收口，target／Conda124、监督exit1，全树309.718s；离线cleanup窄修复2方法／2子例通过，未用第二App重验自然退出。旧生产源码、资产、installed、真实配置、原证据与各旧额度保持，无Git写。详见[当前目标兼容性与能力探针报告](202610/20261012/CR12_CARRIER_TARGET_COMPATIBILITY_AND_CAPABILITY_PROBE_REPORT.md)及[主题导航](REPORT_INDEX.md)。唯一下一步建议：另审保持GPU dynamics、改CPU tensor pipeline的单carrier能力探针；本轮未切换，支持与消费者适配仍待验证，不自动接回CR12或继续运行。
+
+以下carrier条目保留形成时待审标签；其初始化及GPU API不支持已获本轮用户限定接受，当前能力结果及下一步以上方为准，旧报告不回写。
+
+2026-10-12（CR12 Kinematic Carrier，当前）：前轮连续运动方案的源码／CPU结论已获限定接受。本轮完成外部kinematic carrier＋普通excluded mount＋floating CR12的最小实现、针对性CPU和独立2次有界App。CPU native8/7、runtime累计唯一15/8、入口监督18/71通过；唯一完整240／20D12仅为fake plant。真实attempt01构造期120×0／access violation；同配置attempt02完成实际composition、7体／6轴／floating J `(1,7,6,12)`及两个view、参数、合法claim和actual q_ref一次冻结，但首个carrier目标调用被GPU插件明确拒绝：**`GPU Rigid Body View kinematic target setting not implemented.`** **GPU_TARGET_API_UNSUPPORTED / INITIALIZATION_PASS / MOTION_NOT_RUN / STOP，待审**。warm2、业务physics0、target尝试1／成功0，arm提交／commit1；raw为未推进attempt，导航／FD／停车未运行。02目标／Conda自然exit0、监督FAIL/exit1，全树25.657s关闭；01异常exit和21s事实保留。原generic ENGINEERING_ERROR不解释为普通可修接线问题，poison后terminal／ACK UNKNOWN。本轮**2/2用满**，旧移动4/4、静止1/2、pose-only1/2及原29资产／安装源码／配置保持，无Git写。详见[当前carrier实现与有界验证报告](202610/20261012/CR12_KINEMATIC_CARRIER_SHORT_MOVE_AND_PARK_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。唯一后续建议是针对明确GPU接口缺口另审兼容目标后端方案；不自动重跑、切CPU物理、改mount／阈值或进入扫描／学习。
+
+以下连续运动方案条目保留形成时待审／未实施标签；其源码／CPU结论已获本轮用户限定接受，当前实现、GPU接口停止结果与新额度以上方为准，旧报告不回写。
+
+2026-10-12（CR12 Continuous Base Motion，当前）：上一轮tick26有效物理前缀、首错及停止已获用户限定报告级接受，原pose-only FAIL/exit1不变。本轮完成当前安装接口/调用链定向审计、唯一新拓扑与独立CPU原型：**SOURCE_AUDIT_COMPLETE / CPU_CONTRACT_CHECKS_PASS / RECOMMENDED_CANDIDATE_CONDITIONAL_GO / RUNTIME_NOT_RUN**，8方法/13子例通过。主选为外部kinematic carrier通过普通excluded fixed mount带动floating CR12；保留原7体/6轴/10碰撞体和B=agv，显式适配floating Jacobian/状态来源。目标由唯一physics消费，独立读取实际agv原生速度；停车最后目标消费后停发，不以FD覆盖native。**新方案待审，尚未实施或获得本机GPU组合运行资格**。App/physics/CUDA/真实setter/生产及资产修改/Git写均0，旧移动4/4、静止1/2、pose-only1/2保持。详见[当前连续运动接口与最小后端方案](202610/20261012/CR12_CONTINUOUS_BASE_MOTION_API_AND_MINIMAL_BACKEND_PLAN.md)及[主题导航](REPORT_INDEX.md)。下一轮仅建议新授权单App的120短导航＋120新停车判别；本轮完成后停止，不自动prepare、实施或运行。
+
+以下原生移动条目保留形成时待审状态；其tick26首错及停止已获限定接受，旧raw、FAIL/exit1、预算与原报告不回写，当前方案与下一步以上方为准。
+
+2026-10-12（CR12 Transport Envelope Native Motion，当前）：前轮120tick静止物理结果及限定监督时钟CPU/离线修复已获用户接受，原FAIL/exit1保持。本轮完成显式原生移动/停车profile、原Host/控制/actual包络/移动区间及统一固定native时钟接线，CPU **17方法/32子例＋14/52 PASS**。唯一真实App在正式路线 **tick26** 触发原native线FD门：**0.001750476567732663 > 0.0017m/s**；actual root位姿变化而native root/AGV COM与link twist均0，同钟离线复算一致、时间残差0。**当前pose-only候选物理FAIL，结果待GPT/用户审阅**；last-good25，warm2＋26业务tick、2×D12＋partial2，26pose写/0velocity/0额外joint-state写。旧0.1°已不阻断新空间模式（actual峰值0.105235553°且该tick完整通过）。120机制窗口未完成，完整720路线/停车/扫描/任务间运输NOT RUN。v2保存26行及首错当前包；poison后terminal/history/ACK UNKNOWN，S成功专用后续false不当实测各项FAIL。target/Conda自然exit0、监督exit1，全树47.609秒收口，无超时/强杀。**新App1/2后STOP，无02**；旧移动4/4、静止1/2不变。详见[本轮原生移动与停车主报告](202610/20261012/CR12_TRANSPORT_ENVELOPE_NATIVE_MOTION_AND_PARK_REPORT.md)及[主题导航](REPORT_INDEX.md)。唯一后续建议为设计/源码层审计受支持的fixed-root连续运动API；不自动重跑、velocity/carrier、调阈值、学习或Git写。
+
+以下静止条目保留形成时待审与未移动状态；其初始化范围内120tick及监督限定离线修复已由用户接受，本轮原生移动进展以上方记录为准，历史原FAIL/exit1不回写。
+
+2026-10-12（CR12 Transport Envelope Runtime，当前）：前轮CPU实现及固定车体包络已获用户接受，本轮完成显式静止profile、同钟actual准入/一次q_ref冻结及原Host/控制/独立保护接线。针对性CPU控制/Host **15方法/9子例**、入口/记录/监督 **15/34**通过；唯一真实App完成warm2+**120业务tick、10×D12**，最小可动余量 **60.048mm**、条件一步预算后余 **43.058mm**，原守卫通过。q_ref为本次初始化actual六轴0；不称前一扫描末态或任意姿态支持。原监督因float32累计时钟解释误拒而 **FAIL/exit1**，原证据保持；仅离线修复两处比较，限定CPU **4/12**及同一raw **13/13**复核通过，target/Conda自然exit0。**runtime结果待GPT/用户审阅，连续步间仍CONDITIONAL**，详见[本轮运行准入与静止保持主报告](202610/20261012/CR12_TRANSPORT_ENVELOPE_RUNTIME_HOLD_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。新App **1/2后停止**、无第二次，旧4/4不改；root业务setter/额外joint-state写入/Camera请求/训练/checkpoint/Git写均0。旧零位准备暂缓，原生移动/扫描/任务间运输NOT RUN；唯一建议审阅本轮有限静止结果，不自动推进移动。
+
+以下固定包络CPU条目保留形成时状态；其CPU实现及唯一数值候选已由用户接受，新runtime进展以上方记录为准，动态适用性仍CONDITIONAL。
+
+2026-10-11（CR12 Body-Fixed Transport Envelope，当前）：用户方向转为沿用扫描后actual姿态、以固定B=agv link空间包络准入；旧零位±0.5°准备→±0.1°READY候选暂缓，历史FAIL不改，失败记录修复限定CPU已接受。本轮新增独立CPU契约/完整几何/固定圆胶囊路径模块及测试，**CPU_IMPLEMENTATION_PASS；几何12方法/29子例、路径10方法/11子例通过**。唯一候选B盒[-.527,-.430000031,-.053]至[.527,.43000006104,3.30]m，fixed余量0/可动20mm；7份可追溯姿态均包含，C0tick11扣余量后仍约60.088mm，不等于新运行PASS。**设计CONDITIONAL，结果待审**：未接Host，保留生产0.1°/PD/trust，当前多任务运输重入接口及步间动力学/root机制仍未验证。详见[本轮固定车体包络主报告](202610/20261011/CR12_BODY_FIXED_TRANSPORT_ENVELOPE_DESIGN_AND_CPU_REPORT.md)和[主题导航](REPORT_INDEX.md)。App/physics/CUDA/HAPPO/checkpoint/Git写均0，旧4/4及资产/installed/配置/历史raw保持，无新attempt。下一阶段仅建议另审“当前姿态准入→一次冻结q_ref→120tick静止保持”，不强制回零；本轮完成后停止。
+
+以下准备契约条目保留形成时状态；其记录修复CPU范围已接受，零位准备方案按最新方向暂缓，不删除原设计或旧FAIL/exit1。
+
+2026-10-11（CR12 Transport Readiness，当前）：用户已限定接受C0有效11tick前缀及诊断结论，旧运输FAIL、120tick未完成、S INCOMPLETE/exit1和累计4/4耗尽均保持。本轮仅实施失败记录修复：physical先保存，optional查询隔离，t0/last-good10/observed11及缺失/stale分开，primary与较晚证据不被secondary覆盖；**实际preserve/Recorder路径12方法/8子例CPU PASS**。唯一推荐设计为claim后静止准备（±0.5°外盒，≤360tick）→原±0.1°连续READY→原运输保持；全盒保守几何准入、独立原型9方法/23子例PASS，**契约CONDITIONAL，尚未接入生产或证明实际保持**。准备计入业务时间，claim预留3132→3492仅为设计建议；原控制、PD、0.1°门、authority/reward/schema不改。详见[本轮契约与记录修复主报告](202610/20261011/CR12_TRANSPORT_READINESS_CONTRACT_AND_DIAGNOSTIC_FIX_REPORT.md)及[主题导航](REPORT_INDEX.md)。A/B结果待GPT/用户审阅；actual readiness/hold NOT RUN，原生移动及完整扫描仍未完成。App/physics/CUDA/训练/checkpoint/Git写均0，无attempt_05，29资产、installed、真实配置和历史证据保持。下一阶段仅建议另行审阅“静止准备→READY→120tick保持”的唯一候选；本轮完成后停止。
+
+以下C0条目保留形成时待审状态；其有效物理前缀与限定诊断结论已获用户报告级接受，不回写原报告、raw、FAIL/exit1或额度。
+
+2026-10-11（CR12 C0 唯一余额获取，当前）：上一轮 C0/C1 实现、CPU 与诊断未完成分层结论已获限定报告级接受。本轮明确允许无启动修复/新观测的同配置 attempt_04，只改变旧余额使用条件、不增加额度。监督窄准入 **8方法/32子例**通过，原执行字节和CPU14/42复用；唯一新App启动成功，warm2后真实11业务tick、root pose/velocity/额外joint-state写入均0，joint_5在tick11达到 **0.101328304°>0.1°**，立即停止，未补D12或完成120。**C0自身运输越界证据有效，运输FAIL；原移动资格仍未完成。** 失败后终态诊断读取poisoned coordinator引发secondary记录错误，原汇总仍t0；离线8方法/8子例及六组物理前缀检查通过，原S **INCOMPLETE/exit1**和原raw保持。H0/C0共同11tick四组六轴量均在原容差内，但H0缺失独立初态字段，完整因果可比性仍INCONCLUSIVE。target/Conda自然exit0，全树30.781秒/43所属PID均退出；Camera请求0、release完成，OFF quiet/terminal/ACK不补为PASS。累计 **4/4已耗尽**，无05/C1/调参/学习/Git写。详见[本轮C0获取主报告](202610/20261011/CR12_C0_SINGLE_ATTEMPT_ACQUISITION_REPORT.md)和[主题导航](REPORT_INDEX.md)。本轮结果待GPT审阅；建议下一轮限定审阅静止运输保持前提与修正设计，不自行实施或运行。
+
+以下 Transport Hold 条目保留形成时的3/4、未创建04及旧重试条件；本轮用户只为最后一次同配置C0明确替代该条件，当前结果以上方记录为准。
+
+2026-10-11（CR12 Transport Hold Baseline，当前）：用户已限定接受上一轮启动诊断、证据记录及按约束停止，原移动FAIL保持。本轮已实施显式C0无业务root setter/C1固定B0诊断、原Host/D12运输反馈复用、t0/逐tick记录与分层监督；**46个针对性CPU方法/116子例通过**。唯一新增attempt_03在App构造阶段再次因D3D12 **120×0 swapchain / native access violation**停止，未app_ready、CR12/Host、warm2、claim或业务physics，**C0无有效物理证据，诊断INCOMPLETE，运输判定UNKNOWN**。target `0xC0000005`、Conda `0xFFFFFFFF`、监督exit1，全树24.125秒/10所属PID全部退出，无超时/强杀；不把收口当成功退出。独立追加授权后当前**累计3/4，本轮新增1/2**，未准备/创建attempt_04；没有明确启动修复或新可区分观察，按禁止盲重试停止。0.1°被查明为几何依赖的冻结工程包络，未找到厂家/保持测量依据；原路线FD条件计算不是后续PhysX证据。仅给H0曲线并显式标C0缺失；未调参/放宽门、未新准备动作/Camera/velocity/carrier/学习/Git写。详见[静止运输对照与root setter诊断主报告](202610/20261011/CR12_TRANSPORT_HOLD_BASELINE_AND_ROOT_SETTER_DIAGNOSIS_REPORT.md)及[主题导航](REPORT_INDEX.md)。本轮结果待审；唯一建议另行限定启动恢复依据后fresh补C0，不自动使用余额。
+
+以下启动恢复条目保留形成时的2/3及待审口径；其诊断、记录和停止已获用户限定接受，当前状态以上方记录为准。
+
+2026-10-11（CR12 Mobile Startup Recovery，当前）：用户已接受上一轮移动实现/CPU报告级结论；本轮新增显式诊断、只读owned窗口观察及追加授权，**59个针对性CPU方法/84子例、24份内存语法通过**。唯一新增attempt_02真实启动成功，S=PASS，同一App立即构造原CR12/Host及claim，warm2后第11个业务tick因joint_5 **0.101328°>冻结0.1°**触发运输守卫。原反馈命令离线逐项复算一致，未发现明确工程接线错误，已按真实物理约束阻断停止。**整体FAIL，A运输约束失败且120tick机制窗口未完成；导航后续/停车/Scanner/fresh/C/receipt/terminal/ACK未完成或未运行。** Camera始终disabled/无请求，release完成但业务OFF quiet确认未完成，保留STOP_UNCONFIRMED与claim/binding。target/内部Conda自然exit0、监督exit1，全树51.813秒退出，E进程层PASS，未超时/强杀；不将0码当业务成功。新增证据观察到可见1440×900与隐藏120×0窗口共存，swapchain关联及历史启动唯一根因仍UNKNOWN；构造前ISettings不可用，实际无构造期settings订阅事件。**累计2/3（本轮新增1/2），attempt_03未创建，不为重复性或改变物理条件使用余额。** 原历史1/2、旧FAIL/exit码、29资产/移动核心/authority/schema/reward/installed/真实user.config/index保持，无Git写、清理、carrier、velocity注入或学习。详见[本轮启动恢复与移动验证主报告](202610/20261011/CR12_MOBILE_STARTUP_RECOVERY_AND_MOVE_SCAN_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。本轮运行结果待GPT/用户审阅；下一步仅审阅本次守卫阻断与native前缀，不自动重跑或开展新物理实验。
+
+以下2026-10-10条目保留形成时的实现接受、失败与旧额度口径；其“当前/待审/下一步”按当时语境阅读。本轮接受状态与授权变更以上方记录为准。
+
+2026-10-10（CR12 Native Root Move-and-Scan，当前）：用户已接受前置无轮式审计及本轮约束，方案A已实施：显式M1/N1、唯一0.3m/15°路线、原生pose-only写入与独立native读回、运输q保持、720+120停车后延迟原Scanner/Camera、原canonical C/receipt/terminal/ACK及分层监督。**71个针对性CPU方法/112子例、21份Python语法通过；唯一真实App在构造阶段120×0窗口/D3D12 swapchain失败并access violation，未app_ready，业务physics/claim/request均0，完整闭环FAIL。** pre-App CUDA准备成功；target `0xC0000005`、Conda `0xFFFFFFFF`、监督exit1，全所属树8.281秒退出、无超时/强杀/遗留PID。原result中断保持RUNNING，不覆盖原始失败。**A–D均NOT RUN，不能否定或确认fixed-root移动机制；E成功自然退出FAIL。新额度只用1/2，无可证局部接线修复依据，不盲用第二次。** 29资产、冻结运行输入及真实用户配置保持，未动authority/schema/reward/安装环境；未Git写、未转B或学习。详见[本轮实施与有界验证主报告](202610/20261010/CR12_NATIVE_ROOT_MOVE_AND_SCAN_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。本轮结果待GPT/用户审阅；下一步仅建议另行明确启动故障诊断范围，原路线与失败保留，任务已停止。
+
+以下无轮式审计记录保留形成时状态；其方案已由本轮用户接受，当前实施与运行结果以上方记录为准。
+
+2026-10-10（CR12 无轮式移动底盘，当前）：已完成固定资产/安装4.5源码审计、最小接入设计及27项纯CPU数学/名义几何检查；当前USD只读composition与旧OBJ/24视点CSV读回通过。**CONDITIONAL GO，方案待审；移动后端未实施、真实移动未验证。** lift0合并与world-fixed是独立约束；优先在下一轮判别原生fixed-articulation逐dt root motion，若原生状态/速度/碰撞/Camera不一致则停止，再讨论独立最小carrier/移动root派生配置。MRTA仅分配不可变Scanner世界目标，导航属于执行层；原authority和reward不变。27项不等于PhysX移动PASS，旧OBJ只有visual表示。详见[当前无轮式移动底盘审计与最小方案](202610/20261010/CR12_WHEELLESS_MOBILE_BASE_FEASIBILITY_AND_MINIMAL_INTEGRATION_PLAN.md)及[主题导航](REPORT_INDEX.md)。本轮App/physics/Camera/CUDA/HAPPO/checkpoint/Git写均0，正式资产与生产代码保持；完成后停止，不启动下一轮建议中的单机A→B→扫描。
+
+本轮用户已明确认可 **L3核心学习事务成功**；原监督exit1、整体PARTIAL及离线纠正31/31保持，不追溯改写为完整L3_PASS，不恢复未保存模型、不继承剩余App额度。下列L3/L2及更早条目保留形成时状态，其中“待审/当前/下一步”按当时语境阅读；最新接受状态与本轮停止边界以上方说明及索引为准。
+
+2026-10-10（CR12 Learning L3，当前）：用户已接受L2，授权新App内K8及唯一原reviewed HAPPO更新。已实现私有L3 profile/entry、单次permit binding、数据与数值审计；App前61个独立L3 CPU方法/134subtests及10个L2回归通过。同一App完成K8/32个owner-qualified C、907 transitions/10884业务physics、exact T_eff907/908状态槽；两actor有效行21/24，数据门通过。一次原real/full transaction完成：actor各backward/Adam1、critic/VN1，非零参数更新、factor/audit/rollover/S10及progression0→1均通过，更新期间物理计数不变。**整体PARTIAL，待GPT/用户审阅**：原监督器误将描述性remainder_safe强制为True，30/31完成检查通过、原分类FAIL/监督exit1；目标与内部Conda自然exit0，全树1905.734秒且无残留/超时。局部监督修正后26方法/89subtests及原证据离线31/31通过，原FAIL/exit1和所有attempt文件保持，不追溯改写为完整L3_PASS。独立App仅1/2，已停止，无第二App/更新/checkpoint/Git写。策略质量NOT EVALUATED；内存模型与canonical身份随App退出，不可用JSON恢复训练。详见[当前L3实施与真实更新主报告](202610/20261010/CR12_REAL_REVIEWED_HAPPO_UPDATE_L3_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。下一步仅审阅本轮真实事务与监督纠正证据；不自动进入checkpoint、长期训练或公共runner。
+
+以下L2及更早条目保留形成时状态；L2当前已获用户/GPT接受，最新授权、L3实施结果与停止边界以上方记录为准。
+
+2026-10-10（CR12 Learning L2 实施与真实连续采集，当前）：上一轮L1已获用户/GPT报告级接受。本轮新增私有learning profile/backend/entry/supervisor及有限路径准入；Host仅显式learning模式启用物理状态继承、L1 reward、原canonical collector与真实资源supplier，同一Camera lifetime4。**61个独立CPU测试方法+129个subtests通过；真实结果 `CR12_LEARNING_L2_REAL_COLLECTION_PASS`，待GPT/用户审阅。** 同一App内两真实episodes、8/8 C、224 transitions/2688业务physics，warm2另计；reset1/rebuild2、两次143维terminal history/ACK、q/dq/q_cmd/clock继承、每Camera四次fresh/OFF/退役均通过。source consume224→exact T_eff224 target import224、各225 state slots，source SEALED_TRANSFERRED/target SEALED_READY、十项只读preflight及自然退出通过，19类完成检查全true。独立App **2/2已用完**：首轮CUDA ValueNorm注册构造准入失败、0业务步；repo-local构造修复、定向CPU及重冻后第二轮全树193.391秒、目标/Conda/监督自然exit0，无超时/强杀。首FAIL、旧证据、11份保护文件及installed HARL保持，未Git写。**正式returns/real permit/backward/optimizer/VN更新/rollover/checkpoint均0，优化NOT RUN、策略质量NOT EVALUATED。** 已停止，不自动进入L3；App退出后canonical对象身份消失，JSON仅审计证据，未来L3需新授权同进程重新采样/更新或先另审持久化合同。详见[当前L2实施与真实验证主报告](202610/20261010/CR12_CONTINUOUS_EPISODE_AND_COLLECTOR_L2_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。Phase B CLOSED及既有CR12接受范围保持。
+
+以下L1及更早条目保留形成时历史状态；L1当前已接受，本轮L2结果与下一阶段授权边界以上方最新记录为准。
+
+2026-10-10（CR12 Learning L1 实施，当前）：用户已接受上轮学习设计并授权 L1 代码与 CPU 行为检查。本轮实现正式 authority team reward `ΔC−0.004×业务秒`、原145/143/5 v2学习profile、bounded committed journal、原insert精确T_eff迁移及单次所有权；为canonical route/collector/real adapter增加默认关闭或严格兼容端口。**56个测试方法+45个subtests通过**；fresh CPU HAPPO×2/VCritic/ValueNorm、2合成episodes/8C得到T_eff19/228 synthetic ticks，reset1/rebuild2、source consume19/target consume0/import19；十项只读reviewed preflight与一次mock permit通过。源正常退休非poison，二次许可/源returns、stale current、资源/计数/alias和迁移失败均拒绝。**L1 CPU契约通过，待GPT/用户审阅；runtime learning NOT RUN**。正式returns/advantage/完整immutableplan及optimizer/VN更新、rollover/S10执行留待L3，真实连续episode/资源supplier留待L2；不冒称真实学习成功。旧eval零reward及六份既有执行/评估文件hash保持，App/真实rollout/CUDA推理/backward/optimizer/VN更新/rollover/progression/checkpoint/Git写均0。详见[本轮L1实施主报告](202610/20261010/CR12_LEARNING_CONTRACT_AND_PREFIX_SEAL_L1_IMPLEMENTATION_REPORT.md)和[主题导航](REPORT_INDEX.md)。交付后停止，不自动进入L2/L3；Phase B CLOSED、CR12既有PASS/FAIL与工作区历史保持。
+
+以下2026-10-09及更早条目保留形成时的历史状态；当前授权、实施与验证边界以本文件顶部最新L2记录为准。
+
+2026-10-09（CR12学习就绪与连续rollout设计，最新）：用户/GPT已报告级接受上一轮完整真实策略闭环PASS，旧窗口FAIL/UNKNOWN与各自预算保持。本轮完成当前Host/bridge/schema、原collector/reviewed transaction及真实trace的定向审计；**App0、真实rollout0、optimizer update0、checkpoint load/save0、Git写操作0**。标准库CPU重算确认有效actor密度4/224=1.786%、每robot2行、选择到C为5.6秒；26项合成契约检查通过。推荐先保留145/143 v2，以真实authority新增C定义team reward `ΔC−0.004×秒`，历史112步离线和3.9552；单App继承物理终态，完整episode组在线collector→显式精确T_eff封存→唯一reviewed更新。相机墙钟超时禁止假定任意busy暂停安全；fixed-T后补tail会破坏原current/rollover身份。当前分区场景的保留名义顺序在同相机耗时条件下C时序/回报相同，**可做接线/少等NO_CLAIM验证，不能宣称学到更优分配**。详见[学习就绪及连续rollout设计主报告](202610/20261009/CR12_LEARNING_READINESS_AND_CONTINUOUS_ROLLOUT_DESIGN.md)及[主题导航](REPORT_INDEX.md)。推荐reward、gamma/lambda、prefix seal与L1/L2/L3边界待GPT审阅；未改生产reward/schema/authority/物理，未使用旧剩余App额度，不自动实施或训练。Phase B CLOSED、已接受CR12/人工观察和既有工作区保持。
+
+2026-10-09（CR12策略启动恢复及真实闭环，最新）：上一轮实现/51项CPU成果已获用户/GPT报告级认可，旧120×0原生FAIL及旧App1/1账本保持。本轮在独立最多3次授权内加入task-private显式窗口位置/normal-state候选、入口四行只读校验和新有界监督；**44/44针对性检查（6纯静态、38含CPU）及6文件语法通过；首个新App即取得CR12_POLICY_EVALUATION_COMPLETE_LOOP_PASS**。实际窗口1440×900/D3D12，正式fresh actor/critic、seed20261009、canonical接口及原authority完成4次有效决策、220forced、4/4真实C/custody/OFF/receipt/退役，112transitions/1344业务physics/672render，warm2另计；旧terminal累计[2,2]/143维sidecar、facade copy/ACK、pending0与自然退出全部通过。构造31.172秒/全树229.266秒，目标/Conda/监督exit0，无超时/强杀；**新额度仅1/3，完整PASS后立即停止，不补跑**。120×0唯一根因仍UNKNOWN，单seed结果不评价策略质量/学习。96+8冻结输入、旧FAIL、真实user.config和既有录像修改保持；无Git写操作。详见[本轮启动恢复与真实运行主报告](202610/20261009/CR12_POLICY_EVALUATION_STARTUP_RECOVERY_AND_RUNTIME_REPORT.md)及[主题导航](REPORT_INDEX.md)。**本轮结果待GPT审阅，未自行写GPT REVIEW PASS；不进入reward/schema、连续collector、学习更新/checkpoint、公共runner或shared自主转交。** Phase B CLOSED及此前已接受CR12/人工观察保持。
+
+以下条目保留各自形成时的状态；当前策略运行结果及剩余阶段边界以上述最新记录和主报告为准。
+
+2026-10-09（CR12首轮策略驱动评估，最新）：首轮固定E1/M2/N4、fresh网络、窄策略组合方案及本轮补充边界已获用户/GPT接受；已实现显式profile、canonical I1/I2/I3/I4-2桥、单episode入口、Host只读诊断及有界监督。**51/51针对性CPU检查、11份Python语法与正反序/无固定错峰名义路径预检通过；唯一真实App在构造阶段发生D3D12 swapchain 120×0 / access violation，未app_ready，业务0步，正式网络/采样/claim/request/terminal均未开始，完整闭环FAIL。** 全所属树20.531秒退出，目标0xC0000005、Conda非零、监督exit1，无超时/强杀；App1/1耗尽，不重试或开启窗口/驱动诊断。运行输入和真实用户配置未变，既有录像修改/untracked保留，无Git写操作。详见[首轮实施及唯一运行报告](202610/20261009/CR12_POLICY_EVALUATION_IMPLEMENTATION_REPORT.md)，原始失败证据保留。A接口CPU通过、B真实闭环未完成、C策略质量/学习不评价；**本轮实施/运行结果等待GPT审阅，未自行标为GPT REVIEW PASS，交付后停止**。Phase B CLOSED、已接受CR12及人工观察保持，固定全景限制仍后置；reward/schema/连续collector/学习/checkpoint/公共gate未实施且未获后续授权。
+
+以下策略分析及更早条目保留形成时记录；当前实施和运行状态以上述最新条目及主报告为准。
+
+2026-10-09（策略/评估/学习衔接分析，当前）：只读确认实际main/`b8c04d87db4eb720e845b4ebe794761f44d59ea5`，已提交双机/共享执行基线保持；既有录像dirty/untracked保留。**用户已看录像和图像，未发现明显问题，人工观察收口；固定全景限制后置，不诊断/重录。** 已完成[原事件策略与CR12接入分析及最小实施方案](202610/20261009/CR12_POLICY_EVALUATION_AND_LEARNING_INTEGRATION_PLAN.md)：推荐保留唯一Host/domain/authority，新增窄策略组合层，先做私有固定E1/M2/N4单episode策略驱动评估，再补连续collection及一次reviewed更新。报告明确raw proposal/logprob/DVM、reward第0行归约、执行phase缺口、路径/预算准入、terminal/ACK与checkpoint语义；shared_m2n1的A取消/B接续仍属确定性fixture。19份定向源码AST及纯CPU尺寸计算完成，文档/新链接检查通过；**本轮仅设计，App0，未实施生产逻辑、未推理/训练/加载权重/仿真，未Git写操作**。Phase B COMPLETE / GPT REVIEW PASS / CLOSED及已接受CR12范围保持；本方案待GPT/用户审阅，未来预算不构成本轮授权，已停止。
+
+2026-10-09（CR12共享转交观察录像，上轮执行记录；人工反馈现已接受）：用户已手动完成阶段commit；只读确认main/`b8c04d87db4eb720e845b4ebe794761f44d59ea5`。本轮增加默认关闭的viewport录像及针对性CPU检查，使用1/2个App完成同一shared case：业务PASS、9353受控步/4676render/761transitions，目标与Conda自然exit0、全树1557.594秒。原监督exit1仅因INFO音频DEVICE_REMOVED误匹配；原始失败保留，独立离线重用完整谓词纠正通过。73个本轮独立CPU/AST测试方法通过，未重跑历史资格套件。已交付2338帧/77.933秒源视频与2398帧/79.933秒中文字幕MP4，完整解码、零缺帧；**实际画面约47秒后变机位、70秒后底盘裁切，固定全景要求未通过，来源待确认**。没有用录像帧计数PASS冒充视觉PASS，也未盲目使用第二App。详见[本次录像主报告及视频入口](202610/20261009/CR12_SHARED_HANDOVER_VIDEO_CAPTURE_REPORT.md)与[主题导航](REPORT_INDEX.md)。用户现已看录像和图像且未发现明显问题，人工观察收口；固定全景限制后置，不要求再跑GUI，不扩展已接受研究范围。观察修改未暂存/提交，Phase B CLOSED及原数值GPT REVIEW PASS保持；已停止，不自动追加App、机位、实验或Git写操作。
+
+2026-10-09（CR12双机执行与共享转交阶段收口，已接受基线）：用户已明确确认 **CR12_CONTACT_PRECISION_AND_HANDOVER_RETEST — GPT REVIEW PASS**。固定E1/M2/N4分区双机正常并行已接受；最新固定shared_m2n1的A稳定WAITING_DATA无数据取消/OFF、保留claim实际退出、fixed clear后R/receipt退役、B新claim同一冻结task/pose真实RGBA/OFF/C及唯一完成归属[0,1]、71维sidecar/terminal/rebuild/ACK与自然退出已获接受。既有53项针对性CPU及唯一App完整复测事实保持：14个float32/cuda:0 sensor各覆盖9353受控步、真实跨32/64秒；115/128秒仅为CPU样例。761 transitions/9353physics/4676render、warm2另计，App20.328秒/全树1482.765秒，目标/Conda/监督自然exit0；细节见[contact复测主报告](202610/20261009/CR12_CONTACT_FRESHNESS_PRECISION_AND_HANDOVER_RETEST_REPORT.md)。这只证明确定性proposal与仍能运动的稳定等待阶段主动取消转交，不代表失能接管、任意布局/路径、一般故障恢复、策略性能/训练或可变规模checkpoint。旧3842与窗口FAIL/UNKNOWN保留，显式DPI只作成功启动条件，不推广默认或推定唯一根因。Phase B COMPLETE / GPT REVIEW PASS / CLOSED及公共gate不变。
+
+上轮提交准备（历史记录，用户现已完成提交）：当时main/`a8c618a32da65747827f1cb3f722fac24df2aec8`，暂存区为空，最新成功运行23份代码原始字节与当前23/23一致；建议一个commit保存41个普通文件与4个必要ignored监督/helper Python。36份候选Python仅AST解析，未重跑测试；4份实际v1 USD是本机ignored前置，未在HEAD，当时未加入资产。精确清单、手动命令及本地证据边界见[阶段收口与提交准备主报告](202610/20261009/CR12_DUAL_EXECUTION_AND_HANDOVER_COMMIT_READINESS.md)。其READY FOR MANUAL COMMIT/App0为当时状态；当前HEAD及观察录像结果以上方最新段落为准，不回写旧报告。
+
+2026-10-09（CR12共享任务取消—物理让行—跨机认领实施，历史记录）：共享数值方案已获GPT/用户设计审阅，本轮新授权完成固定shared_m2n1及最多一个App。64项新增CPU、相关旧子集和一次原生产AABB名义三段9000tick通过；21份直接输入冻结。唯一GUI/D3D12/private/cuda:0 App启动/双实例/setup通过（共同221tick、121样本/1秒），A真实claim task0并以3000tick到位，ON→WAITING_DATA取消→无数据OFF（59tick/30render），保留原binding退出；global3842在原contact_monitor触发Stale or invalid contact read: agv，clear未成立，无R/receipt/退役，B未claim/采集，terminal未到达。整体CR12_SHARED_TASK_HANDOVER_INTEGRATION_FAIL，共享转交runtime仍NOT_ESTABLISHED；301完整transition+9失败块子步、总受控3842/warm2另计/render1920。App23.234秒/全树466.578秒、内层双exit0自然退出但监督按内部FAIL返回1，无超时/强杀，App1/1已耗尽。只读定位提示约32秒float32 contact时间戳增量与1e-6判据可能不匹配，缺失败子项读数，未定唯一根因。详见[共享转交实施主报告](202610/20261009/CR12_SHARED_TASK_HANDOVER_IMPLEMENTATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。App后未改代码/参数、未重试、无Git写操作；原单机/分区双机接受基线及Phase B CLOSED保持。**已停止，等待GPT/用户审阅；后续contact定向处理及新App须另行授权，不自动调参、换布局、改OBB或训练。** 以下旧记录保留当时状态。
+
+2026-10-08（CR12真正共享视点可行性与跨机器人转交方案，历史记录）：用户确认分区固定E1/M2/N4双机正常集成已获 **GPT REVIEW PASS**；窗口定向诊断停止，显式DPI候选仅保留为已有成功启动条件。本轮完成定向源码与纯CPU离线分析，主要布局/初态种子24组、每组最多两轮细化；推荐独立固定E1/M2/N1：正常落地相向root、同一task0/冻结scanner世界位姿，A无数据取消/OFF后保留claim受控退出，clear稳定后真实R/receipt退役，再由B新claim完成。轴2/5名义各28°；已给完整root/六轴/SE(3)、顺序几何及保持邻域、六轴负载。旧4秒/16秒参考失败保留，唯一24秒FK参考在理想运动学模型中三段各25秒/121稳定样本通过，不代替PD/PhysX/采集/转交运行；近奇异与重力补偿仍须新准入。详见[共享任务数值方案](202610/20261008/CR12_SHARED_TASK_FEASIBILITY_AND_HANDOVER_PLAN.md)及[主题导航](REPORT_INDEX.md)。本轮仅新增主报告和允许的repro分析脚本/紧凑JSON，局部更新交接导航；未修改生产/既有测试/配置/资产，**App0、无CUDA/仿真/渲染/训练、无Git写操作**。共享任务转交仍 **NOT_ESTABLISHED**，旧双机/单机及Phase B CLOSED、清理边界保持。**已停止，等待GPT/用户审阅数值方案；未实施新profile，不自动授权下一轮代码或App。** 以下旧段保留当时状态，当前接受状态以本段为准。
+
+2026-10-08（CR12双机GUI启动定向诊断与唯一复测，历史记录）：上轮双机实现/202项CPU成果和120×0启动FAIL分类已获GPT/用户接受，本轮新授权仅一个App。三次历史输入定向对照后，显式采用同组CLI窗口候选scaleToMonitor=false/dpiScaleOverride=1.0，增加默认关闭的目标进程只读采样；未改双机业务/原完整验收。新增36项定向CPU检查通过（31项含行为、5项纯AST/source），旧202/182未重跑。唯一GUI/D3D12/private/cuda:0 App实际native窗口1440×900，12项启动条件通过，并在同App完成 **CR12_DUAL_ROBOT_LIFECYCLE_INTEGRATION_PASS**：六层及原9组谓词均PASS；118 transitions、1416受控physics/708 render，初始化2步另计；四份640×480真实fresh RGBA、各独立OFF/receipt后退役、1128tick实际运动重叠、72tick错峰及R1 OFF/R0 fresh同render隔离片段；共同terminal累计[2,2]、143维sidecar/ACK/rebuild保持物理。App26.438秒、全树202.672秒，双exit0自然退出，无超时/强杀，App1/1已用完。source配置及31份冻结代码输入未变；本次候选通过不证明DPI唯一根因或长期可靠。详见[启动诊断与双机复测主报告](202610/20261008/CR12_DUAL_GUI_STARTUP_DIAGNOSIS_AND_RETEST_REPORT.md)和[主题导航](REPORT_INDEX.md)，含四PNG/完整实际有界命令；监督额度已消耗，重复命令会拒绝，无需补人工运行。旧启动FAIL、单机main/a8c618a32da65747827f1cb3f722fac24df2aec8接受基线及Phase B COMPLETE / GPT REVIEW PASS / CLOSED保持，共享任务竞争/跨机转交仍NOT_ESTABLISHED。**本轮runtime结果等待GPT/用户审阅，不自行写GPT REVIEW PASS；已停止，不启动第二App、不扩展公共event/训练/提交。** 无Git写操作。
+
+2026-10-08（CR12固定双机器人lifecycle实施，历史记录）：双机设计已获GPT/用户审阅，本轮按新授权完成E1/M2/N4共享初始化、双槽adapter、唯一Host子步循环、固定目标idle保持、双产品隔离及错峰proposal。202个不重复测试方法通过：197项含CPU行为断言（其中8项AST摘取后执行）、4项纯AST/source、1项签名；修改Python语法检查通过。唯一App01在AppLauncher/SimulationApp构造期发生 **D3D12实际窗口120×0、createSwapchain失败、0xC0000005**；无app_ready、0受控步，双机setup/claim/采集/terminal均NOT_REACHED，**CR12_DUAL_ROBOT_LIFECYCLE_INTEGRATION_FAIL（启动基础设施失败）**，不是业务完成后COVERAGE_INCOMPLETE。全树23.328秒、所属进程全退出，无超时/强杀；source/private运行前后不变。App1/2后依用户原生/窗口故障停止条件停止，未用第二额度、未作runtime修复。详见[双机实施与唯一运行主报告](202610/20261008/CR12_DUAL_ROBOT_LIFECYCLE_INTEGRATION_REPORT.md)及[主题导航](REPORT_INDEX.md)。实现保留但双机runtime未验证，无四张新RGBA；共享任务竞争/跨机转交仍NOT_ESTABLISHED。原main/a8c618a32da65747827f1cb3f722fac24df2aec8单机接受基线、用户不补人工观看决定及Phase B COMPLETE / GPT REVIEW PASS / CLOSED保持。未改资产/核心authority/public gate/Windows helper，无Git写操作。**等待GPT/用户审阅；继续窗口诊断或双机运行须另行授权，不自动重试/训练/提交。**
+
+2026-10-08（CR12固定双机器人接入评估，历史记录）：用户确认单机 execution-to-lifecycle **GPT REVIEW PASS**，已手动commit；本轮只读基线为main / `a8c618a32da65747827f1cb3f722fac24df2aec8`，开始时工作区干净。用户决定不再补单机人工观看。已完成固定E1/M2/N4源码分析、纯CPU布局计算与[双机最小接入方案](202610/20261008/CR12_DUAL_ROBOT_LIFECYCLE_INTEGRATION_PLAN.md)：两台同朝向沿Y相隔2m、双显式Articulation/独立相机、共享clock与真实authority；各本区两个全局任务，单transition聚合事实/一次事务。±5°名义信任盒跨机余量后间隔0.270116m，实际双机碰撞/锚点/产品隔离仍待运行；共享任务转交NOT_ESTABLISHED。**本轮仅评估与设计，未实施双机、未启动Isaac/CUDA/仿真、未跑旧182项或新实现测试，无Git写操作。** 只新增主报告及logs/repro离线数学证据，小范围更新本文和[主题导航](REPORT_INDEX.md)，历史报告不回写。Phase B COMPLETE / GPT REVIEW PASS / CLOSED及已接受单机范围保持；下一步等待GPT/用户审阅方案与未来有限预算，不自动实现、运行或进入训练。
+
+2026-10-08（CR12 execution-to-lifecycle 实施与有限验证，历史记录）：接入方案已获GPT/用户设计审阅及本轮实施授权。已完成私有E1/M1/N2 Host、非阻塞CR12执行器、真实resolver/claim/Store/P2/producer/authority/facade、raw custody及receipt后退役。182项针对性CPU、17项抽取对照与语法检查通过；两个GUI/D3D12/private/cuda:0 App均通过：**NORMAL_CASE_PASS**（112 transitions、1344受控physics/672render、C×2）及 **CANCEL_THEN_RECLAIM_CASE_PASS**（167 transitions、2004physics/1002render、稳定WAITING_DATA无数据取消R×1、同任务新claim后C×2）。各初始化2步另计、各两张真实RGBA；同App相机/控制对象连续，块末重新确认OFF/保持/健康，真实receipt后退役，旧episode完成数2、62维sidecar、逻辑rebuild及facade ACK均完成。全树84.875/126.734秒、双exit0自然退出，无超时/强杀/运行修复；App2/3后停止。**CR12_EXECUTION_LIFECYCLE_INTEGRATION_PASS，等待GPT/用户审阅，不自行写GPT REVIEW PASS。** 详见[实施主报告](202610/20261008/CR12_EXECUTION_LIFECYCLE_INTEGRATION_REPORT.md)及原图/日志链接。Phase B COMPLETE / GPT REVIEW PASS / CLOSED、basic/formal/visual和已接受demo范围保持；单机一次取消不代表多机仲裁/重分配、一般故障恢复或可变规模策略。未改核心authority/public gate、资产/物理/Windows配置；无Git写操作，不进入训练、额外case或后续实施。
+
+2026-10-07（CR12 execution-to-lifecycle 接入分析，历史记录）：用户已确认 **TWO_VIEW_CAPTURE_INTEGRATION GPT REVIEW PASS**，独立单机双视点正常执行最小目标完成。本轮仅定向源码/契约分析与方案设计，已形成[接入主报告](202610/20261007/CR12_EXECUTION_LIFECYCLE_INTEGRATION_PLAN.md)：推荐私有E1/M1/N2 Host复用真实domain/Store/resolver/claim/P2/producer/authority，外部统一physics/render推进，长请求绑定claim来源并消费一次。正常完成建议在本次数据有效持有、OFF及保持确认后提交；PNG保存独立，普通取消/超时不自动成为永久failed-pair。主要缺口为非阻塞抽取、身份/结果接线、健康无数据请求复用和terminal/rebuild协作。**未实施adapter/Host或恢复接口，未运行集成；等待GPT/用户审阅具体方案。** Phase B COMPLETE / GPT REVIEW PASS / CLOSED及basic/formal/visual、人工demo接受范围保持；多机、异常恢复和真实MRTA执行未由双点PASS代验。仅报告及导航更新，未启动Isaac/CUDA/仿真/测试，无Git写操作，不自动继续实施。
+
+2026-10-07（CR12双视点连续按需采集，历史记录）：单视点采集已由用户确认 **GPT REVIEW PASS**；本轮按新授权完成固定两目标顺序、连续pose context及同Camera/product顺序请求复用。114项针对性CPU与语法检查通过。唯一GUI/D3D12/private/cuda:0 App完成 **TWO_VIEW_CAPTURE_INTEGRATION_PASS**：两个goal各600+2+60=662步、总1324步/11.033333909秒，各121样本稳定1秒；真实新帧571/902，各OFF30 render/30 quiet、在途0。初始化/scene/reset/joint-state写入各1；prepare/initialize各1、begin/OFF确认各2、最终有效release1；实际状态/q_cmd/global clock连续，第一份数组/结果/文件未变，六guard各1324。全树50.672秒、双exit0、全部所属自然退出，无超时/强杀/重试，App1/3成功后停止。详见[双视点采集主报告](202610/20261007/CR12_TWO_VIEW_CAMERA_CAPTURE_REPORT.md)，含两张原PNG、交接/源时间证据及fresh-private有界人工命令。**等待GPT/用户审阅，不自行写本轮GPT REVIEW PASS。** 原资产/物理/显示接受范围、Phase B CLOSED保持，未改任务authority，无Git写操作。多机、真实构件、depth/pointcloud、异常恢复runtime与MRTA接入未验证/未实施；后续须另行讨论授权。
+
+2026-10-07（CR12单视点按需相机采集，历史记录）：用户已确认scanner/车体两张修正图无问题，VISUAL_PREINIT_INTEGRATION已有GPT REVIEW PASS，显示分支收口。本轮按新授权完成专属Camera/product、虚拟安装/光学配置、post-super新帧快照、Hydra启停/独立OFF观察、单请求状态机及旧pose默认不变的最小抽取。最终107/107针对性CPU与语法检查通过。App01在0受控步时因初始化native/Fabric读回时序失配FAIL；一次OFF状态sim.forward修复保持native数组和clock/App计数不变。App02完成 **SINGLE_VIEW_CAPTURE_INTEGRATION_PASS**：pose600+capture2+close60=662步/5.516666954秒，121点稳定1秒，运动产品事件0；同源frame558的640×480 RGBA真实取得并保存，OFF后30次正常render/30次quiet、在途0，六guard各662通过、native参数未变。全树35.203秒、双exit0、全部所属自然退出，无超时/强杀；App2/3成功后不补跑。acquired/saved/confirmed_off均true；原始PNG和fresh-private有界人工命令见[本轮相机主报告](202610/20261007/CR12_SINGLE_VIEW_CAMERA_CAPTURE_REPORT.md)，可直接看图，无需再开App。**等待GPT/用户审阅，不自行写新GPT REVIEW PASS；本轮已停止。** source配置及v1资产保持，无Git写操作。未实施depth/pointcloud、真实结构光/曝光标定、真实构件、双视点或目标机器人MRTA接入；Phase B/basic/formal/已接受demo结论保持。
+
+2026-10-07（CR12 visual预初始化集成，历史记录）：上轮正确源visual保留、guide collision遮挡及十Mesh render-only方向已获GPT/用户审阅认可；本轮完成显式pre-init一次apply/seal、初始化后不撤销/重应用、native首末独立快照、固定120步保持与暂停后两张完整修正图。helper31/31、entry19/19、shared6/6、supervisor11/11 CPU及语法检查通过。唯一GUI/D3D12/private/cuda:0 App取得 **VISUAL_PREINIT_INTEGRATION_PASS**：初始化2步另计，120受控步/1.000000052秒、六guard各120、render60；首末native参数逐值相同，四阶段覆盖不变。两图各15次UI更新、暂停后无native getter/physics；scanner头部/支架完整入镜。App18.281秒、全树31.109秒，目标/Conda自然exit0、全部所属退出，无失败/超时/强杀；App1/2，不补跑。原28项资产与真实source配置未变，旧入口默认保持，无Git写操作。详见[预初始化集成主报告](202610/20261007/CR12_VISUAL_PREINIT_INTEGRATION_REPORT.md)，第7节给fresh private有界人工命令，也可直接看PNG。**等待GPT/用户审阅，外观PENDING_USER_REVIEW；不自行写新GPT REVIEW PASS，不证明上轮native唯一根因。** Phase B/basic/formal及大幅demo接受范围保持；已停止，不自动接相机/构件/双视点/MRTA或清理。
+
+2026-10-04（CR12扫描前visual一致性，历史记录）：原OBJ→派生→USD的20项几何映射通过；当前viewport显示guide collision，精确隐藏十个独立collision Mesh后，车体层次和末端开放支架重新可见。已新增显式render-only helper、独立检查入口与37/37 CPU测试，四张同视角原PNG保留；旧入口默认不变。**整体VISUAL_GEOMETRY_RENDER_FAIL**：首App暂停API与监督收尾失败经局部修正，第二App四图后在native get_masses访问异常退出；最终native物理不变性/完成记录/正常关闭未通过。App2/2已用完，初始化各2步、额外保持0，停止runtime和实现修正。原28份输入/v1资产、15份既有代码及真实user.config未变，无Git写操作。**用户已确认此前20°往返demo完整且平稳，无明显异常；该demo数值审阅与人工接受成立，marker反馈保持，不推广六轴/全工作空间。** 本次两处外观仍待用户确认，scanner近景顶部裁切已披露。详见[visual一致性主报告](202610/20261004/CR12_VISUAL_GEOMETRY_CONSISTENCY_REPORT.md)。不提供声称已通过的新人工命令；等待GPT/用户审阅native集成缺口，下一研究步骤仍为单视点按需相机采集，本轮不自动实施。
+
+2026-10-04（CR12有界OBB精化与大幅关节往返，历史记录）：已新增显式 `aabb_then_obb_margin_v1` 与独立joint-space入口，保留原10份collision、全部禁止pair、每侧2mm世界余量和旧AABB默认。20°/15°各201点全pair精化通过，按授权首次App前冻结20°；几何20/20、轨迹26/26、入口13/13 CPU测试及监督110/110断言通过。唯一GUI/D3D12/private App完成2520受控步/21.000001秒完整往返，两窗各121点稳定1秒；实测joint_3最大+20.797719°、scanner最大离起点0.252206m，六类guard各2520 PASS。墙钟56.797秒，实际0.369738×；1440×900、marker9/9且2521次更新，source配置未变。全树82.125秒自然退出，App1/3、受控1/2、无runtime重试，**MANUAL_JOINT_SWEEP_RUNTIME_PASS；大幅动作人工观感PENDING_USER_REVIEW，不自行写新GPT REVIEW PASS。** 详见[本轮主报告](202610/20261004/CR12_OBB_REFINEMENT_AND_LARGE_JOINT_SWEEP_REPORT.md)，第9节给每次新private/新输出的人工命令。原AABB阻断仍为历史事实，新精化是本轮明确授权；formal/basic接受状态及Phase B CLOSED保持。未改资产/物理参数/旧默认/真实user.config，无Git写操作。**停止，等待GPT/用户审阅和人工反馈；不再启动App、不修visual、不接相机/构件/双视点/MRTA。**
+
+2026-10-03（CR12 manual-only大幅关节往返，历史记录）：完成joint_3 +20°/+15°的当前FK、各201点原几何检查与六轴重力/惯性估计。名义scanner位移0.230257484/0.173077731m，估计峰值最高占effort限值65.70%/51.56%；但两候选均由link_4_collision与link_6/scanner_collision世界AABB重叠阻断，首失败10.6°/10.575°。两形状名义相对位姿不变，支持保守投影重叠解释，不证明真实接触。**PREFLIGHT_BLOCKED；未选定角度，App0/3、受控0/2，无新sweep入口/模块/测试，实际角度与位移NOT_RUN，往返未完成。** 按用户两候选均不适合即停止的要求，没有放宽守卫、缩成小动作或推荐GUI命令。只新增任务repro离线核对及0–3项幂等private helper；helper67/67 CPU通过，真实配置未准备。**marker可见性已有用户正面反馈，但机械臂运动幅度仍不足，运动连续性/穿插等人工判断尚未完成。** formal/basic drive既有GPT REVIEW PASS、旧manual/private已接受记录和Phase B CLOSED保持。详见[大幅关节往返主报告](202610/20261003/CR12_MANUAL_LARGE_JOINT_SWEEP_REPORT.md)。未改生产代码/资产/物理参数、未启动Isaac/CUDA/仿真、未执行Git写操作。**停止，等待GPT/用户审阅保守几何守卫阻断；不自动精化守卫或启动App。**
+
+2026-10-03（CR12 task-private user.config单因素验证，历史记录）：用户授权唯一manual App；原source只读，副本仅width/height/maximized三项语义差异（−1/−1/true→1440/900/false）。实际private加载、D3D12 native窗口1440×900，未重现120×0；L0隔离/L1 GUI/L2 marker/L3 motion均PASS。9 prototypes/9 instances、visual_errors=[]、841次更新；840受控步/7.000000365秒，六类guard各840 PASS，121点稳定1秒，最终0.057746825mm/0.006121124°。App20.593秒/全树50.938秒，Conda及目标自然exit0，无超时/强杀，App1/1，无重试。source大小/mtime/hash不变；Kit仅重写private格式，语义diff0。**MANUAL_VISUAL_RUNTIME_SMOKE_PASS，等待GPT/用户审阅；支持窗口恢复参与历史故障的假设，不证明−1/−1唯一根因，不自行写新GPT REVIEW PASS。** formal/basic drive既有GPT REVIEW PASS、Phase B CLOSED及历史120×0 FAIL保留。31+21 CPU通过，原代码/资产跨日与运行后均未变；只新增private/repro/证据及文档。现在可按[本次主报告](202610/20261003/CR12_PRIVATE_USER_CONFIG_SINGLE_FACTOR_REPORT.md)两条每次新private的命令人工查看；marker相关Hydra warning已披露，人眼可读性尚未验收。camera/双视点/MRTA/visual mesh修复未开展，未执行Git写操作。**报告交付后停止，不再启动App或自动进入下一阶段。**
+
+2026-09-30（CR12 manual GUI 120×0定向诊断，历史记录）：已对照formal成功与manual失败的真实命令、配置、源码和同次日志；两者均请求window1440×900/renderer1280×720并实际D3D12。120×0最早出现在native omni.appwindow创建时，早于scene/marker/view；当前同一路径user.config保存width/height=−1/−1、maximized=true，mtime17:03:37位于两次运行之间，但历史内容、覆盖关系及最后native派生步骤仍UNKNOWN，不能认定因果。当前桌面工作区非零，仅代表本轮只读观察。**未找到满足授权前提的明确局部修复，因此未改代码/持久配置、新App0/1，未执行重试。** 原31/31与manual21/21 CPU测试通过。formal/basic drive GPT REVIEW PASS、manual实现/CPU PASS及上轮runtime FAIL/0步/marker NOT_REACHED均保留；当前不建议重新人工运行。详见[GUI诊断与重试条件主报告](202609/20260930/CR12_MANUAL_GUI_SWAPCHAIN_DIAGNOSIS_AND_RETRY_REPORT.md)。只新增报告/小型证据并更新交接导航；无Isaac/CUDA/仿真/Git写操作。**停止，等待GPT/用户审阅后决定如何验证saved window state；不自动换配置、改系统或使用剩余App额度。** camera/双视点/MRTA未实施，Phase B CLOSED及历史清理边界不变。
+
+2026-09-30（CR12 manual-only动作与marker改进，历史记录）：用户确认正式单目标pose已有 **GPT REVIEW PASS**，本轮不重跑、不回写正式历史。已新增显式 `manual_visible_local_v1`（默认formal保持），冻结witness=(0,3,−4.5,0,4.5,0)°、beta=1、6秒reference/10秒1200步；离线32.107mm/3°、101点原几何检查通过。原31/31、新21/21 CPU测试、formal AST回归、67项监督判定及语法检查通过；新增粗细RGB轴、真实origin球/连线、arm-oblique/wrist-oblique一次视角。**唯一manual App在AppLauncher构造阶段D3D12窗口120×0/createSwapchain失败并原生0xC0000005退出，MANUAL_VISUAL_RUNTIME_SMOKE_FAIL；0受控步，target/marker/view均未进入，不能宣称visual_errors=[]或运动完成。** 全树23.156秒退出，无超时/强制终止；App1/2、无重试，不因原生故障使用局部修复额度。详见[本轮主报告](202609/20260930/CR12_MANUAL_VISUAL_MOTION_AND_MARKER_REPORT.md)，末节给出两条未由Codex执行的人工命令。manual-visible profile仅用于人工观察运动连续性和marker显示，不扩展正式单目标验收范围。源OBJ由用户确认正常；仿真显示几何存在差异，原因待查。未改资产、Windows启动、controller/PD/solver/guard或Git索引；相机/双视点/MRTA未实施。**停止并等待GPT/用户审阅；后续启动故障处理、runtime及人工效果仍待决定，不自动重跑。** Phase B CLOSED及旧清理边界保留。
+
+2026-09-30（CR12单目标scanner pose实施与有限验证，历史记录）：已审方案按本轮授权完成最小共享抽取、pose控制/纯CPU测试及visual debug入口。旧driver展开122条语句AST等价；31/31控制CPU测试、6/6共享回归、11项监督完成检查及语法检查通过。唯一正式GUI/D3D12/cuda:0 App在v1/fixed-base/lift0/baseline/explicit-on不变条件下，首次native Jacobian唯一匹配COM（linear误差4.3159e−7），无额外刷新步；600受控步/5.000000261秒取得 **POSE_REACHED / 数值PASS**，最终0.0695588mm/0.00468716°，第480–600步121点稳定1.000000052秒，六类guard各600 PASS。初始化2步单列；App24.343秒，全树63.484秒，Conda/目标自然exit0、全部所属进程退出，无失败/超时/重试；App1/2，不补跑。v1七文件内容未变，未执行Git写操作。详见[实施主报告](202609/20260930/CR12_SINGLE_TARGET_POSE_EXECUTION_IMPLEMENTATION_REPORT.md)，第9节有同一正式目标的wrist/overall人工查看命令。marker正式关闭，仅源码/CPU检查；overall spectator已运行成功。**结果等待GPT/用户审阅与人工反馈，不自行写本轮GPT REVIEW PASS。** 基本joint drive既有GPT REVIEW PASS保持；源OBJ由用户确认正常，仿真显示几何差异仍待后续；未调查/修visual，未实施camera、双视点或目标机器人MRTA接入。Phase B CLOSED与历史清理边界不变；交付后停止。
+
+2026-09-30（CR12单目标scanner pose实施设计，历史记录）：用户确认上一轮explicit external-forces-every-iteration=on、fixed-base/lift0/v1、baseline PD、TGS8/2下原720步/6秒基本关节运动与保持已获 **GPT REVIEW PASS**；不重验或推广其他构型。本轮完成静态源码核对、CPU FK/几何Jacobian及单次线性预测，形成[单目标scanner pose实施方案](202609/20260930/CR12_SINGLE_TARGET_POSE_EXECUTION_PLAN.md)：link_6为控制刚体，固定scanner frame换算，内置absolute-pose DLS λ=.01与受限位置命令积分；首个目标相对实测初态世界平移(10.698146,0,−0.155047)mm、绕世界Y转+1°，候选到位2mm/.25°/dq≤.01rad/s连续1秒；下一轮建议最多8秒/960受控步。native Jacobian参考点与新闭环均待运行校核，未把静态计算写成到位PASS。**设计完成，等待GPT/用户审阅；未新增实现/测试代码、未启动Isaac/CUDA或运行IK/仿真，未改资产或执行Git写操作。** 源OBJ由用户确认正常；仿真显示几何存在差异，原因待查；本轮不调查，加入构件/相机/正式视点前须解决显示一致性。IK执行、相机、双视点及目标机器人MRTA接入仍未实施；不自动进入下一阶段。历史当时的待审/FAIL口径保留，Phase B CLOSED及清理边界不变。
+
+2026-09-30（CR12外力逐迭代单因素实施与复测，历史记录）：用户选择方案A并新授权实施/有限运行。新增显式 inherit/on/off，默认inherit不变，仅对本次匿名scene session设置on；v1、baseline、原轨迹/步长/solver/判据和读取次序不变。首App在写属性/reset前因GetPropertyStack缺时间参数失败，0步；局部API修复后唯一重试完成720步/6.000000313秒，原运动/保持验收PASS，末秒121/121，五类检查各720 PASS。共同4–5秒轴5/6的|R|由0.023184910/0.025973621降至4.293512e-8/2.103638e-8rad。最终16/16新增CPU测试、15/15原状态测试、8/8监督CPU检查通过；main1/repair1/matched_false0、App2/3，两次全部自然退出无超时，不补跑false。**当前显式on通过原完整驱动判据，等待GPT/用户审阅；不自行写GPT REVIEW PASS或推广到其他构型。** 旧false/PD候选FAIL及旧未授权记录保留。详见[本轮主报告](202609/20260930/CR12_EXTERNAL_FORCES_SINGLE_FACTOR_REPORT.md)。人工查看已发生：整体比例无明显问题，5°不足确认细微运动/穿插/保持；**源OBJ由用户确认正常；仿真显示几何存在差异，原因待查。** 外观调查后置，本轮不改显示配置/资产。Phase B CLOSED、Windows与v1接受状态保留；未执行Git写操作。**停止，等待审阅；不自动调参、提升默认、修视觉、进入IK/相机/双视点/MRTA。**
+
+2026-09-30（CR12同刻状态与求解阶段诊断，历史记录）：上一轮诊断及预算收口已获GPT/用户审阅认可，完整驱动FAIL保留。本轮新增同刻缓存/native/link状态探针，15/15新CPU测试、12/12原诊断测试及6/6监督器CPU检查通过；唯一GUI/D3D12/cuda:0 baseline运行取得受控1…600步完整对照，600读块无clock推进，15条快照复查均未改写。六轴缓存/native q与dq最大差全0；link角/native q最大差5.302e-7rad、父子角速度投影/native dq最大差4.471e-8rad/s。4–5秒位置端差仍约1e-7rad，而轴5/6速度积分约−0.02318/−0.02597rad；未发现明确局部读取错误，转向求解时序的条件性调查。**状态对照目标完成；原完整关节运动与保持验收仍FAIL，第600/720步、t=5停止，基本驱动阶段未关闭。** A1/2、B0/1、App1/3，进程自然退出，无超时；不为用满预算继续运行。v1、baseline、物理设置、判据、Windows及Phase B不变，未执行Git写操作。只提出外力逐TGS位置迭代false→true的单因素建议，尚未实施/运行。详见[本轮主报告](202609/20260930/CR12_STATE_CONSISTENCY_AND_SOLVER_DIAGNOSIS_REPORT.md)，第8节有同一drive入口的人工查看命令，人工结果待用户确认。**停止，等待GPT/用户审阅和可视化反馈；不自动进入solver试验、PD、IK、相机、双视点或MRTA。** 后续历史段落保留当时口径，当前状态以本段和主题索引为准。
+
+2026-09-29（CR12保持诊断与PD复测，历史记录）：上轮v1资产与分层参数检查成果已获GPT/用户接受，完整保持FAIL保留。本轮按新授权完成定向源码核对、真实目标/q/dq独立CSV、失败样本与统计窗口修正，以及baseline、hold_tune_01、hold_tune_02三次GUI/D3D12/cuda:0原条件试验；未发现明确目标下发或缓存刷新错误。三次均在600/720步、t=5秒触发轴5/6末秒速度超限，**完整运动与保持验收仍FAIL，基本驱动阶段未关闭**。最终两轴绝对速度0.020183425/0.022130456rad/s，较基线下降12.95%/14.80%，仍超过0.01；位置趋稳但原生dq持续非零的差异尚未解释。末秒真实1/121样本、接触600步、geometry/frame599步均明确记录。最终12/12针对性CPU测试通过；A3/3、B0/2、App3/5，所有所属进程自然退出，无超时；不再运行或调参。baseline默认未改，失败候选保留显式profile。详见[保持诊断与PD复测主报告](202609/20260929/CR12_HOLD_DIAGNOSIS_AND_PD_RETEST_REPORT.md)。**等待GPT/用户审阅；下一步建议先核对同一物理时刻的状态来源，再决定后续授权。** 未改v1资产、Windows启动、物理设置/阈值或MRTA，未执行Git写操作；IK/相机/双视点未被代验。
+
+2026-09-29（CR12派生资产与基本驱动实施，历史记录）：参数计划已获GPT/用户审阅，本轮资产生成和有限GUI运行已明确授权。已新增CPU准备/校验模块、USD准备入口、机器人配置、独立驱动入口及针对性测试；最终14/14 CPU测试通过。`assets/rokeaCR12/derived/fixed_lift0_v1/` 派生URDF/USD及最终PhysX参数检查通过，7体/6轴、固定底盘和升降q0=0，原输入21/21未变。一次USD导入通过；首次驱动在动作前因惯量重复旋转读回错误停止，局部修正后重试在第600/720步、5秒触发joint_5/6末秒保持速度超限，**完整运动与保持验收FAIL**。三次App均实际D3D12/cuda:0、自然退出、无超时；内部失败不因exit0改写。驱动2/2额度已用完，无PD调参或第三次驱动。接触读回覆盖600步，几何/frame检查覆盖599步，未扩大为完整循环通过。详见[实施主报告](202609/20260929/CR12_DERIVED_ASSET_AND_JOINT_DRIVE_IMPLEMENTATION_REPORT.md)。**等待GPT/用户审阅最终结果；进一步诊断/调参/运行需另行授权。** 未改已接受Windows代码、MRTA、依赖或原资产，未执行Git写操作；IK、构件避障、相机、双视点未被代验。
+
+2026-09-29（CR12参数与基本驱动方案）：已完成原URDF/20条引用mesh的定向CPU计算、原完整惯量检查、逐link与固定组合并候选值、导入设置及有限关节驱动计划。主报告推荐原质量暂用+visual均匀盒惯性，升降q0=0、预合并7体/6轴；下一轮候选为joint_2的5°平滑运动、1+2+3秒共720physics steps，具体PD/限制/阈值待审。**尚未生成派生URDF/USD、尚未运行关节驱动**；原资产、已接受启动代码和既有工作区修改保留。本次仅新增主报告并更新索引/本文，无Isaac/CUDA/仿真/训练/Git写操作。Windows启动兼容性和报告组织规则已审阅通过，Phase B保持COMPLETE / GPT REVIEW PASS / CLOSED，不重验。
+
+2026-09-29（文档交付与主题导航）：已在 [AGENTS.md](AGENTS.md) 协调主报告自足、辅助证据对应表、按用途存放与最小交付规则，并建立 [REPORT_INDEX.md](REPORT_INDEX.md) 四主题入口。后续文档沿用月/日目录，运行证据首选仓库 `logs/scan_assignment/YYYYMMDD_<topic>/attempt_01/`，必要一次性复现脚本放同任务 `repro/`；历史混放文件保留原位。本次仅修改规则、索引和本文，核对条款、新导航链接及文档差异；未运行旧检查或runtime，未改代码/资产/依赖，未执行Git写操作。
+
+最新资产边界：v1原质量暂用、visual均匀盒COM/惯量与固定组合并成果已获接受，参数仅用于首版仿真调试，不是厂家真值。用户删除的旧USD不恢复；原URDF/mesh与v1派生层保持。basic drive、formal scanner pose既有GPT REVIEW PASS不变；大幅joint_3 demo已数值审阅与人工接受，仅限该demo，marker已有正面反馈。源visual保留、guide collision遮挡及pre-init render-only集成已获GPT REVIEW PASS，2026-10-07两处完整外观已由用户确认，显示分支收口；旧native FAIL保留，不推定唯一根因。本轮新相机入口显式复用一次pre-init覆盖，虚拟T_SC/pinhole参数非真实标定；单视点到位→ON→真实RGBA→OFF确认→保存/正常退出已获GPT REVIEW PASS；同场景两目标连续执行、同Camera/product重复启停及两份结果保留已获GPT/用户确认TWO_VIEW_CAPTURE_INTEGRATION GPT REVIEW PASS，独立最小闭环完成；单机execution-to-lifecycle正常链及稳定取消重认领已获用户确认GPT REVIEW PASS并手动commit，固定E1/M2/N4双机实现/CPU成果已接受，旧120×0启动FAIL保留；唯一DPI候选复测窗口及完整固定E1/M2/N4双机错峰case已获GPT/用户报告级审阅通过；不再补单机人工观看。固定共享M2/N1完整执行与contact按实际dtype递推现已获GPT/用户报告级GPT REVIEW PASS：A稳定等待无数据取消/OFF，保留claim退出，fixed clear后R/receipt退役，B新claim同一冻结task/pose实际采集/OFF/C；旧3842 FAIL及UNKNOWN保留（当前接受范围见本文首条与收口报告）。旧入口inherit/AABB默认与原控制不变，OBB/visual/camera不自动推广。depth/pointcloud、真实构件与策略学习尚未实施；固定共享转交只覆盖确定性proposal与仍能运动的稳定等待取消，失能接管、非零在途/一般异常恢复及任意布局未验证。4份实际v1 USD本机存在但ignored/未在HEAD，原/派生URDF及20条OBJ依赖已有版本管理；不恢复用户删除的旧USD、不为收口转换或批量加入资产。当前仅准备手动提交，未暂存/提交，下一阶段须另行决定，不继续运行或历史清理。历史段落保留当时口径，当前状态以最新说明和索引为准。
+
+2026-09-29（Windows 局部实施与有限验证）：四个启动文件补丁与限定GUI/CUDA/legacy viewer验证已获 **GPT 审阅通过**；12/12纯参数测试、语法与源码/AST检查完成。唯一一次真实 legacy proxy viewer GUI（num_envs=1、三个agent）确认实际D3D12、cuda:0矩阵每项16/总和4096、显式reset完成、120次env.step返回及环境关闭；viewer/Conda自然exit0，全部所属进程在218.515秒内退出，无超时/强制终止。普通/诊断共用本次新增Windows/CUDA准备是源码事实，普通模式未独立运行；训练/playback/headless/Linux/CR12/扫描相机/checkpoint均未被代验。结果仅证明本次后端缺省与共用准备的组合路径。未改资产/依赖/驱动/共享配置，未执行Git写操作。Phase B CLOSED/清理边界不变；后续实施及运行不由本次文档维护自动授权。
+
+2026-09-28（运行时兼容性）：已完成 Windows 后端定向静态评估与最小修复方案，等待 GPT/用户审阅；尚未修复、尚未运行验证。GUI 的 D3D12 成功不能代替项目入口通过；当前未定位到上次静态评估之后的项目运行失败日志。推荐项目内 Windows 参数 helper 接入现有入口，以有界 legacy viewer 验证；保留既有 CUDA 初始化、公共 event gate、Phase B CLOSED 和清理边界。本次仅新增报告并小范围更新本文，未改代码/配置/资产，未启动 Isaac/CUDA/仿真，未执行 Git 写操作；后续实施及运行需另行授权。
+
+2026-09-28（单机双视点）：已完成扫描执行环境的静态实施评估，等待 GPT/用户审阅；尚未实施、尚未进行仿真验证。用户现已确认新 USD 在遇到运行环境问题后手动删除，不再待提供路径、不恢复，也不据此认定模型损坏。后续在启动兼容性验证后沿 URDF 准备派生资产；惯性自动重算/近似尚未批准。原静态评估保留当时结论，后续实施与有限仿真需另行授权，Phase B CLOSED 及既有清理边界不变。
+
+2026-09-26：已完成项目现状与机器人接入交接，等待用户/GPT讨论下一步。Phase B COMPLETE 状态不变；本次仅静态整理，未运行、未修改实现、未执行 Git 写操作；后续实施未授权。
+
+Lifecycle/runtime backbone, real repeated learning, normal-horizon dynamic
+lifecycle, optimization checkpoint and real fresh-process optimization
+continuation: COMPLETE. Production/runtime qualification: COMPLETE.
+G1-G10: 10/10 PASS. Phase-B implementation/runtime blockers: NONE.
+
+The user explicitly authorized Codex to execute the previously reviewed
+four-commit plan on 2026-09-25. This supersedes the earlier manual-only execution
+boundary; it does not authorize push, tag, deletion or runtime experiments.
+
+## Latest completed work / local commits
+
+Branch: main. Original audited base:
+b71d85a32f51be6ada324f870813a56bb45dd396.
+
+| Group | Commit | Scope |
+|---|---|---|
+| A | c107a6c892eb90ff643d549d928c555ec9f9be5b | 359 monthly moves with path repairs, AGENTS and migration report; 361 current paths |
+| B | 5e7367ce28f0dfc3d4de86fa90d751284f1159c3 | 11 production files |
+| C | 947f9261864945ab120a7958f3cc08b38b37e44a | 96 test/helper files, 42 compact evidence JSON and root .gitignore; 139 paths |
+| D | This containing docs commit: docs(mrta): finalize Phase B closure records | 233 original allowlisted docs plus the pre-execution handoff archive; 234 paths |
+
+The local four-commit sequence is recorded in git log. D's own hash is intentionally
+not embedded in its contents. The only extension to the reviewed path allowlist
+is the byte-exact handoff archive required before this update.
+Total: 745 current paths plus 359 old migration path deletions.
+
+The original closeout reports, manual manifest and source/config/index freeze
+identities remain unchanged historical pre-commit records. Their earlier
+NOT PERFORMED / READY FOR MANUAL COMMIT wording is superseded by this handoff,
+not retroactively rewritten.
+
+Git add / commit: performed under the user's new authorization, four groups.
+Git push / tag: NOT PERFORMED. Runtime rerun: 0.
+No production, harness, installed HARL or runtime artifact contents were edited
+during commit execution. Only this handoff was updated and its archive added.
+
+## Checks and retained local work
+
+- Initial branch/HEAD/index matched the reviewed manual plan.
+- One additional untracked phase_b_git_closeout_artifacts.zip was detected:
+  left on disk, excluded from all commits.
+- 52 repository/installed source hashes and 34 final artifact hashes matched
+  the accepted authority before staging.
+- All original 744 allowlisted files existed, were distinct and were below 1 MB.
+- Every commit used exact NUL-delimited file paths and an exact staged-path guard;
+  committed path-scope checks passed. A-C staged whitespace checks passed.
+- D retains 27 pre-existing whitespace notices in 12 historical Markdown reports
+  (25 trailing-space/hard-break lines and 2 extra EOF blank lines). Their byte
+  hashes match the pre-commit snapshot; historical reports were not reformatted.
+  The newly edited handoff passes its scoped whitespace check.
+- A includes 720 raw add/delete/modified paths; B11, C139, D234.
+- Git's automatic internal object packing during A completed; no runtime
+  artifact cleanup was performed.
+- The index is empty after the completed sequence. A clean worktree is NOT
+  expected: historical generated data, the newly noticed ZIP and the unrelated
+  .vscode/.gitignore edit are intentionally outside these commits.
+
+Pre-execution handoff archive SHA-256:
+9b622fe42ff83510a0bf388587b59b4dc062aa7fdb77fbeb497ddd4df8d2fad0.
+Its bytes were verified identical before this rewrite.
+
+## Active architecture / accepted result
+
+Reviewed event learner:
+execute_real_isaac_single_transaction_v1 ->
+execute_full_learner_transaction_v1, with frozen plans and S0-S10 coordination.
+
+Environment-owned lifecycle and pre-reset terminal authority; row-local
+event/DVM decisions; actor PPO/HAPPO factor updates; critic/live ValueNorm;
+ordered rollover and quiescence; complete optimization checkpoint state.
+Generic runner.train() still delegates to inherited HA training: a paper entry
+must explicitly use the reviewed event coordinator and saved progression.
+
+Accepted final closure, not rerun here: A actor steps (5,5,5), critic10, VN10,
+one checkpoint save; fresh B strict full-state load before collection, then its
+own plan (5,5,10), critic10, VN10. Adam/VN/progression/LR continuity and clean
+process exits passed. No convergence, policy-quality, simulator/RNG trajectory
+resume, variable-cardinality or completed paper-campaign claim is made.
+
+## Remaining work / boundaries
+
+Phase-B approved local artifact cleanup: COMPLETE.
+Classification: PHASE-B-LOCAL-ARTIFACT-CLEANUP-EXECUTED.
+Phase B remains COMPLETE / GPT REVIEW PASS / CLOSED.
+
+The original two hash-bound delete manifests and original validator remain
+unchanged. The user's supplement permits exactly one ALREADY_ABSENT entry:
+202609/20260925/phase_b_git_closeout_artifacts.zip (36,178 manifest bytes).
+It was absent before execution; cause remains UNKNOWN. It was not recreated
+and is not counted as deleted or as space reclaimed by this task.
+
+Originally approved: 50,639 files / 12,122,958,520 logical bytes.
+Effective approved set: 50,638 files / 12,122,922,342 logical bytes.
+Actually deleted: 50,638 files / 12,122,922,342 logical bytes.
+Failed file deletions / remaining effective targets: 0 / 0. Added targets: 0.
+Physical free-space delta was not measured; logical bytes are not that delta.
+
+Original STOP-PRECHECK (missing ZIP, zero deletions) remains unchanged.
+The first single-absence wrapper also stopped before deletion (empty
+ARCHIVE_OPTIONAL aggregation under strict mode). Its zero-deletion records
+remain unchanged. A new wrapper corrected only empty-set summation and used
+new output names; the original/adapted validators and deletion checks did not
+change. Full precheck and bound Recheck then passed before actual deletion.
+
+Postchecks: all 50,638 effective targets absent; 6,326 non-target files retain
+their pre-delete content hashes and all 2,884 directories remain. Required646,
+compact211, local-useful7 and UNKNOWN3,602 remain. Final23 JSON and seven R14
+ledgers match original audit hashes; CKPT1 retains19 unchanged compact JSON.
+This handoff is the only existing document updated after those checks.
+
+Final historical smoke checkpoint tensors: DELETED AS APPROVED /
+EXACT OLD CHECKPOINT NO LONGER LOADABLE. Historical raw replay/detail links:
+INTENTIONALLY PARTIALLY UNAVAILABLE (audit: 14 reports / 294 detail links).
+No artifact backup, move, compression or directory deletion. Deleted untracked
+bytes cannot be restored through Git. UNKNOWN legacy data: RETAINED / NOT CLEANED.
+Retained core evidence: PRESERVED. Historical reports/STOP records unchanged.
+
+Tracked deletions: 0. HEAD/index/tag refs/root ignore/local exclude unchanged.
+Runtime, checkpoint load/save and Git add/commit/push/tag operations: 0.
+No production, test, harness or installed HARL source changed. Only cleanup
+adapters/new execution records/report/archive and this handoff were added/edited.
+The handoff was archived byte-exactly before this update (SHA256:
+40d8668cecc7c0ab131ab03abd1cf3ab6f16e57e2b8f916ee752a814c5435bbc).
+All new/modified files remain unstaged/uncommitted.
+
+Next: STOP. Approved cleanup scope is complete. Do not rerun pre-deletion
+existence validators on the now-deleted snapshot. Do not clean UNKNOWN,
+repair the lifecycle tag, stage/commit/push or start experiments.
+PAPER-1 EXPERIMENT IMPLEMENTATION AND PROTOCOL requires separate authorization.
+
+R6: HISTORICAL / NO RETRY. R7: NOT USED.
+R15: NOT AUTHORIZED / NOT NEEDED FOR PHASE-B CLOSURE.
+Do not reopen Phase B, rewrite historical verdicts/freeze identities, activate
+public routes, change installed HARL, push or tag without further authorization.
+Optional tag remains lifecycle-mrta-phase-b-complete; not created.
+
+## Detailed reports / archives
+
+- [报告主题导航（优先按主题查找当前主报告）](REPORT_INDEX.md)
+- [当前：CR12最小载体机制迁移与条件挂载探针（A真实PASS／B初态准入停止／2 Apps，待审）](202610/20261016/CR12_RIGID_CARRIER_MECHANISM_TRANSFER_AND_MOUNTED_PROBE_REPORT.md)
+- [历史：CR12启动恢复里程碑（6/6额度耗尽／初始化GPU700／D1未运行，原待审标签保留）](202610/20261013/CR12_REFERENCE_STARTUP_RECOVERY_AND_R1_D1_MILESTONE_REPORT.md)
+- [历史：CR12 Poisson R1真实运行（GPU700／App1/3 STOP／D1未运行，待审）](202610/20261012/CR12_CARRIER_POISSON_REFERENCE_AND_FRONTEND_RUNTIME_REPORT.md)
+- [前轮已限定接受：CR12参考例源码／CPU与R1/D1方案（原待审／App0标签保留）](202610/20261012/CR12_CARRIER_REFERENCE_EXAMPLE_AND_DIFFERENTIAL_PROBE_PLAN.md)
+- [前轮已限定接受：CR12 GC CPU tensor能力探针（原1/2后STOP／首目标未响应／关闭记录PARTIAL保持）](202610/20261012/CR12_CARRIER_GPU_DYNAMICS_CPU_PIPELINE_CAPABILITY_REPORT.md)
+- [前轮已限定接受：CR12 carrier目标兼容性与最小能力探针（2026-10-12，1/2后STOP／未观察消费／强制退出原事实保留）](202610/20261012/CR12_CARRIER_TARGET_COMPATIBILITY_AND_CAPABILITY_PROBE_REPORT.md)
+- [已限定接受前置：CR12 kinematic carrier初始化与GPU target API未实现（2026-10-12，原2/2 STOP／待审标签保留）](202610/20261012/CR12_KINEMATIC_CARRIER_SHORT_MOVE_AND_PARK_IMPLEMENTATION_REPORT.md)
+- [已限定接受前置：CR12连续底盘运动接口审计与最小后端方案（2026-10-12，原CONDITIONAL_GO／未运行标签保留）](202610/20261012/CR12_CONTINUOUS_BASE_MOTION_API_AND_MINIMAL_BACKEND_PLAN.md)
+- [CR12启动恢复与移动验证（2026-10-11，S/E通过；tick11运输约束FAIL；累计2/3后停止，待审）](202610/20261011/CR12_MOBILE_STARTUP_RECOVERY_AND_MOVE_SCAN_RUNTIME_REPORT.md)
+- [CR12原生Root移动后扫描实施与验证（已接受实现/CPU；旧App1/2构造崩溃历史保持）](202610/20261010/CR12_NATIVE_ROOT_MOVE_AND_SCAN_IMPLEMENTATION_REPORT.md)
+- [CR12无轮式移动底盘审计与最小接入方案（已接受前置；原CONDITIONAL GO/App0历史保持）](202610/20261010/CR12_WHEELLESS_MOBILE_BASE_FEASIBILITY_AND_MINIMAL_INTEGRATION_PLAN.md)
+- [CR12学习就绪、reward/observation与连续rollout设计（2026-10-09，源码审计/CPU分析，App0，待审）](202610/20261009/CR12_LEARNING_READINESS_AND_CONTINUOUS_ROLLOUT_DESIGN.md)
+- [CR12策略启动恢复与真实运行（2026-10-09，完整闭环PASS；新App1/3后停止，待审）](202610/20261009/CR12_POLICY_EVALUATION_STARTUP_RECOVERY_AND_RUNTIME_REPORT.md)
+- [原事件策略与CR12评估/学习接入方案（2026-10-09，仅源码分析/设计，待审；App0）](202610/20261009/CR12_POLICY_EVALUATION_AND_LEARNING_INTEGRATION_PLAN.md)
+- [CR12共享转交观察录像（视频可解码，业务通过；后段变机位/裁切，固定全景未通过并后置，人工观察现已收口）](202610/20261009/CR12_SHARED_HANDOVER_VIDEO_CAPTURE_REPORT.md)
+- [CR12扫描执行层与lifecycle authority接入方案（2026-10-07，仅源码/契约分析，未实施/运行，待审）](202610/20261007/CR12_EXECUTION_LIFECYCLE_INTEGRATION_PLAN.md)
+- [CR12双视点连续按需采集（2026-10-07，同场景/同Camera复用、1324步PASS，现已获GPT REVIEW PASS，旧报告保留当时状态）](202610/20261007/CR12_TWO_VIEW_CAMERA_CAPTURE_REPORT.md)
+- [CR12单视点按需相机采集（2026-10-07，真实RGBA/独立OFF/正常退出PASS，现已获GPT REVIEW PASS，旧报告保留当时状态）](202610/20261007/CR12_SINGLE_VIEW_CAMERA_CAPTURE_REPORT.md)
+- [CR12 visual预初始化集成（2026-10-07，已有GPT REVIEW PASS，两处外观用户已确认）](202610/20261007/CR12_VISUAL_PREINIT_INTEGRATION_REPORT.md)
+- [CR12扫描前visual一致性（2026-10-04，四图支持局部修复；native复核失败，整体FAIL，历史FAIL保留）](202610/20261004/CR12_VISUAL_GEOMETRY_CONSISTENCY_REPORT.md)
+- [CR12有界OBB精化与大幅关节往返（2026-10-04，该demo现已数值审阅与人工接受；旧报告保留当时状态）](202610/20261004/CR12_OBB_REFINEMENT_AND_LARGE_JOINT_SWEEP_REPORT.md)
+- [CR12外力逐迭代单因素实施与原条件复测（2026-09-30，显式on完整720步PASS，待审阅）](202609/20260930/CR12_EXTERNAL_FORCES_SINGLE_FACTOR_REPORT.md)
+- [CR12保持诊断与PD复测（2026-09-29，三次保持FAIL，待审）](202609/20260929/CR12_HOLD_DIAGNOSIS_AND_PD_RETEST_REPORT.md)
+- [CR12派生资产生成与基本关节驱动实施报告（2026-09-29，完整保持验收FAIL，待审）](202609/20260929/CR12_DERIVED_ASSET_AND_JOINT_DRIVE_IMPLEMENTATION_REPORT.md)
+- [CR12派生资产参数与基本关节驱动实施方案（2026-09-29）](202609/20260929/CR12_DERIVED_ASSET_AND_JOINT_DRIVE_PLAN.md)
+- [Windows 启动补丁实施与有界GUI/CUDA/viewer验证（2026-09-29）](202609/20260929/WINDOWS_RUNTIME_BACKEND_IMPLEMENTATION_AND_VALIDATION_REPORT.md)
+- [Windows 运行时后端：静态兼容性评估与最小修复方案（2026-09-28）](202609/20260928/WINDOWS_RUNTIME_BACKEND_ASSESSMENT_AND_PLAN.md)
+- [单机器人双视点扫描执行环境：静态实施评估（2026-09-28）](202609/20260928/SINGLE_ROBOT_TWO_VIEWPOINT_IMPLEMENTATION_ASSESSMENT.md)
+- [项目现状与目标机器人接入交接（2026-09-26）](202609/20260926/PROJECT_STATE_AND_ROBOT_INTEGRATION_HANDOFF.md)
+- [Approved cleanup completed: single-absence execution](202609/20260925/PHASE_B_LOCAL_ARTIFACT_CLEANUP_EXECUTION_SINGLE_ABSENCE_REPORT.md)
+- [Final cleanup execution result](202609/20260925/phase_b_local_artifact_cleanup_execution/execution_result_single_absence_final.json)
+- [Byte-exact handoff before completed-cleanup update](202609/20260925/TASK_PROGRESS_ARCHIVE_BEFORE_LOCAL_CLEANUP_SINGLE_ABSENCE_20260925.md)
+- [Cleanup execution: STOP-PRECHECK, zero deletions](202609/20260925/PHASE_B_LOCAL_ARTIFACT_CLEANUP_EXECUTION_REPORT.md)
+- [Execution authority, stop log and result](202609/20260925/phase_b_local_artifact_cleanup_execution/)
+- [Byte-exact pre-execution-update handoff](202609/20260925/TASK_PROGRESS_ARCHIVE_BEFORE_LOCAL_CLEANUP_EXECUTION_20260925.md)
+- [Local cleanup audit: partial legacy review, no deletion](202609/20260925/PHASE_B_LOCAL_ARTIFACT_CLEANUP_AUDIT.md)
+- [Future delete execution plan: approval required](202609/20260925/PHASE_B_LOCAL_ARTIFACT_DELETE_EXECUTION_PLAN.md)
+- [Exact cleanup manifests and read-only verification](202609/20260925/phase_b_local_artifact_cleanup_audit/)
+- [Byte-exact pre-cleanup-audit handoff](202609/20260925/TASK_PROGRESS_ARCHIVE_BEFORE_LOCAL_CLEANUP_AUDIT_20260925.md)
+- [Byte-exact pre-commit handoff](202609/20260925/TASK_PROGRESS_ARCHIVE_BEFORE_AUTHORIZED_PHASE_B_COMMITS_20260925.md)
+- [Engineering closeout, historical pre-commit audit](202609/20260925/PHASE_B_ENGINEERING_GIT_CLOSEOUT_REPORT.md)
+- [Change classification](202609/20260925/PHASE_B_GIT_CLOSEOUT_CHANGE_CLASSIFICATION.md)
+- [Implementation summary](202609/20260925/PHASE_B_IMPLEMENTATION_CHANGE_SUMMARY.md)
+- [Reviewed four-commit plan](202609/20260925/PHASE_B_MANUAL_COMMIT_PLAN.md)
+- [Original closeout JSON audits and allowlists](202609/20260925/phase_b_git_closeout_artifacts/)
+- [Final runtime report](202609/20260924/PHASE_B_FINAL_CLOSURE_REPORT.md)
+- [Final runtime result](202609/20260924/phase_b_final_closure_artifacts/final_result.json)
+- [Readiness audit, reviewed closed](202609/20260924/PHASE_B_FINAL_CLOSURE_READINESS_AUDIT.md)

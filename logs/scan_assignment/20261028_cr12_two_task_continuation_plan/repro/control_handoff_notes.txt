@@ -1,0 +1,157 @@
+CR12 two-task continuation: control/FK/geometry SOURCE+CPU notes
+Date: 2026-10-28. Scope: only this repro directory. No production/Q/profile changes.
+
+Final command (exit 0):
+& 'D:\miniconda3\Scripts\conda.exe' run --no-capture-output -p 'C:\isaacenvs\isaac45_harl' python -X utf8 -B 'logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/control_handoff_cpu.py' --run 3
+
+Final result control_handoff_cpu_03.json: 18/18 checks PASS. App=0, native=0,
+physics=0, real Camera=0, controller commit=0, production writes=0, Q changes=0.
+14 direct source files + 2 compact historical evidence files have equal before/
+after SHA256 in the result. Imported pure sources and geometry dependency hashes
+are listed separately. No full-repository inventory, no historical raw open.
+Script SHA256 at CPU03: a0a9be87f9a61f6acf44ac2e825977572dae390a7f3b138ec6f65077fb544ed2.
+CPU03 JSON SHA256: 30d6410f4bd795fd2ad79d5d49e9dd5071bc85d598402fe60a18a6781ae4a71b.
+Fixture SHA256: 338249b5931760cad4da43ab7630512bc2fc0ba45afd8e64ab41fb4282d0ff67.
+
+Retained failures and superseded partial result:
+01 ERROR: pure cached Jacobian decoding passed float64 to the source extractor,
+which correctly requires native float32. Local script changed only the copied
+packet dtype back to its explicit stored dtype. Original JSON remains.
+02 numerical result saved PASS, but process exit1 from console summary attempting
+json.dumps(np.bool_). Also inspection then found existing session first proposal
+uses reference(n*DT), n=1, not reference(0). CPU03 corrects the C join to DT,
+normalizes only console scalar serialization, and uses source planar.H in the
+second trajectory's quantization/witness calculations. CPU02 is not final proof.
+No criterion was relaxed and no original one-task result or failure was changed.
+
+Historical source cache:
+history_terminal_cache.json is built from OLD/attempt_01/result.json and final
+endpoint in OLD/repro/business_blocks.json. The compact result already contains
+all final getter packets: q,dq, roots, seven link poses/twists, COMs, full floating
+Jacobian, plus last native target readbacks and controller snapshot. Therefore
+the 493 MB, 118223-event original raw was never opened or decoded.
+Historical actual source mounted_native_sample seq118162, c1658,
+t=13.816667387261987; last command633 committed c1657 with exact target readback;
+terminal session.pending=None. Cache labels these HISTORICAL_ACTUAL, not future
+initial conditions. Future task1 must use its then-current same-App source.
+The native target VALUES above are explicitly the c1657 post-submit readback,
+not an independently re-read c1658 packet in this CPU. Existing accepted c1658
+source checks and no later write support their retained applicability. Future
+C0 entry must acquire/revalidate SAME-BOUNDARY native targets against inherited
+previous alongside current actual and the adjacent source pair, before first
+task1 write. No optional raw re-read is performed to duplicate prior acceptance.
+
+Fixture:
+tasks[0].task is byte-value-preserving original authored task dictionary.
+task0 station [0.3,0,0.053,pi/12], original WORLD goal digest
+086f4f4753a258e608fbbbfa48da3df652681bac7be9708ff4d72132e404702b.
+task1 station [0.45,0.10,0.053,pi/6] in WORLD/AGV link origin, metres/radians.
+task1 nominal joint degrees [0,0.75,-0.5,0,0.5,0]. WORLD scanner matrix is fixed
+by existing derived-model FK and T_ES before execution. Full matrix, source
+URDF hash, joint origins/axes/limits, T_ES and exact goal bytes are in fixture.
+Different station: 0.18027756377319948 m, +0.2617993877991494 rad.
+Different WORLD scanner goal: 0.23153859773932742 m, 0.26183553841282625 rad.
+Nominal q constructs the fixture, not a requirement that future actual equals q.
+
+Unique transport recommendation:
+Latch q_hold from latest fully observed C0 actual; use original integrator's
+propose(actual_q, actual_dq, q_hold) with SAME initial_q, previous, trust,
+generation, limits and expected-controller continuity. Do not track old WORLD
+scanner goal during base motion. Each interval has usual guarded pos/vel target
+writes, exact native readback, commit and next actual feedback. Do not reset q,
+dq, simulator, native views, global clock, or controller generation.
+
+A: Historical scan -> first transport joint proposal:
+q_ref=actual does NOT imply q_cmd=actual. Source recurrence is
+qcmd=float32(previous + 2*DT*(q_ref-actual)). Hence first qcmd=old previous/native
+position target exactly; velocity target becomes zero, not actual joint velocity.
+max |qcmd-actual|=.002286509843543172 rad, max |qcmd-prev/native|=0.
+max velocity-target change=.00013785436749458313 rad/s.
+Actual dq remains the stored nonzero vector (max .0004878499312326312 rad/s).
+The inherited initial-anchor trust remaining for command is .08467614580446724 rad.
+Direct setting qcmd=actual would jump .00228651 rad > original .00125 step limit;
+that negative is rejected. Actual dq=.251 is rejected by original .25 guard.
+
+B: Current carrier -> first second-segment target:
+Compile once from fresh C0/A0 and preserve M0=inverse(C0)*A0. First float32 carrier
+packet is copied exactly, so first target position/rotation difference is zero.
+The pure candidate reuses original quintic/packet/twist math, changing only cold
+start/station routing to explicit actual start and pre-fixed task1 station.
+N=900 motion intervals plus index0 and two repeated endpoint targets -> 903
+carrier submissions/actual intervals; 903 continuous joint-hold commands; 0
+extra no-submission/PARK intervals. Last targets900/901/902 are exactly equal.
+Their ideal target velocity/acceleration at902 is zero, not a native zero-speed
+claim. Existing paired-source, current mount, finite actual, command continuity,
+source pose/J, residual acceleration budget and target consumption remain needed.
+No current consumer needs an extra120 observation window or old PARK pass.
+The final transport command903 is consumed first; pending becomes None; at that
+same boundary the first task1 arm command may be prepared, without extra physics.
+
+Input trajectory values: float32 carrier/AGV max speed .0450703437070024 m/s,
+angular speed .065451475341961 rad/s, acceleration .018985191722805533 m/s2,
+angular acceleration .028309698333704378 rad/s2. Source quantization upper budgets
+Aq=.024450177721976378, Wq=.05436447973252903. HISTORICAL actual AGV residual
+entry budget remains below .1/.3 even though actual AGV twist is nonzero.
+Full numeric metrics, central witness, error bounds, M0 and target digest in03.
+Every target has |XYZ|<1m, finite exact float32 buffers and positive witness margins.
+
+C: Second-station NOMINAL actual -> task1 first arm:
+Use hypothetical fixed-q rigid base transport solely as NOMINAL geometry/DLS
+input. Retain historical dq as nonzero pointwise guard input; it is not integrated
+for 903 dynamics steps and not asserted to be the actual arrival dq. The native
+arrival state remains a future runtime measurement. Analytic COM Jacobian is
+explicitly NOMINAL; historical native J is separately matched to COM convention.
+FrozenPoseSegment starts at this nominal current scanner with pre-fixed task1
+goal. Preserve existing first n=1 proposal reference(DT), despite local source
+clock0. DLS lambda=.01; base columns excluded; COM conversion once.
+First qcmd-prev/native max9.094947017729282e-13 rad;
+dqcmd max1.0913936421275139e-10 rad/s. At a single mid-reference t=2s point with
+unmoved NOMINAL actual, nonzero raw DLS max .001883831240160951 rad and qcmd step
+.00003139721229672432 rad pass. These are pointwise previews, not a simulated
+trajectory or convergence promise. Holding old WORLD goal at second station
+instead produces raw DLS max1.1148686478652572 rad and original trust rejection.
+Historical native-J match errors COM linear5.068584997824921e-7,
+angular3.072231250286078e-7, both below existing1e-4. Actor reference mismatches.
+
+Geometry:
+Fixed body box lower[-.527,-.430000031,-.053],upper[.527,.43000006104,3.30]m;
+moving reserve .020m already deducted. Full source visual+collision enclosure.
+Historical actual link-pose moving minimum remaining margin=.059904406361191334m;
+same q FK=.05990407921597553m; first qcmd FK=.06008263439123908m;
+task1 nominal goal=.05981616367984045m. All modeled parts contained. Tiny fixed
+face residual -1.11e-16 is within existing1e-10 numerical tolerance.
+Independent historical carrier geometry minimum net offset gap=.33774983724132535m,
+carrier envelope margin=.1200008177517331m; source collision/ground guard passes
+at the five checked FK points. Nominal rigid transport preserves the body-relative
+geometry along the path; varying real joints/contact/dynamic tracking still need
+future actual guards. Five points are not a swept-volume or physical clearance
+proof. No +/-0.1-degree transport band, return-zero or original PARK gate adopted.
+
+Concrete future source changes (design only):
+1. _cr12_task_station_planar_contract.py:444 compile_trajectory needs explicit
+   pre-fixed station and fresh current start; admission_metrics:558 currently
+   restricts absolute source index2..4 and cold START_POSE. Generalize only segment
+   identity/local origin, retain actual source/pair/residual/native checks.
+2. _cr12_arm_positioning_session.py:49 constructor currently requires b2..4,
+   c=b+1023, ActualOnlyController, and creates a generation0 integrator. Do not
+   call it again. Narrow per-task transition on existing controller/session,
+   preserving expected_controller, original trust, global failure/poison and
+   original retired-controller snapshot. New local reference/monitor only after
+   completed-request handoff and fresh source eligibility.
+3. Session prepare:125, observe:245 currently reuse one n for command count,
+   phase timing, local reference and global feedback checks. Separate global
+   command/generation from task/segment-local n and c_origin; commit sequencing
+   stays exact. C0 g -> +903 transport commits -> task1 first proposal g+903,
+   first commit g+904. Historical example633 ->1536 ->1537, never hardcode633.
+4. _cr12_arm_positioning_runtime.py:215..217 already retains previous validated
+   actual/source receipt/ref. Future same-App transition should retain last two
+   adjacent admitted records to satisfy segment entry without extra physics.
+   Current compact cache only proves final point, not a newly replayed pair.
+5. Pure handoff reconstruction _cr12_task_station_planar_handoff.py:100 accepts
+   generation0 only. CPU here uses explicit independent readonly state copy;
+   that is NOT a production transfer path. Future runtime keeps the same object.
+
+Counts supplied to parent budget: task1 prefix903, all903 also joint domain;
+task1 prefix physical time903*NATIVE_DT (ideal903/120=7.525s). No new initialization,
+no extra pause-physics, no second drain, and no extra joint at the reference switch.
+Task0 prefix1023 retained. Parent owns two task-local D12 tails and overall budget.
