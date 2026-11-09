@@ -712,7 +712,7 @@ class IntegrationCaptureTests(unittest.TestCase):
         self.runtime.stream.emit(event(source_time=Fraction(5)))
         self.assertIsNone(self.owner.poll_snapshot())
         self.assertEqual(self.owner.summary()['frame_rejections']['source_time_not_after_on'], 1)
-        for budget in (0, 1, 4, True, 2.0):
+        for budget in (0, 1, 5, True, 2.0):
             with self.subTest(budget=budget), self.assertRaises(ValueError):
                 capture.OwnedCameraCapture.prepare('/Camera', runtime=self.runtime,
                     max_requests=budget, integration_mode=True)

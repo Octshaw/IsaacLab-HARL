@@ -1,0 +1,4478 @@
+{
+  "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+  "results": [
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "no_disturbance",
+      "method": "recovery",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 240,
+        "event_counts": {
+          "Claim": 4,
+          "Decision": 94,
+          "Progress": 133,
+          "TeardownComplete": 4,
+          "Complete": 4,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 9.4,
+        "last_observed_event_s": 9.4
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 9.4,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 4,
+        "completion_fraction": 1.0,
+        "completed_count_at_H": 4,
+        "completion_fraction_at_H": 1.0,
+        "completion_auc_at_H": 0.9216666666666666,
+        "observed_completion_area_s": 4.7,
+        "observed_completion_auc": 0.5,
+        "makespan_s": 9.4,
+        "makespan_null_reason": null,
+        "attempt_count": 4,
+        "retry_count": 0,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 0,
+        "failure_confirmation_count": 0,
+        "short_pause_release_count_observed": null,
+        "short_pause_false_release_count": null,
+        "short_pause_false_release_null_reason": "NOT_SHORT_PAUSE_CASE",
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 1.1767397000076016,
+        "end_reason": "all_completed"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.4,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.4,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_prefix_end"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "statistical_absorbing_tail_no_execution"
+        }
+      ],
+      "recovery_timeline": [],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 18,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 18,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 35,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 35,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 127,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 38,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 38,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 239,
+          "t_s": 9.4,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t0:claim2",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 93,
+            "authority_receipt_id": 94,
+            "transition_generation": 93
+          },
+          "authority_ref": {
+            "facts_consume_token": 93,
+            "authority_receipt_id": 94,
+            "transition_generation": 93,
+            "completed_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 127,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:recovery:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 238,
+          "teardown_s": 9.4,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 239,
+          "complete_s": 9.4,
+          "progress_observation_count": 58
+        }
+      ],
+      "injection_events": [],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          -1
+        ],
+        "completed_tasks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "no_disturbance__recovery.jsonl"
+    },
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "no_disturbance",
+      "method": "persistent_assignment",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 240,
+        "event_counts": {
+          "Claim": 4,
+          "Decision": 94,
+          "Progress": 133,
+          "TeardownComplete": 4,
+          "Complete": 4,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 9.4,
+        "last_observed_event_s": 9.4
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 9.4,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 4,
+        "completion_fraction": 1.0,
+        "completed_count_at_H": 4,
+        "completion_fraction_at_H": 1.0,
+        "completion_auc_at_H": 0.9216666666666666,
+        "observed_completion_area_s": 4.7,
+        "observed_completion_auc": 0.5,
+        "makespan_s": 9.4,
+        "makespan_null_reason": null,
+        "attempt_count": 4,
+        "retry_count": 0,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 0,
+        "failure_confirmation_count": 0,
+        "short_pause_release_count_observed": null,
+        "short_pause_false_release_count": null,
+        "short_pause_false_release_null_reason": "NOT_SHORT_PAUSE_CASE",
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 1.0729704000113998,
+        "end_reason": "all_completed"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.4,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.4,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_prefix_end"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "statistical_absorbing_tail_no_execution"
+        }
+      ],
+      "recovery_timeline": [],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 112,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 112,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 129,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 129,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 127,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 132,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 132,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 239,
+          "t_s": 9.4,
+          "event": "Complete",
+          "case_id": "no_disturbance",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t0:claim2",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 187,
+            "authority_receipt_id": 94,
+            "transition_generation": 93
+          },
+          "authority_ref": {
+            "facts_consume_token": 187,
+            "authority_receipt_id": 94,
+            "transition_generation": 93,
+            "completed_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 127,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:no_disturbance:persistent_assignment:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 238,
+          "teardown_s": 9.4,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 239,
+          "complete_s": 9.4,
+          "progress_observation_count": 58
+        }
+      ],
+      "injection_events": [],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          -1
+        ],
+        "completed_tasks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "no_disturbance__persistent_assignment.jsonl"
+    },
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "short_pause",
+      "method": "recovery",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 248,
+        "event_counts": {
+          "Claim": 4,
+          "Decision": 97,
+          "Progress": 136,
+          "TeardownComplete": 4,
+          "Complete": 4,
+          "InjectionStart": 1,
+          "InjectionEnd": 1,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 9.7,
+        "last_observed_event_s": 9.7
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 9.7,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 4,
+        "completion_fraction": 1.0,
+        "completed_count_at_H": 4,
+        "completion_fraction_at_H": 1.0,
+        "completion_auc_at_H": 0.9204166666666665,
+        "observed_completion_area_s": 4.924999999999999,
+        "observed_completion_auc": 0.5077319587628866,
+        "makespan_s": 9.7,
+        "makespan_null_reason": null,
+        "attempt_count": 4,
+        "retry_count": 0,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 0,
+        "failure_confirmation_count": 0,
+        "short_pause_release_count_observed": 0,
+        "short_pause_false_release_count": 0,
+        "short_pause_false_release_null_reason": null,
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 1.1476343000103952,
+        "end_reason": "all_completed"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.7,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.7,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_prefix_end"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "statistical_absorbing_tail_no_execution"
+        }
+      ],
+      "recovery_timeline": [],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 206,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 206,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 223,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 223,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 128,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 226,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 226,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 247,
+          "t_s": 9.7,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 284,
+            "authority_receipt_id": 97,
+            "transition_generation": 96
+          },
+          "authority_ref": {
+            "facts_consume_token": 284,
+            "authority_receipt_id": 97,
+            "transition_generation": 96,
+            "completed_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 128,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 246,
+          "teardown_s": 9.7,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 247,
+          "complete_s": 9.7,
+          "progress_observation_count": 61
+        }
+      ],
+      "injection_events": [
+        {
+          "seq": 126,
+          "t_s": 3.9,
+          "event": "InjectionStart",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:recovery:e0:r1:t0:claim2",
+          "phase": "WORKING",
+          "ends_after_s": 0.3
+        },
+        {
+          "seq": 134,
+          "t_s": 4.2,
+          "event": "InjectionEnd",
+          "case_id": "short_pause",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "reason": "fixed_pause_duration_elapsed"
+        }
+      ],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          -1
+        ],
+        "completed_tasks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "short_pause__recovery.jsonl"
+    },
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "short_pause",
+      "method": "persistent_assignment",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 248,
+        "event_counts": {
+          "Claim": 4,
+          "Decision": 97,
+          "Progress": 136,
+          "TeardownComplete": 4,
+          "Complete": 4,
+          "InjectionStart": 1,
+          "InjectionEnd": 1,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 9.7,
+        "last_observed_event_s": 9.7
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 9.7,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 4,
+        "completion_fraction": 1.0,
+        "completed_count_at_H": 4,
+        "completion_fraction_at_H": 1.0,
+        "completion_auc_at_H": 0.9204166666666665,
+        "observed_completion_area_s": 4.924999999999999,
+        "observed_completion_auc": 0.5077319587628866,
+        "makespan_s": 9.7,
+        "makespan_null_reason": null,
+        "attempt_count": 4,
+        "retry_count": 0,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 0,
+        "failure_confirmation_count": 0,
+        "short_pause_release_count_observed": 0,
+        "short_pause_false_release_count": 0,
+        "short_pause_false_release_null_reason": null,
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 1.1234960000001593,
+        "end_reason": "all_completed"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.7,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 9.7,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_prefix_end"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "statistical_absorbing_tail_no_execution"
+        }
+      ],
+      "recovery_timeline": [],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 303,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 303,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 320,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 320,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 128,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 323,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 323,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 247,
+          "t_s": 9.7,
+          "event": "Complete",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:short_pause:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:short_pause:persistent_assignment_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 381,
+            "authority_receipt_id": 97,
+            "transition_generation": 96
+          },
+          "authority_ref": {
+            "facts_consume_token": 381,
+            "authority_receipt_id": 97,
+            "transition_generation": 96,
+            "completed_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 128,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 246,
+          "teardown_s": 9.7,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 247,
+          "complete_s": 9.7,
+          "progress_observation_count": 61
+        }
+      ],
+      "injection_events": [
+        {
+          "seq": 126,
+          "t_s": 3.9,
+          "event": "InjectionStart",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:short_pause:persistent_assignment:e0:r1:t0:claim2",
+          "phase": "WORKING",
+          "ends_after_s": 0.3
+        },
+        {
+          "seq": 134,
+          "t_s": 4.2,
+          "event": "InjectionEnd",
+          "case_id": "short_pause",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "reason": "fixed_pause_duration_elapsed"
+        }
+      ],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          -1
+        ],
+        "completed_tasks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "short_pause__persistent_assignment.jsonl"
+    },
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "persistent_stall",
+      "method": "recovery",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 297,
+        "event_counts": {
+          "Claim": 5,
+          "Decision": 120,
+          "Progress": 159,
+          "TeardownComplete": 5,
+          "Complete": 4,
+          "InjectionStart": 1,
+          "FailureConfirmed": 1,
+          "Release": 1,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 12.0,
+        "last_observed_event_s": 12.0
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 12.0,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 4,
+        "completion_fraction": 1.0,
+        "completed_count_at_H": 4,
+        "completion_fraction_at_H": 1.0,
+        "completion_auc_at_H": 0.9108333333333333,
+        "observed_completion_area_s": 6.65,
+        "observed_completion_auc": 0.5541666666666667,
+        "makespan_s": 12.0,
+        "makespan_null_reason": null,
+        "attempt_count": 5,
+        "retry_count": 1,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 2,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 1,
+        "failure_confirmation_count": 1,
+        "short_pause_release_count_observed": null,
+        "short_pause_false_release_count": null,
+        "short_pause_false_release_null_reason": "NOT_SHORT_PAUSE_CASE",
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 1.4058881999953883,
+        "end_reason": "all_completed"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 12.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 12.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "observed_prefix_end"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 4,
+          "completion_fraction": 1.0,
+          "kind": "statistical_absorbing_tail_no_execution"
+        }
+      ],
+      "recovery_timeline": [
+        {
+          "task_id": 0,
+          "failed_robot_id": 1,
+          "failed_attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+          "failure_confirmed_s": 4.8,
+          "teardown_complete_s": 5.0,
+          "release_s": 5.0,
+          "failure_to_release_s": 0.20000000000000018,
+          "failure_to_release_null_reason": null,
+          "new_attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3",
+          "new_robot_id": 0,
+          "new_claim_s": 5.0,
+          "changed_robot": true,
+          "release_to_new_claim_s": 0.0,
+          "release_to_new_claim_null_reason": null,
+          "new_claim_to_complete_s": 7.0,
+          "new_claim_to_complete_null_reason": null
+        }
+      ],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 400,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 400,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 417,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 417,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 128,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 420,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 420,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 153,
+          "t_s": 5.0,
+          "event": "Release",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+            "outcome": "cancelled",
+            "acquired": false,
+            "facts_consume_token": 431,
+            "authority_receipt_id": 50,
+            "transition_generation": 49
+          },
+          "authority_ref": {
+            "facts_consume_token": 431,
+            "authority_receipt_id": 50,
+            "transition_generation": 49,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "cancelled"
+        },
+        {
+          "seq": 154,
+          "t_s": 5.0,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3",
+          "claim_token": 3,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 0,
+            "claim_token": 3,
+            "source_store_version": 54,
+            "committed_store_version": 55,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t0_claim3_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t0_claim3_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3"
+          },
+          "authority_ref": {
+            "claim_token": 3,
+            "source_store_version": 54,
+            "committed_store_version": 55,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 296,
+          "t_s": 12.0,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3",
+          "claim_token": 3,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:recovery",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 0,
+            "claim_token": 3,
+            "source_store_version": 54,
+            "committed_store_version": 55,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t0_claim3_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:recovery_e0_r0_t0_claim3_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 501,
+            "authority_receipt_id": 120,
+            "transition_generation": 119
+          },
+          "authority_ref": {
+            "facts_consume_token": 501,
+            "authority_receipt_id": 120,
+            "transition_generation": 119,
+            "completed_tasks": [
+              [
+                true,
+                false,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 128,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": 147,
+          "failure_s": 4.8,
+          "teardown_seq": 152,
+          "teardown_s": 5.0,
+          "teardown_reason": "cancelled",
+          "release_seq": 153,
+          "release_s": 5.0,
+          "complete_seq": null,
+          "complete_s": null,
+          "progress_observation_count": 14
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r0:t0:claim3",
+          "robot_id": 0,
+          "task_id": 0,
+          "claim_token": 3,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 154,
+          "claim_s": 5.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 295,
+          "teardown_s": 12.0,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 296,
+          "complete_s": 12.0,
+          "progress_observation_count": 70
+        }
+      ],
+      "injection_events": [
+        {
+          "seq": 126,
+          "t_s": 3.9,
+          "event": "InjectionStart",
+          "case_id": "persistent_stall",
+          "method": "recovery",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:recovery:e0:r1:t0:claim2",
+          "phase": "WORKING",
+          "ends_after_s": null
+        }
+      ],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          -1
+        ],
+        "completed_tasks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "persistent_stall__recovery.jsonl"
+    },
+    {
+      "schema": "lifecycle_h2_event_evaluation_v1",
+      "case_id": "persistent_stall",
+      "method": "persistent_assignment",
+      "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+      "evidence_level": "FORMAL_LIFECYCLE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+      "validation": {
+        "pass": true,
+        "errors": [],
+        "event_count": 1253,
+        "event_counts": {
+          "Claim": 4,
+          "Decision": 600,
+          "Progress": 639,
+          "TeardownComplete": 4,
+          "Complete": 3,
+          "InjectionStart": 1,
+          "FailureConfirmed": 1,
+          "End": 1
+        },
+        "accepted_prefix_until_s": 60.0,
+        "last_observed_event_s": 60.0
+      },
+      "metrics": {
+        "evaluation_horizon_s": 60.0,
+        "observed_until_s": 60.0,
+        "fixed_horizon_known": true,
+        "fixed_horizon_null_reason": null,
+        "completed_count": 3,
+        "completion_fraction": 0.75,
+        "completed_count_at_H": 3,
+        "completion_fraction_at_H": 0.75,
+        "completion_auc_at_H": 0.7108333333333333,
+        "observed_completion_area_s": 42.65,
+        "observed_completion_auc": 0.7108333333333333,
+        "makespan_s": null,
+        "makespan_null_reason": "NOT_ALL_TASKS_COMPLETED",
+        "attempt_count": 4,
+        "retry_count": 0,
+        "same_pair_retry_count": 0,
+        "attempts_by_task": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "attempts_by_pair": [
+          {
+            "robot_id": 0,
+            "task_id": 1,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 0,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 2,
+            "attempts": 1
+          },
+          {
+            "robot_id": 1,
+            "task_id": 3,
+            "attempts": 1
+          }
+        ],
+        "release_count": 0,
+        "failure_confirmation_count": 1,
+        "short_pause_release_count_observed": null,
+        "short_pause_false_release_count": null,
+        "short_pause_false_release_null_reason": "NOT_SHORT_PAUSE_CASE",
+        "ignored_old_attempt_feedback_count": 0,
+        "cpu_wall_s": 7.17518679999921,
+        "end_reason": "horizon"
+      },
+      "completion_curve": [
+        {
+          "t_s": 0.0,
+          "completed_count": 0,
+          "completion_fraction": 0.0,
+          "kind": "origin"
+        },
+        {
+          "t_s": 1.9,
+          "completed_count": 1,
+          "completion_fraction": 0.25,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.6,
+          "completed_count": 2,
+          "completion_fraction": 0.5,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 3.9,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_Complete"
+        },
+        {
+          "t_s": 60.0,
+          "completed_count": 3,
+          "completion_fraction": 0.75,
+          "kind": "observed_prefix_end"
+        }
+      ],
+      "recovery_timeline": [
+        {
+          "task_id": 0,
+          "failed_robot_id": 1,
+          "failed_attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t0:claim2",
+          "failure_confirmed_s": 4.8,
+          "teardown_complete_s": 5.0,
+          "release_s": null,
+          "failure_to_release_s": null,
+          "failure_to_release_null_reason": "NO_RELEASE_OBSERVED",
+          "new_attempt_id": null,
+          "new_robot_id": null,
+          "new_claim_s": null,
+          "changed_robot": null,
+          "release_to_new_claim_s": null,
+          "release_to_new_claim_null_reason": "NO_RELEASE_OBSERVED",
+          "new_claim_to_complete_s": null,
+          "new_claim_to_complete_null_reason": "NO_RECLAIM_OBSERVED"
+        }
+      ],
+      "authority_timeline": [
+        {
+          "seq": 1,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r0:t1:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 2,
+          "t_s": 0.0,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t2:claim0"
+          },
+          "authority_ref": {
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 61,
+          "t_s": 1.9,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 2,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t2:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 2,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t2_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t2_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t2:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 520,
+            "authority_receipt_id": 19,
+            "transition_generation": 18
+          },
+          "authority_ref": {
+            "facts_consume_token": 520,
+            "authority_receipt_id": 19,
+            "transition_generation": 18,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                true,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 62,
+          "t_s": 1.9,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t3:claim1"
+          },
+          "authority_ref": {
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 115,
+          "t_s": 3.6,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 3,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t3:claim1",
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 3,
+            "claim_token": 1,
+            "source_store_version": 21,
+            "committed_store_version": 22,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t3_claim1_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t3_claim1_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t3:claim1",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 537,
+            "authority_receipt_id": 36,
+            "transition_generation": 35
+          },
+          "authority_ref": {
+            "facts_consume_token": 537,
+            "authority_receipt_id": 36,
+            "transition_generation": 35,
+            "completed_tasks": [
+              [
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                -1,
+                0,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        },
+        {
+          "seq": 116,
+          "t_s": 3.6,
+          "event": "Claim",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t0:claim2",
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 1,
+            "task_id": 0,
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t0_claim2_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r1_t0_claim2_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t0:claim2"
+          },
+          "authority_ref": {
+            "claim_token": 2,
+            "source_store_version": 39,
+            "committed_store_version": 40,
+            "episode_generation": 0
+          }
+        },
+        {
+          "seq": 128,
+          "t_s": 3.9,
+          "event": "Complete",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 0,
+          "task_id": 1,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r0:t1:claim0",
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "execution_binding": {
+            "run_instance_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment",
+            "env_id": 0,
+            "episode_generation": 0,
+            "robot_id": 0,
+            "task_id": 1,
+            "claim_token": 0,
+            "source_store_version": 1,
+            "committed_store_version": 2,
+            "goal_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r0_t1_claim0_goal",
+            "capture_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment_e0_r0_t1_claim0_capture",
+            "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r0:t1:claim0",
+            "outcome": "completed",
+            "acquired": false,
+            "facts_consume_token": 540,
+            "authority_receipt_id": 39,
+            "transition_generation": 38
+          },
+          "authority_ref": {
+            "facts_consume_token": 540,
+            "authority_receipt_id": 39,
+            "transition_generation": 38,
+            "completed_tasks": [
+              [
+                false,
+                true,
+                false,
+                false
+              ]
+            ],
+            "released_tasks": [
+              [
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "updated_ownership": [
+              [
+                1,
+                -1,
+                -1,
+                -1
+              ]
+            ],
+            "updated_failed_pairs": [
+              [
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ]
+            ]
+          },
+          "acquired": false,
+          "execution_outcome": "completed"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r0:t1:claim0",
+          "robot_id": 0,
+          "task_id": 1,
+          "claim_token": 0,
+          "goal_id": "shared_t1",
+          "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+          "claim_seq": 1,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 125,
+          "teardown_s": 3.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 128,
+          "complete_s": 3.9,
+          "progress_observation_count": 39
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t2:claim0",
+          "robot_id": 1,
+          "task_id": 2,
+          "claim_token": 0,
+          "goal_id": "shared_t2",
+          "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+          "claim_seq": 2,
+          "claim_s": 0.0,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 60,
+          "teardown_s": 1.9,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 61,
+          "complete_s": 1.9,
+          "progress_observation_count": 19
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t3:claim1",
+          "robot_id": 1,
+          "task_id": 3,
+          "claim_token": 1,
+          "goal_id": "shared_t3",
+          "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+          "claim_seq": 62,
+          "claim_s": 1.9,
+          "failure_seq": null,
+          "failure_s": null,
+          "teardown_seq": 114,
+          "teardown_s": 3.6,
+          "teardown_reason": "completed",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": 115,
+          "complete_s": 3.6,
+          "progress_observation_count": 17
+        },
+        {
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t0:claim2",
+          "robot_id": 1,
+          "task_id": 0,
+          "claim_token": 2,
+          "goal_id": "shared_t0",
+          "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+          "claim_seq": 116,
+          "claim_s": 3.6,
+          "failure_seq": 147,
+          "failure_s": 4.8,
+          "teardown_seq": 152,
+          "teardown_s": 5.0,
+          "teardown_reason": "cancelled",
+          "release_seq": null,
+          "release_s": null,
+          "complete_seq": null,
+          "complete_s": null,
+          "progress_observation_count": 564
+        }
+      ],
+      "injection_events": [
+        {
+          "seq": 126,
+          "t_s": 3.9,
+          "event": "InjectionStart",
+          "case_id": "persistent_stall",
+          "method": "persistent_assignment",
+          "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc",
+          "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+          "robot_id": 1,
+          "task_id": 0,
+          "attempt_id": "h2:7f10fff7324f:persistent_stall:persistent_assignment:e0:r1:t0:claim2",
+          "phase": "WORKING",
+          "ends_after_s": null
+        }
+      ],
+      "final_state": {
+        "task_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "robot_ids": [
+          0,
+          1
+        ],
+        "task_owners": [
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        "robot_assignments": [
+          -1,
+          0
+        ],
+        "completed_tasks": [
+          1,
+          2,
+          3
+        ],
+        "goal_identities": {
+          "0": {
+            "goal_id": "shared_t0",
+            "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98"
+          },
+          "1": {
+            "goal_id": "shared_t1",
+            "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be"
+          },
+          "2": {
+            "goal_id": "shared_t2",
+            "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f"
+          },
+          "3": {
+            "goal_id": "shared_t3",
+            "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b"
+          }
+        }
+      },
+      "scope": {
+        "independent_event_reduction": true,
+        "formal_authority_reexecution": false,
+        "native_or_camera_validation": false,
+        "exception_future_padding": false,
+        "first_Claim_counts_as_retry": false
+      },
+      "event_file": "persistent_stall__persistent_assignment.jsonl"
+    }
+  ]
+}

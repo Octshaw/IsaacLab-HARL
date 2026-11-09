@@ -491,6 +491,15 @@ class EventFacadeProposalStepResult:
         return instance
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class _EventFacadePendingStep:
+    runtime_pending: object = field(repr=False)
+    source_publication: _EventRuntimeCurrentPublication = field(repr=False)
+    post_claim_publication: _EventRuntimeCurrentPublication = field(repr=False)
+    resolution: EventProposalResolution | None = field(default=None, repr=False)
+    claim_artifact: EffectiveAssignmentCommitArtifact | None = field(default=None, repr=False)
+
+
 @dataclass(frozen=True, slots=True, init=False, eq=False)
 class EventAssignmentRuntimeFacade:
     """Exact-event, HARL-independent WR-C facade through the I4-2 surface."""
@@ -498,6 +507,7 @@ class EventAssignmentRuntimeFacade:
     _runtime: EventProfileSynchronousRuntimeCoordinator = field(repr=False)
     _resolved_profile: ResolvedEventGatedAssignmentProfile = field(repr=False)
     _domain_identity: object = field(repr=False)
+    _pending_step: _EventFacadePendingStep | None = field(repr=False)
 
     def __init__(
         self,
@@ -542,6 +552,7 @@ class EventAssignmentRuntimeFacade:
         object.__setattr__(self, "_runtime", synchronous_runtime)
         object.__setattr__(self, "_resolved_profile", resolved_assignment_profile)
         object.__setattr__(self, "_domain_identity", domain_identity)
+        object.__setattr__(self, "_pending_step", None)
 
     @property
     def resolved_assignment_profile(self) -> ResolvedEventGatedAssignmentProfile:
@@ -612,7 +623,18 @@ class EventAssignmentRuntimeFacade:
         resolution: EventProposalResolution,
         action_builder: Callable[[object, torch.Tensor], object] | None = None,
     ) -> EventFacadeProposalStepResult:
-        """Commit zero-or-one M1 B1 batch, then step only from final Ak P2."""
+        """Preserve the synchronous route using the same begin/finish machinery."""
+
+        pending = self.begin_resolved_proposals(resolution=resolution, action_builder=action_builder)
+        return self._run_synchronous_pending(pending)
+
+    def begin_resolved_proposals(
+        self, *, resolution: EventProposalResolution,
+        action_builder: Callable[[object, torch.Tensor], object] | None = None,
+    ) -> _EventFacadePendingStep:
+        """Commit the original proposal and begin Ak without advancing physics."""
+
+        self._require_no_pending()
 
         adapter = EventProposalAdapter(self._resolved_profile)
         source = self._runtime.read_current()
@@ -685,9 +707,58 @@ class EventAssignmentRuntimeFacade:
                 actual=(post_claim is source, post_claim.store_version),
             )
 
-        receipt = self._runtime.step_environment_without_new_claim(
+        runtime_pending = self._runtime.begin_environment_step_without_new_claim(
             action_builder=action_builder,
         )
+        pending = _EventFacadePendingStep(runtime_pending, source, post_claim, resolution, claim_artifact)
+        object.__setattr__(self, "_pending_step", pending)
+        return pending
+
+    def _require_no_pending(self) -> None:
+        if self._pending_step is not None:
+            raise EventAssignmentRuntimeFacadeError(
+                "facade already has a pending step", failure_code="facade_split_pending",
+                stage="facade_split_begin",
+            )
+
+    def _require_pending(self, pending: _EventFacadePendingStep) -> None:
+        if type(pending) is not _EventFacadePendingStep or pending is not self._pending_step:
+            raise EventAssignmentRuntimeFacadeError(
+                "facade finish requires its exact retained step", failure_code="facade_split_identity",
+                stage="facade_split_finish",
+            )
+
+    def fail_pending_step(self, pending: _EventFacadePendingStep, error: BaseException) -> None:
+        self._require_pending(pending)
+        object.__setattr__(self, "_pending_step", None)
+        self._runtime.fail_environment_step(pending.runtime_pending, error)
+
+    def _run_synchronous_pending(self, pending: _EventFacadePendingStep):
+        try:
+            receipt = self._runtime.run_pending_environment_step(pending.runtime_pending)
+        except BaseException:
+            object.__setattr__(self, "_pending_step", None)
+            raise
+        return self._finish_pending_receipt(pending, receipt)
+
+    def finish_pending_step(self, pending: _EventFacadePendingStep, *, environment_result: object):
+        """Consume the original receipt/factory and terminal handoff after finalization."""
+
+        self._require_pending(pending)
+        try:
+            receipt = self._runtime.finish_environment_step_without_new_claim(
+                pending.runtime_pending, environment_result=environment_result,
+            )
+        except BaseException:
+            object.__setattr__(self, "_pending_step", None)
+            raise
+        return self._finish_pending_receipt(pending, receipt)
+
+    def _finish_pending_receipt(self, pending: _EventFacadePendingStep, receipt: _EventProfileNoClaimStepReceipt):
+        self._require_pending(pending)
+        object.__setattr__(self, "_pending_step", None)
+        source = pending.source_publication
+        post_claim = pending.post_claim_publication
         if receipt.admitted_publication is not post_claim:
             raise EventAssignmentRuntimeFacadeError(
                 "physical admission did not capture the final post-commit P2",
@@ -698,16 +769,23 @@ class EventAssignmentRuntimeFacade:
             )
         _require_open_fence(
             self._runtime.read_interstep_fence(),
-            stage="facade_proposal_step_post_return",
+            stage=("facade_step_post_return" if pending.resolution is None else "facade_proposal_step_post_return"),
         )
         terminal_history = _finalize_terminal_handoff_after_step(
             runtime=self._runtime,
             receipt=receipt,
         )
+        if pending.resolution is None:
+            return EventFacadeStepResult._create(
+                environment_result=receipt.environment_result, source_publication=source,
+                receipt=receipt, current_publication=self._runtime.read_current(),
+                terminal_historical_payload=terminal_history,
+                factory_capability=_STEP_RESULT_FACTORY_CAPABILITY,
+            )
         return EventFacadeProposalStepResult._create(
             environment_result=receipt.environment_result,
-            resolution=resolution,
-            claim_artifact=claim_artifact,
+            resolution=pending.resolution,
+            claim_artifact=pending.claim_artifact,
             source_publication=source,
             post_claim_publication=post_claim,
             receipt=receipt,
@@ -756,27 +834,17 @@ class EventAssignmentRuntimeFacade:
         *,
         action_builder: Callable[[object, torch.Tensor], object] | None = None,
     ) -> EventFacadeStepResult:
+        return self._run_synchronous_pending(self.begin_without_new_claim(action_builder=action_builder))
+
+    def begin_without_new_claim(
+        self, *, action_builder: Callable[[object, torch.Tensor], object] | None = None,
+    ) -> _EventFacadePendingStep:
+        self._require_no_pending()
         source = self._runtime.read_current()
-        receipt = self._runtime.step_environment_without_new_claim(
-            action_builder=action_builder,
-        )
-        _require_open_fence(
-            self._runtime.read_interstep_fence(),
-            stage="facade_step_post_return",
-        )
-        terminal_history = _finalize_terminal_handoff_after_step(
-            runtime=self._runtime,
-            receipt=receipt,
-        )
-        current = self._runtime.read_current()
-        return EventFacadeStepResult._create(
-            environment_result=receipt.environment_result,
-            source_publication=source,
-            receipt=receipt,
-            current_publication=current,
-            terminal_historical_payload=terminal_history,
-            factory_capability=_STEP_RESULT_FACTORY_CAPABILITY,
-        )
+        runtime_pending = self._runtime.begin_environment_step_without_new_claim(action_builder=action_builder)
+        pending = _EventFacadePendingStep(runtime_pending, source, source)
+        object.__setattr__(self, "_pending_step", pending)
+        return pending
 
 
 def _compose_event_assignment_runtime_facade(

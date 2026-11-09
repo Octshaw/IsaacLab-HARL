@@ -176,9 +176,32 @@ def _validate_shared_fixture(stage, shared_fixture, config):
     return expected
 
 
+def create_camera_only(stage, info, config):
+    """Author the original nonphysical child Camera, without a world fixture."""
+    from pxr import Gf, UsdGeom, UsdPhysics
+    if abs(UsdGeom.GetStageMetersPerUnit(stage) - 1.0) > 1e-12:
+        raise ValueError('Camera v1 requires the accepted metre stage')
+    camera_path = info['body_paths']['link_6'] + '/SingleViewCamera'
+    if stage.GetPrimAtPath(camera_path).IsValid():
+        raise ValueError('Camera prim already exists')
+    camera = UsdGeom.Camera.Define(stage, camera_path)
+    _author_transform(camera.GetPrim(), usd_camera_transform(config.t_ec))
+    camera.CreateProjectionAttr('perspective')
+    # USD focal/aperture attributes are tenths of stage length units.
+    camera.CreateHorizontalApertureAttr(config.horizontal_aperture_m * 10)
+    camera.CreateVerticalApertureAttr(config.horizontal_aperture_m * 10 * config.resolution[1] / config.resolution[0])
+    camera.CreateFocalLengthAttr(config.focal_length_m * 10)
+    camera.CreateClippingRangeAttr(Gf.Vec2f(config.near_m, config.far_m))
+    camera.CreateFStopAttr(0.0)
+    if any(camera.GetPrim().HasAPI(schema) for schema in
+           (UsdPhysics.MassAPI, UsdPhysics.RigidBodyAPI, UsdPhysics.CollisionAPI)):
+        raise ValueError('Camera must remain nonphysical')
+    return {'camera_prim': camera_path, 'nonphysical': True, 'camera_world_pose_writes_during_run': 0}
+
+
 def create_camera_and_fixture(stage, info, config, model, nominal_root, *,
                               fixture_path='/World/CameraInterfaceFixture', shared_fixture=None):
-    from pxr import Gf, UsdGeom, UsdPhysics
+    from pxr import UsdGeom
     if abs(UsdGeom.GetStageMetersPerUnit(stage) - 1.0) > 1e-12:
         raise ValueError('Camera v1 requires the accepted metre stage')
     camera_path = info['body_paths']['link_6'] + '/SingleViewCamera'
@@ -191,25 +214,11 @@ def create_camera_and_fixture(stage, info, config, model, nominal_root, *,
         fixture_path = shared_fixture.path
     elif stage.GetPrimAtPath(fixture_path).IsValid():
         raise ValueError('Fixture prim already exists')
-    if stage.GetPrimAtPath(camera_path).IsValid():
-        raise ValueError('Camera prim already exists')
-    camera = UsdGeom.Camera.Define(stage, camera_path)
-    _author_transform(camera.GetPrim(), usd_camera_transform(config.t_ec))
-    camera.CreateProjectionAttr('perspective')
-    # USD focal/aperture attributes are tenths of stage length units. The
-    # installed Camera getters divide these authored values by ten.
-    camera.CreateHorizontalApertureAttr(config.horizontal_aperture_m * 10)
-    camera.CreateVerticalApertureAttr(config.horizontal_aperture_m * 10 * config.resolution[1] / config.resolution[0])
-    camera.CreateFocalLengthAttr(config.focal_length_m * 10)
-    camera.CreateClippingRangeAttr(Gf.Vec2f(config.near_m, config.far_m))
-    camera.CreateFStopAttr(0.0)
+    camera_record = create_camera_only(stage, info, config)
     if shared_fixture is None:
         fixture_pose = nominal_fixture_pose(config, model, nominal_root)
         _create_fixture(stage, fixture_path, fixture_pose)
-    if any(camera.GetPrim().HasAPI(schema) for schema in
-           (UsdPhysics.MassAPI, UsdPhysics.RigidBodyAPI, UsdPhysics.CollisionAPI)):
-        raise ValueError('Camera must remain nonphysical')
-    return {'camera_prim': camera_path, 'fixture_prim': fixture_path,
+    return {**camera_record, 'fixture_prim': fixture_path,
             'fixture_world_matrix': fixture_pose.tolist(), 'fixture_size_m': [.2, .2],
             'fixture_source': ('shared frozen task camera pose; owned fixture reused'
                 if shared_fixture is not None else 'one nominal final camera pose, authored once before physics'),
@@ -266,30 +275,66 @@ def read_optics(camera, config):
     return values
 
 
-def actual_camera_pose(camera, actual_link_pose, config, *, clock, phase, require_match=True):
+def _camera_transform_lineage(camera, *, engine_published):
+    """Trace the installed xforms branch selection, without publishing transforms.
+
+    Isaac Sim 4.5 _get_world_pose_transform_w_scale selects Fabric world,
+    Fabric local plus parent, or USD local plus parent in this order.
+    """
+    import usdrt
+    from isaacsim.core.utils.prims import get_prim_at_path
+    lineage, path = [], camera.prim_path
+    if engine_published and (not camera.prim.IsValid() or str(camera.prim.GetPath()) != path):
+        raise ValueError('Camera object no longer identifies its current prim')
+    # The old contract intentionally inspects only its original four ancestors.
+    limit = len(path.strip('/').split('/')) + 1 if engine_published else 4
+    for _ in range(limit):
+        prim = get_prim_at_path(path, fabric=True)
+        xform = usdrt.Rt.Xformable(prim)
+        world, local = bool(xform.HasWorldXform()), bool(xform.HasLocalXform())
+        row = {'prim': path, 'fabric_world': world, 'fabric_local': local}
+        if engine_published:
+            usd_prim = get_prim_at_path(path, fabric=False)
+            if not usd_prim.IsValid():
+                raise ValueError('Camera transform lineage lost its current USD prim')
+            parent = usd_prim.GetParent()
+            row.update(source=('FABRIC_WORLD' if world else 'FABRIC_LOCAL_PARENT' if local else 'USD_LOCAL_PARENT'),
+                       usd_prim_valid=True, parent=str(parent.GetPath()) if parent else None)
+        lineage.append(row)
+        if world:
+            break
+        if engine_published:
+            if not parent or str(parent.GetPath()) == '/':
+                break
+            path = str(parent.GetPath())
+        else:
+            path = path.rsplit('/', 1)[0]
+    return lineage
+
+
+def actual_camera_pose(camera, actual_link_pose, config, *, clock, phase, require_match=True,
+                       publication_mode='fabric_world', expected_camera_prim_path=None):
     """Independent installed camera/Fabric read vs native link composition.
 
     Called at an explicitly recorded publication/render boundary; this function
     never advances Fabric. This is a read-time pose, not an exposure pose.
     """
-    import usdrt
-    from isaacsim.core.utils.prims import get_prim_at_path
+    if publication_mode not in ('fabric_world', 'engine_published'):
+        raise ValueError('Unknown explicit camera publication mode')
+    engine_published = publication_mode == 'engine_published'
+    if engine_published and (not isinstance(expected_camera_prim_path, str)
+                             or camera.prim_path != expected_camera_prim_path):
+        raise ValueError('Engine-published read requires the current owned Camera prim identity')
     position, orientation = camera.get_world_pose(camera_axes='world')
     actual = pc.pose_from_wxyz(numpy_value(position), numpy_value(orientation))
     expected = np.asarray(actual_link_pose) @ config.t_ec
     distance, angle = pc.pose_error(actual, expected)
-    lineage = []
-    path = camera.prim_path
-    for _ in range(4):
-        prim = get_prim_at_path(path, fabric=True)
-        xform = usdrt.Rt.Xformable(prim)
-        lineage.append({'prim': path, 'fabric_world': bool(xform.HasWorldXform()),
-                        'fabric_local': bool(xform.HasLocalXform())})
-        if xform.HasWorldXform():
-            break
-        path = path.rsplit('/', 1)[0]
-    if not any(row['fabric_world'] for row in lineage):
+    lineage = _camera_transform_lineage(camera, engine_published=engine_published)
+    if not engine_published and not any(row['fabric_world'] for row in lineage):
         raise ValueError('No actual Fabric world transform in camera mount lineage')
+    if engine_published and (not lineage or any(row.get('source') not in
+            ('FABRIC_WORLD', 'FABRIC_LOCAL_PARENT', 'USD_LOCAL_PARENT') for row in lineage)):
+        raise ValueError('Missing actual Camera transform lineage')
     matched = distance <= 1e-4 and angle <= 1e-4
     if require_match and not matched:
         raise ValueError(f'Camera actual mount mismatch: {distance} m, {angle} rad')
@@ -299,7 +344,8 @@ def actual_camera_pose(camera, actual_link_pose, config, *, clock, phase, requir
             'time_semantics': ('initialization read before/after the recorded non-rendering Fabric publication; not exposure pose'
                 if phase.startswith('initial_') else
                 'read after normal render at recorded simulation clock; not precise exposure pose'),
-            'fabric_lineage': lineage, 'pass': matched}
+            'fabric_lineage': lineage, 'publication_mode': publication_mode,
+            'transform_lineage': lineage, 'camera_prim_path': camera.prim_path, 'pass': matched}
 
 
 def read_local_mount(camera, config):

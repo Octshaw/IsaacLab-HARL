@@ -1,0 +1,498 @@
+"""One canonical E1/M2/N4 domain, nearest proposal and shared D12 delivery.
+
+This bridge consumes copied native samples and completed intervals. It cannot
+advance physics. Main-thread begin/finalize/finish preserve the formal ContextVar
+admission; callback write checks use the same retained binding and Ak.
+"""
+from __future__ import annotations
+
+from collections.abc import Mapping
+import copy
+import math
+import threading
+
+import numpy as np
+import torch
+
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_cr12_execution_adapter as A
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_profile_runtime_domain as D
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_profile_contract as P
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_profile_synchronous_runtime as S
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_runtime_facade as F
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_lifecycle_transition_contract as C
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_profile_schema_contract_v2 as SC
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_terminal_critic_sidecar as TS
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_policy_evidence as PE
+from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_policy_decision as PD
+from isaaclab_tasks.direct.scan_mobile_manipulator.solvers.nearest_solver import NearestAssignmentSolver
+from _cr12_shared_evaluation_provider import ProposalProvider
+
+
+def _i(value): return torch.tensor(value, dtype=torch.int64, device='cpu')
+def _b(value): return torch.tensor(value, dtype=torch.bool, device='cpu')
+def _f(value): return torch.tensor(value, dtype=torch.float32, device='cpu')
+def plain(value):
+    if isinstance(value, torch.Tensor): return value.detach().cpu().tolist()
+    if isinstance(value, np.ndarray): return value.tolist()
+    if isinstance(value, Mapping): return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)): return [plain(v) for v in value]
+    return value
+
+
+class RecordedTeamFailure(RuntimeError):
+    def __init__(self, record):
+        self.record = copy.deepcopy(plain(record))
+        super().__init__(str(self.record.get('message', self.record)))
+
+
+class AdministrativeHorizonReached(RuntimeError):
+    """A confirmed incomplete time limit; no completion/release is manufactured."""
+
+
+class MultiRobotLifecycleBridge:
+    def __init__(self, *, run_instance_id, problem_provider, camera_team,
+                 on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
+                 scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None):
+        if not callable(problem_provider) or not callable(on_new_binding):
+            raise TypeError('Actual problem provider and binding consumer are required')
+        if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
+            raise ValueError('Current URDF geometric reach bound required')
+        self.problem_provider, self.camera_team = problem_provider, camera_team
+        self.on_new_binding, self.emit = on_new_binding, emit
+        self.camera_config, self.arm_reach_m = camera_config, float(arm_reach_m)
+        self.preclaim_validator = preclaim_validator
+        self.scenario = scenario
+        if scenario is None and (proposal_method != 'nearest' or solver_seed is not None or business_interval_limit not in (None,5676)):
+            raise ValueError('Nondefault evaluation parameters require the explicit shared scenario')
+        self.business_interval_limit = (5676 if scenario is None else scenario.business_interval_limit)
+        if business_interval_limit is not None and business_interval_limit != self.business_interval_limit:
+            raise ValueError('Business interval limit must match the immutable scenario')
+        self.logical_business_dt = 1/120
+        self.profile = P.resolve_assignment_profile('event_gated_local_mrta',
+            P.AssignmentProfileResolutionOrigin.FORMAL_ENTRYPOINT)
+        self.domain = D._EventProfileLifecycleRuntimeDomain(D._EventProfileLifecycleDomainSpec(
+            self.profile, device=torch.device('cpu'), env_ids=_i([0]), num_robots=2, num_tasks=4))
+        self.adapter = A.Cr12ExecutionAdapter(current_read_port=self.domain.current_read_port,
+            run_instance_id=run_instance_id, execution_profile='dual_m2n4')
+        self.validation, self.port = self.domain.environment_admission_validation_port, self.domain.environment_port
+        self.runtime = S.EventProfileSynchronousRuntimeCoordinator(environment=self,
+            current_read_port=self.domain.current_read_port, production_claim_port=self.domain.production_claim_port,
+            physical_step_admission_port=self.domain.physical_step_admission_port,
+            standalone_reset_admission_port=self.domain.standalone_reset_admission_port,
+            terminal_consumer_port=self.domain.terminal_consumer_port,
+            fence_read_port=self.domain.interstep_fence_read_port, stage_observer=self._stage)
+        self.facade = F._compose_event_assignment_runtime_facade(resolved_assignment_profile=self.profile,
+            runtime_domain=self.domain, synchronous_runtime=self.runtime)
+        self.scale = SC.build_event_policy_scale_contract_v2(M=2, N=4,
+            ordered_agent_names=('cr12_0', 'cr12_1'), ordered_task_ids=(0, 1, 2, 3),
+            scene_env_spacing=4., sim_dt_seconds=1/120, control_decimation=12,
+            episode_time_limit_seconds=self.business_interval_limit*self.logical_business_dt)
+        self.solver = NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed)
+        self._lock = threading.RLock()
+        self._samples = self._pending = self._admission = self._last_publication = None
+        self._origin = self._last_step = self._last_time = self._block_start = None
+        self._intervals, self.blocks, self.decisions, self.births = [], [], [], []
+        self._proofs = {}
+        self.receipts = ()
+        self.last_outcome = self.last_result = self.failure = None
+        self._active_outcome = None
+        self.initialized = self.finished = self.writes_closed = False
+        self.administrative_horizon = None
+        self._closed_robot_writes = set()
+        self.counts = dict(blocks_completed=0, business_intervals=0, finalize_count=0,
+            claim_batches=0, bind_count=0, baseline_calls=0, completion_count=0, receipt_count=0,
+            camera_retire_count=0, adapter_retire_count=0, logical_rebuild_count=0, terminal_ack_count=0)
+
+    def _emit(self, event, **payload):
+        if self.emit is not None: self.emit(event, **plain(payload))
+
+    def _stage(self, stage, detail):
+        if stage == 'S5_PROPOSAL_M1_CLAIM_COMMITTED':
+            self.counts['claim_batches'] += 1
+            self._emit('m2_claim_committed', token=detail.token,
+                proofs={r: p.summary() for r, p in self._proofs.items()},
+                domain_identity=id(self.domain.current_read_port.domain_identity))
+
+    @staticmethod
+    def _common_clock(samples):
+        if isinstance(samples, Mapping):
+            if set(samples) != {0, 1}: raise ValueError('Both robot samples required')
+            samples = (samples[0], samples[1])
+        if len(samples) != 2: raise ValueError('Exactly two samples required')
+        clocks = [sample['clock'] for sample in samples]
+        steps, times = [int(c[0]) for c in clocks], [float(c[1]) for c in clocks]
+        if steps[0] != steps[1] or not all(math.isfinite(t) for t in times) or abs(times[0]-times[1]) > 1e-10:
+            raise ValueError('Two sources must have the same global boundary')
+        return tuple(samples), steps[0], times[0]
+
+    def assignment_problem(self, samples=None):
+        source = self.problem_provider(self._samples if samples is None else samples)
+        problem = {}
+        for key, value in source.items():
+            if isinstance(value, torch.Tensor): problem[key] = value.detach().clone().to(device='cpu')
+            elif isinstance(value, np.ndarray): problem[key] = _b(value) if key == 'feasible_mask' else _f(value)
+            else: problem[key] = copy.deepcopy(value)
+        config = self.camera_config
+        problem.update(num_envs=1, num_agents=2, num_viewpoints=4,
+            agent_names=('cr12_0', 'cr12_1'), viewpoint_ids=(0, 1, 2, 3),
+            arm_reach=_f([self.arm_reach_m]*2), scanner_min_range=_f([config.near_m]*2),
+            scanner_max_range=_f([config.far_m]*2), scanner_fov_deg=_f([config.horizontal_fov_deg]*2))
+        return problem
+
+    def observation(self):
+        problem = self.assignment_problem()
+        return {f'cr12_{r}': torch.cat((problem['scanner_pos'][:, r], problem['scanner_quat'][:, r]), dim=-1)
+            for r in (0, 1)}
+
+    def reset(self):
+        """Formal logical rebuild; no physics reset or next physical episode."""
+        self.validation.validate_reset_entry_for_active_call()
+        if any(self.adapter.binding_for(r) is not None or self.adapter.pending_result(r) is not None for r in (0, 1)):
+            raise RuntimeError('Logical rebuild refuses live binding or pending result')
+        if self.initialized and (self.last_outcome is None or not bool(self.last_outcome.terminated.any())
+                or self.counts['logical_rebuild_count']):
+            raise RuntimeError('Only the final team terminal may rebuild')
+        with self.port.episode_rebuild(selected_env_ids=_i([0]),
+                initial_task_state=_i([[int(C.TaskLifecycleState.AVAILABLE)]*4]),
+                initial_robot_state=_i([[int(C.RobotLifecycleState.NEEDS_ASSIGNMENT)]*2]),
+                initial_ownership=_i([[-1]*4])) as reset:
+            reset.commit_physical_reset_complete()
+        self.adapter.observe_episode_reset()
+        return self.observation(), {'logical_only': True}
+
+    def step(self, actions):
+        raise RuntimeError('Bridge observes completed D12; it cannot advance physics')
+
+    def current(self):
+        self._last_publication = self.facade.read_current()
+        return self._last_publication
+
+    def _builder(self, environment, assignment):
+        if environment is not self: raise RuntimeError('Wrong bridge environment')
+        choices = self.adapter.bind_effective_assignments(assignment)
+        for robot, (binding, new) in enumerate(choices):
+            if new:
+                # The Store claim/binding already exists. Any failure is retained;
+                # no rollback or control before the subsequent real Ak admission.
+                self.births.append(binding)
+                self.counts['bind_count'] += 1
+                proof = self._proofs[robot]
+                self.camera_team.bind(robot, binding, proof)
+                self.on_new_binding(robot, binding, proof)
+                self._emit('m2_binding', robot_id=robot, binding=binding.summary(), proof=proof.summary())
+        return tuple(binding for binding, _ in choices)
+
+    def begin_block(self, samples_by_robot, preclaim_facts_by_robot=None):
+        if self._pending is not None or self.finished or self.failure:
+            raise RuntimeError('No legal new OPEN block')
+        if self.scenario is not None and self.counts['business_intervals'] >= self.business_interval_limit:
+            raise AdministrativeHorizonReached('No OPEN beyond the fixed shared evaluation horizon')
+        samples, step, time_s = self._common_clock(samples_by_robot)
+        if self._last_step is not None and step != self._last_step:
+            raise RuntimeError('OPEN must reuse the current completed boundary')
+        self._samples = samples
+        if not self.initialized:
+            self.facade.reset()
+            self.initialized = True
+            self._last_step, self._last_time = step, time_s
+        try:
+            problem = self.assignment_problem()
+            physical = PE.capture_event_policy_physical_problem_evidence_v2(assignment_problem=problem,
+                episode_progress_steps=_i([len(self.blocks)]), scale_contract=self.scale,
+                physical_problem_source='copied current two-robot native boundary')
+            publication = self.current()
+            fence = self.domain.interstep_fence_read_port.read()
+            evidence = PE.capture_current_event_policy_evidence_snapshot_v2(current_publication=publication,
+                current_open_window_view=fence, physical_evidence=physical, scale_contract=self.scale)
+            bundle = PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+            rows = bundle.decision_valid_mask[..., 0]
+            available = bundle.available_actions_bool[..., :4] & rows.unsqueeze(-1)
+            proposal = self.solver.solve(dict(problem, available_mask=available)) if bool(rows.any()) else _i([[-1, -1]])
+            self.counts['baseline_calls'] += int(bool(rows.any()))
+            raw = torch.where(rows, torch.where(proposal < 0, 4, proposal), bundle.forced_action_id[..., 0])
+            decoded = torch.where(raw == 4, -1, raw)
+            decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
+                cost_matrix=problem['cost_matrix'], available_mask=available)
+            if (decision.proposal_source_publication_identity is not evidence.identity.p2_publication_identity
+                    or decision.proposal_source_window_identity is not evidence.identity.open_window_identity):
+                raise RuntimeError('Nearest and resolver no longer share one OPEN/P2')
+            resolution = None
+            self._proofs = {}
+            if bool(rows.any()):
+                resolution = self.facade.resolve_proposals(raw_action_ids=raw, decoded_proposal=decoded, decision=decision)
+                for robot in (0, 1):
+                    if bool(resolution.conflict_winner_mask[0, robot]):
+                        facts = (preclaim_facts_by_robot or {}).get(robot)
+                        if not isinstance(facts, Mapping) or any(facts.get(k) is not True for k in
+                                ('source_valid', 'budget_ready', 'pending_clear', 'motion_ready', 'hold_verified')):
+                            raise RuntimeError('Preclaim needs current source, input/budget, pending and hold facts')
+                        if int(facts['boundary']['physics_step']) != step:
+                            raise RuntimeError('Preclaim boundary is not the proposal source')
+                        task = int(decoded[0, robot])
+                        if self.preclaim_validator is not None:
+                            self.preclaim_validator(robot, task, samples[robot], facts)
+                        self._proofs[robot] = self.camera_team.preclaim(robot, task,
+                            boundary=facts['boundary'], hold_verified=facts['hold_verified'],
+                            candidate_task=facts.get('candidate_task'))
+                for robot, proof in self._proofs.items(): self.camera_team.validate_preclaim(robot, proof)
+                self._pending = self.facade.begin_resolved_proposals(resolution=resolution, action_builder=self._builder)
+            else:
+                self._pending = self.facade.begin_without_new_claim(action_builder=self._builder)
+            self.validation.validate_physical_step_entry_for_active_call()
+            self._admission = self._pending.runtime_pending.admission
+            self._block_start, self._intervals = step, []
+            self._closed_robot_writes.clear()
+            row = dict(block_index=len(self.blocks)+1, source_step=step, source_time=time_s,
+                problem=plain(problem), decision_valid=plain(bundle.decision_valid_mask),
+                legal_mask=plain(bundle.available_actions_bool), nearest=plain(proposal), raw=plain(raw), decoded=plain(decoded),
+                resolution=None if resolution is None else dict(
+                    interpretations=[[item.name for item in row] for row in resolution.interpretations],
+                    requested_task_by_robot=plain(resolution.requested_task_by_robot),
+                    winner_mask=plain(resolution.conflict_winner_mask)),
+                effective=plain(self._pending.runtime_pending.assignment),
+                domain_identity=id(self.domain.current_read_port.domain_identity),
+                window_identity=id(decision.proposal_source_window_identity), Ak_identity=id(self._admission),
+                store_version=self.current().store_version,
+                bindings=[None if self.adapter.binding_for(r) is None else self.adapter.binding_for(r).summary() for r in (0, 1)],
+                proofs={r: proof.summary() for r, proof in self._proofs.items()})
+            if self.scenario is not None:
+                row.pop('nearest')
+                row.update(scenario=self.scenario.identity(), solver_proposal=plain(proposal),
+                    raw_action_ids=plain(raw), decoded_proposal=plain(decoded),
+                    forced_action_ids=plain(bundle.forced_action_id),
+                    **self.solver.identity(),
+                    solver_measurement=copy.deepcopy(self.solver.last_call) if bool(rows.any()) else None)
+            self.decisions.append(row)
+            self._emit('m2_block_begin', **row)
+            return row
+        except BaseException as error:
+            self.fail(error)
+            raise
+
+    def set_business_origin(self, step, time_s):
+        if self._origin is not None or self._pending is None or self._intervals:
+            raise RuntimeError('Business origin is established exactly once under the first Ak')
+        if step < self._last_step or not math.isfinite(float(time_s)):
+            raise RuntimeError('Business origin predates the first claim source')
+        self._origin = (int(step), float(time_s))
+        self._last_step = self._block_start = int(step)
+        self._last_time = float(time_s)
+        self._emit('m2_business_origin', physics_step=step, physics_time=time_s, Ak_identity=id(self._admission))
+
+    def _require_active(self):
+        if self._pending is None or self.failure or self.finished or self.writes_closed:
+            raise RuntimeError('No live team admission')
+        self.adapter._require_admission(self._admission.admitted_publication)
+        if self.domain.interstep_fence_read_port.read().active_step is not self._admission:
+            raise RuntimeError('Different active Ak')
+
+    def require_task_write(self, robot, binding, step=None):
+        self._require_active()
+        if (robot not in (0, 1) or robot in self._closed_robot_writes or binding is None
+                or self.adapter.binding_for(robot) is not binding):
+            raise RuntimeError('Retired, foreign, completed or idle binding cannot write task')
+        if step is not None and step != self._last_step: raise RuntimeError('Write requires this boundary')
+        self.adapter._active_matches(self.current(), binding)
+        return True
+
+    def require_idle(self, robot, step=None):
+        self._require_active()
+        if robot not in (0, 1) or self.adapter.binding_for(robot) is not None or self.adapter.pending_result(robot) is not None:
+            raise RuntimeError('Device maintenance cannot replace live task or undelivered result')
+        if step is not None and step != self._last_step: raise RuntimeError('Idle requires this boundary')
+        self.adapter._idle_matches(self.current(), robot)
+        return self._admission
+
+    def close_task_writes(self, robots):
+        if any(r not in (0, 1) for r in robots): raise ValueError('Unknown robot')
+        self._closed_robot_writes.update(robots)
+
+    def observe_interval(self, step, time_s, source_refs_by_robot):
+        self._require_active()
+        if self._origin is None or len(self._intervals) >= 12 or step != self._last_step+1:
+            raise RuntimeError('Missing, extra, duplicate or pre-origin business interval')
+        if self.scenario is not None and self.counts['business_intervals'] >= self.business_interval_limit:
+            raise AdministrativeHorizonReached('No native interval beyond the fixed shared horizon')
+        if set(source_refs_by_robot) != {0, 1}:
+            raise RuntimeError('Every interval requires both robot source references')
+        if not math.isfinite(float(time_s)) or abs(float(time_s)-self._last_time-1/120) > 1e-6:
+            raise RuntimeError('Business interval time discontinuity')
+        if any(int(ref['physics_step']) != step for ref in source_refs_by_robot.values()):
+            raise RuntimeError('Mixed source clocks')
+        row = dict(physics_step=int(step), physics_time=float(time_s), source_refs=plain(source_refs_by_robot))
+        self._last_step, self._last_time = int(step), float(time_s)
+        self._intervals.append(row)
+        self.counts['business_intervals'] += 1
+        self._emit('m2_interval', **row)
+
+    @property
+    def block_ready(self): return self._pending is not None and len(self._intervals) == 12
+
+    def receipt_validator(self, robot, receipt, ids):
+        live = self.adapter.binding_for(robot)
+        exact = next((x for x in self.receipts if x.binding.robot_id == robot), None)
+        return (type(receipt) is A.ExecutionDeliveryReceipt and receipt is exact and receipt.binding is live
+            and receipt.pending is self.adapter.pending_result(robot) and receipt.result is self.last_outcome.result
+            and all(ids.get(k) == getattr(live, k) for k in ('goal_id', 'capture_id', 'attempt_id')))
+
+    @staticmethod
+    def outcome_summary(outcome):
+        names = ('episode_generation', 'transition_generation', 'facts_consume_token', 'authority_receipt_id',
+            'completed_tasks', 'released_tasks', 'updated_ownership', 'updated_task_state')
+        return dict(**{name: plain(getattr(outcome.result, name)) for name in names},
+            completion_signals=plain(outcome.completion_signals), terminated=plain(outcome.terminated),
+            truncated=plain(outcome.truncated), completion_count=plain(outcome.published_view.lifecycle_state.completion_count))
+
+    def finish_block(self, samples_by_robot, physical_boundaries_by_robot, *, complete=(), on_delivery=None):
+        self._active_outcome = None
+        try:
+            return self._finish_block(samples_by_robot, physical_boundaries_by_robot, complete, on_delivery)
+        except BaseException as error:
+            if self._active_outcome is not None:
+                try: self.port.report_post_authority_bookkeeping_failure(self._active_outcome, error)
+                except BaseException as secondary: self._post_authority_error = str(secondary)
+            self.fail(error)
+            raise
+
+    def _finish_block(self, samples, physical_boundaries, complete, on_delivery):
+        self._require_active()
+        samples, step, time_s = self._common_clock(samples)
+        if not self.block_ready or step != self._last_step or step != self._block_start+12:
+            raise RuntimeError('Only a full current common D12 can finalize')
+        if set(physical_boundaries) != {0, 1}: raise ValueError('Both physical boundaries required')
+        self._samples = samples
+        complete = tuple(sorted(complete))
+        if len(set(complete)) != len(complete) or any(r not in (0, 1) for r in complete):
+            raise ValueError('Invalid completion collection')
+        self.close_task_writes(complete)
+        prepared = self.camera_team.prepare_completion(complete, physical_boundaries)
+        will_finish = self.counts['completion_count'] + len(complete) == 4
+        if will_finish and any(physical_boundaries[r].get('joint_pending') is not False for r in (0, 1)):
+            raise RuntimeError('Final team completion requires both final actual feedbacks')
+        boundaries, data, camera_facts = {}, {}, {}
+        for robot in (0, 1):
+            binding = self.adapter.binding_for(robot)
+            values = {k: v for k, v in physical_boundaries[robot].items() if k in A.ExecutionBoundaryEvidence.__dataclass_fields__}
+            if values.get('physics_step') != step: raise RuntimeError('Physical boundary clock mismatch')
+            camera_facts[robot] = self.camera_team.boundary_facts(robot, binding)
+            values.update({k: camera_facts[robot][k] for k in ('off_confirmed', 'no_pending_data', 'resource_healthy')})
+            if physical_boundaries[robot].get('resource_healthy') is False:
+                values['resource_healthy'] = False
+            values.update(goal_id=None if binding is None else binding.goal_id,
+                capture_id=None if binding is None else binding.capture_id)
+            boundaries[robot] = A.ExecutionBoundaryEvidence(**values)
+            if robot in complete:
+                if binding is None: raise RuntimeError('Completion without claim')
+                custody = prepared[robot]['custody']
+                data[robot] = A.RawCaptureCustody(rgba=custody['rgba'], metadata=custody['metadata'])
+        physical = TS.capture_pre_reset_critic_physical_snapshot_v2(assignment_problem=self.assignment_problem(),
+            episode_progress_steps=_i([len(self.blocks)+1]), scale_contract=self.scale,
+            physical_problem_source='copied current two-robot D12 native boundary')
+        coverage = self._admission.admitted_publication.lifecycle_state.task_state == int(C.TaskLifecycleState.COMPLETED)
+        # No emit callback, native/Camera service, IO or physical advance here.
+        with self.camera_team.completion_guard(prepared) as guarded:
+            for robot in complete:
+                self.adapter.record_pending(self.adapter.binding_for(robot), outcome='completed', acquired=True,
+                    custody=data[robot], physics_step=step, metadata={'artifact_saved': False})
+            horizon = self.scenario is not None and self.counts['business_intervals'] == self.business_interval_limit
+            report = self.adapter.build_report(boundaries_by_robot=boundaries,
+                coverage_before_transition=coverage, physical_truncated=_b([horizon and not will_finish]), time_limit_reached=_b([horizon and not will_finish]),
+                pre_reset_critic_physical_snapshot=physical)
+            self.validation.validate_physical_finalization_for_active_call()
+            outcome = self.port.finalize_execution_transition(report)
+            self.last_outcome = self._active_outcome = outcome
+        self.counts['finalize_count'] += 1
+        self.counts['completion_count'] += int(outcome.completion_signals.sum())
+        if prepared:
+            self._emit('m2_completion_guard_consumed', robots=list(complete), evidence=guarded,
+                expected_revisions={r: item['revision'] for r, item in prepared.items()})
+        terminal = bool((outcome.terminated | outcome.truncated).any())
+        if terminal:
+            self.writes_closed = True
+        self.receipts = self.adapter.ack_authority_deliveries(outcome)
+        self.counts['receipt_count'] += len(self.receipts)
+        row = dict(block_index=len(self.blocks)+1, start_step=self._block_start, end_step=step,
+            end_time=time_s, intervals=list(self._intervals), Ak_identity=id(self._admission),
+            complete=list(complete), camera_boundary_facts=camera_facts,
+            boundaries={r: vars(b) if hasattr(b, '__dict__') else
+                {k: getattr(b, k) for k in b.__dataclass_fields__} for r, b in boundaries.items()},
+            outcome=self.outcome_summary(outcome), receipts=[r.summary() for r in self.receipts], terminal=terminal)
+        self.blocks.append(row)
+        self.counts['blocks_completed'] += 1
+        self._emit('m2_block_complete', **row)
+        # Save/callbacks are outside guards. Failure preserves C/receipt/custody.
+        for receipt in self.receipts:
+            robot = receipt.binding.robot_id
+            self._emit('m2_receipt', robot_id=robot, receipt=receipt.summary(), metadata=dict(receipt.pending.custody.metadata))
+            if on_delivery is not None: on_delivery(robot, receipt)
+            self.camera_team.retire(robot, receipt,
+                lambda supplied, ids, robot=robot: self.receipt_validator(robot, supplied, ids),
+                hold_verified=physical_boundaries[robot]['holding'])
+            self.counts['camera_retire_count'] += 1
+            self.adapter.retire_request(receipt.binding, receipt)
+            self.counts['adapter_retire_count'] += 1
+            self._emit('m2_adapter_retired', robot_id=robot, receipt=receipt.summary())
+        if terminal:
+            if bool(outcome.truncated.any()) and self.counts['completion_count'] != 4:
+                # Formal terminal-history handoff requires an autoreset P2. The
+                # original adapter refuses reset while incomplete bindings live.
+                # Preserve the terminal authority/sidecar and those bindings;
+                # do not forge a release, retirement or normal-success ACK.
+                self.administrative_horizon = dict(source_step=step, source_time=time_s,
+                    business_intervals=self.counts['business_intervals'], outcome=self.outcome_summary(outcome),
+                    terminal_history_ack='NOT_APPLICABLE_INCOMPLETE_BINDINGS_RETAINED')
+                self._emit('m2_administrative_horizon', **self.administrative_horizon)
+                raise AdministrativeHorizonReached('Original authority confirmed incomplete shared evaluation horizon')
+            self.reset()
+            self.counts['logical_rebuild_count'] += 1
+            self._emit('m2_logical_rebuild', physics_added=0)
+        # The synchronous facade only requires terminal tensors. There is no
+        # learner reward here and no fabricated zero reward used as evidence.
+        result = (self.observation(), None, {f'cr12_{r}': outcome.terminated for r in (0, 1)},
+            {f'cr12_{r}': outcome.truncated for r in (0, 1)}, {'reward_semantics': 'not_applicable_baseline_execution'})
+        self.last_result = self.facade.finish_pending_step(self._pending, environment_result=result)
+        self._pending = self._admission = None
+        if terminal:
+            self.counts['terminal_ack_count'] = len(self.last_result.terminal_historical_payload)
+            self.finished = True
+            self._emit('m2_terminal_ack', count=self.counts['terminal_ack_count'], physics_added=0)
+        return row
+
+    def fail(self, error):
+        if self.failure is not None: return
+        if isinstance(error, Mapping): error = RecordedTeamFailure(error)
+        if not isinstance(error, BaseException): raise TypeError('Failure cause must be BaseException')
+        self.failure = dict(type=type(error).__name__, message=str(error), last_step=self._last_step,
+            partial_intervals=list(self._intervals), counts=dict(self.counts),
+            last_outcome=None if self.last_outcome is None else self.outcome_summary(self.last_outcome),
+            bindings=[None if self.adapter.binding_for(r) is None else self.adapter.binding_for(r).summary() for r in (0, 1)],
+            pending=[None if self.adapter.pending_result(r) is None else dict(
+                binding=self.adapter.pending_result(r).binding.summary(),
+                outcome=self.adapter.pending_result(r).outcome,
+                acquired=self.adapter.pending_result(r).acquired,
+                physics_step=self.adapter.pending_result(r).physics_step,
+                custody_retained=self.adapter.pending_result(r).custody is not None) for r in (0, 1)])
+        if isinstance(error, RecordedTeamFailure): self.failure['runtime_failure'] = error.record
+        self.writes_closed = True
+        pending, self._pending = self._pending, None
+        if pending is not None:
+            try: self.facade.fail_pending_step(pending, error)
+            except BaseException as secondary:
+                self.failure['abnormal_admission'] = dict(type=type(secondary).__name__, message=str(secondary))
+        try: self._emit('m2_failure', **self.failure)
+        except BaseException as secondary: self.failure['diagnostic_error'] = str(secondary)
+
+    abort = fail
+
+    def summary(self):
+        return dict(domain_identity=id(self.domain.current_read_port.domain_identity),
+            origin=self._origin, last_step=self._last_step, finished=self.finished,
+            counts=dict(self.counts), failure=self.failure, decisions=self.decisions,
+            scenario=None if self.scenario is None else self.scenario.identity(),
+            time_contract=dict(physics_dt=None if self.scenario is None else self.scenario.physics_dt,
+                logical_business_dt=self.logical_business_dt,business_interval_limit=self.business_interval_limit,
+                evaluation_horizon_s=None if self.scenario is None else self.scenario.evaluation_horizon_s),
+            administrative_horizon=self.administrative_horizon,
+            blocks=self.blocks, bindings=[b.summary() for b in self.births],
+            history=[receipt.summary() for receipt in self.adapter.history],
+            last_outcome=None if self.last_outcome is None else self.outcome_summary(self.last_outcome))

@@ -74,6 +74,7 @@ from .assignment_lifecycle_transition_contract import (
 )
 from .assignment_event_terminal_critic_sidecar import PreResetCriticPhysicalSnapshotV2
 from .assignment_cr12_execution_adapter import _StagedPreResetExecutionReport
+from .assignment_model_execution_adapter import _StagedPreResetModelExecutionReport
 from .assignment_profile_contract import (
     AssignmentProfileRouteError,
     ResolvedEventGatedAssignmentProfile,
@@ -1334,7 +1335,7 @@ class _EventProfileLifecycleRuntimeDomain:
         self,
         report: _StagedPreResetExecutionReport,
     ) -> _EnvironmentPhysicalTransitionOutcome:
-        if type(report) is not _StagedPreResetExecutionReport:
+        if type(report) not in (_StagedPreResetExecutionReport, _StagedPreResetModelExecutionReport):
             raise _EventProfileLifecycleDomainRuntimeError(
                 "execution finalization requires the exact adapter report",
                 failure_code="execution_report_type",

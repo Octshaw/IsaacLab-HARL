@@ -8,20 +8,133 @@ CPU tests use injected interfaces; only the real application proves rendering.
 from __future__ import annotations
 
 import copy
+from collections.abc import Mapping
+from contextlib import contextmanager
 from fractions import Fraction
+from functools import wraps
 import hashlib
 import math
 from pathlib import Path
 import re
 import struct
+import threading
 import time
+from types import MappingProxyType
+from typing import NamedTuple
 import zlib
+
+
+def _evidence_activity(*, callback=False, result_revision=False):
+    """Exclude consumption while API work runs, without holding a lock over it.
+
+    Enter/exit are the publication protocol. A consumer may only inspect state
+    when all registered writers have exited. Nested API helpers are registered
+    too; exception exits always publish a new revision and release activity.
+    """
+    def decorate(method):
+        @wraps(method)
+        def wrapped(self, *args, **kwargs):
+            if not self._completion_guard_enabled:
+                return method(self, *args, **kwargs)
+            result = None
+            with self._evidence_activity_scope(callback=callback, result=lambda: result,
+                                               result_revision=result_revision):
+                result = method(self, *args, **kwargs)
+            return result
+        return wrapped
+    return decorate
+
+
+def _evidence_publication(method):
+    """Serialize Python-only publications; never decorate an API caller."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        if not self._completion_guard_enabled:
+            return method(self, *args, **kwargs)
+        with self._evidence_lock:
+            self._require_outside_completion_guard()
+            try:
+                return method(self, *args, **kwargs)
+            finally:
+                self._evidence_revision += 1
+    return wrapped
 
 
 class CameraCaptureError(RuntimeError):
     def __init__(self, category, message, **details):
         super().__init__(message)
         self.category, self.details = category, details
+
+
+def _freeze_evidence(value):
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze_evidence(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_evidence(item) for item in value)
+    if value is None or type(value) in (str, bool, int, float):
+        if type(value) is float and not math.isfinite(value):
+            raise ValueError('Non-finite evidence is not a boundary identity')
+        return value
+    raise TypeError('Boundary/candidate evidence must contain copied plain data')
+
+
+def _plain_evidence(value):
+    if isinstance(value, Mapping):
+        return {key: _plain_evidence(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_plain_evidence(item) for item in value]
+    return value
+
+
+class CameraPreclaimReadiness(NamedTuple):
+    owner_id: int
+    device_ids: tuple
+    generation: object
+    bound_generation: object
+    evidence_revision: int
+    boundary: object
+    candidate_task: object
+    previous_receipt: object
+    previous_custody: object
+
+    def summary(self):
+        return dict(proof_object_id=id(self), owner_id=self.owner_id, device_ids=list(self.device_ids),
+            generation=self.generation, bound_generation=self.bound_generation,
+            evidence_revision=self.evidence_revision, boundary=_plain_evidence(self.boundary),
+            candidate_task=_plain_evidence(self.candidate_task),
+            previous_receipt_object_id=None if self.previous_receipt is None else id(self.previous_receipt),
+            previous_custody_object_id=None if self.previous_custody is None else id(self.previous_custody),
+            ready_off=True)
+
+
+class IngressLease(NamedTuple):
+    serial: int
+    owner_id: int
+    device_ids: tuple
+    generation_at_entry: object
+    ids_at_entry: tuple
+    product: str
+    stage_id: int
+    begin_in_progress: bool
+
+
+class IngressEnvelope(NamedTuple):
+    lease: IngressLease
+    product: str
+    stage_id: int
+    frame: int
+    source_time: Fraction
+    source_window_generation: object
+
+
+class RetiredCameraCapture(NamedTuple):
+    generation: int
+    ids: tuple
+    rgba: object
+    metadata: object
+    pixel_sha256: str
+    receipt: object
+    retirement: object
 
 
 def event_evidence(event, parser, product_path=None):
@@ -82,18 +195,19 @@ def _camera_subclass(base_class):
     class PostUpdateCamera(base_class):
         def _data_acquisition_callback(self, event):
             owner = self._cr12_capture_owner
-            try:
-                evidence = event_evidence(event, self._sdg_interface.parse_rendered_simulation_event,
-                                          self.get_render_product_path())
-                # Do not read another product's buffer or relabel its event.
-                if evidence is None:
-                    return
-                if not owner._claim_camera_event(evidence):
-                    return
-                super()._data_acquisition_callback(event)
-                owner._after_camera_update(evidence, self)
-            except Exception as exc:
-                owner._record_error("camera_callback", exc)
+            with owner._evidence_activity_scope(callback=True):
+                try:
+                    evidence = event_evidence(event, self._sdg_interface.parse_rendered_simulation_event,
+                                              self.get_render_product_path())
+                    # Do not read another product's buffer or relabel its event.
+                    if evidence is None:
+                        return
+                    if not owner._claim_camera_event(evidence):
+                        return
+                    super()._data_acquisition_callback(event)
+                    owner._after_camera_update(evidence, self)
+                except Exception as exc:
+                    owner._record_error("camera_callback", exc)
     return PostUpdateCamera
 
 
@@ -103,7 +217,10 @@ class OwnedCameraCapture:
     @classmethod
     def prepare(cls, camera_prim_path, resolution=(640, 480), context_provider=None, *, runtime=None,
                 max_requests=1, integration_mode=False, product_name='CR12SingleViewCapture',
-                camera_name='cr12_single_view_camera', observer_name='cr12.camera.independent_completion'):
+                camera_name='cr12_single_view_camera', observer_name='cr12.camera.independent_completion',
+                mobile_single_request=False, track_global_render_opportunities=False,
+                completion_evidence_guard_enabled=False, mobile_request_limit=None,
+                mobile_scenario=None, mobile_robot_id=None):
         """Create force_new product and immediately OFF, before any caller update.
 
         runtime is a small CPU-test injection seam. Production uses only local
@@ -111,8 +228,33 @@ class OwnedCameraCapture:
         """
         if type(integration_mode) is not bool:
             raise ValueError("integration_mode must be an explicit bool")
-        if type(max_requests) is not int or max_requests not in ((2, 3) if integration_mode else (1, 2)):
-            raise ValueError("Legacy supports one/two requests; explicit integration supports two/three")
+        if mobile_scenario is not None:
+            from _cr12_shared_task_scenario import SharedTaskScenario
+            if not isinstance(mobile_scenario,SharedTaskScenario):
+                raise ValueError('Shared mobile reuse requires the immutable formal scenario')
+            expected_limit=mobile_scenario.request_limit(mobile_robot_id)
+            if mobile_request_limit!=expected_limit or max_requests!=expected_limit:
+                raise ValueError('Shared mobile quota must match this scenario robot')
+        elif mobile_robot_id is not None:
+            raise ValueError('A shared mobile robot requires its immutable scenario')
+        mobile_two = mobile_request_limit is not None
+        if mobile_two and (type(mobile_request_limit) is not int
+                or mobile_request_limit != (2 if mobile_scenario is None else expected_limit)
+                or not integration_mode or mobile_single_request or type(max_requests) is not int or max_requests != mobile_request_limit
+                or not track_global_render_opportunities or not completion_evidence_guard_enabled):
+            raise ValueError('Mobile reuse requires its explicit profile quota, integration, global opportunities and guard')
+        if type(mobile_single_request) is not bool or (mobile_single_request and
+                (not integration_mode or type(max_requests) is not int or max_requests != 1)):
+            raise ValueError('Mobile single request requires explicit integration mode and quota one')
+        if type(track_global_render_opportunities) is not bool or (track_global_render_opportunities
+                and not (mobile_single_request or mobile_two)):
+            raise ValueError('Global render opportunities require the explicit mobile single request')
+        if type(completion_evidence_guard_enabled) is not bool or (completion_evidence_guard_enabled
+                and not (mobile_single_request or mobile_two)):
+            raise ValueError('Completion evidence guard requires explicit mobile single request mode')
+        quotas = (1,) if mobile_single_request else ((2, 3, 4) if integration_mode else (1, 2))
+        if type(max_requests) is not int or max_requests not in quotas:
+            raise ValueError("Legacy supports one/two requests; explicit integration supports two/three/four")
         if any(not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', name)
                for name in (product_name, camera_name, observer_name)):
             raise ValueError('Camera resource names must be nonempty unambiguous identifiers')
@@ -143,11 +285,41 @@ class OwnedCameraCapture:
                 raise CameraCaptureError('camera_resource_collision', 'Requested render product already exists',
                                          render_product_path=expected_product_path)
         self = cls()
+        self._completion_guard_enabled = completion_evidence_guard_enabled
+        self._evidence_lock = threading.RLock()
+        self._evidence_revision = 0
+        self._active_callbacks = self._active_evidence_operations = 0
+        self._completion_consumer_thread = None
+        self._completion_guard_entries = self._completion_guard_exits = self._completion_guard_rejections = 0
+        self._mobile_request_limit = mobile_request_limit
+        self._mobile_scenario = mobile_scenario
+        self._mobile_robot_id = mobile_robot_id
+        self._ingress_local = threading.local()
+        self._ingress_serial = 0
+        self._active_generation = self._bound_generation = None
+        self._bound_ids = None
+        self._begin_in_progress = False
+        self._request_windows, self._request_bindings = [], []
+        self._ingress_count = self._old_duplicate_ingress_count = 0
+        self._last_ingress = None
+        self._preclaim_proof = None
+        self._retired_captures = []
         self.camera_prim_path, self.resolution = str(camera_prim_path), tuple(resolution)
         self._resource_names = dict(product_name=product_name, camera_name=camera_name, observer_name=observer_name)
         self._expected_product_path = expected_product_path
         self._context_provider = context_provider or (lambda: {})
         self._runtime, self._product, self._camera, self._observer = runtime, None, None, None
+        self._global_render = None
+        self._observing_global_outer = False
+        if track_global_render_opportunities:
+            stage_id = runtime.context.get_stage_id()
+            if isinstance(stage_id, bool) or int(stage_id) != stage_id or stage_id <= 0:
+                raise CameraCaptureError('camera_stage_identity', 'Current Stage identity is unavailable')
+            self._global_render = {'stage_id': int(stage_id), 'highest': None,
+                'new_highest_count': 0, 'duplicate_highest_notifications': 0,
+                'late_notifications': 0, 'drained_highest_frame': 0, 'drained_highest_count': 0,
+                'last_outer': None, 'consumed_opportunities': 0, 'discarded_candidates': 0,
+                'off_baseline': None, 'last_observation': None}
         self.product_path = None
         self._initialized = False
         self._request = self._snapshot = self._off = None
@@ -211,8 +383,255 @@ class OwnedCameraCapture:
                 pass
             raise
 
+    def _require_outside_completion_guard(self):
+        if self._completion_consumer_thread == threading.get_ident():
+            raise CameraCaptureError('camera_completion_guard',
+                'Camera API or qualification publication is forbidden inside completion consumption')
+
+    @contextmanager
+    def _evidence_activity_scope(self, *, callback=False, result=None, result_revision=False):
+        if not self._completion_guard_enabled:
+            yield
+            return
+        # Only the short entry/exit take the lock. Parser, Camera, native and
+        # context-provider work run outside it. A guard refuses active work.
+        counter = '_active_callbacks' if callback else '_active_evidence_operations'
+        owns_lease = False
+        with self._evidence_lock:
+            self._require_outside_completion_guard()
+            setattr(self, counter, getattr(self, counter) + 1)
+            self._evidence_revision += 1
+            if callback and self._mobile_request_limit is not None and not hasattr(self._ingress_local, 'lease'):
+                self._ingress_serial += 1
+                self._ingress_local.lease = IngressLease(self._ingress_serial, id(self),
+                    self._project_device_ids(), self._active_generation,
+                    tuple(self._request_ids().items()) if self._request is not None else (),
+                    self.product_path, self._global_render['stage_id'], self._begin_in_progress)
+                owns_lease = True
+        try:
+            yield
+        finally:
+            with self._evidence_lock:
+                setattr(self, counter, getattr(self, counter) - 1)
+                self._evidence_revision += 1
+                if result_revision and result() is not None:
+                    result()['evidence_revision'] = self._evidence_revision
+                    result()['active_callbacks'] = self._active_callbacks
+                    result()['active_operations'] = self._active_evidence_operations
+                if owns_lease:
+                    del self._ingress_local.lease
+                    if hasattr(self._ingress_local, 'envelope'):
+                        del self._ingress_local.envelope
+
+    def _rearm_idle_locked(self):
+        self._require_outside_completion_guard()
+        if self._mobile_request_limit != (2 if self._mobile_scenario is None else self._mobile_scenario.request_limit(self._mobile_robot_id)):
+            raise CameraCaptureError('camera_rearm_mode', 'Explicit bounded mobile profile required')
+        if self._active_callbacks or self._active_evidence_operations or self._begin_in_progress:
+            raise CameraCaptureError('camera_rearm_active', 'Callback or API publication is still active')
+        self._check_error()
+        if self._released or not self._initialized or self._observer is None:
+            raise CameraCaptureError('camera_rearm_state', 'Initialized live device and independent observer required')
+        if len(self._request_bindings) >= self._mobile_request_limit:
+            raise CameraCaptureError('camera_rearm_quota', 'This robot mobile request quota has been consumed')
+        if self._bound_generation is not None and self._bound_generation >= len(self._retired_captures):
+            raise CameraCaptureError('camera_rearm_unretired', 'Prior bound request remains live')
+        if self._request is not None and (not self._request_retired or self._off is None or not self._off['confirmed']):
+            raise CameraCaptureError('camera_rearm_unretired', 'Previous receipt retirement and confirmed OFF required')
+
+    def preclaim_readiness(self, *, hold_verified, boundary, candidate_task,
+                           previous_receipt=None, previous_custody=None):
+        """Read current OFF once, then issue an immutable proof before proposal.
+
+        API work is registered outside the evidence lock. The final pure check
+        issues a proof at the resulting revision; validate/bind never reacquire
+        native readiness or replace this proof after a claim has happened.
+        """
+        frozen_boundary, frozen_candidate = _freeze_evidence(boundary), _freeze_evidence(candidate_task)
+        if not isinstance(frozen_boundary, Mapping) or not isinstance(frozen_candidate, Mapping) or 'task_id' not in frozen_candidate:
+            raise ValueError('Copied boundary and candidate task_id are required')
+        if self._mobile_scenario is not None:
+            self._mobile_scenario.require_pair(self._mobile_robot_id,candidate_task['task_id'])
+            if any(row.get('binding_identity',{}).get('task_id')==candidate_task['task_id'] for row in self._request_bindings):
+                raise CameraCaptureError('camera_capture_identity','A completed or bound scenario task cannot be requested again')
+        with self._evidence_lock:
+            self._rearm_idle_locked()
+        with self._evidence_activity_scope():
+            self.assert_off('preclaim_ready_off')
+            if not self._camera.is_paused() or hold_verified is not True:
+                raise CameraCaptureError('camera_rearm_state', 'Current hold and paused OFF receiver required')
+            if self._retired_captures:
+                archive = self._retired_captures[-1]
+                if previous_receipt is not archive.receipt or previous_receipt is not self._retirement_receipt:
+                    raise CameraCaptureError('camera_rearm_receipt', 'Exact prior authority receipt must remain held')
+                if previous_custody is None:
+                    raise CameraCaptureError('camera_rearm_custody', 'Prior typed custody must remain held')
+                if isinstance(previous_custody, Mapping):
+                    rgba, metadata = previous_custody['rgba'], previous_custody['metadata']
+                else:
+                    rgba, metadata = previous_custody.rgba, previous_custody.metadata
+                if (tuple((key, metadata[key]) for key, _ in archive.ids) != archive.ids
+                        or _freeze_evidence(metadata) != archive.metadata
+                        or hashlib.sha256(rgba.tobytes(order='C')).hexdigest() != archive.pixel_sha256):
+                    raise CameraCaptureError('camera_rearm_custody', 'Prior data or request identity differs from retirement')
+            elif previous_receipt is not None or previous_custody is not None:
+                raise CameraCaptureError('camera_rearm_receipt', 'First request has no previous delivery')
+        with self._evidence_lock:
+            self._rearm_idle_locked()
+            proof = CameraPreclaimReadiness(id(self), self._project_device_ids(), self._active_generation,
+                self._bound_generation, self._evidence_revision, frozen_boundary, frozen_candidate,
+                previous_receipt, previous_custody)
+            self._preclaim_proof = proof
+            return proof
+
+    def validate_preclaim_readiness(self, proof, *, boundary, candidate_task):
+        """Pure pre-claim version fence; no API calls and no own revision change."""
+        with self._evidence_lock:
+            self._rearm_idle_locked()
+            if (proof is not self._preclaim_proof or not isinstance(proof, CameraPreclaimReadiness)
+                    or proof.owner_id != id(self) or proof.device_ids != self._project_device_ids()
+                    or proof.generation != self._active_generation or proof.bound_generation != self._bound_generation
+                    or proof.evidence_revision != self._evidence_revision
+                    or proof.boundary != _freeze_evidence(boundary) or proof.candidate_task != _freeze_evidence(candidate_task)):
+                raise CameraCaptureError('camera_stale_preclaim', 'The exact preclaim proof is no longer current')
+            if self._retired_captures and (proof.previous_receipt is not self._retired_captures[-1].receipt
+                    or proof.previous_receipt is not self._retirement_receipt):
+                raise CameraCaptureError('camera_rearm_receipt', 'Prior receipt association changed')
+            return proof.summary()
+
+    def bind_request(self, ids, *, readiness, boundary, candidate_task,
+                     previous_receipt=None, previous_custody=None):
+        """Consume the same preclaim object and publish only READY_OFF intent."""
+        keys = ('goal_id', 'attempt_id', 'capture_id')
+        current_ids = {key: ids.get(key) for key in keys}
+        with self._evidence_lock:
+            self.validate_preclaim_readiness(readiness, boundary=boundary, candidate_task=candidate_task)
+            if (previous_receipt is not readiness.previous_receipt or previous_custody is not readiness.previous_custody):
+                raise CameraCaptureError('camera_rearm_custody', 'Bind must consume the same receipt and custody as preclaim')
+            if not all(isinstance(value, str) and value for value in current_ids.values()):
+                raise CameraCaptureError('camera_capture_identity', 'Complete binding identities required')
+            if ids.get('task_id') != readiness.candidate_task['task_id']:
+                raise CameraCaptureError('camera_capture_identity', 'Binding task must match the preclaim candidate')
+            if self._request_bindings and (current_ids['attempt_id'] != self._request_bindings[0]['ids']['attempt_id']
+                    or any(current_ids[key] == old['ids'][key] for old in self._request_bindings for key in ('goal_id', 'capture_id'))):
+                raise CameraCaptureError('camera_capture_identity', 'Same attempt and new goal/capture identities required')
+            self._bound_generation = len(self._request_bindings)
+            self._bound_ids = current_ids
+            self._evidence_revision += 1
+            record = dict(state='READY_OFF', generation=self._bound_generation, ids=dict(current_ids),
+                evidence_revision=self._evidence_revision, preclaim=readiness.summary(), on=False)
+            record['binding_identity'] = {key: copy.deepcopy(value) for key, value in ids.items()
+                if key in ('goal_id', 'attempt_id', 'capture_id', 'env_id', 'robot_id', 'agent_id', 'task_id',
+                           'claim_id', 'claim_token', 'episode_generation', 'run_instance_id',
+                           'scenario_id', 'scenario_file_sha256', 'scenario_schema', 'scenario_profile',
+                           'world_goal_sha256', 'request_ordinal')}
+            self._request_bindings.append(copy.deepcopy(record))
+            self._preclaim_proof = None
+            return record
+
+    def retired_captures(self):
+        """Immutable data/metadata and exact receipt references survive rearm."""
+        with self._evidence_lock:
+            return tuple(self._retired_captures)
+
+    def request_reuse_state(self):
+        """Pure bounded diagnostics; not current native readiness."""
+        with self._evidence_lock:
+            return dict(mobile_request_limit=self._mobile_request_limit, active_generation=self._active_generation,
+                scenario=None if self._mobile_scenario is None else self._mobile_scenario.identity(),
+                robot_id=self._mobile_robot_id,
+                bound_generation=self._bound_generation, bindings=copy.deepcopy(self._request_bindings),
+                windows=[{**{k: v for k, v in window.items() if k not in ('on', 'off')},
+                    'on_rational': [window['on'].numerator, window['on'].denominator],
+                    'off_rational': None if window['off'] is None else [window['off'].numerator, window['off'].denominator]}
+                    for window in self._request_windows], ingress_count=self._ingress_count,
+                old_duplicate_ingress_count=self._old_duplicate_ingress_count,
+                retired_generations=[item.generation for item in self._retired_captures])
+
+    def completion_evidence_state(self):
+        """Python-only diagnostics, not a fresh readback or an authority token."""
+        with self._evidence_lock:
+            return {'enabled': self._completion_guard_enabled,
+                'evidence_revision': self._evidence_revision,
+                'active_callbacks': self._active_callbacks,
+                'active_operations': self._active_evidence_operations,
+                'guard_active': self._completion_consumer_thread is not None,
+                'guard_entries': self._completion_guard_entries,
+                'guard_exits': self._completion_guard_exits,
+                'guard_rejections': self._completion_guard_rejections}
+
+    def _check_evidence_revision_locked(self, expected_revision, *, own_operations=0):
+        if (type(expected_revision) is not int or expected_revision != self._evidence_revision
+                or self._active_callbacks or self._active_evidence_operations != own_operations):
+            raise CameraCaptureError('camera_completion_evidence_changed',
+                'Camera qualification changed or publication is still active',
+                expected_revision=expected_revision, **self.completion_evidence_state())
+
+    @contextmanager
+    def completion_evidence_guard(self, ids, *, expected_revision, hold_verified):
+        """Consume current published qualification in a short synchronous scope.
+
+        Obtain actual OFF/identity/hold and typed custody before this scope, then
+        pass the revision returned by eligible_to_retire. Inside, only pure
+        business pending/report/finalize is permitted. Lock order is Camera
+        evidence -> domain, never domain -> Camera. No physics lock may be held.
+        This orders project-visible publications, not sensor exposure or future
+        events. It does not itself issue C, a receipt, or retirement.
+        """
+        if not self._completion_guard_enabled:
+            raise CameraCaptureError('camera_completion_guard', 'Completion guard is not enabled')
+        with self._evidence_lock:
+            try:
+                self._require_outside_completion_guard()
+                self._check_evidence_revision_locked(expected_revision)
+                self._require_request_ids(ids)
+                self._check_error()
+                if (not self._initialized or not self._integration_mode or self._released
+                        or self._request_retired or self._observer is None
+                        or hold_verified is not True or self._close_errors
+                        or self._snapshot is None or not self._fresh_identity_validated
+                        or not self._fsm_acquired_accepted or self._accepting
+                        or self._off is None or self._off.get('confirmed') is not True
+                        or self._off.get('updates_enabled') is not False):
+                    raise CameraCaptureError('camera_completion_not_qualified',
+                        'Live accepted custody, confirmed OFF and current hold are required')
+                evidence = {**self.completion_evidence_state(),
+                    'request': {key: self._request[key] for key in ('goal_id', 'attempt_id', 'capture_id')},
+                    'snapshot_object_id': id(self._snapshot), 'rgba_object_id': id(self._snapshot['rgba']),
+                    'source_frame': self._snapshot['metadata']['source_frame'],
+                    'off_confirmed': True, 'holding': True, 'resource_healthy': True,
+                    'fresh_identity_validated': True, 'fsm_acquired_accepted': True}
+                if self._mobile_request_limit is not None:
+                    evidence['project_request_generation'] = self._active_generation
+            except Exception:
+                self._completion_guard_rejections += 1
+                raise
+            self._completion_consumer_thread = threading.get_ident()
+            self._completion_guard_entries += 1
+            evidence.update(guard_active=True, guard_sequence=self._completion_guard_entries)
+            try:
+                yield evidence
+            finally:
+                self._completion_consumer_thread = None
+                self._completion_guard_exits += 1
+
+    @contextmanager
+    def _retirement_publication_guard(self, eligibility):
+        if not self._completion_guard_enabled:
+            yield
+            return
+        with self._evidence_lock:
+            # retire_request owns one registered operation; its nested actual
+            # reads and receipt validation already returned outside this lock.
+            self._check_evidence_revision_locked(eligibility['evidence_revision'], own_operations=1)
+            self._check_error()
+            if self._close_errors or self._off is None or self._off.get('confirmed') is not True:
+                raise CameraCaptureError('camera_retirement', 'OFF qualification changed before retirement')
+            yield
+
     @property
     def camera(self):
+        self._require_outside_completion_guard()
         return self._camera
 
     def _current_device_ids(self):
@@ -222,6 +641,13 @@ class OwnedCameraCapture:
             "camera_prim_path": self.camera_prim_path,
             "semantics": "process-local Python object identities; not persistent/native handle addresses"}
 
+    def _project_device_ids(self):
+        # Python references only: no native/property readback while locked.
+        return (id(self._camera), id(self._product), id(self._observer),
+                id(getattr(self._camera, '_rgb_annotator', None)),
+                id(getattr(self._camera, '_fabric_time_annotator', None)))
+
+    @_evidence_activity()
     def _verify_product_binding(self):
         if self._expected_product_path is not None:
             targets = self._runtime.product_camera_targets(self.product_path)
@@ -230,6 +656,7 @@ class OwnedCameraCapture:
                     expected_product=self._expected_product_path, actual_product=self.product_path,
                     expected_camera=self.camera_prim_path, actual_camera_targets=targets)
 
+    @_evidence_activity()
     def render_evidence(self):
         """Small owned-product readback; no render, update, clock advance or RGBA copy."""
         self.device_identity()
@@ -241,9 +668,12 @@ class OwnedCameraCapture:
 
     def _request_ids(self):
         keys = ('goal_id', 'attempt_id', 'capture_id', 'env_id', 'robot_id', 'agent_id', 'task_id',
-                'claim_id', 'claim_token', 'episode_generation', 'run_instance_id')
+                'claim_id', 'claim_token', 'episode_generation', 'run_instance_id',
+                'scenario_id', 'scenario_file_sha256', 'scenario_schema', 'scenario_profile',
+                'world_goal_sha256', 'request_ordinal')
         return {key: copy.deepcopy(self._request[key]) for key in keys if key in self._request}
 
+    @_evidence_activity()
     def device_identity(self):
         """Validate live ownership; after release return the recorded owned identities."""
         if not self._released:
@@ -261,6 +691,7 @@ class OwnedCameraCapture:
             "rgb_annotator_id": None if self._annotator_ids is None else self._annotator_ids[0],
             "reference_time_annotator_id": None if self._annotator_ids is None else self._annotator_ids[1]}
 
+    @_evidence_publication
     def _record_error(self, category, exc, *, close_invalid=False):
         item = {"category": getattr(exc, "category", category), "type": type(exc).__name__, "message": str(exc)}
         if not self._errors:
@@ -274,6 +705,7 @@ class OwnedCameraCapture:
         if self._errors:
             raise CameraCaptureError("camera_capture_backend", "Camera backend recorded a failure", errors=copy.deepcopy(self._errors))
 
+    @_evidence_activity()
     def _updates_enabled(self):
         return bool(self._product.hydra_texture.updates_enabled)
 
@@ -281,6 +713,7 @@ class OwnedCameraCapture:
         """Actual switch readback remains available after acquisition failures."""
         return self._updates_enabled()
 
+    @_evidence_activity()
     def _set_updates(self, enabled, phase):
         self._product.hydra_texture.updates_enabled = bool(enabled)
         actual = self._updates_enabled()
@@ -292,12 +725,14 @@ class OwnedCameraCapture:
             raise CameraCaptureError("camera_render_switch", "Hydra updates_enabled readback differs", **item)
         return item
 
+    @_evidence_activity()
     def _rational_now(self):
         values = self._camera._sdg_interface.get_rational_time_of_simulation(self._runtime.context.get_stage_id(), 0)
         if int(values[1]) <= 0:
             raise CameraCaptureError("camera_event_identity", "Invalid simulation source-time boundary")
         return Fraction(int(values[0]), int(values[1]))
 
+    @_evidence_activity()
     def initialize_off(self, physics_sim_view=None):
         if self._initialized or self._released or self._lifecycle["initialize_calls"]:
             raise CameraCaptureError("camera_initialization", "Camera may initialize only once")
@@ -314,6 +749,7 @@ class OwnedCameraCapture:
         self._initialization_events = self._product_events
         return self.assert_off("ready_off")
 
+    @_evidence_activity()
     def assert_off(self, phase):
         self._check_error()
         self.device_identity()
@@ -324,6 +760,39 @@ class OwnedCameraCapture:
                 "product_event_count": self._product_events, "camera_initialized": self._initialized}
 
     def begin_capture(self, ids, boundary):
+        if self._mobile_request_limit is None:
+            return self._begin_capture(ids, boundary)
+        with self._evidence_lock:
+            self._require_outside_completion_guard()
+            self._check_error()
+            if self._active_callbacks or self._active_evidence_operations or self._begin_in_progress:
+                raise CameraCaptureError('camera_rearm_active', 'Active publication forbids a new ON window')
+            if ({key: ids.get(key) for key in ('goal_id', 'attempt_id', 'capture_id')} != self._bound_ids
+                    or self._bound_generation is None or self._bound_generation == self._active_generation):
+                raise CameraCaptureError('camera_rearm_binding', 'Current unstarted READY_OFF binding required')
+            bound_identity = self._request_bindings[-1]['binding_identity']
+            if any(key in ids and ids[key] != value for key, value in bound_identity.items()):
+                raise CameraCaptureError('camera_rearm_binding', 'ON identities differ from the claimed binding')
+            self._begin_in_progress = True
+            self._evidence_revision += 1
+        try:
+            result = self._begin_capture(ids, boundary)
+            with self._evidence_lock:
+                self._check_error()
+                if self._active_callbacks or self._active_evidence_operations:
+                    raise CameraCaptureError('camera_rearm_active', 'ON publication raced a callback')
+                self._active_generation = self._bound_generation
+                self._request_windows.append(dict(generation=self._active_generation,
+                    ids=dict(self._bound_ids), baseline=self._baseline_frame, on=self._on_source_time,
+                    off=None, product=self.product_path, stage=self._global_render['stage_id']))
+            return result
+        finally:
+            with self._evidence_lock:
+                self._begin_in_progress = False
+                self._evidence_revision += 1
+
+    @_evidence_activity()
+    def _begin_capture(self, ids, boundary):
         self._check_error()
         if not self._initialized or self._released or len(self._requests) >= self._max_requests:
             raise CameraCaptureError("camera_capture_state", "Request limit, initialization or released state forbids capture")
@@ -352,6 +821,8 @@ class OwnedCameraCapture:
         self._fresh_identity_validated = self._fsm_acquired_accepted = False
         self._request_retired, self._retirement_receipt = False, None
         self._request = copy.deepcopy(ids)
+        if self._mobile_request_limit is not None:
+            self._request.update(self._request_bindings[-1]['binding_identity'])
         self._baseline_frame, self._on_source_time = baseline, on_source_time
         self._requests.append({key: ids[key] for key in ("goal_id", "attempt_id", "capture_id")})
         self._lifecycle["begin_calls"] += 1
@@ -372,6 +843,7 @@ class OwnedCameraCapture:
             self._record_error("camera_begin", exc)
             raise
 
+    @_evidence_activity()
     def _after_camera_update(self, evidence, camera):
         self._camera_updates += 1
         if not self._accepting or self._snapshot is not None or self._errors:
@@ -383,7 +855,7 @@ class OwnedCameraCapture:
             reason = "previously_accepted_source_frame"
         elif _source_fraction(evidence) < self._on_source_time:
             reason = "source_time_before_on"
-        elif self._max_requests > 1 and _source_fraction(evidence) == self._on_source_time:
+        elif (self._max_requests > 1 or self._integration_mode) and _source_fraction(evidence) == self._on_source_time:
             reason = "source_time_not_after_on"
         elif evidence["source_frame"] <= self._baseline_frame:
             reason = "source_frame_not_new"
@@ -395,9 +867,9 @@ class OwnedCameraCapture:
         frame = camera.get_current_frame(clone=True)
         def retain_copy(rgba):
             rgba.setflags(write=False)
-            self._raw_snapshot = {"rgba": rgba, "metadata": {
+            self._publish_retained_copy({"rgba": rgba, "metadata": {
                 **self._request_ids(),
-                **evidence, "rendering_frame": frame.get("rendering_frame"), "fresh": False}}
+                **evidence, "rendering_frame": frame.get("rendering_frame"), "fresh": False}})
         rgba = validate_frame(frame, evidence, self.resolution, baseline_frame=self._baseline_frame,
                               on_source_time=self._on_source_time, on_copy=retain_copy)
         if rgba is None:
@@ -411,15 +883,34 @@ class OwnedCameraCapture:
             "pose_time_semantics": "receive-time cached state; not an exact exposure pose",
             "resolution": list(self.resolution), "channels": "RGBA", "dtype": "uint8", "fresh": True,
             "freshness_basis": ("owned product NEW_FRAME after ON; event SWH equals Camera ReferenceTime frame; "
-                + ("source time strictly after ON" if self._max_requests > 1 else "source time at/after ON")
+                + ("source time strictly after ON" if self._max_requests > 1 or self._integration_mode else "source time at/after ON")
                 + "; post-super clone"),
             "data_received_count": 1})
-        self._snapshot = {"rgba": rgba, "metadata": metadata}
-        self._fresh_identity_validated = True
-        self._accepted_frames.add(evidence["source_frame"])
+        self._publish_validated_snapshot({"rgba": rgba, "metadata": metadata}, evidence['source_frame'])
 
+    @_evidence_publication
+    def _publish_retained_copy(self, snapshot):
+        if not self._completion_guard_enabled or self._raw_snapshot is None:
+            self._raw_snapshot = snapshot
+
+    @_evidence_publication
+    def _publish_validated_snapshot(self, snapshot, source_frame):
+        if self._mobile_request_limit is not None:
+            envelope = getattr(self._ingress_local, 'envelope', None)
+            self.recheck_ingress_envelope(envelope)
+            snapshot['metadata'].update(project_request_generation=envelope.lease.generation_at_entry,
+                project_ingress_serial=envelope.lease.serial,
+                source_window_attribution='project-visible source window; not native exposure request identity')
+        if not self._completion_guard_enabled or self._snapshot is None:
+            self._snapshot = snapshot
+            self._fresh_identity_validated = True
+            self._accepted_frames.add(source_frame)
+
+    @_evidence_publication
     def _claim_camera_event(self, evidence):
         """Receiver duplicate check is independent of observer callback order."""
+        if self._mobile_request_limit is not None and not self._validate_owned_ingress(evidence):
+            return False
         frame, source = evidence["source_frame"], _source_fraction(evidence)
         if frame in self._camera_event_history:
             if self._camera_event_history[frame] != source:
@@ -429,15 +920,70 @@ class OwnedCameraCapture:
         self._camera_event_history[frame] = source
         return True
 
+    def _validate_owned_ingress(self, evidence):
+        """Project-visible ingress/source-window isolation, not exposure identity."""
+        with self._evidence_lock:
+            lease = getattr(self._ingress_local, 'lease', None)
+            source, frame = _source_fraction(evidence), evidence['source_frame']
+            windows = [window for window in self._request_windows
+                if window['product'] == evidence['render_product_path'] and frame > window['baseline']
+                and source > window['on'] and (window['off'] is None or source <= window['off'])]
+            generation = windows[0]['generation'] if len(windows) == 1 else None
+            envelope = IngressEnvelope(lease, evidence['render_product_path'],
+                self._global_render['stage_id'], frame, source, generation)
+            self._ingress_local.envelope = envelope
+            self._last_ingress = envelope
+            self._ingress_count += 1
+            self._evidence_revision += 1
+            # Initialization notifications are retained by the original observer
+            # and later excluded by the actual ON baseline, never acquired.
+            if not self._request_windows and not self._begin_in_progress and self._active_generation is None:
+                return True
+            if (generation is not None and generation != self._active_generation
+                    and self._event_history.get(frame) == source):
+                self._old_duplicate_ingress_count += 1
+                return False
+            self.recheck_ingress_envelope(envelope)
+            return True
+
+    def recheck_ingress_envelope(self, envelope):
+        """Revalidate an immutable ingress fact before publishing current data."""
+        with self._evidence_lock:
+            lease = None if envelope is None else envelope.lease
+            if (lease is None or lease.owner_id != id(self) or lease.device_ids != self._project_device_ids()
+                    or lease.begin_in_progress or self._begin_in_progress
+                    or envelope.product != self.product_path or envelope.stage_id != self._global_render['stage_id']
+                    or lease.product != envelope.product or lease.stage_id != envelope.stage_id
+                    or envelope.source_window_generation is None
+                    or envelope.source_window_generation != lease.generation_at_entry
+                    or envelope.source_window_generation != self._active_generation
+                    or dict(lease.ids_at_entry) != self._request_ids()):
+                raise CameraCaptureError('camera_event_attribution',
+                    'Old, ambiguous or transition-time event cannot qualify the current request',
+                    ingress_generation=None if lease is None else lease.generation_at_entry,
+                    source_window_generation=None if envelope is None else envelope.source_window_generation,
+                    active_generation=self._active_generation)
+            return True
+
+    @_evidence_publication
     def _reject_frame(self, reason, evidence):
         self._rejections[reason] = self._rejections.get(reason, 0) + 1
         self._last_rejection = {"reason": reason, **evidence}
 
+    @_evidence_activity(callback=True)
     def _observe_event(self, event):
         try:
             self._global_events += 1
-            evidence = event_evidence(event, self._camera._sdg_interface.parse_rendered_simulation_event, self.product_path)
+            if self._global_render is not None:
+                evidence = event_evidence(event, self._camera._sdg_interface.parse_rendered_simulation_event)
+                self._observe_global_render(evidence)
+                if evidence['render_product_path'] != self.product_path:
+                    return
+            else:
+                evidence = event_evidence(event, self._camera._sdg_interface.parse_rendered_simulation_event, self.product_path)
             if evidence is None:
+                return
+            if self._mobile_request_limit is not None and not self._validate_owned_ingress(evidence):
                 return
             self._product_events += 1
             self._last_event = {**evidence, "received_wall_time": time.time()}
@@ -490,6 +1036,7 @@ class OwnedCameraCapture:
                 ids.get(key) != self._request[key] for key in ("goal_id", "attempt_id", "capture_id")):
             raise CameraCaptureError("camera_capture_identity", "Operation must refer to the retained request")
 
+    @_evidence_publication
     def mark_snapshot_accepted(self, ids):
         """Caller records a successful FSM accept; this does not create data."""
         self._require_request_ids(ids)
@@ -498,6 +1045,7 @@ class OwnedCameraCapture:
             raise CameraCaptureError("camera_capture_state", "No validated active snapshot exists to accept")
         self._fsm_acquired_accepted = True
 
+    @_evidence_activity(result_revision=True)
     def eligible_to_retire(self, ids, *, hold_verified):
         """Recheck live OFF/device health; never clear slots or advance clocks.
 
@@ -532,6 +1080,7 @@ class OwnedCameraCapture:
                 "hold_verified": hold_verified is True, "resource_healthy": True,
                 "off": close, "already_retired": self._request_retired}
 
+    @_evidence_activity()
     def retire_request(self, ids, *, authority_receipt, receipt_validator, hold_verified):
         """Retire local reuse eligibility only after the caller validates a receipt.
 
@@ -547,22 +1096,36 @@ class OwnedCameraCapture:
             raise CameraCaptureError("camera_retirement_receipt", "A verified authority receipt is required")
         if receipt_validator(authority_receipt, dict(eligibility["request"])) is not True:
             raise CameraCaptureError("camera_retirement_receipt", "Authority receipt/request association was rejected")
+        archive_data = None
+        if self._mobile_request_limit is not None and not self._request_retired:
+            import numpy as np
+            if self._snapshot is None:
+                raise CameraCaptureError('camera_rearm_custody', 'Mobile completion must retain its accepted data')
+            raw = self._snapshot['rgba'].tobytes(order='C')
+            archive_data = (np.frombuffer(raw, dtype=np.uint8).reshape(self._snapshot['rgba'].shape),
+                            _freeze_evidence(self._snapshot['metadata']), hashlib.sha256(raw).hexdigest())
         eligibility = self.eligible_to_retire(ids, hold_verified=hold_verified)
         if not eligibility["eligible"]:
             raise CameraCaptureError("camera_retirement", "Handoff conditions changed during receipt validation")
-        if self._request_retired:
-            if authority_receipt is not self._retirement_receipt:
-                raise CameraCaptureError("camera_retirement_receipt", "Retirement cannot change its acknowledged receipt")
-            return copy.deepcopy(self._retirements[-1])
-        record = {"request": dict(eligibility["request"]), "has_data": eligibility["has_data"],
-                  "receipt_type": type(authority_receipt).__name__, "receipt_object_id": id(authority_receipt),
-                  "authority_receipt_validated": True, "eligibility": eligibility}
-        self._retired_snapshots.append(self._snapshot if self._snapshot is not None else self._raw_snapshot)
-        self._retirements.append(copy.deepcopy(record))
-        self._retirement_receipt, self._request_retired = authority_receipt, True
-        self._lifecycle["retire_effective_count"] += 1
-        return copy.deepcopy(record)
+        with self._retirement_publication_guard(eligibility):
+            if self._request_retired:
+                if authority_receipt is not self._retirement_receipt:
+                    raise CameraCaptureError("camera_retirement_receipt", "Retirement cannot change its acknowledged receipt")
+                return copy.deepcopy(self._retirements[-1])
+            record = {"request": dict(eligibility["request"]), "has_data": eligibility["has_data"],
+                      "receipt_type": type(authority_receipt).__name__, "receipt_object_id": id(authority_receipt),
+                      "authority_receipt_validated": True, "eligibility": eligibility}
+            self._retired_snapshots.append(self._snapshot if self._snapshot is not None else self._raw_snapshot)
+            self._retirements.append(copy.deepcopy(record))
+            self._retirement_receipt, self._request_retired = authority_receipt, True
+            self._lifecycle["retire_effective_count"] += 1
+            if archive_data is not None:
+                self._retired_captures.append(RetiredCameraCapture(self._active_generation,
+                    tuple(eligibility['request'].items()), archive_data[0], archive_data[1], archive_data[2],
+                    authority_receipt, _freeze_evidence(record)))
+            return copy.deepcopy(record)
 
+    @_evidence_activity()
     def request_off(self, boundary=None):
         if self._off is not None:
             return copy.deepcopy(self._off)
@@ -574,6 +1137,11 @@ class OwnedCameraCapture:
         self._lifecycle["request_pause_calls"] += 1
         self._camera.pause()
         self._off_source_time = self._rational_now()
+        if self._mobile_request_limit is not None:
+            with self._evidence_lock:
+                if self._request_windows and self._request_windows[-1]['off'] is None:
+                    self._request_windows[-1]['off'] = self._off_source_time
+                    self._evidence_revision += 1
         self._off = {"requested": True, "confirmed": False, "updates_enabled": switch["actual"],
             "boundary": copy.deepcopy(boundary), "requested_wall_time": switch["wall_time"],
             "off_source_time_numerator": self._off_source_time.numerator,
@@ -582,9 +1150,99 @@ class OwnedCameraCapture:
             "product_event_count": self._product_events, "in_flight_event_count": 0,
             "last_in_flight_event": None, "independent_observer_active": self._observer is not None}
         self._close_event_baseline = self._unique_product_events
+        if self._global_render is not None:
+            self._check_global_stage()
+            highest = self._global_render['highest']
+            baseline = {'stage_id': self._global_render['stage_id'],
+                'source_frame': 0 if highest is None else highest['source_frame'],
+                'source_time_numerator': self._off_source_time.numerator,
+                'source_time_denominator': self._off_source_time.denominator,
+                'global_notification_index': self._global_events}
+            self._global_render['off_baseline'] = baseline
+            self._global_render['drained_highest_frame'] = baseline['source_frame']
+            self._global_render['drained_highest_count'] = self._global_render['new_highest_count']
+            self._off['global_render_baseline'] = copy.deepcopy(baseline)
         return copy.deepcopy(self._off)
 
+    @_evidence_activity()
+    def _check_global_stage(self):
+        if self._runtime.context.get_stage_id() != self._global_render['stage_id']:
+            exc = CameraCaptureError('camera_stage_identity', 'Render event/query belongs to a different current Stage')
+            self._record_error('camera_stage_identity', exc, close_invalid=True)
+            raise exc
+
+    @_evidence_activity()
+    def _observe_global_render(self, evidence):
+        """Record only a highest token, in the existing independent observer."""
+        self._check_global_stage()
+        state = self._global_render
+        token = {**evidence, 'stage_id': state['stage_id'],
+                 'global_notification_index': self._global_events}
+        previous = state['highest']
+        if previous is not None:
+            if token['source_frame'] < previous['source_frame']:
+                state['late_notifications'] += 1
+                return  # Never queue an old frame for later quiet accounting.
+            if token['source_frame'] == previous['source_frame']:
+                if _source_fraction(token) != _source_fraction(previous):
+                    raise CameraCaptureError('camera_event_identity', 'Highest global frame changed its rational source time')
+                state['duplicate_highest_notifications'] += 1
+                return
+        state['highest'] = token
+        state['new_highest_count'] += 1
+
+    def global_render_summary(self):
+        """Small Python-only global event state; no event queue or native query."""
+        return copy.deepcopy(self._global_render)
+
+    @_evidence_activity()
+    def observe_close_at_outer(self, outer):
+        """One completed outer update can consume at most one actual token.
+
+        Call only after that update and its owned observer callbacks returned.
+        All other tokens from the same update are discarded, never replayed.
+        """
+        if self._global_render is None:
+            raise CameraCaptureError('camera_close_state', 'Explicit global render opportunity mode is required')
+        if type(outer) is not int or outer < 0:
+            raise CameraCaptureError('camera_close_state', 'Outer identity must be a nonnegative integer')
+        state = self._global_render
+        if state['last_outer'] is not None and outer < state['last_outer']:
+            raise CameraCaptureError('camera_close_state', 'Outer identities cannot move backwards')
+        if state['last_outer'] == outer:
+            repeat = {**copy.deepcopy(state['last_observation']), 'consumed': False,
+                      'token': None, 'duplicate_outer': True}
+            return {**copy.deepcopy(self._off), 'render_opportunity': repeat}
+        if self._off is None or state['off_baseline'] is None:
+            raise CameraCaptureError('camera_close_state', 'OFF must precede a global opportunity observation')
+        self._check_global_stage()
+        token, baseline = state['highest'], state['off_baseline']
+        new_count = state['new_highest_count'] - state['drained_highest_count']
+        consumed = bool(token is not None and token['source_frame'] > state['drained_highest_frame']
+                        and token['source_frame'] > baseline['source_frame']
+                        and _source_fraction(token) >= _source_fraction(baseline))
+        observation = {'outer': outer, 'consumed': consumed,
+            'token': copy.deepcopy(token) if consumed else None,
+            'new_highest_tokens': new_count, 'discarded_candidates': max(0, new_count-int(consumed)),
+            'owned_unique_completions': self._unique_product_events,
+            'global_notification_index': self._global_events}
+        state['last_outer'] = outer
+        state['drained_highest_frame'] = 0 if token is None else token['source_frame']
+        state['drained_highest_count'] = state['new_highest_count']
+        state['consumed_opportunities'] += int(consumed)
+        state['discarded_candidates'] += observation['discarded_candidates']
+        state['last_observation'] = observation
+        self._observing_global_outer = True
+        try:
+            close = self.observe_close(render_opportunity=consumed)
+        finally:
+            self._observing_global_outer = False
+        return {**close, 'render_opportunity': copy.deepcopy(observation)}
+
+    @_evidence_activity()
     def observe_close(self, render_opportunity=True):
+        if self._global_render is not None and render_opportunity and not self._observing_global_outer:
+            raise CameraCaptureError('camera_close_state', 'Global mode requires a consumed outer token')
         if self._off is None:
             raise CameraCaptureError("camera_close_state", "OFF must be requested before observing drain")
         enabled = self._updates_enabled()
@@ -611,6 +1269,7 @@ class OwnedCameraCapture:
         return copy.deepcopy(self._off)
 
     def summary(self):
+        self._require_outside_completion_guard()
         # Diagnostics must survive an identity failure instead of hiding the
         # already recorded primary exception with another readback exception.
         try:
@@ -642,8 +1301,12 @@ class OwnedCameraCapture:
                 "highest_source_frame": self._highest_source_frame, "last": copy.deepcopy(self._last_classification)},
             "frame_rejections": dict(self._rejections), "last_frame_rejection": copy.deepcopy(self._last_rejection),
             "last_product_event": copy.deepcopy(self._last_event), "off": copy.deepcopy(self._off),
-            "release": copy.deepcopy(self._release_result)}
+            "release": copy.deepcopy(self._release_result),
+            "global_render": self.global_render_summary(),
+            "completion_evidence": self.completion_evidence_state(),
+            "request_reuse": self.request_reuse_state()}
 
+    @_evidence_activity()
     def release(self):
         """Release only owned subscriptions/annotators/product; never step/stop."""
         self._lifecycle["release_calls"] += 1

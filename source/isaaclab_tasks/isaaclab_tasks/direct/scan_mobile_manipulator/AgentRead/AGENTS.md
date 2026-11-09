@@ -1,262 +1,241 @@
-# Project instructions for Codex
+# Codex 项目开发规范
 
-This repository is a Python project based on Isaac Lab / HARL.
+本仓库是基于 Isaac Lab / HARL 的 Python 项目。
 
-## Environment
+本文件记录长期开发、验证与交接规则。当前任务的明确目标、授权范围、运行预算和停止条件应单独遵守；本文件、历史报告及索引更新不自动授予实施、运行或 Git 写操作权限，也不改变项目研究边界或 Phase B CLOSED 状态。
 
-Use the local conda environment located at:
+## 1. 核心原则：约束必要性与适度工程
 
-```text
-C:\isaacenvs\isaac45_harl
-```
+### 1.1 新约束先判断必要性
 
-The conda installation is located at:
+本项目以完成当前已确认的任务目标、满足已批准的执行合同为目标，而不是最大化防御性检查。发现潜在风险时，优先复用既有机制、修复根因或增加非阻断性观测。确需新增硬性准入门槛、失败条件、时间阈值、强制前置步骤，或扩大原有约束适用范围时，应先说明实际失效路径、必要性、替代方案及对正常任务的影响；未经当前任务授权或用户批准，不得实施。
 
-```text
-D:\miniconda3
-```
+引入、收紧或迁移此前未讨论的约束前，先判断它是否为当前任务所必需。不得把实现偏好、保守假设、调试便利或可选改进，直接升级为用户需求、硬性准入、验收或停止条件。
 
-Prefer `conda run` instead of relying on an already activated shell, because Codex may execute commands in a fresh or non-interactive shell.
+对会影响执行资格、成功判定或工作范围的约束，简要回答：
 
-Use this pattern for Python commands:
+1. **用途**：服务哪项具体需求，防止哪种实际问题？不加它会怎样？
+2. **依据**：为什么采用这个条件、数值、精度、窗口和适用阶段？
+3. **处置**：不满足时影响什么，为什么应记录、告警、阻止某一步或立即停止？
+
+区分用户需求、必要安全与正确性条件、建模假设、工程候选值和诊断指标。“更严格”“更稳妥”“以前一直这样”不能单独作为必要性依据；假设不能表述成已证实的物理事实。
+
+### 1.2 监测、限制与停止分别论证
+
+需要记录一个量，不等于必须设置阈值；需要阈值，不等于任意一次越界都应终止整个任务。处置应与该检查实际保护的功能和风险相匹配，不无依据地把局部条件未成立扩大为整个系统失败。
+
+`UNKNOWN`、可选元数据缺失或非关键诊断不完整，不自动阻断主流程，也不自动等于安全或成功。涉及关键执行正确性、结果真实性或有根据的安全风险时，暂停受影响动作并采取必要保护。
+
+### 1.3 旧约束迁移与历史结果
+
+“原守卫”“既有合同”“已经冻结”只说明历史使用情况，不单独证明该约束在新场景中仍有必要。停车条件、扫描稳定要求和局部探针条件不能未经论证就成为其他阶段的通用前提。
+
+当前已授权实验仍按其批准的合同执行，不擅自跳过现有保护。发现约束不适用时，提出修订依据，检查直接相关的公式、消费者和判定依赖，再按授权实施。
+
+历史原始数据、失败事实与当时判据如实保留；未来合同可以明确修订。不得回写历史结果制造通过，也不得以保留历史为理由要求未来永久沿用不适用的假设。
+
+不得通过叠加例外分支来掩盖不合理的旧约束。发现问题来自约束本身时，应优先修正其定义或适用范围，并按既有授权边界实施，而不是保留不合理前提后不断增加特殊绕行逻辑。
+
+### 1.4 重要变化先说明，普通工程问题当轮处理
+
+未经当前任务授权，新增或实质改变硬停止条件、成功判据、研究范围，或明显增加验证负担时，先说明必要性、影响和建议，获得用户确认后再执行。不得先实现，再把新增限制作为既成事实交付。
+
+已明确批准的条件不重复请求审批。普通输入校验、路径、类型、接口、记录、启动和关闭问题，应在既有授权与预算内自行分析、修复、验证并继续，不因每个工程细节打断完整工作流。
+
+有根据的即时危险、严重状态失效或潜在数据破坏，先采取最小必要保护，再说明证据及影响。本原则不授权绕过必要安全措施，也不覆盖当前任务明确规定的首错停止、预算或权限边界。
+
+### 1.5 验证投入与目标相称
+
+优先完成当前任务真正需要的最小可信闭环。不为消除全部 `UNKNOWN`、追求额外精度、补齐可选日志或实现未来通用能力，自动增加前置条件、诊断阶段或重复实验。
+
+新增验证应回答一个影响当前决策的具体问题。已有证据足够时，不为更完整的标签或更多测试数量重复运行。
+
+约束审查轻量融入当前计划和报告，不另建复杂审批系统、约束管理平台、全仓审计或大规模证据库存。
+
+### 1.6 每次任务方案与指令明确体现
+
+后续任务方案和 Codex 指令应明确体现“先判断约束必要性，再决定是否采用及采用到什么程度”。可简短引用本原则，不必重复整章；没有新增重要约束时，不人为制造审查清单。
+
+最终判断标准是：该约束是否帮助实现已确认的研究与执行目标，而不是系统能否满足开发过程中自行增加的所有检查。
+
+## 2. 任务启动、推进与停止
+
+### 2.1 开始任务
+
+先阅读当前任务计划与适用的 `AGENTS.md`，再读 `TASK_PROGRESS.md`，通过 `REPORT_INDEX.md` 进入相关主报告。按需核对对应源码和证据，先理解已有结果、未验证项及授权边界，不默认重读全部历史。
+
+交接规则不授权运行、历史验收重跑或重新开启已关闭阶段。额外检查必须必要、相关并处于当前授权内。
+
+### 2.2 按有意义的阶段推进
+
+大型任务默认采用可独立验证的最小有意义阶段：阅读计划 → 实施 → 最小相关验证 → 更新交接 → 报告已完成及剩余工作。未被明确要求时，不一次扩展到所有后续阶段。
+
+沿用任务计划中的 commit-style 阶段边界。例如可按分配问题接口、分配控制器、baseline 求解器、headless 评估脚本和 GUI viewer 拆分；这些是可选的组织方式，不是每个任务都要经历的固定关卡，也不构成 Git 提交授权。
+
+如果用户已明确授权“设计／实施／验证／普通工程恢复”的完整里程碑，应在该范围内连续推进，不因完成一个内部小步骤就自动停止。未经授权，不混入其他大型阶段。
+
+进入下一独立阶段前，复核前一阶段已接受结果及相关主报告。确有必要且获授权时才补充最小验证；相关失败先在范围内处理或明确交接，不跳过未完成的关键前提，也不自动重跑已接受结果。
+
+### 2.3 继续处理与需要停止的情况
+
+测试失败且原因尚不明显，不单独构成整轮立即停止的理由。先在当前范围内进行有依据的定向排查；不能为了“得到通过”改判据、盲目重试或超出预算。
+
+下列情况应停止相关执行并更新交接：
+
+- 达到用户指定的阶段终点、首错停止条件或运行预算。
+- 继续工作需要未经批准的重要设计、约束、权限或范围变化。
+- 需要未获授权的长训练、GPU-heavy 仿真、完整运行或 GUI 操作。
+- 出现有根据的即时风险、严重状态失效，或仓库状态不明确到可能损害用户工作。
+- 在当前授权内已没有有依据的推进路径，或会话无法继续完成剩余工作。
+
+停止影响应与问题范围相称。停止受影响的危险／失效执行，不代表必须放弃已获授权且不受影响的只读分析、普通修复或必要交接。
+
+会话结束前尽量停在清楚的边界：修改语法有效、部分实现状态可理解、已完成必要且可运行的检查、交接已更新、剩余工作明确。不能做到的部分如实说明，不把未验证状态写成完成。
+
+## 3. 固定环境与命令
+
+### 3.1 环境路径
+
+| 项目 | 路径 |
+|---|---|
+| 本地 Conda 环境 | `C:\isaacenvs\isaac45_harl` |
+| Conda 安装 | `D:\miniconda3` |
+| Conda 可执行文件 | `D:\miniconda3\Scripts\conda.exe` |
+
+优先使用 `conda run`，不依赖已激活的交互式 shell。Codex 可能在新的或非交互式 shell 中执行命令。
 
 ```powershell
 conda run -p C:\isaacenvs\isaac45_harl python <command>
 ```
 
-If `conda` is not available from PATH, use the full conda executable path:
+PATH 中没有 `conda` 时，使用完整路径：
 
 ```powershell
-D:\miniconda3\Scripts\conda.exe run -p C:\isaacenvs\isaac45_harl python <command>
+& 'D:\miniconda3\Scripts\conda.exe' run -p C:\isaacenvs\isaac45_harl python <command>
 ```
 
-Before running tests or scripts, verify the Python interpreter:
+运行项目测试或脚本前确认解释器：
 
 ```powershell
 conda run -p C:\isaacenvs\isaac45_harl python -c "import sys; print(sys.executable)"
 ```
 
-The expected Python executable should be under:
+预期 Python 可执行文件位于 `C:\isaacenvs\isaac45_harl` 下。解释器验证不意味着获准启动 Isaac、仿真或训练。
 
-```text
-C:\isaacenvs\isaac45_harl
-```
+### 3.2 PowerShell
 
-## Testing strategy
-
-There is no single fixed test entry point for this repository.
-
-When modifying code, choose the smallest relevant verification command according to the changed files. Do not run full training, long simulation jobs, or GPU-heavy experiments unless explicitly requested.
-
-Use the following order of preference.
-
-### 1. Syntax check for changed Python files
-
-For each changed Python file, run:
-
-```powershell
-conda run -p C:\isaacenvs\isaac45_harl python -m py_compile <changed_file.py>
-```
-
-Use this when the change is local and does not require launching Isaac Lab, simulation, or training.
-
-### 2. Import check for changed modules
-
-If a modified file belongs to an importable module, run a lightweight import check:
-
-```powershell
-conda run -p C:\isaacenvs\isaac45_harl python -c "import <module_name>; print('import ok')"
-```
-
-Choose the module name based on the changed file. For example, if the changed file is part of a package, import the package or the specific submodule affected by the change.
-
-### 3. Relevant pytest tests, if available
-
-If the repository contains pytest tests related to the changed module, run only the relevant test file or test directory:
-
-```powershell
-conda run -p C:\isaacenvs\isaac45_harl python -m pytest <relevant_test_file_or_directory>
-```
-
-Do not assume that the whole repository has a single working pytest entry point. Prefer targeted tests.
-
-### 4. Lightweight project scripts
-
-If there are no pytest tests for the changed code, look for lightweight validation scripts, examples, or smoke tests near the modified module.
-
-Run only the smallest script that can verify the change.
-
-Use this pattern:
-
-```powershell
-conda run -p C:\isaacenvs\isaac45_harl python <script_path.py>
-```
-
-Avoid commands that start long training runs, large-scale simulation, environment generation, or GPU-heavy evaluation unless explicitly requested.
-
-### 5. If no reliable test exists
-
-If no reliable test or lightweight check can be found, report that clearly.
-
-In that case, at minimum:
-- verify the Python interpreter,
-- run `py_compile` on changed Python files when possible,
-- explain why no stronger test was run.
-
-## Development rules
-
-- Do not create a new virtual environment.
-- Do not install, remove, or upgrade packages unless explicitly requested.
-- Do not modify unrelated files.
-- Prefer small, local, reviewable changes.
-- Preserve existing project structure and naming conventions.
-- Avoid changing experiment configuration, training hyperparameters, or environment settings unless the task explicitly asks for it.
-- Avoid running full Isaac Lab simulation, long training jobs, or GPU-heavy experiments unless explicitly requested.
-- After making code changes, report:
-  - which files were changed,
-  - which verification commands were run,
-  - whether the checks passed,
-  - and any checks that could not be run.
-
-## PowerShell notes
-
-PowerShell execution policy has been configured to allow conda initialization.
-
-Even so, prefer `conda run -p C:\isaacenvs\isaac45_harl ...` for reproducibility instead of relying on `conda activate`.
-
-If activation is needed for manual debugging, use:
+本机 PowerShell execution policy 已配置为允许 Conda 初始化；仍优先使用上述 `conda run` 以保持可复现性。仅在手动调试确需激活时使用：
 
 ```powershell
 conda activate C:\isaacenvs\isaac45_harl
 ```
 
-## Long task and handoff protocol
+## 4. 修改范围与外部依赖
 
-This project may be developed across multiple Codex sessions. The available quota may not be enough to finish all requested tasks in one session.
+### 4.1 常规开发边界
 
-When working on a large task, do not attempt to complete all phases at once unless explicitly requested.
+- 不创建新的虚拟环境；未经明确请求，不安装、删除或升级包。
+- 不修改无关文件；优先小范围、局部、可审阅的修改，保留项目结构和命名习惯。
+- 未经任务明确要求，不改变实验配置、训练超参数或环境设置。
+- 未经明确请求，不运行完整 Isaac Lab 仿真、长训练、大规模环境生成或 GPU-heavy 实验。
+- 修改后的文件、验证命令、检查结果及未能执行的检查，按第 9 节交付。
 
-Prefer the following workflow:
+### 4.2 优先使用仓库内适配
 
-1. Read the task plan first.
-2. Pick the smallest meaningful phase that can be completed independently.
-3. Implement that phase.
-4. Run the smallest relevant verification commands.
-5. Update `TASK_PROGRESS.md` before stopping.
-6. Report what was completed, what was tested, and what remains.
-
-If the current session is likely to stop before the whole task is complete, pause at a clean boundary.
-
-A clean boundary means:
-- code changes are syntactically valid,
-- partial implementations are not left in a confusing state,
-- tests or smoke checks have been run when possible,
-- `TASK_PROGRESS.md` has been updated,
-- remaining work is clearly listed.
-
-Do not start a new large phase if the previous phase has not been tested or summarized.
-
-## Required handoff file
-
-Maintain a file named:
-
-```text
-TASK_PROGRESS.md
-```
-
-This file is used to hand off work between Codex sessions.
-
-Before ending a session, update `TASK_PROGRESS.md` with the current status, recent changes and verification summary, important boundaries, unfinished work, and the next step. Link the topic navigation in `REPORT_INDEX.md` and the current main report; keep detailed commands, file/interface changes, and evidence mapping in that report rather than duplicating its full inventory.
-
-The next Codex session must read `TASK_PROGRESS.md` before making changes, then follow `REPORT_INDEX.md` to the relevant main report. Review the recorded evidence and its limits first. Rerun checks only when necessary and within the current authorization; handoff rules do not authorize runtime, historical acceptance reruns, or reopening a closed phase.
-
-## Stop rules for long tasks
-
-Stop and update `TASK_PROGRESS.md` when any of the following happens:
-
-- one planned commit/phase is completed,
-- a test fails and the cause is not immediately obvious,
-- the implementation requires a design decision not specified in the task,
-- running further checks would require long training, GPU-heavy simulation, or GUI interaction,
-- the task is becoming too large for one session,
-- the repository state becomes uncertain.
-
-When stopping, do not simply say that work is incomplete. Clearly describe:
-- what is already implemented,
-- what is partially implemented,
-- what has not been started,
-- what should be done next.
-
-## Commit-style phase boundaries
-
-Use the task plan's commit-style phases as default boundaries.
-
-Recommended boundaries:
-
-1. Assignment problem interface only.
-2. Assignment controller only.
-3. Baseline solvers only.
-4. Headless evaluation script only.
-5. GUI viewer only.
-
-Do not mix multiple phases unless the user explicitly asks for it.
-
-## Testing before continuing
-
-Before starting a new phase, review the previous phase's accepted result and relevant main report. When additional verification is necessary and authorized, use the smallest relevant documented checks; report or fix failures within that scope before continuing.
-
-Documentation-only rule/index maintenance requires content, new-link, and scoped-diff checks, not Python tests or runtime. Previously accepted results and closed phases are not automatically rerun by this rule.
-
-
-## External package / site-packages modification rules
-
-This project depends on HARL installed inside the local conda environment:
+HARL 安装位置：
 
 ```text
 C:\isaacenvs\isaac45_harl\Lib\site-packages\harl
 ```
 
-Avoid modifying installed `site-packages` files by default.
+默认不修改已安装的 `site-packages`。涉及 HARL 内部逻辑时，优先使用 repo-local wrapper、shim、subclass、adapter、必要逻辑的最小本地副本，或调整项目入口使其走仓库内代码。
 
-When a change appears to require modifying HARL internals, first try one of the following repo-local alternatives:
+仅当以下条件全部满足，且不违反当前任务明确的权限限制时，才考虑修改已安装文件：
 
-* add a wrapper,
-* add a shim,
-* add a subclass,
-* add an adapter module,
-* add a project-local copy of the minimal needed logic,
-* or modify the project entry scripts to route through repo-local code.
+1. 任务明确要求，或确实不修改就无法完成当前实现。
+2. 仓库内 wrapper／shim／subclass 等替代方式不可行。
+3. 修改最小且有明确针对性。
+4. 记录准确的 installed 文件路径。
+5. 说明修改原因。
+6. 记录相应验证命令。
+7. 在 `TASK_PROGRESS.md` 明确提示：该修改位于 Git 跟踪的项目树之外。
 
-Only modify installed `site-packages` when all of the following are true:
+上述例外不覆盖任务中的显式禁止项；需要扩大权限时按第 1.4 节处理。不能静默修改安装文件。
 
-1. the task explicitly requires it or the implementation is blocked without it;
-2. a repo-local wrapper / shim / subclass is not practical;
-3. the change is minimal and targeted;
-4. the exact installed file path is recorded;
-5. the reason for modifying `site-packages` is documented;
-6. the verification commands are recorded;
-7. `TASK_PROGRESS.md` is updated with a clear warning that the change is outside the git-tracked project tree.
-
-If installed HARL files are modified, report them separately from normal project files. Include:
+实际修改外部 HARL 文件时，与普通项目文件分开列出，并说明重建Conda环境后如何复现或重新应用补丁：
 
 ```text
 Modified external package files:
 - C:\isaacenvs\isaac45_harl\Lib\site-packages\harl\...
 ```
 
-Also include a short note explaining how to reproduce or reapply the patch if the conda environment is recreated.
+## 5. 验证策略
 
-Do not silently modify installed packages.
+本仓库没有统一固定的测试入口。按修改选择最小相关验证；下列顺序是优先级，不要求每次机械执行全部层级。检查本身仍受当前授权约束。
 
-## TASK_PROGRESS.md maintenance rule
+### 5.1 Python 语法
 
-`TASK_PROGRESS.md` 是当前交接摘要。它只保留当前状态、最近完成事项、关键实现与验证摘要、重要边界、未完成项、下一步，以及主题索引和当前主报告链接；不持续复制全部 commit 表、历史清理明细、原始证据列表或旧阶段全文。
+对修改的 Python 文件运行语法检查：
 
-### What `TASK_PROGRESS.md` should contain
+```powershell
+conda run -p C:\isaacenvs\isaac45_harl python -m py_compile <changed_file.py>
+```
 
-每次更新应回答：当前处于什么状态；最近完成什么、涉及哪些关键文件；采用了什么路径、做过什么验证及其结果；什么尚未完成或未验证；下一步是什么、不能自动做什么。详细命令、数字、失败经过和证据定位由主报告承载。
+适用于不需要启动 Isaac、仿真或训练的局部修改。
 
-### Recommended structure
+### 5.2 轻量导入
+
+对可安全导入的修改模块，选择受影响的 package 或 submodule：
+
+```powershell
+conda run -p C:\isaacenvs\isaac45_harl python -c "import <module_name>; print('import ok')"
+```
+
+先判断导入是否会触发 Kit／Isaac、GPU 或其他超出授权的初始化；有这类副作用时不能把它当作普通轻量检查，应选择授权内的静态／针对性检查并说明限制。
+
+### 5.3 相关 pytest
+
+存在相关测试时，只运行对应测试文件或最小相关目录：
+
+```powershell
+conda run -p C:\isaacenvs\isaac45_harl python -m pytest <relevant_test_file_or_directory>
+```
+
+不假定全仓存在一个可直接运行的 pytest 入口，不默认运行整个仓库测试。
+
+### 5.4 项目验证脚本
+
+没有相关 pytest 时，查找修改模块附近的轻量验证脚本、示例或 smoke test，选择能够验证修改的最小脚本：
+
+```powershell
+conda run -p C:\isaacenvs\isaac45_harl python <script_path.py>
+```
+
+脚本名含 test／smoke 不代表运行一定轻量；实际启动训练、仿真、环境生成或 GPU-heavy 评估时，仍须明确授权。
+
+### 5.5 没有可靠验证与纯文档修改
+
+找不到可靠测试或轻量检查时，明确报告。对代码修改，至少确认解释器，在可行时检查修改文件的语法，并说明未做更强验证的原因；不得将语法／导入通过冒充功能或运行通过。
+
+纯文档、规则、标题、链接和索引维护，只做内容一致性、重复／冲突、本次新增或修改链接及本轮差异范围检查。不需要 Python 测试、runtime、全目录链接审计、旧 raw 修复或历史验收重跑。
+
+## 6. 进度交接与主题导航
+
+### 6.1 三类入口的分工
+
+| 文件 | 职责 |
+|---|---|
+| `AGENTS.md` | 稳定的工作规则，不承载每次运行历史 |
+| `TASK_PROGRESS.md` | 当前交接摘要：状态、最近工作、重要边界、未完成项和下一步 |
+| `REPORT_INDEX.md` | 稳定主题的简短导航，链接主报告而非重复进度全文 |
+
+结束会话前更新 `TASK_PROGRESS.md`，维护相关主题的最新主报告和必要关联。详细命令、文件／接口变化和证据定位由主报告承载，不在交接与索引中重复完整清单。
+
+### 6.2 TASK_PROGRESS.md 内容与结构
+
+摘要应回答：当前状态；最近完成什么及关键文件；采用的路径和验证结果；未完成／未验证项；重要架构与授权边界；下一步及不能自动执行的内容。
+
+推荐结构：
 
 ```markdown
 # TASK_PROGRESS
@@ -272,29 +251,79 @@ Do not silently modify installed packages.
 ## Reports / navigation
 ```
 
-`Reports / navigation`（已有文件可继续使用 `Detailed reports / archives` 标题）优先链接 `REPORT_INDEX.md` 和当前主报告；必要时保留相关交接归档，不为每个新文件追加入口。
+已有文件可保留 `Detailed reports / archives` 标题。导航优先链接 `REPORT_INDEX.md` 和当前主报告，必要时链接交接归档；不为每个新文件增加入口，不持续复制全部 commit 表、清理明细、原始证据列表或旧阶段全文。
 
-### Length rule
-
-约 200–300 行是交接摘要的整理参考，不是省略关键事实的硬性限制。若确需大幅压缩、重写或显著缩短 `TASK_PROGRESS.md`，先在当日本地日期目录保存一份原文完整、字节一致的归档，再整理并链接该归档，例如：
+约 200–300 行只是摘要整理参考，不是省略关键事实的硬限制。经授权需要大幅压缩、重写或显著缩短时，先在执行机器当日本地日期目录保存完整、字节一致的原文归档，再整理并链接它，例如：
 
 ```text
 AgentRead/YYYYMM/YYYYMMDD/TASK_PROGRESS_ARCHIVE_BEFORE_<topic>_YYYYMMDD.md
 ```
 
-小范围状态更新无需每次生成全量备份。没有重写授权时，保留既有历史段落，本轮只更新必要状态和导航。
+小范围状态更新无需每次生成全量备份。没有重写授权时保留既有历史段落，只更新必要状态和导航，不借机全面重写历史。
 
-### Monthly-grouped daily planning and archive folder rule
+### 6.3 REPORT_INDEX.md
 
-新建的主报告、必要设计说明、调查/阶段说明和交接归档仍使用：
+按稳定中文主题组织，每个主题只给当前状态、最新主报告及少量必要前置／关联报告。一个报告支撑多个主题时，可交叉指向主题条目，避免重复罗列。
+
+不逐个索引 JSON、日志或脚本；这些由主报告的辅助证据表关联。不另建全局／月度／每日三套索引，也不要求读者记住日期。早期阶段优先链接最终交接／关闭报告，不逐份展开 R 系列。
+
+当前状态以用户／GPT最新审阅结论和明确授权边界为准，旧报告保留形成时的历史状态。更新索引不是实施或运行授权。
+
+## 7. 主报告与辅助证据
+
+### 7.1 一份自足的 Markdown 主报告
+
+需要正式报告的独立任务，原则上一份 Markdown 主报告。正文应说明：
+
+- 目标、范围、重要前提，推荐或实际采用的方案及理由。
+- 主要实现变化、关键文件与接口。
+- 验证范围、配置、关键数字；涉及运行时的工作目录、解释器、关键参数及完整命令。
+- 失败、修复、重试，以及已确认事实、推断、未验证能力和范围外事项的区别。
+- 下一步与确实需要用户决定的问题。
+
+可以使用明确定义的路径缩写，但不能让读者到多个文件拼接执行命令。不能只写“PASS，详见 result.json”；关键数字、失败原因、差异和结论边界写进正文。
+
+报告不复制整份源码、完整日志、逐步张量、大量重复JSON或无关环境信息。复杂任务可展开，不以硬性篇幅限制省略关键事实。
+
+小修补、重试和排版修正优先维护同一主报告，保留必要的“失败 → 修复 → 重测”摘要。独立方案评估与后续实施验证可以分别成文。已审阅的历史结论不得被后续结果无说明覆盖；后续变化采用新任务报告或明确勘误。
+
+改标题、修链接、文档规则和索引维护等小任务，在交接及最终回复中说明即可，不强制另写长报告或专门验收报告。
+
+### 7.2 原始事实与证据对应
+
+主报告是阅读入口；原始日志、机器可读结果、源码和补丁按需用于核验。发现矛盾应指出、核查并更正结论，不能修改原始输出来迁就报告，也不能把缺失证据补成通过。
+
+“用户主要看Markdown”不免除必要的源码／补丁／日志审查。PASS标题不能证明代码正确或运行真实，一份MD也不保证足以审查所有问题。
+
+正式主报告末尾放简短的辅助证据对应表：
+
+| 结论／检查项 | 文件位置 | 关键字段或定位 | 用途及限制 |
+|---|---|---|---|
+| 本次需要核验的事实 | 相对链接或明确的仓库根相对路径 | 字段、行号、阶段或符号 | 支持什么，不能证明什么 |
+
+只列必要证据。没有需保留的辅助材料时说明即可，不为填表制造文件或另一套完整 manifest／index JSON。跨机器不可直接访问的原生日志标为本机路径；必要保留副本链接到实际位置。
+
+历史执行命令保留当时真实路径。以后获授权迁移时，可以说明新位置并修复导航，不能把历史命令静默改成从未执行过的新命令。
+
+## 8. 文件组织与月／日归档
+
+以下路径以仓库根为基准；`T/` 表示：
+
+```text
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/
+```
+
+### 8.1 人类可读文档
+
+新主报告、必要设计／调查／阶段说明和交接归档使用：
 
 ```text
 source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/YYYYMM/YYYYMMDD/
 ```
 
-按执行机器的本地日期确定 `YYYYMMDD`，取前六位为 `YYYYMM`；先有月份目录，再有日期目录，不退回单层日期结构。此规则适用于人类可读文档，**不表示所有任务产物都放入 AgentRead**。报告直接展示所需的少量图片可随文档保留，但不由此引入整套运行数据。
+按执行机器的本地日期确定 `YYYYMMDD`，前六位为 `YYYYMM`；先月份、后日期，不退回单层日期目录。此规则只规定人类可读文档位置，不要求所有任务产物进入AgentRead。报告正文需要的少量图片可以随文档保存，不由此引入整套运行数据。
 
-AgentRead 顶层允许保留三个阅读/规则入口：
+AgentRead顶层保留三个阅读／规则入口，长篇报告放月／日目录：
 
 ```text
 AgentRead/
@@ -307,80 +336,42 @@ AgentRead/
       <necessary_design_or_handoff_archive>.md
 ```
 
-长篇主报告放在月/日目录。后续新增默认遵守下述用途分工；已存在的混放文件保持原位，按需另行处理，不追溯批量迁移。
-
-### Detailed reports — Markdown 主报告优先
-
-需要正式报告的独立任务，原则上一份 Markdown 主报告。用户仅阅读正文应能理解：
-
-- 本次目标、范围、重要前提，以及推荐或实际采用方案和理由；
-- 主要实现变化、关键文件与接口；
-- 做过哪些验证、配置与关键数字；涉及运行时的工作目录、解释器、关键参数及完整命令；
-- 发生过的失败、修复与重试；
-- 已确认事实、推断、未验证能力和范围外事项的区别；
-- 下一步及确实需要用户决定的问题。
-
-路径可用明确定义的缩写，但不能让读者到多个文件拼接执行命令。不能只写“PASS，详见 result.json”；数字、失败原因、关键差异和结论边界必须写进正文。报告应自足，不复制整份源码、完整日志、逐步张量、大量重复 JSON 或无关环境信息；复杂任务可展开，不用硬性篇幅限制省略关键事实。
-
-小修补、重试和排版修正优先更新同一主报告，保留必要的“失败 → 修复 → 重测”摘要，不抹掉失败历史。独立方案评估与后续实施验证可以分别成文。已审阅报告的历史结论不得被后来的结果无说明覆盖；后续变化使用新任务报告或明确勘误说明。
-
-改标题、修链接、文档规则与索引维护等小任务，在 TASK_PROGRESS 和最终回复说明即可，不强制另写长报告或专门验收报告。
-
-### Auxiliary evidence — 主报告与原始事实
-
-主报告是阅读入口；原始日志、机器可读结果、源码和补丁按需用于核验。发现矛盾应明确指出、核查并更正结论，不得修改原始输出来迁就报告，也不得把缺失证据补写成通过。“用户主要看 Markdown”不免除必要的源码/补丁/日志审查；只读 PASS 标题不能证明代码正确或运行真实。
-
-正式主报告末尾设置简短的“辅助证据对应表”：
-
-| 结论/检查项 | 文件位置 | 关键字段或定位 | 用途 |
-|---|---|---|---|
-| 本次需要核验的事实 | 对应文件的相对链接 | 字段、行号、阶段或符号 | 说明它支持什么及其限制 |
-
-只列必要证据；没有需保留的辅助材料时说明即可，不为填表制造新文件或另一套完整 manifest/index JSON。使用清楚的相对链接；必要时明确路径以仓库根为基准。跨机器无法直接访问的原生日志路径标为本机路径，关键保留副本链接到实际位置。
-
-报告正文的历史执行命令保留当时真实路径；未来如另行授权迁移，可以说明新位置并修复导航，不能静默把历史命令改成从未执行过的新命令。
-
-### File placement — 按用途存放
-
-以下路径均以仓库根为基准。后续新任务的首选分工为：
+### 8.2 按用途存放
 
 | 用途 | 首选位置与规则 |
 |---|---|
-| 主报告、必要设计说明、交接归档 | `T/AgentRead/YYYYMM/YYYYMMDD/`；此处 `T/` 为 `source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/` |
-| 正式实现与可复用工具 | 所属源码/工具目录；例如既有 `scripts/environments/`、对应任务源码目录 |
-| 可复用测试 | 按代码归属沿用已有测试组织，例如 `source/isaaclab_tasks/test/`；没有合适位置时提出一个专用位置，不新建整套测试框架 |
-| 本任务运行日志、JSON、必要补丁快照 | **`logs/scan_assignment/YYYYMMDD_<topic>/attempt_01/`** |
-| 确实影响复现的一次性脚本 | 同一证据任务目录的 `repro/`，即 `logs/scan_assignment/YYYYMMDD_<topic>/repro/`；主报告说明其作用 |
-| 机器人资产、派生模型、扫描数据、checkpoint | 各自资产/数据/实验目录，不复制到 AgentRead |
+| 主报告、必要设计说明、交接归档 | `T/AgentRead/YYYYMM/YYYYMMDD/` |
+| 正式实现与可复用工具 | 所属源码／工具目录，例如 `scripts/environments/` 或对应任务源码目录 |
+| 可复用测试 | 沿用代码所属的测试组织，例如 `source/isaaclab_tasks/test/`；无合适位置时提出专用位置，不另建整套测试框架 |
+| 本任务运行日志、JSON、必要补丁快照 | `logs/scan_assignment/YYYYMMDD_<topic>/attempt_01/` |
+| 确实影响复现的一次性脚本 | `logs/scan_assignment/YYYYMMDD_<topic>/repro/`，主报告说明作用 |
+| 机器人资产、派生模型、扫描数据、checkpoint | 各自资产／数据／实验目录，不复制到AgentRead |
 
-运行证据首选目录沿用已存在的 `logs/scan_assignment` 约定（见 `scripts/environments/env_readme.md` 的 `--save_csv` 示例）。同一任务重试共用 `YYYYMMDD_<topic>` 目录，依次使用 `attempt_01`、`attempt_02`，不覆盖原始记录；同日不同任务用清楚的 topic/后缀区分。
+运行证据首选目录沿用 `logs/scan_assignment` 约定，可参考 `scripts/environments/env_readme.md` 的 `--save_csv` 示例。同一任务重试共用日期与topic目录，依次使用 `attempt_01`、`attempt_02`，不覆盖原记录；同日不同任务用明确的topic／后缀区分。
 
-合理例外仅限既有接口已经固定了输出位置，或 Kit 等原生日志不能直接改到首选位置：保留实际路径并在主报告解释，通过对应表关联；确需保留的最小副本放入本次证据目录。不为统一命名强改已有接口，也不同时引入多个含糊的默认目录。用户明确指定的交付位置优先，并在报告中说明。
+合理例外限于既有接口固定输出位置，或Kit等原生日志不能直接改到首选目录：保留实际路径，在主报告说明并关联；确需保留的最小副本放本次证据目录。不为统一命名强改接口，不并列多个含糊默认目录。用户明确指定的交付位置优先，并在报告中说明。
 
-`logs/` 下的证据及部分日志受现有忽略规则影响；报告必须说明它们是否仅在本机可取、是否随交付提供，不能暗示新 checkout 自动包含。需要外部审阅时再提供与问题相关的最小材料，不自行修改忽略规则或提交证据。
+### 8.3 可复现性与最小保留
 
-生产代码和可复用测试不得依赖某一天 AgentRead 内的脚本才能运行。一次性临时检查不要求全部长期保存；仅在确实影响复现时保留到 `repro/`，否则不为交付额外生成脚本。测试版本、配置或未提交补丁按实际需要保留，不默认复制整个源码或为每次检查建立快照。
+`logs/`证据及部分日志受现有忽略规则影响。说明哪些材料仅本机可取、哪些随交付提供，不能暗示新checkout自动包含。外部审阅需要时提供与问题有关的最小材料，不自行修改忽略规则或提交证据。
 
-“默认少生成、少复制”不授权删除已有文件。历史 py/json/log/patch/ZIP 等保持原位；迁移、保留策略和清理必须另行明确范围，迁移前核对脚本路径依赖与报告引用，不能仅按扩展名搬动。已删除的 checkpoint/USD 不因导航维护而恢复。
+生产代码和可复用测试不得依赖某一天AgentRead中的脚本。一次性临时检查不要求全部长期保存；确实影响复现的才保留到 `repro/`。测试版本、配置及未提交补丁按实际需要保留，不默认复制整个源码或每次检查都建立快照。
 
-### Topic navigation — REPORT_INDEX.md
+“少生成、少复制”不授权删除已有文件。现有混放文件及历史py/json/log/patch/ZIP等保持原位，不追溯批量迁移。迁移、保留策略和清理须另行明确范围；迁移前核对脚本依赖与报告引用，不能只按扩展名搬动。已删除的checkpoint／USD不因导航维护而恢复。
 
-`REPORT_INDEX.md` 是简短主题导航，不是第二份进度全文。按稳定中文主题组织，每个主题只给当前状态、最新主报告、少量必要前置/关联报告；同一报告支撑多个主题时可交叉指向相应条目，避免重复罗列。
+## 9. 最终交付与结束检查
 
-索引不逐个列出 JSON、日志、脚本，它们由主报告的辅助证据对应表关联。不再建立全局/月度/每日三套索引，也不要求读者记住日期。早期阶段优先链接最终交接/关闭报告，不逐份展开 R 系列。
+结束任务前，更新当前交接摘要及相关主题导航。最终回复优先给主报告位置、主要结论与重要未完成项；辅助文件由主报告定位，不默认铺开全部路径。文档小任务没有新主报告时，链接实际更新的文档并简述结果即可。
 
-当前状态以用户/GPT最新审阅结论和明确授权边界为准，同时说明旧报告保留当时历史状态；不得把索引状态更新当成实施或运行授权。
+交付应准确区分：
 
-### Update behavior
+- 本次修改了什么、哪些只是部分实现，哪些尚未开始。
+- 实际运行了哪些验证命令及结果；哪些未运行或无法运行，原因是什么。
+- 已证实事实、推断和未验证能力，以及仍存在的问题。
+- 下一步及其授权边界，哪些不能自动执行。
 
-结束任务时只将当前结果摘要写入 TASK_PROGRESS，并维护相关主题条目的最新主报告和必要关联。不要将每份计划、证据或文件都加入交接，也不持续复制全部 commit 表、清理明细和旧阶段记录。本轮若只做小范围更新，不借机全面重写历史。
+文档任务按实际情况说明未改代码／资产／依赖、未运行runtime、未执行Git写操作。外部安装文件修改按第4.2节单列，不混入普通仓库修改。
 
-开始下一任务先读 TASK_PROGRESS，再由 REPORT_INDEX 进入相关主报告，按需核对对应源码/证据。规则/索引维护只检查条款是否冲突或重复、本次新增/修改导航链接是否指向实际文档，以及本轮文档差异是否在范围内；不要求全目录链接审计、旧raw evidence修复、历史验收或runtime。
+不默认生成完整ZIP、多个重复汇总JSON、全仓哈希清单、ledger、全目录链接扫描或独立验收报告。外部审阅、转交或复现确有需要时，只提供与具体问题相关的最小补充。
 
-### Required final handoff content — 最小交付
-
-最终回复优先给主报告位置、主要结论和重要未完成项；辅助文件通过主报告定位，不默认铺开全部路径。文档规则/索引维护没有新主报告时，链接实际更新的文档并简述结果即可。
-
-不默认生成完整ZIP、多个重复汇总JSON、全仓库哈希清单、ledger、全目录链接扫描或独立验收报告。外部审阅、转交或复现确有需要时，提供与具体问题相关的最小补充；不能承诺任何任务仅一份MD就足以审查源码正确性或运行真实性。
-
-交接应准确区分本次修改、已运行验证、未验证项、下一步与授权边界。文档任务明确说明未改代码/资产/依赖、未运行runtime、未执行Git写操作（按实际情况记录）；如修改installed packages则按前文另列。以上整理规则不改变执行权限、项目研究边界或Phase B CLOSED状态。
+本文件的维护只检查条款、相关导航和本轮文档差异；不自动授权其他文件清理、项目重构、历史验收重跑、运行或开启后续阶段。

@@ -1,0 +1,338 @@
+"""One-pass M2 review: authenticated bytes, physical ownership and semantics.
+
+The execution process never calls this module. Source-sized state is bounded by
+two adjacent boundaries; task/block indices are compact and explicitly counted.
+"""
+from __future__ import annotations
+import copy
+import hashlib
+import json
+from collections import deque
+from types import SimpleNamespace
+from pathlib import Path
+import numpy as np
+import _cr12_multi_robot_profile as profile
+import _cr12_multi_robot_scene as scene
+import _cr12_pose_control as pc
+from _cr12_transport_envelope import DEFAULT_URDF,load_cr12_geometry
+from _cr12_multi_robot_stream import review_stream
+from _cr12_multi_robot_business_review import BusinessCameraSink
+from _cr12_multi_robot_numeric_review import NumericSourceSink
+from _cr12_multi_robot_handoff_review import HandoffReviewSink
+from _cr12_compact_evidence import EvidenceIntegrityError
+
+
+def require(value,message):
+    if not value:raise EvidenceIntegrityError('M2 physical owner: '+message)
+
+
+class PhysicalOwnerSink:
+    def __init__(self,*,contract=profile):
+        self.contract=contract
+        self.limits=contract.LIMITS
+        self.pre=self.post=0;self.pre_time=self.post_time=0.;self.play=0
+        self.owner=None;self.handoff=None;self.entries=self.exits=0
+        self.creates=self.views=self.tensor_starts=self.source_boundaries=0
+        self.last_source=None;self.last_geometry=None;self.sealed_at=None;self.probe=None
+        self.stopped=False;self.stop_requested=False;self.failure=None;self.errors=[];self.verified=False
+        self.scene_verified=False;self.configuration=None;self.active={};self.Ak=None;self.final=False
+        self.arm_intents={};self.carrier_pending={};self.carrier_counts=[0,0];self.arm_counts=[0,0]
+        self.source_create=None;self.stage_identity=None;self.guard_view=None;self.tail_feedback=0
+        self.forbidden=[];self.event_counts={};self.handoff_count=0;self.thread_ids=set();self.last_exit=None
+        self.last_sequence=0;self.camera_release=None
+        self.boundary_tail=deque(maxlen=256)
+
+    def consume(self,row,ref):
+        self.event_counts[row.get('event')]=self.event_counts.get(row.get('event'),0)+1
+        if row.get('event') in ('physics_pre','physics_post','sequential_legacy_entry','sequential_legacy_exit',
+            'm2_camera_owner_wait','m2_source_boundary','m2_interval','m2_block_begin','m2_block_complete',
+            'm2_handoff_enter','m2_handoff_exit','m2_failure','failure','probe_sealed',
+            'sequential_stop_requested','source_STOPPED_cleanup'):
+            # Bounded forensic projection from this same traversal. Never retain
+            # copied native source arrays, geometry, or full probe payloads.
+            keys=('event','clock','before_clock','after_clock','physics_step','physics_time',
+                'accepted_sequence','owner_token','legacy_owner_token','legacy_accepted_sequence',
+                'waited_seconds','completion_signal','owner_absent','lock_locked','legacy_busy','block_index')
+            self.boundary_tail.append(dict(reference=copy.deepcopy(ref),
+                **{k:copy.deepcopy(row[k]) for k in keys if k in row}))
+        if self.errors:return
+        try:
+            require(ref['journal_sequence']>self.last_sequence,'Raw event order differs');self.last_sequence=ref['journal_sequence']
+            self._consume(row)
+        except Exception as error:
+            self.errors.append(dict(event=row.get('event'),reference=copy.deepcopy(ref),type=type(error).__name__,message=str(error)))
+
+    def _stamp(self,stamp):
+        require(stamp['pre_count']==self.pre and stamp['post_count']==self.post
+            and stamp['pending']==self.pre-self.post and stamp['play_generation']==1,'Physics counter/PLAY identity differs')
+        require(abs(stamp['started_time_s']-self.pre_time)<=1e-12 and abs(stamp['completed_time_s']-self.post_time)<=1e-12,
+            'Actual accumulated physics time differs')
+        require(stamp['phase']==('OUTSIDE_STEP' if self.pre==self.post else 'BETWEEN_PRE_AND_POST'),'Physics phase differs')
+
+    def _write_scope(self,row,*,context=None):
+        require(self.sealed_at is None and not self.final and self.Ak is not None,'Control target after seal/terminal or without Ak')
+        r=row['robot_id'];owner=self.handoff or self.owner
+        require(owner is not None and row.get('legacy_owner_token')==owner['owner_token']
+            and self.pre==self.post and self.last_geometry==[self.post,self.post_time],
+            'Target lacks current original/same-boundary owner and common candidate check')
+        if r in self.active:
+            if 'binding' in row:require(row['binding']==self.active[r],'Carrier uses foreign/retired binding')
+        else:
+            require(context is not None,'Unbound task cannot submit carrier target')
+            scope=context.get('maintenance_scope',{})
+            require(scope.get('robot_id')==r and scope.get('reference_sha256')
+                and scope.get('view_identity')==context['view_identity']
+                and scope.get('Ak_identity',{}).get('object_id')==self.Ak
+                and scope['Ak_identity'].get('physics_step')==self.post,'Idle lacks exact current device/Ak/reference scope')
+        if context is not None:
+            require(context['owner']==owner,'Control intent owner identity differs')
+            self._stamp(context['clock'])
+
+    def _consume(self,row):
+        event=row['event']
+        if event=='carrier_scene_configuration':
+            from _cr12_mounted_transfer_scene import validate_mounted_geometry
+            config=row['configuration'];require(config['observed']==self.contract.scene_contract()
+                and config['admission_problems']==[],'Actual composed scene differs')
+            robots=config['evidence']['robots'];require(len(robots)==2,'Two actual composed instances required')
+            for r,robot in enumerate(robots):
+                checked=validate_mounted_geometry(robot['evidence']['geometry'])
+                require(checked['status']=='PASS','Independent composed geometry admission failed')
+                require(robot['observed']==self.contract.scene_contract() and robot['admission_problems']==[],
+                    'Per-instance scene readback differs')
+            topology=config['evidence']['topology'];observed=topology.get('observed',topology)
+            require(len(observed['rigid_bodies'])==16 and len(observed['joints'])==14
+                and len(observed['collisions'])==23 and len(observed['articulations'])==2
+                and observed['physics_scenes']==[scene.SCENE_PATH] and not any(observed['filtered_pairs'].values()),
+                'Shared actual Stage topology/filtering differs')
+            self.configuration=config;self.scene_verified=True
+        elif event=='source_stage_identity':
+            require(self.stage_identity is None,'Stage identity replaced');self.stage_identity=row['identity']
+        elif event=='source_create_return':self.creates+=1;require(self.creates==1,'Source create repeated')
+        elif event=='simulation_view_create_attempt':
+            self.views+=1;require(self.views==1 and row['source_frontend']==row['selected_frontend']=='numpy','View factory differs')
+        elif event=='source_tensor_start_return':
+            self.tensor_starts+=1;require(self.tensor_starts==1 and row['before_clock']==row['after_clock'],'Tensor init repeated/crossed physics')
+        elif event=='play_armed':
+            self.play+=1;require(self.play==1 and row['generation']==1 and row['counters']=={'pre':0,'post':0},'Extra/reset PLAY')
+        elif event in ('physics_pre','physics_post'):
+            require(self.play==1 and not self.stopped,'Physics outside sole PLAY')
+            require(abs(row['callback_dt_s']-self.contract.H)<=1e-12,'Native physics dt changed')
+            if event=='physics_pre':
+                require(self.pre==self.post,'Unpaired physics pre');self.pre+=1;self.pre_time+=float(row['callback_dt_s'])
+            else:
+                require(self.pre==self.post+1,'Unpaired physics post');self.post+=1;self.post_time+=float(row['callback_dt_s'])
+            self._stamp(row['clock']);require(self.pre<=self.limits['total_physics'] and self.post<=self.limits['total_physics'],'Total physics bound exceeded')
+            if self.sealed_at is not None:require(self.post-self.sealed_at<=4,'Drain bound exceeded')
+        elif event=='sequential_legacy_entry':
+            require(self.owner is None and self.handoff is None and self.entries==self.exits,'Overlapping original owner')
+            self._stamp(row['clock']);require(self.pre==self.post,'Original owner is not at completed boundary')
+            self.entries+=1;require(row['owner_token']==row['accepted_sequence']==self.entries==self.post
+                and row['previous_exit_sequence']==self.exits,'Owner sequence lacks unique physical boundary')
+            require(row['nonblocking_acquire'] is True and row['previous_owner_released'] is True,'Owner acquire/release differs')
+            self.owner={k:v for k,v in row.items() if k not in ('event','profile','case_id','run_role','source_case_id',
+                'original_r1_qualification','original_d1_qualification','journal_sequence','journal_identity',
+                'legacy_owner_token','legacy_accepted_sequence')}
+            self.thread_ids.add((row['python_thread_id'],row['native_thread_id']))
+        elif event=='sequential_legacy_exit':
+            require(self.owner is not None and row['owner_token']==self.owner['owner_token'],'Foreign/missing owner exit')
+            self._stamp(row['clock']);require(row['clock']==self.owner['clock'],'Original owner crossed physics')
+            for key in ('python_thread_id','native_thread_id'):require(row[key]==self.owner[key],'Owner thread changed during callback')
+            require(row['owner_valid'] and row['physics_identity_unchanged'] and row['thread_identity_unchanged']
+                and row['view_identity_unchanged'],'Original exit guard rejected')
+            self.exits+=1;self.last_exit=copy.deepcopy(row);self.owner=None
+        elif event=='m2_handoff_enter':
+            owner=row['owner'];self._stamp(owner['clock'])
+            require(self.owner is None and self.handoff is None and self.entries==self.exits==self.post
+                and owner['scope_kind']=='SAME_BOUNDARY_HANDOFF' and owner['original_callback_exited'] is True
+                and owner['owner_token']!=owner['accepted_sequence']==self.post,'Invalid handoff owner')
+            self.handoff=copy.deepcopy(owner);self.handoff_count+=1
+        elif event=='m2_handoff_exit':
+            require(self.handoff==row['owner'],'Handoff owner changed');self._stamp(row['clock']);self.handoff=None
+        elif event=='m2_source_boundary':
+            require(self.owner is not None and self.sealed_at is None and row['clock']==[self.post,self.post_time],
+                'Source outside current original physical owner')
+            self.source_boundaries+=1;require(self.source_boundaries<=self.limits['source_acquisition'] and self.source_boundaries==self.post,
+                'Source boundary missed/duplicated')
+            self.last_source=list(row['clock'])
+        elif event=='m2_common_geometry':
+            require(row['clock']==self.last_source,'Candidate geometry does not bind current source');self.last_geometry=list(row['clock'])
+        elif event=='m2_binding':
+            r=row['robot_id'];require(r not in self.active,'Live binding replaced');self.active[r]=row['binding']
+        elif event=='m2_block_begin':
+            require(self.Ak is None,'New team admission before prior finalize');self.Ak=row['Ak_identity']
+        elif event=='m2_block_complete':
+            require(row['Ak_identity']==self.Ak,'Wrong team finalize admission');self.Ak=None;self.final=row['terminal']
+        elif event=='m2_adapter_retired':
+            require(row['robot_id'] in self.active,'Retirement without active binding');del self.active[row['robot_id']]
+        elif event=='m2_carrier_target_before':
+            self._write_scope(row);r=row['robot_id'];require(r not in self.carrier_pending,'Repeated pending carrier write')
+            require(row['Ak_identity']==self.Ak and row['clock']==[self.post,self.post_time],'Carrier task/Ak clock differs')
+            self.carrier_pending[r]=copy.deepcopy(row);self.carrier_counts[r]+=1
+            caps=self.limits.get('carrier_targets_each_robot_by_id',[1945,1945])
+            require(self.carrier_counts[r]<=caps[r] and sum(self.carrier_counts)<=self.limits['carrier_targets'],'Carrier per-robot/coupled bound exceeded')
+        elif event in ('m2_carrier_target_return','m2_carrier_target_exception'):
+            r=row['robot_id'];before=self.carrier_pending.pop(r,None);require(before is not None,'Carrier result lacks preceding attempt')
+            for k in ('clock','target','indices','binding','Ak_identity','carrier_view_id'):
+                require(row[k]==before[k],'Carrier transaction changed: '+k)
+        elif event=='arm_positioning_intent':
+            e=row['evidence'];self._write_scope(row,context=e['context']);self.arm_intents[row['robot_id']]=copy.deepcopy(e)
+            self.arm_counts[row['robot_id']]+=1
+            require(self.arm_counts[row['robot_id']]<=self.limits.get('joint_commands_each_robot',[4653,4653])[row['robot_id']],'Joint per-robot command bound exceeded')
+        elif event=='arm_positioning_target_attempt':
+            intent=self.arm_intents.get(row['robot_id']);require(intent is not None,'Joint setter has no admitted intent')
+            self._write_scope(row,context=intent['context']);require(row['command_id']==intent['command_id'],'Joint command identity differs')
+        elif event=='probe_sealed':
+            require(self.sealed_at is None,'Repeated seal');self.sealed_at=self.post;self.probe=row['probe']
+        elif event=='sequential_stop_requested':
+            require(self.owner is None and self.handoff is None and row['actual_request_returned'] is True
+                and row['issued_after_owner_release'] is True,'Stop lacks original owner release/return');self.stop_requested=True
+        elif event=='source_STOPPED_cleanup':
+            require(self.sealed_at is not None and row['owner_absent'] is True and row['before_clock']==row['after_clock'],
+                'STOPPED cleanup crossed owner or physics');self.stopped=True
+        elif event=='m2_camera_released':
+            require(self.camera_release is None,'Camera release repeated');self.camera_release=copy.deepcopy(row['evidence'])
+        elif event in ('failure','first_failure','probe_failure','m2_failure','sequential_deferred_failure'):
+            if self.failure is None:self.failure=copy.deepcopy(row)
+        elif event in ('sequential_legacy_rejected','operation_crossed_physics','source_STOPPED_cleanup_not_executed'):
+            require(False,'Rejected ownership/cleanup contract: '+event)
+        if event=='mounted_native_call':
+            api=row.get('api','')
+            if any(part in api for part in ('set_root','set_transforms','set_velocities','set_dof_positions','set_dof_velocities')):
+                self.forbidden.append(copy.deepcopy(row));require(False,'Forbidden actual-state setter observed')
+
+    def finish(self):
+        if not self.errors:
+            try:
+                require(self.pre==self.post and self.owner is None and self.handoff is None,'Unpaired physics/owner at raw end')
+                require(self.entries==self.exits,'Missing durable original callback exit')
+                require(self.sealed_at is not None,'Missing physical seal')
+            except Exception as error:self.errors.append(dict(type=type(error).__name__,message=str(error)))
+        self.verified=not self.errors
+
+    def summary(self):
+        return dict(name='m2_physical_owner',verified=self.verified,errors=self.errors,physics=dict(pre=self.pre,post=self.post,
+            time_s=self.post_time,sealed_at=self.sealed_at,drain=None if self.sealed_at is None else self.post-self.sealed_at),
+            scene_verified=self.scene_verified,source_boundaries=self.source_boundaries,entries=self.entries,exits=self.exits,
+            handoffs=self.handoff_count,thread_count=len(self.thread_ids),stop_requested=self.stop_requested,stopped=self.stopped,
+            zero_forbidden_writes=not self.forbidden,carrier_counts=self.carrier_counts,joint_commands=self.arm_counts,
+            camera_release=self.camera_release,
+            complete=bool(self.verified and self.final and self.scene_verified and self.stopped and self.stop_requested
+                and isinstance(self.camera_release,dict) and set(self.camera_release)=={'0','1'}
+                and all(v.get('returned') is True for v in self.camera_release.values())
+                and self.creates==self.views==self.tensor_starts==1),event_counts=self.event_counts,
+            boundary_tail=list(self.boundary_tail),boundary_tail_capacity=256,
+            retained_source_payloads=0,retained_owner_payloads=int(self.owner is not None)+int(self.handoff is not None))
+
+
+class NativeAndNumericSink:
+    def __init__(self,*,scenario=None,contract=profile):
+        self.scenario=scenario;self.contract=contract
+        self.context=None;self.preplay=None;self.numeric=None;self.provenance=None;self.errors=[];self.finished=False
+        from _cr12_multi_robot_numeric_review import RouteMotionDiagnostics
+        self.motion=RouteMotionDiagnostics(scenario) if scenario is not None and scenario.planning_policy is not None else None
+    def consume(self,row,ref):
+        if self.motion is not None:self.motion.consume(row,ref)
+        if self.errors:return
+        try:
+            if row['event']=='m2_preplay_composed':self.preplay=copy.deepcopy(row['evidence'])
+            if row['event']=='m2_native_context':
+                require(self.context is None,'Native context replaced')
+                model=pc.KinematicModel.from_derived_urdf(DEFAULT_URDF);geometry=load_cr12_geometry()
+                robots=[]
+                for r,value in enumerate(row['robots']):
+                    c=copy.deepcopy(value);c['model']=model;c['envelope_geometry']=geometry
+                    c['configuration']=SimpleNamespace(**c['configuration']);robots.append(c)
+                self.context=dict(robots=robots)
+                if self.scenario is not None:
+                    require(row.get('scenario')==self.scenario.identity(),'Native context scenario identity differs')
+                    self.context['scenario']=copy.deepcopy(row['scenario'])
+                self.numeric=NumericSourceSink(self.context,preplay=self.preplay,scenario=self.scenario)
+                from _cr12_multi_robot_provenance_review import NativeProvenanceSink
+                self.provenance=NativeProvenanceSink(self.context,source_limit=self.contract.SOURCE_LIMIT,
+                    target_getter_limits=self.contract.LIMITS.get('joint_target_getters_each_kind_by_id',(10337,10337)),
+                    target_getter_total=self.contract.LIMITS['joint_target_getters_total'])
+            if self.numeric is not None:self.numeric.consume(row,ref)
+            if self.provenance is not None:self.provenance.consume(row,ref)
+        except Exception as error:self.errors.append(dict(event=row.get('event'),reference=ref,type=type(error).__name__,message=str(error)))
+    def finish(self):
+        self.finished=True
+        if self.numeric is not None:self.numeric.finish()
+        if self.provenance is not None:self.provenance.finish()
+    def summary(self):
+        numeric=None if self.numeric is None else self.numeric.summary()
+        provenance=None if self.provenance is None else self.provenance.summary()
+        return dict(name='m2_native_and_numeric',verified=bool(self.finished and not self.errors
+            and (numeric is None or numeric.get('verified') is True) and (provenance is None or provenance.get('verified') is True)),
+            complete=bool(numeric and numeric.get('complete') is True and provenance and provenance.get('complete') is True),
+            errors=self.errors,numeric=numeric,provenance=provenance,context_initialized=self.context is not None,
+            **({} if self.motion is None else dict(route_motion_diagnostics=self.motion.summary())))
+
+
+def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=False,expected_administrative_budget=None,
+        expected_wait_policy=None):
+    scenario=None;contract=profile;evaluation=None;closeout_contract=None
+    from _cr12_failure_closeout_contract import validate_wait_policy
+    if expected_wait_policy is not None and (not isinstance(expected_wait_policy,dict)
+            or set(expected_wait_policy)!={'wait_policy','normal_watchdog_s'}):
+        raise ValueError('External wait policy must be the exact two-field identity')
+    selected_wait_policy=validate_wait_policy(**(expected_wait_policy or {}))
+    record=None
+    from _cr12_shared_task_scenario import PROFILES
+    if identity.get('profile') in PROFILES:
+        if identity['profile']=='cr12_task_station_lifecycle_m2n4_shared_eval_v1':
+            import _cr12_shared_eval_profile as contract
+        else:
+            import _cr12_shared_speed_margin_profile as contract
+        from _cr12_shared_evaluation_stream import SharedEvaluationSink
+        scenario=contract.load_scenario()
+        preflight=Path(path).parent/'preflight.json';binding=None
+        if preflight.is_file():
+            data=preflight.read_bytes()
+            try:
+                record=json.loads(data)
+                closeout_contract=record.get('closeout_contract')
+                binding=dict(path=preflight.name,sha256=hashlib.sha256(data).hexdigest(),
+                    direct_input_sha256=record.get('direct_input_sha256'),request_sha256=record.get('request_sha256'))
+            except (ValueError,UnicodeError) as error:
+                binding=dict(path=preflight.name,sha256=hashlib.sha256(data).hexdigest(),parse_error=str(error))
+        evaluation=SharedEvaluationSink(scenario,preflight_binding=binding)
+    if record is not None:
+        preflight_wait_policy=validate_wait_policy(record.get('wait_policy'),record.get('normal_watchdog_s'))
+        if preflight_wait_policy!=selected_wait_policy:
+            raise ValueError('Preflight normal wait policy differs from the external review selection')
+        if preflight_wait_policy['wait_policy'] is not None and closeout_contract!='failed_closeout_v1':
+            raise ValueError('Fixed-5s preflight lacks the explicit failed-closeout contract')
+    physics=PhysicalOwnerSink(contract=contract);native=NativeAndNumericSink(scenario=scenario,contract=contract)
+    business=BusinessCameraSink(require_complete=False,scenario=scenario)
+    if closeout_contract=='failed_closeout_v1' and expected_administrative_budget is None:
+        raise ValueError('Failed-closeout review requires the actual command/entry administrative budget binding')
+    handoff=HandoffReviewSink(required=require_handoff,closeout_contract=closeout_contract,
+        expected_administrative_budget=expected_administrative_budget,expected_wait_policy=expected_wait_policy)
+    sinks=(physics,native,business,handoff)+(() if evaluation is None else (evaluation,))
+    transport=review_stream(path,identity=identity,sinks=sinks,expected_prefixes=expected_prefixes)
+    p,n,b,h=transport['sinks'][:4];verified=transport['semantic_verified'] is True
+    evaluation_save_error=None
+    if evaluation is not None:
+        try:evaluation.save(Path(path).parent)
+        except BaseException as error:
+            evaluation_save_error=dict(type=type(error).__name__,message=str(error),stage='EVALUATION_ARTIFACT_SAVE')
+            verified=False
+    complete=bool(verified and p['complete'] and n['complete'] and b['tasks']==[0,1,2,3]
+        and b['retirements']==4 and b['terminal_acks']==1 and not b['failed_runtime']
+        and (not (require_handoff or h['observed']) or h['complete']))
+    errors=list(transport['errors'])
+    if evaluation_save_error is not None:errors.append(evaluation_save_error)
+    for s in (p,n,b,h):errors.extend(s.get('errors',[]))
+    if evaluation is not None:errors.extend(evaluation.errors)
+    for s in (n.get('numeric'),n.get('provenance')):
+        if s and s.get('first_failure'):errors.append(s['first_failure'])
+    sequential=dict(passed=p['verified'],entries=p['entries'],exits=p['exits'],handoffs=p['handoffs'],errors=p['errors'])
+    return dict(schema='cr12_m2_all_event_independent_review_v1',verified=verified,complete=complete,
+        scene_verified=bool(p['scene_verified'] and (n.get('provenance') or {}).get('complete')),
+        zero_forbidden_writes=bool(p['verified'] and p['zero_forbidden_writes']),errors=errors,transport=transport,
+        sequential_legacy=sequential,sequential_failure_prefix=dict(prefix_verified=p['verified'],last_source_boundary=p['source_boundaries']),
+        native=n,business=b,physics=p,handoff=h,physical_decision_obtained=complete,
+        evaluation=None if evaluation is None else evaluation.summary(),
+        layers=dict(RAW_PREFIX='PASS' if transport['integrity_verified'] else 'INCOMPLETE',
+            INDEPENDENT_SEMANTICS='PASS' if complete else 'PREFIX_ONLY' if verified else 'INCOMPLETE',PHYSICAL_STOP='STOP_UNCONFIRMED'))

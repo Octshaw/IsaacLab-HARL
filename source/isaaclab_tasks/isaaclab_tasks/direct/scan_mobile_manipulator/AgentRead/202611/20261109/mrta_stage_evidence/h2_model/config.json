@@ -1,0 +1,266 @@
+{
+  "schema": "lifecycle_h2_model_v1",
+  "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+  "source_scenario": "cr12_shared_task_m2n4_development_v1",
+  "robot_ids": [
+    0,
+    1
+  ],
+  "task_ids": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "model_dt_s": 0.1,
+  "position_speed_mps": 0.2,
+  "stall_confirm_s": 1.0,
+  "progress_epsilon_m": 1e-09,
+  "stop_ack_steps": 1,
+  "operation_drain_steps": 1,
+  "retry_cooldown_s": 2.0,
+  "max_attempts_per_pair": 2,
+  "evaluation_horizon_s": 60.0,
+  "injection": {
+    "robot_id": 1,
+    "task_id": 0,
+    "after_active_s": 0.2,
+    "short_pause_s": 0.3
+  },
+  "methods": [
+    "recovery",
+    "persistent_assignment"
+  ],
+  "cases": [
+    "no_disturbance",
+    "short_pause",
+    "persistent_stall"
+  ],
+  "completion_condition": "current attempt reaches exact fixed goal WORLD xyz and completes model stop/OFF/drain",
+  "unmodeled": [
+    "orientation convergence",
+    "arm or base dynamics",
+    "collision or swept geometry",
+    "SDK operations",
+    "physical braking",
+    "Camera or images",
+    "scan quality"
+  ],
+  "parameter_basis": "A normal active step advances up to 0.02 m; progress epsilon only removes numeric roundoff. The 0.3 s pause is shorter than the 1.0 s confirmation window. Stop acknowledgement and one outstanding model operation each consume a distinct 0.1 s step. Uniform pair retry budget permits one extra attempt; cooldown is 2.0 s. H=60 s bounds four successful attempts plus at most two failed attempts of the single disturbed pair using the model's scenario distance bound, shutdown and cooldown allowances; it is fixed before all six runs.",
+  "scenario_source_sha256": "4e6663fec01814a0bcf56da8c9487e7e2f2941fc9d3189732bd16298e8c0b6ea",
+  "initial_positions": [
+    [
+      0.0049999999999999906,
+      -1.4,
+      2.888
+    ],
+    [
+      0.0049999999999999906,
+      1.1,
+      2.888
+    ]
+  ],
+  "initial_quaternions": [
+    [
+      0.3826834323650898,
+      0.0,
+      0.0,
+      0.9238795325112867
+    ],
+    [
+      0.3826834323650898,
+      0.0,
+      0.0,
+      0.9238795325112867
+    ]
+  ],
+  "feasible_pairs": [
+    [
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      true,
+      true
+    ]
+  ],
+  "task_goals": {
+    "0": {
+      "goal_id": "shared_t0",
+      "goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+      "world_goal": [
+        [
+          -0.9998746366264707,
+          0.014620076174581054,
+          0.00607983583107333,
+          0.5861261131552186
+        ],
+        [
+          -0.014582003297941404,
+          -0.9998740806530326,
+          0.006260033392209445,
+          -0.02365600737230397
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position": [
+        0.5861261131552186,
+        -0.02365600737230397,
+        2.8879663780656633
+      ],
+      "quaternion_wxyz": [
+        0.0073007839419480134,
+        -0.0030627178449360425,
+        -0.0031077688647429933,
+        -0.9999638293888028
+      ]
+    },
+    "1": {
+      "goal_id": "shared_t1",
+      "goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+      "world_goal": [
+        [
+          -0.8334657664619034,
+          -0.5525049044239411,
+          0.008552585782301456,
+          0.7402593235383617
+        ],
+        [
+          0.5525366412512113,
+          -0.8334868051604594,
+          0.001733694967621296,
+          -1.3746188542862952
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position": [
+        0.7402593235383617,
+        -1.3746188542862952,
+        2.8879663780656633
+      ],
+      "quaternion_wxyz": [
+        0.28853481221587834,
+        0.0038443346103280676,
+        0.00206386998577657,
+        0.9574594632002097
+      ]
+    },
+    "2": {
+      "goal_id": "shared_t2",
+      "goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+      "world_goal": [
+        [
+          -0.8334657664619034,
+          -0.5525049044239411,
+          0.008552585782301456,
+          0.34025932353836175
+        ],
+        [
+          0.5525366412512113,
+          -0.8334868051604594,
+          0.001733694967621296,
+          1.1253811457137048
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position": [
+        0.34025932353836175,
+        1.1253811457137048,
+        2.8879663780656633
+      ],
+      "quaternion_wxyz": [
+        0.28853481221587834,
+        0.0038443346103280676,
+        0.00206386998577657,
+        0.9574594632002097
+      ]
+    },
+    "3": {
+      "goal_id": "shared_t3",
+      "goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+      "world_goal": [
+        [
+          -0.552504904423941,
+          -0.8334657664619035,
+          0.008552585782301456,
+          0.6306585242998435
+        ],
+        [
+          0.8334868051604595,
+          -0.5525366412512112,
+          -0.001733694967621296,
+          1.0805988809339226
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position": [
+        0.6306585242998435,
+        1.0805988809339226,
+        2.8879663780656633
+      ],
+      "quaternion_wxyz": [
+        0.47300115681386534,
+        0.004177731534543116,
+        0.001258978609683125,
+        0.8810510014663344
+      ]
+    }
+  },
+  "horizon_basis": {
+    "max_model_trip_m": 1.4939981079518385,
+    "max_rounded_trip_s": 7.5,
+    "max_failed_attempts": 2,
+    "successful_tasks": 4,
+    "conservative_serial_s": 52.2
+  },
+  "horizon_steps": 600,
+  "config_id": "7f10fff7324f31295627788c43f42529807be7d0d3ebc9b6e1caa2831826aadc"
+}

@@ -1,0 +1,750 @@
+{
+  "schema": "cr12_shared_task_candidate_v1",
+  "scenario_id": "cr12_shared_task_m2n4_development_v1",
+  "E": 1,
+  "M": 2,
+  "N": 4,
+  "development_instance": true,
+  "immutable_goals": true,
+  "units": {
+    "position": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "world_up": "Z",
+  "transform_convention": "T_AB expresses frame B in A; column vectors",
+  "quaternion_convention": "WXYZ; carrier API packets XYZW explicitly converted",
+  "derived_urdf": "source\\isaaclab_tasks\\isaaclab_tasks\\direct\\scan_mobile_manipulator\\assets\\rokeaCR12\\derived\\fixed_lift0_v1\\cr12_fixed_lift0.urdf",
+  "derived_urdf_sha256": "7d634068fe6766828811a69d3741dab7d4be67196be2ae1dac2344b004cb0fc9",
+  "robots": [
+    {
+      "robot_id": 0,
+      "initial_station": [
+        -0.1,
+        -1.25,
+        0.053,
+        0.0
+      ],
+      "initial_agv_world_transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.1
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "initial_carrier_world_transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.1
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "initial_scanner_world_transform": [
+        [
+          -0.7071067811865475,
+          -0.7071067811865476,
+          0.0,
+          0.0049999999999999906
+        ],
+        [
+          0.7071067811865476,
+          -0.7071067811865475,
+          0.0,
+          -1.4
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.888
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "nominal_initial_q_rad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_q_is_runtime_measurement": false,
+      "maximum_requests": 2,
+      "maximum_continuations": 1
+    },
+    {
+      "robot_id": 1,
+      "initial_station": [
+        -0.1,
+        1.25,
+        0.053,
+        0.0
+      ],
+      "initial_agv_world_transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.1
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "initial_carrier_world_transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.1
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "initial_scanner_world_transform": [
+        [
+          -0.7071067811865475,
+          -0.7071067811865476,
+          0.0,
+          0.0049999999999999906
+        ],
+        [
+          0.7071067811865476,
+          -0.7071067811865475,
+          0.0,
+          1.1
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.888
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "nominal_initial_q_rad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_q_is_runtime_measurement": false,
+      "maximum_requests": 3,
+      "maximum_continuations": 2
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": 0,
+      "world_goal": [
+        [
+          -0.9998746366264707,
+          0.014620076174581054,
+          0.00607983583107333,
+          0.5861261131552186
+        ],
+        [
+          -0.014582003297941404,
+          -0.9998740806530326,
+          0.006260033392209445,
+          -0.02365600737230397
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+      "world_goal_bytes_hex": "6f230d18f9feefbfc061476821f18d3fa4bff3802be7783f0faaea8c8bc1e23f20d6325a2bdd8dbf1ebb90edf7feefbf520110eb1ea4793f776912c8473998bf04f5beca5546793f05f5beca5546793fcdc99925b0ffef3fb1eacd1d8e1a0740000000000000000000000000000000000000000000000000000000000000f03f",
+      "goal_encoding": "little-endian-float64-row-major-4x4",
+      "world_goal_frame": "WORLD scanner origin and axes; T_WS column-vector transform",
+      "position_units": "m",
+      "angle_units": "rad",
+      "nominal_q_degrees": [
+        0.0,
+        0.5,
+        -0.5,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "source": "Predeclared station and original fixed-lift0 KinematicModel FK with original scanner_from_ee; not from winner/current pose",
+      "shared_between_robots": [
+        0,
+        1
+      ],
+      "task_kind": "fixed_preprovided_RGBA_viewpoint_not_surface_coverage"
+    },
+    {
+      "task_id": 1,
+      "world_goal": [
+        [
+          -0.8334657664619034,
+          -0.5525049044239411,
+          0.008552585782301456,
+          0.7402593235383617
+        ],
+        [
+          0.5525366412512113,
+          -0.8334868051604594,
+          0.001733694967621296,
+          -1.3746188542862952
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+      "world_goal_bytes_hex": "2a432966c0abeabf812cecc31eaee1bf8589d9a10484813fca00255234b0e73f1980805261aee13f6cf93985ecabeabf7ea5facba4675c3f79fef95670fef5bf04f5beca5546793f05f5beca5546793fcdc99925b0ffef3fb1eacd1d8e1a0740000000000000000000000000000000000000000000000000000000000000f03f",
+      "goal_encoding": "little-endian-float64-row-major-4x4",
+      "world_goal_frame": "WORLD scanner origin and axes; T_WS column-vector transform",
+      "position_units": "m",
+      "angle_units": "rad",
+      "nominal_q_degrees": [
+        0.0,
+        0.5,
+        -0.5,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "source": "Predeclared station and original fixed-lift0 KinematicModel FK with original scanner_from_ee; not from winner/current pose",
+      "shared_between_robots": [
+        0
+      ],
+      "task_kind": "fixed_preprovided_RGBA_viewpoint_not_surface_coverage"
+    },
+    {
+      "task_id": 2,
+      "world_goal": [
+        [
+          -0.8334657664619034,
+          -0.5525049044239411,
+          0.008552585782301456,
+          0.34025932353836175
+        ],
+        [
+          0.5525366412512113,
+          -0.8334868051604594,
+          0.001733694967621296,
+          1.1253811457137048
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+      "world_goal_bytes_hex": "2a432966c0abeabf812cecc31eaee1bf8589d9a10484813ffc67b00acfc6d53f1980805261aee13f6cf93985ecabeabf7ea5facba4675c3f870106a98f01f23f04f5beca5546793f05f5beca5546793fcdc99925b0ffef3fb1eacd1d8e1a0740000000000000000000000000000000000000000000000000000000000000f03f",
+      "goal_encoding": "little-endian-float64-row-major-4x4",
+      "world_goal_frame": "WORLD scanner origin and axes; T_WS column-vector transform",
+      "position_units": "m",
+      "angle_units": "rad",
+      "nominal_q_degrees": [
+        0.0,
+        0.5,
+        -0.5,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "source": "Predeclared station and original fixed-lift0 KinematicModel FK with original scanner_from_ee; not from winner/current pose",
+      "shared_between_robots": [
+        1
+      ],
+      "task_kind": "fixed_preprovided_RGBA_viewpoint_not_surface_coverage"
+    },
+    {
+      "task_id": 3,
+      "world_goal": [
+        [
+          -0.552504904423941,
+          -0.8334657664619035,
+          0.008552585782301456,
+          0.6306585242998435
+        ],
+        [
+          0.8334868051604595,
+          -0.5525366412512112,
+          -0.001733694967621296,
+          1.0805988809339226
+        ],
+        [
+          0.006170592427165337,
+          0.006170592427165338,
+          0.9999619230641713,
+          2.8879663780656633
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+      "world_goal_bytes_hex": "802cecc31eaee1bf2b432966c0abeabf8589d9a10484813f64f719c95a2ee43f6df93985ecabea3f1880805261aee1bf7ea5facba4675cbf4d495b0d224af13f04f5beca5546793f05f5beca5546793fcdc99925b0ffef3fb1eacd1d8e1a0740000000000000000000000000000000000000000000000000000000000000f03f",
+      "goal_encoding": "little-endian-float64-row-major-4x4",
+      "world_goal_frame": "WORLD scanner origin and axes; T_WS column-vector transform",
+      "position_units": "m",
+      "angle_units": "rad",
+      "nominal_q_degrees": [
+        0.0,
+        0.5,
+        -0.5,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "source": "Predeclared station and original fixed-lift0 KinematicModel FK with original scanner_from_ee; not from winner/current pose",
+      "shared_between_robots": [
+        1
+      ],
+      "task_kind": "fixed_preprovided_RGBA_viewpoint_not_surface_coverage"
+    }
+  ],
+  "pairs": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "station_xyzyaw": [
+        0.4,
+        0.0,
+        0.053,
+        0.8
+      ],
+      "station_agv_world_transform": [
+        [
+          0.6967067093471654,
+          -0.7173560908995228,
+          0.0,
+          0.4
+        ],
+        [
+          0.7173560908995228,
+          0.6967067093471654,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "target_goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+      "eligibility": "declared local workcell scope plus per-pair NOMINAL FK/route/geometry checks; not all-pairs reachability",
+      "evidence_grade": "NOMINAL_NOT_NATIVE",
+      "runtime_actual_guards_required": true
+    },
+    {
+      "robot_id": 1,
+      "task_id": 0,
+      "station_xyzyaw": [
+        0.4,
+        0.0,
+        0.053,
+        0.8
+      ],
+      "station_agv_world_transform": [
+        [
+          0.6967067093471654,
+          -0.7173560908995228,
+          0.0,
+          0.4
+        ],
+        [
+          0.7173560908995228,
+          0.6967067093471654,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "target_goal_sha256": "d2411425508acb4ec8cfb18d9f09592739e6adeeaddbd9eedad49253e37f1a98",
+      "eligibility": "declared local workcell scope plus per-pair NOMINAL FK/route/geometry checks; not all-pairs reachability",
+      "evidence_grade": "NOMINAL_NOT_NATIVE",
+      "runtime_actual_guards_required": true
+    },
+    {
+      "robot_id": 0,
+      "task_id": 1,
+      "station_xyzyaw": [
+        0.6,
+        -1.25,
+        0.053,
+        0.2
+      ],
+      "station_agv_world_transform": [
+        [
+          0.9800665778412416,
+          -0.19866933079506124,
+          0.0,
+          0.6
+        ],
+        [
+          0.19866933079506124,
+          0.9800665778412416,
+          0.0,
+          -1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "target_goal_sha256": "3381227d155c5e725ef32fdfcb205c7535ad99e8e8df94e94f39d92d5e6eb3be",
+      "eligibility": "declared local workcell scope plus per-pair NOMINAL FK/route/geometry checks; not all-pairs reachability",
+      "evidence_grade": "NOMINAL_NOT_NATIVE",
+      "runtime_actual_guards_required": true
+    },
+    {
+      "robot_id": 1,
+      "task_id": 2,
+      "station_xyzyaw": [
+        0.2,
+        1.25,
+        0.053,
+        0.2
+      ],
+      "station_agv_world_transform": [
+        [
+          0.9800665778412416,
+          -0.19866933079506124,
+          0.0,
+          0.2
+        ],
+        [
+          0.19866933079506124,
+          0.9800665778412416,
+          0.0,
+          1.25
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "target_goal_sha256": "7c6cc27550c85f3f74e2ae251290f17145f240e05ce5699a64d4397785f17a6f",
+      "eligibility": "declared local workcell scope plus per-pair NOMINAL FK/route/geometry checks; not all-pairs reachability",
+      "evidence_grade": "NOMINAL_NOT_NATIVE",
+      "runtime_actual_guards_required": true
+    },
+    {
+      "robot_id": 1,
+      "task_id": 3,
+      "station_xyzyaw": [
+        0.55,
+        1.25,
+        0.053,
+        -0.2
+      ],
+      "station_agv_world_transform": [
+        [
+          0.9800665778412416,
+          0.19866933079506124,
+          0.0,
+          0.55
+        ],
+        [
+          -0.19866933079506124,
+          0.9800665778412416,
+          -0.0,
+          1.25
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "nominal_q_radians": [
+        0.0,
+        0.008726646259971648,
+        -0.008726646259971648,
+        0.0,
+        0.008726646259971648,
+        0.0
+      ],
+      "target_goal_sha256": "d2df1cb1d5623b855b43ebcbd11d266babc34686be300d8004822a8f82e9ee6b",
+      "eligibility": "declared local workcell scope plus per-pair NOMINAL FK/route/geometry checks; not all-pairs reachability",
+      "evidence_grade": "NOMINAL_NOT_NATIVE",
+      "runtime_actual_guards_required": true
+    }
+  ],
+  "feasible_mask": [
+    [
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      true,
+      true
+    ]
+  ],
+  "initial_cost_matrix_m": [
+    [
+      1.4939981079518385,
+      0.735697272346625,
+      2.547537781128299,
+      2.5582844639035205
+    ],
+    [
+      1.2650337479392373,
+      2.581539220691745,
+      0.33621870517205715,
+      0.6259592587225693
+    ]
+  ],
+  "cost_source": "NOMINAL initial Scanner WORLD Euclidean distance; future runtime recomputes from copied actual same-boundary scanner poses",
+  "cost_is_feasible_navigation_path_cost": false,
+  "request_limits_each_robot": [
+    2,
+    3
+  ],
+  "aggregate_unique_tasks": 4,
+  "proposed_route_caps_with_actual_start_tolerance_margin": {
+    "first": 3035,
+    "continuation": 2854,
+    "extra_targets": 2,
+    "basis": "ceil(1.875*0.0005/.1/H)<=2 for original .5mm start position tolerance; fixed first/continuation nominal maxima"
+  },
+  "task_sequence": null,
+  "task_goal_depends_on_robot": false,
+  "collision_filters_added": false,
+  "occupancy": "Completed and idle robots remain at last actual station; authority C is not physical vacancy",
+  "episode_terminal": "All four unique tasks completed by sole lifecycle authority, receipts/retirement, one team terminal ACK; no new physical episode",
+  "input_revision": {
+    "original_proposal": "same XYZ; all task yaw0",
+    "reason": "Current compiler requires nonzero yaw and resolvable central angular witness",
+    "revised_task_yaws_rad": [
+      0.8,
+      0.2,
+      0.2,
+      -0.2
+    ],
+    "algorithm_results_observed_before_revision": false,
+    "q_trust_or_controller_changed": false
+  },
+  "new_scenario_runtime": "UNVERIFIED"
+}

@@ -1,0 +1,1355 @@
+"""One original physics owner, two persistent device slots, one shared D12.
+
+No simulator module is imported until the explicitly owned App entry calls the
+source/Camera helpers. Native mutation is restricted to reviewed carrier and
+two-target joint transactions, after common candidate geometry admission.
+"""
+from __future__ import annotations
+import copy
+from contextlib import contextmanager
+from functools import wraps
+import hashlib
+from pathlib import Path
+from collections.abc import Mapping
+import threading
+import time
+import numpy as np
+import _cr12_pose_control as pc
+import _cr12_multi_robot_profile as profile
+import _cr12_multi_robot_fixture as fixture
+import _cr12_multi_robot_scene as scene
+import _cr12_task_station_planar_contract as planar
+import _cr12_identifiable_translation_contract as original
+import _cr12_acceleration_diagnostic_contract as acceleration
+from _cr12_carrier_reference_runtime import ReferenceRuntime,ReferenceFailure,copied_failure_details
+from _cr12_carrier_transfer_runtime import CarrierTransferRuntime
+from _cr12_sequential_legacy_runtime import SequentialLegacyRuntime
+from _cr12_identifiable_translation_runtime import TranslationGuardWriter
+from _cr12_multi_robot_native import TeamNative
+from _cr12_multi_robot_control import make_prediction_guard,validate_slot_source
+from _cr12_arm_positioning_adapter import ArmPositioningNumpyAdapter
+from _cr12_single_view_capture import CaptureRequestError,check_arrived_hold
+import _cr12_failure_closeout_contract as closeout
+
+
+def plain(value):
+    if isinstance(value,np.ndarray):return value.tolist()
+    if isinstance(value,np.generic):return value.item()
+    if isinstance(value,Mapping):return {str(k):plain(v) for k,v in value.items()}
+    if isinstance(value,(tuple,list)):return [plain(v) for v in value]
+    if isinstance(value,Path):return str(value)
+    return value
+
+
+def require(value,message,category='M2_INTEGRATION_NOT_ESTABLISHED'):
+    if not value:raise ReferenceFailure(category,message)
+
+
+def slot_failure_context(method):
+    """Capture the exact failing slot before exception unwinding changes phase."""
+    @wraps(method)
+    def call(self,slot,*args,**kwargs):
+        selected=self.slots[slot] if type(slot) is int else slot
+        entry_phase=dict(slot_phase=selected.phase,execution_phase=selected.phase if selected.session is None else selected.session.phase)
+        try:return method(self,slot,*args,**kwargs)
+        except BaseException as error:
+            self._remember_failure(error,selected,method.__name__,entry_phase=entry_phase)
+            raise
+    return call
+
+
+class Slot:
+    def __init__(self,robot):
+        self.robot=robot;self.adapter=self.writer=None
+        self.binding=self.request=None;self.requests_started=0
+        self.phase='INITIAL_AUTHORED';self.sample=self.previous=None
+        self.source_ref=self.previous_ref=None;self.receipt=self.previous_receipt=None
+        self.source_valid=False;self.plan=self.route_baseline=self.stop_baseline=None
+        self.route_start=None;self.route_submitted=0;self.route_completed=0
+        self.last_target=None;self.carrier_scope=None
+        self.route_ref=None;self.carrier_target_before_ref=None;self.carrier_target_return_ref=None
+        self.carrier_target_packet=None
+        self.carrier_attempts=self.carrier_returns=0
+        self.request_started=None;self.request_arm_started=None
+        self.completion_tail_started=None
+        self.needs_arm=False;self.request_started_fsm=False
+        self.camera_on=False;self.camera_off=False;self.was_positioned=False
+        self.graphics=None;self.graphics_queries=0;self.post_outer=0
+        self.camera_context=None;self.last_feedback=None;self.delivery=None
+        self.first_admission=None;self.acceleration_events=0
+        self.acceleration_ref=None;self.source_evidence=None
+        self.commands_this_boundary=False;self.phase_intervals={}
+        self.task_history=[];self.prediction=None;self.last_transaction=None
+
+    @property
+    def session(self):return None if self.adapter is None else self.adapter.arm_session
+
+
+class MultiRobotRuntime(CarrierTransferRuntime):
+    profile=profile
+    scenario=None
+    def __init__(self,*,execution_case,run_role,output_dir,evidence_prefix,stop_intent,lifecycle_mark,candidate_contract=profile,**kwargs):
+        self.profile=candidate_contract
+        self.scenario=self.profile.load_scenario() if getattr(self.profile,"SHARED_TASK_EVALUATION",False) else None
+        self.profile.require_case(execution_case);require(run_role==execution_case,'M2 role differs')
+        self.output_dir=Path(output_dir);self.attempt_id=self.output_dir.name
+        self.run_instance_id=(self.output_dir.parent.name+"_"+self.attempt_id) if self.scenario is not None else str(self.output_dir)
+        self.slots=[Slot(0),Slot(1)];self.team=None;self.context=None;self.camera_team=None
+        self.bridge=None;self.preplay=None;self.camera_config=None;self.camera_installations=None
+        self.camera_initialized=False;self.camera_initial_started=None;self.camera_init_returns=0
+        self.camera_release_result=None;self.camera_release_attempted=False
+        self.camera_release_closeout=None
+        self._evidence_prefix=evidence_prefix;self._stop_intent_hook=stop_intent;self.lifecycle_mark=lifecycle_mark
+        self._raw_prefix=None;self._stop_intent_evidence=None;self.compact_exit=True
+        self._main_thread=threading.get_ident();self._now=time.monotonic
+        self._camera_owner_idle=threading.Event();self._camera_owner_idle.set()
+        self.camera_owner_wait_count=0;self.camera_owner_wait_seconds=0.
+        self._handoff_number=0;self._handoff_active=False;self._last_outer=0
+        self._waiting_main=False;self._business_started=False;self._complete=False
+        self.common_candidates=0;self.artifacts=[];self.main_failures=[]
+        self._copied_failure_evidence={}
+        self.failed_closeout_enabled=False;self.closeout_contract=None
+        self.wait_policy=None;self.normal_watchdog_s=1.
+        self._failure_latch_lock=None;self.failure_at_s=None
+        self._failed_closeout_budget=None;self.failed_closeout_deadlines=None
+        self.failed_closeout_partial=None;self._failed_closeout_snapshot=None
+        self._failed_closeout_callback_depth=0;self._source_stopped_callback_depth=0
+        self._failed_closeout_seal_pending=False;self._closeout_stop_lock=threading.Lock()
+        self._failure_stop_intent_announced=False
+        self._last_callback_timing={};self._last_wrapper_exit_s=None
+        self.last_normal_wait_budget=None
+        # Only constructor state is reused; the carrier scene/protocol are overridden.
+        SequentialLegacyRuntime.__init__(self,execution_case='OFF_NUMPY_TARGET',run_role='OFF_NUMPY_TARGET',**kwargs)
+        self.execution_case=self.run_role=execution_case
+        self._raw_prefix=plain(self._evidence_prefix())
+        from _cr12_multi_robot_handoff import CurrentBoundaryHandoff
+        self.current_boundary_handoff=CurrentBoundaryHandoff(self)
+        self._last_durable_callback_exit=None
+        self._main_service_done_outer=0
+        self._main_service_started_outer=0
+
+    def emit(self,row):
+        packet=dict(row,profile=self.profile.CANDIDATE,case_id=self.execution_case,run_role=self.run_role,
+            source_case_id=self.profile.CASE,original_r1_qualification=False,original_d1_qualification=False)
+        owner=self._seq_owner
+        if owner is not None and owner['python_thread_id']==threading.get_ident():
+            packet.update(legacy_owner_token=owner['owner_token'],legacy_accepted_sequence=owner['accepted_sequence'])
+        if self.failed_closeout_enabled and row.get('event')=='sequential_legacy_entry':
+            self._callback_shared_writer_start={key:self._raw_prefix.get(key) for key in ('write_count','byte_end')}
+        if self.failed_closeout_enabled and row.get('event') in ('m2_source_boundary','m2_interval'):
+            key='source_record_started_at_s' if row['event']=='m2_source_boundary' else 'control_interval_record_started_at_s'
+            self._last_callback_timing[key]=self._now();packet[key]=self._last_callback_timing[key]
+        receipt=self._journal(plain(packet));returned_at=self._now() if self.failed_closeout_enabled else None
+        if self.failed_closeout_enabled and row.get('event')=='m2_source_boundary':
+            self._last_callback_timing['source_record_returned_at_s']=returned_at
+        if self.failed_closeout_enabled and row.get('event')=='m2_interval':
+            self._last_callback_timing['control_interval_record_returned_at_s']=returned_at
+        self._raw_prefix=plain(self._evidence_prefix())
+        require(self._raw_prefix.get('failure') is None,'Durable M2 journal incomplete','EVIDENCE_SEAL_INCOMPLETE')
+        if row.get('event')=='sequential_legacy_exit':
+            self._last_durable_callback_exit=dict(clock=copy.deepcopy(row['clock']),
+                accepted_sequence=row['accepted_sequence'],owner_token=row['owner_token'],
+                durable_prefix=copy.deepcopy(receipt if isinstance(receipt,dict) else self._raw_prefix))
+            if self.failed_closeout_enabled:
+                self._last_durable_callback_exit['writer_returned_at_s']=returned_at
+                end=receipt if isinstance(receipt,dict) else self._raw_prefix
+                start=getattr(self,'_callback_shared_writer_start',None)
+                self._last_durable_callback_exit['shared_writer_counters']=self._shared_writer_counters(start,end)
+        return copy.deepcopy(receipt if isinstance(receipt,dict) else self._raw_prefix)
+
+    @staticmethod
+    def _shared_writer_counters(start,end):
+        # Existing copied receipts only. Main-thread rows may be interleaved;
+        # these counts must never be described as callback-exclusive IO.
+        keys=('write_count','byte_end')
+        before={key:start.get(key) for key in keys} if isinstance(start,dict) else {}
+        after={key:end.get(key) for key in keys} if isinstance(end,dict) else {}
+        delta={key:after[key]-before[key] for key in keys
+            if type(before.get(key)) is int and type(after.get(key)) is int}
+        return dict(scope='SHARED_WRITER_COPIED_RECEIPT_RANGE_NOT_THREAD_EXCLUSIVE',
+            start=before,end=after,delta=delta)
+
+    def configure_wait_policy(self,wait_policy=None,normal_watchdog_s=None):
+        selected=closeout.validate_wait_policy(wait_policy,normal_watchdog_s)
+        if (self.current_boundary_handoff.outer or self.protocol_callbacks or self.first_failure is not None):
+            raise ValueError('Normal wait policy must be selected before the first original outer/source')
+        if selected['wait_policy'] is not None and not self.failed_closeout_enabled:
+            raise ValueError('Fixed-5s policy requires the explicit failed-closeout contract')
+        self.wait_policy=selected['wait_policy'];self.normal_watchdog_s=selected['normal_watchdog_s']
+        return dict(selected)
+
+    def configure_failed_closeout(self,administrative_budget):
+        require(self.profile.CANDIDATE==closeout.PROFILE,'Failure closeout requires the explicit speed-margin profile')
+        budget=closeout.validate_administrative_budget(administrative_budget)
+        if self.failure_at_s is not None:
+            # No new allocation after failure. An earlier externally known
+            # closing origin may only tighten the already fixed deadline.
+            old=self._failed_closeout_budget
+            if any(budget[key]!=old[key] for key in budget if key!='earlier_closing_started_s'):
+                raise ValueError('Failure administrative budget cannot be retuned')
+        self._failed_closeout_budget=budget
+        self.closeout_contract=closeout.CONTRACT;self.failed_closeout_enabled=True
+        if self._failure_latch_lock is None:self._failure_latch_lock=threading.RLock()
+        if self.failure_at_s is not None:self._refresh_failure_deadlines()
+        return copy.deepcopy(budget)
+
+    def set_closeout_play_deadline(self,deadline_s):
+        if not self.failed_closeout_enabled:raise RuntimeError('Explicit closeout budget was not configured')
+        deadline_s=closeout.finite(deadline_s,'original PLAY deadline')
+        old=self._failed_closeout_budget['play_hard_deadline_s']
+        if old is not None and old!=deadline_s:raise ValueError('Original PLAY deadline cannot be renewed')
+        if self.failure_at_s is not None and old is None:raise ValueError('Cannot add a new PLAY budget after failure')
+        self._failed_closeout_budget['play_hard_deadline_s']=deadline_s
+
+    def _refresh_failure_deadlines(self):
+        self.failed_closeout_deadlines=closeout.failure_deadlines(self._failed_closeout_budget,self.failure_at_s,
+            previous=self.failed_closeout_deadlines,still_playing=not self._stopped)
+        return self.failed_closeout_deadlines
+
+    def _before_failure_latch(self,error,*,where):
+        if not self.failed_closeout_enabled:return
+        observed_at=self._now();observation=getattr(error,'_cr12_handoff_timeout_observation',None)
+        observation_error=None;valid_observation=False
+        if observation is not None:
+            try:
+                if (not isinstance(observation,dict)
+                        or observation.get('schema')!='cr12_handoff_timeout_observation_v1'
+                        or observation.get('origin')!='CurrentBoundaryHandoff.finish.TIMEOUT'
+                        or where!='m2_current_boundary_handoff'
+                        or observation.get('outer_id')!=self.current_boundary_handoff.outer):
+                    raise ValueError('Timeout observation is not from the current original handoff')
+                decision=closeout.finite(observation.get('decision_at_s'),'handoff timeout decision')
+                deadline=closeout.finite(observation.get('deadline_monotonic'),'handoff timeout deadline')
+                if decision<deadline or decision>observed_at:
+                    raise ValueError('Timeout observation chronology differs from its actual decision')
+                observed_at=decision;valid_observation=True
+            except BaseException as secondary:observation_error=secondary
+        if self.failure_at_s is None:self.failure_at_s=observed_at
+        self._seq_stop.set();self._target_closed=True
+        gate=getattr(self,'current_boundary_handoff',None)
+        if gate is not None:gate.permit=False
+        if observation_error is not None:
+            self.secondary_errors.append(dict(where='handoff_timeout_observation',
+                type=type(observation_error).__name__,message=str(observation_error)))
+        if valid_observation:
+            # This is a later, independently timed copied observation, not an
+            # assertion that all predicates were sampled at the decision instant.
+            snapshot=gate.predicate_snapshot(observation['target_clock'])
+            snapshot.update(sampling_scope='AFTER_FAILURE_GATE_CLOSED_BEFORE_FAILURE_IO',
+                decision_at_s=observation['decision_at_s'])
+            error._cr12_handoff_timeout_predicate_snapshot=snapshot
+        self._remember_failure(error,None,where)
+
+    def _after_failure_latch(self,record,*,first):
+        if not self.failed_closeout_enabled:return
+        record.update(closeout_contract=self.closeout_contract,failure_at_s=self.failure_at_s,
+            failure_at_source_s=self.failure_at_s)
+        self._refresh_failure_deadlines()
+        self._note_failed_stop_intent()
+        self.current_boundary_handoff.wake()
+
+    def _note_failed_stop_intent(self):
+        with self._closeout_stop_lock:
+            if self._failure_stop_intent_announced:return
+            self._failure_stop_intent_announced=True
+            origin=self.failed_closeout_deadlines['closing_origin_s']
+            self._stop_intent_evidence=dict(reason='m2_complete_or_failure',clock=self.failed_closeout_clock_copy(),
+                failure_at_source_s=self.failure_at_s,closing_origin_s=origin,closeout_contract=self.closeout_contract)
+            self._queue_stop('m2_complete_or_failure')
+            try:self._stop_intent_hook('m2_complete_or_failure',clock=self.failed_closeout_clock_copy(),
+                target_gate_closed=True,failure_at_source_s=self.failure_at_s,closing_origin_s=origin,
+                closeout_contract=self.closeout_contract)
+            except BaseException as error:self.secondary_errors.append(dict(where='m2_stop_intent',type=type(error).__name__,message=str(error)))
+
+    def normal_wait_budget(self):
+        try:self.last_normal_wait_budget=closeout.active_owner_wait_budget(self)
+        except (ValueError,TypeError,KeyError,AttributeError,IndexError) as error:
+            raise ReferenceFailure('M2_HANDOFF_NOT_ESTABLISHED','Active wait scope invalid: '+str(error)) from error
+        return copy.deepcopy(self.last_normal_wait_budget)
+
+    def failed_closeout_owner_idle(self):
+        return (self._seq_owner is None and not self._seq_lock.locked() and not self._legacy_busy
+            and self._seq_control_owner is None and self._failed_closeout_callback_depth==0
+            and self._source_stopped_callback_depth==0)
+
+    def failed_closeout_clock_copy(self):
+        acquired=self._lock.acquire(blocking=False)
+        try:return self.clock() if acquired else 'UNKNOWN_RUNTIME_LOCK_OCCUPIED'
+        finally:
+            if acquired:self._lock.release()
+
+    def _closeout_record(self,event,**fields):
+        try:return self.event(event,closeout_contract=self.closeout_contract,**fields)
+        except BaseException as error:
+            self.secondary_errors.append(dict(where='failed_closeout_recording',type=type(error).__name__,message=str(error)))
+
+    def close_failed_handoff(self,gate,reason):
+        gate.permit=False;gate.service_done=True;gate.active=False
+        if self.failed_closeout_deadlines is None:self._refresh_failure_deadlines()
+        if not getattr(gate,'failure_closeout_started',False):
+            gate.failure_closeout_started=True
+            self._closeout_record('m2_failed_closeout_begin',normal_deadline=gate.deadline,
+                failure_at_s=self.failure_at_s,deadlines=copy.deepcopy(self.failed_closeout_deadlines),
+                observed_at_s=self._now(),continuation_allowed=False)
+        deadline=self.failed_closeout_deadlines['soft_deadline_s']
+        if self._is_owner() or threading.get_ident()!=self._main_thread:
+            result=dict(outcome='SELF_OR_FOREIGN_THREAD_DEFERRED_TO_MAIN',owner_released=False,
+                deadline_monotonic=deadline,observed_at_s=self._now(),continuation_allowed=False)
+            gate.failure_closeout_result=result
+            self._closeout_record('m2_failed_closeout_end',**result);gate.wake();return False
+        while not self.failed_closeout_owner_idle():
+            remaining=deadline-self._now()
+            if remaining<=0:break
+            with gate.condition:gate.condition.wait(min(remaining,.05))
+        released=self.failed_closeout_owner_idle();gate.closeout_owner_released=released
+        gate.failure_closeout_result=dict(owner_released=released,
+            outcome='PYTHON_OWNER_EXITED' if released else 'ADMINISTRATIVE_SOFT_DEADLINE',
+            deadline_monotonic=deadline,observed_at_s=self._now(),continuation_allowed=False)
+        self._closeout_record('m2_failed_closeout_end',**gate.failure_closeout_result)
+        self._closeout_record('m2_next_update_blocked',outer_id=gate.outer,reason=reason,
+            clock=self.failed_closeout_clock_copy(),**gate.business())
+        gate.wake();self.finalize_failed_closeout();return False
+
+    def _failed_partial_facts(self,reason):
+        b=self.bridge
+        slots=[dict(robot_id=s.robot,phase=s.phase,carrier_attempts=s.carrier_attempts,carrier_returns=s.carrier_returns,
+            request_ordinal=s.requests_started,route_submitted=s.route_submitted,route_completed=s.route_completed,
+            pending=None if s.session is None else copy.deepcopy(s.session.pending),
+            last_transaction=copy.deepcopy(s.last_transaction)) for s in self.slots]
+        return dict(schema='cr12_failed_closeout_partial_v1',status=self.profile.PARTIAL,reason=reason,
+            closeout_contract=self.closeout_contract,observed_at_s=self._now(),failure_at_s=self.failure_at_s,
+            clock=self.failed_closeout_clock_copy(),first_failure=copy.deepcopy(self.first_failure),
+            deadlines=copy.deepcopy(self.failed_closeout_deadlines),owner_absent=self._seq_owner is None,
+            owner_lock_locked=self._seq_lock.locked(),legacy_busy=self._legacy_busy,
+            callback_wrapper_depth=self._failed_closeout_callback_depth,
+            source_stopped_callback_depth=self._source_stopped_callback_depth,slots=slots,
+            business_counts=None if b is None else dict(b.counts),
+            continuation_allowed=False,quiescent=False,native_dispatch='UNKNOWN',
+            raw_full_seal='NOT_EXECUTED_FAILED_CLOSEOUT_INCOMPLETE',copied_fields_not_atomic_state=True)
+
+    def _save_failed_partial(self,reason):
+        if self.failed_closeout_partial is None:
+            self.failed_closeout_partial=self._failed_partial_facts(reason)
+            from _cr12_compact_closeout_io import atomic_compact_json
+            try:atomic_compact_json(self.output_dir/'failed_closeout_partial.json',self.failed_closeout_partial)
+            except BaseException as error:self.secondary_errors.append(dict(where='failed_closeout_partial_persistence',
+                type=type(error).__name__,message=str(error)))
+        return copy.deepcopy(self.failed_closeout_partial)
+
+    def finalize_failed_closeout(self):
+        if not self.failed_closeout_enabled or self.first_failure is None:
+            raise RuntimeError('Failure closeout requires a configured, latched failure')
+        if threading.get_ident()!=self._main_thread:raise RuntimeError('Failure snapshot requires original main thread')
+        if self.failed_closeout_partial is not None:return copy.deepcopy(self.failed_closeout_partial)
+        if self.failed_closeout_deadlines is None:self._refresh_failure_deadlines()
+        deadline=self.failed_closeout_deadlines['soft_deadline_s']
+        if self._now()>=deadline:return self._save_failed_partial('ADMINISTRATIVE_SOFT_DEADLINE')
+        if not self.failed_closeout_owner_idle():return self._save_failed_partial('OWNER_OR_CALLBACK_STILL_ACTIVE')
+        if not self._seq_lock.acquire(blocking=False):return self._save_failed_partial('IDLE_CONTROL_NOT_ACQUIRED')
+        state_acquired=False;claimed=False
+        try:
+            if (self._seq_owner is not None or self._legacy_busy or self._seq_control_owner is not None
+                    or self._failed_closeout_callback_depth or self._source_stopped_callback_depth):
+                return self._save_failed_partial('IDLE_CONTROL_CHANGED')
+            state_acquired=self._lock.acquire(blocking=False)
+            if not state_acquired:return self._save_failed_partial('RUNTIME_STATE_LOCK_UNAVAILABLE')
+            if self._now()>=deadline:return self._save_failed_partial('ADMINISTRATIVE_SOFT_DEADLINE')
+            self._seq_control_owner=threading.get_ident();claimed=True
+            self._failed_closeout_snapshot=dict(status='PYTHON_OWNER_QUIESCENT_FAILURE_SNAPSHOT',
+                snapshot_at_s=self._now(),failure_at_s=self.failure_at_s,copied_fields_not_atomic_state=True,
+                callback_wrapper_depth=0,native_event_dispatch='NOT_CLAIMED',continuation_allowed=False,
+                deadlines=copy.deepcopy(self.failed_closeout_deadlines))
+            if self.sealed_probe is None and not self._seal_started:ReferenceRuntime.seal(self)
+        finally:
+            if claimed:self._seq_control_owner=None
+            if state_acquired:self._lock.release()
+            self._seq_lock.release()
+        self._flush_stop()
+        return copy.deepcopy(self._failed_closeout_snapshot)
+
+    def failed_closeout_summary_copy(self):
+        if not self.failed_closeout_enabled or self.first_failure is None:return self.summary()
+        if self.sealed_probe is not None:
+            value=copy.deepcopy(self.sealed_probe)
+            # A later closeout error cannot rewrite an atomic business
+            # snapshot, nor may the final projection hide it behind that PASS.
+            if value.get('first_failure') is None:
+                value.update(original_snapshot_status=value.get('status'),
+                    original_snapshot_probe_evidence_complete=value.get('probe_evidence_complete'),
+                    status=self.profile.PARTIAL,probe_evidence_complete=False,
+                    first_failure=copy.deepcopy(self.first_failure),
+                    post_snapshot_failure=copy.deepcopy(self.first_failure),
+                    post_snapshot_failure_closeout=dict(failure_at_s=self.failure_at_s,
+                        deadlines=copy.deepcopy(self.failed_closeout_deadlines),continuation_allowed=False))
+            value['secondary_errors']=copy.deepcopy(self.secondary_errors)
+            return value
+        if self.failed_closeout_partial is None:self._save_failed_partial('ENTRY_REQUIRES_FAILURE_SUMMARY_WITHOUT_NEW_FULL_SEAL')
+        return dict(status=self.profile.PARTIAL,probe_evidence_complete=False,first_failure=copy.deepcopy(self.first_failure),
+            source_calls=dict(self.source_calls),target_attempts=self.target_attempts,stopped_event_observed=self._stopped,
+            failed_closeout=copy.deepcopy(self.failed_closeout_partial),secondary_errors=copy.deepcopy(self.secondary_errors))
+
+    def cleanup_context_eligible(self,context):
+        reasons=[];now=self._now();context=copy.deepcopy(context)
+        if not isinstance(context,dict):reasons.append('ORIGINAL_MAIN_CLEANUP_CONTEXT_MISSING');context={}
+        expected=dict(schema='cr12_main_cleanup_context_v1',phase='MAIN_AFTER_TIMELINE_STOP_AND_STOPPED',
+            source='original_close_reference_main',timeline_stop_returned=True,stopped_observed=True,
+            outside_entry_update=True,stopped_callback_active=False,main_thread_id=self._main_thread,
+            stopped_callback_thread_id=self._main_thread)
+        reasons.extend('CONTEXT_'+key for key,value in expected.items() if context.get(key)!=value)
+        if threading.get_ident()!=self._main_thread:reasons.append('NOT_ORIGINAL_MAIN_THREAD')
+        if not self.failed_closeout_owner_idle():reasons.append('OWNER_OR_CALLBACK_ACTIVE')
+        if not self._stopped:reasons.append('SOURCE_STOPPED_NOT_OBSERVED')
+        for key in ('observed_at_s','stopped_callback_returned_at_s'):
+            value=context.get(key)
+            if type(value) not in (int,float) or not np.isfinite(value) or value>now:reasons.append('CONTEXT_'+key)
+        if (type(context.get('observed_at_s')) in (int,float) and type(context.get('stopped_callback_returned_at_s')) in (int,float)
+                and context['stopped_callback_returned_at_s']>context['observed_at_s']):reasons.append('STOPPED_CALLBACK_NOT_RETURNED_AT_CONTEXT')
+        if self.failed_closeout_partial is not None:reasons.append('FAILED_CLOSEOUT_PARTIAL')
+        if self.failed_closeout_deadlines is not None and now>=self.failed_closeout_deadlines['soft_deadline_s']:
+            reasons.append('ADMINISTRATIVE_SOFT_DEADLINE')
+        return dict(eligible=not reasons,reasons=reasons,context=context,observed_at_s=now,
+            native_global_dispatch_proof='NOT_CLAIMED_OR_REQUIRED_BEYOND_ORIGINAL_CALL_CONTEXT')
+
+    def _request_limit(self,r):
+        return 2 if self.scenario is None else self.scenario.request_limit(r)
+
+    def _carrier_limit(self,r):
+        return 1945 if self.scenario is None else self.profile.CARRIER_LIMITS[r]
+
+    def _scope(self,s,scope,start):
+        if self.scenario is None:return
+        if not hasattr(s,'evaluation_scopes'):s.evaluation_scopes={};s.scope_generation=0
+        if start:
+            if scope in s.evaluation_scopes:return
+            s.scope_generation+=1
+            binding=s.binding
+            if binding is not None:s.last_episode_generation=binding.episode_generation
+            identity=dict(robot_id=s.robot,task_id=None if binding is None else binding.task_id,
+                claim_token=None if binding is None else plain(binding.claim_token),
+                capture_id=None if binding is None else binding.capture_id,run_instance_id=self.run_instance_id,
+                episode_generation=getattr(s,'last_episode_generation',0),scope=scope,scope_generation=s.scope_generation)
+            s.evaluation_scopes[scope]=identity
+        else:
+            identity=s.evaluation_scopes.pop(scope,None)
+            if identity is None:return
+        sample=s.sample
+        self.event('m2_local_scope_start' if start else 'm2_local_scope_end',**identity,
+            monotonic_s=self._now(),outer_counter=self.current_boundary_handoff.outer,
+            source_step=None if sample is None else sample['clock'][0],
+            common_sim_time_s=None if sample is None else sample['clock'][1],source_reference=copy.deepcopy(s.source_ref),
+            clock_domain=self.run_instance_id+':monotonic')
+
+    def _physics(self,kind,dt):
+        super()._physics(kind,dt)
+        gate=getattr(self,'current_boundary_handoff',None)
+        if gate is not None:
+            try:gate.native_event(kind)
+            except BaseException as error:self.fail(error,where='m2_native_outer_association')
+
+    def fail(self,exc,*,where):
+        if self.failed_closeout_enabled:
+            try:return ReferenceRuntime.fail(self,exc,where=where)
+            finally:self.current_boundary_handoff.wake()
+        self._remember_failure(exc,None,where)
+        gate=getattr(self,'current_boundary_handoff',None)
+        if gate is not None:gate.wake()
+        try:return super().fail(exc,where=where)
+        finally:
+            if gate is not None:gate.wake()
+
+    def _remember_failure(self,error,slot,operation,*,entry_phase=None):
+        """Read only retained Python fields; never sample or synchronize on failure."""
+        if not hasattr(self,'_copied_failure_evidence'):self._copied_failure_evidence={}
+        records=self._copied_failure_evidence
+        known=records.get(id(error))
+        if known is not None and known[0] is error:return
+        try:
+            details,issues=copied_failure_details(getattr(error,'details',None))
+            def context(s):
+                session=s.session
+                return dict(robot_id=s.robot,slot_phase=s.phase,
+                    execution_phase=s.phase if session is None else session.phase,
+                    source_check_phase=session.phase if session is not None else ('PARK' if s.plan is not None and s.route_completed>=s.plan['metrics']['submissions'] else 'MOVE'),
+                    request_ordinal=s.requests_started,
+                    binding=None if s.binding is None else s.binding.summary(),
+                    source_ref=s.source_ref,previous_source_ref=s.previous_ref,
+                    copied_source_clock=None if s.sample is None else s.sample['clock'],
+                    copied_previous_clock=None if s.previous is None else s.previous['clock'],
+                    route_ref=s.route_ref,route_start=s.route_start,
+                    route_submitted=s.route_submitted,route_completed=s.route_completed,
+                    route_target_count=None if s.plan is None else s.plan['metrics']['submissions'],
+                    carrier_target_before_ref=s.carrier_target_before_ref,
+                    carrier_target_return_ref=s.carrier_target_return_ref,
+                    carrier_target_packet=s.carrier_target_packet,
+                    source_accepted=bool(s.source_valid))
+            copied,context_issues=copied_failure_details(dict(operation=operation,
+                operation_entry_phase=entry_phase,
+                native_capture_failure=None if getattr(self,'team',None) is None else self.team.last_failure,
+                association='EXACT_FAILING_SLOT' if slot is not None else 'NO_SINGLE_SLOT_ASSOCIATION',
+                slots=[context(s) for s in (self.slots if slot is None else (slot,))]))
+            metric=details.get('metric') if isinstance(details,dict) else None
+            units={'base_linear_speed_mps':'m/s','base_angular_speed_rps':'rad/s',
+                'base_linear_acceleration_mps2':'m/s^2','base_angular_acceleration_rps2':'rad/s^2',
+                'base_translation_increment_m':'m','base_rotation_increment_rad':'rad',
+                'fd_linear_mps':'m/s','fd_angular_rps':'rad/s'}
+            contract=None if metric not in units else dict(metric=metric,unit=units[metric],
+                comparison='reject if nonfinite or actual > threshold',
+                source='original RootMotionWriter._metric; threshold value copied from exception.details',
+                reference_point='articulation root link origin',frame='WORLD')
+            records[id(error)]=(error,dict(schema='cr12_m2_failure_details_v1',details=details,
+                failure_context=copied,metric_contract=contract),issues+context_issues)
+        except BaseException as secondary:
+            # The original exception continues to the existing owner/deferred
+            # path even if copying details fails before that path latches it.
+            records[id(error)]=(error,dict(schema='cr12_m2_failure_details_v1',
+                details=dict(status='UNAVAILABLE_COPY_FAILED'),
+                failure_context=dict(operation=operation,association='COPY_FAILED'),metric_contract=None),
+                [dict(type=type(secondary).__name__,message=str(secondary))])
+
+    def _failure_record_details(self,error,*,where):
+        self._remember_failure(error,None,where)
+        remembered,payload,issues=self._copied_failure_evidence[id(error)]
+        if remembered is not error:raise RuntimeError('Failure evidence object identity differs')
+        for issue in issues:
+            self.secondary_errors.append(dict(where='failure_details_recording',original_where=where,**copy.deepcopy(issue)))
+        result=copy.deepcopy(payload)
+        observation=getattr(error,'_cr12_handoff_timeout_observation',None)
+        if observation is not None:
+            extra,extra_issues=copied_failure_details(dict(handoff_timeout_observation=observation,
+                handoff_timeout_predicate_snapshot=getattr(error,'_cr12_handoff_timeout_predicate_snapshot',None)))
+            result.update(extra)
+            for issue in extra_issues:self.secondary_errors.append(dict(where='failure_details_recording',
+                original_where=where,**copy.deepcopy(issue)))
+        return result
+
+    def event(self,name,**fields):return self.emit(dict(event=name,**fields))
+    def _physics_limits(self):return self.profile.LIMITS
+    def native_clock(self):
+        self._guard();stamp=self.clock()
+        require(stamp['phase']=='OUTSIDE_STEP' and stamp['pending']==0,'M2 native operation inside physics')
+        return stamp['post_count'],stamp['completed_time_s']
+
+    def _initialization_view_ready(self,native,sim):
+        self._guard();facts=plain(self._source_view_ready(native,sim))
+        identity=dict(backend_ordinal=int(sim.device_ordinal),count=int(native.count),max_shapes=int(native.max_shapes),
+            valid=bool(sim.is_valid),frontend=type(sim._frontend).__name__,prim_paths=list(native.prim_paths),
+            stage_identity=copy.deepcopy(self.identity),simulation_view_id=hex(id(sim)),rigid_view_id=hex(id(native)))
+        require(identity['backend_ordinal']==-1 and identity['count']==identity['max_shapes']==1
+            and identity['valid'] and identity['frontend']=='FrontendNumpy'
+            and identity['prim_paths']==[fixture.paths(0)['carrier']] and self.simulation_view_creations==1
+            and self.source_tensor_start_returned,'M2 original NumPy sentinel view not established')
+        self.initialization_view_identity=identity
+        self.event('initialization_view_identity',evidence=identity,clock=self.clock())
+        # Both real child adapters independently capture and check parameters.
+        return dict(facts,**identity)
+
+    def _capture_context(self,r):
+        self._guard();slot=self.slots[r];a=slot.adapter
+        require(a is not None,'Robot adapter not constructed')
+        value=dict(owner=copy.deepcopy(self._seq_owner),identity=copy.deepcopy(self.identity),
+            view_identity=dict(simulation_view_id=hex(id(self.sim_view)),
+                articulation_view_id=hex(id(a.articulation)),rigid_view_id=hex(id(a.raw_carrier))),clock=self.clock())
+        if slot.binding is None and slot.session is not None and slot.session.phase=='IDLE_MAINTENANCE':
+            Ak=self.bridge.require_idle(r)
+            value['maintenance_scope']=dict(robot_id=r,reference_sha256=slot.session.idle_reference_digest,
+                view_identity=copy.deepcopy(value['view_identity']),Ak_identity=dict(object_id=id(Ak),
+                    domain_identity=id(self.bridge.domain.current_read_port.domain_identity),physics_step=self.native_clock()[0]))
+        return value
+
+    @contextmanager
+    def same_boundary_owner(self):
+        require(threading.get_ident()==self._main_thread,'Handoff is a main-thread operation')
+        require(self._seq_owner is None and not self._legacy_busy and not self._seq_lock.locked()
+            and self._seq_entries==self._seq_exits==self._seq_last_exit,'Original callback must exit before handoff')
+        require(self._seq_lock.acquire(blocking=False),'Cannot acquire same-boundary owner')
+        self._handoff_number+=1;stamp=self._stamp()
+        owner=dict(stamp,owner_token=1000000+self._handoff_number,accepted_sequence=stamp['clock']['post_count'],
+            scope_kind='SAME_BOUNDARY_HANDOFF',original_callback_exited=True,callback_dt_s=self.profile.H,
+            previous_exit_sequence=self._seq_last_exit)
+        self._seq_owner=owner;self._legacy_busy=True;self._legacy_thread=threading.get_ident();self._handoff_active=True
+        try:
+            self._guard();require(self._current is not None and self._current['clock']==self.clock(),
+                'Handoff requires last actual common boundary')
+            self.event('m2_handoff_enter',owner=owner)
+            try:
+                yield
+            except BaseException as error:
+                # A failed setter/service still leaves this same-boundary
+                # owner through the original finally. Certify its guarded exit
+                # before releasing, without replacing the original exception.
+                try:
+                    self._guard()
+                    self.event('m2_handoff_exit',owner=owner,clock=self.clock(),dispatch_status='RAISED',
+                        dispatch_error=dict(type=type(error).__name__,message=str(error)))
+                except BaseException as secondary:
+                    self.secondary_errors.append(dict(where='m2_handoff_exit_recording',
+                        type=type(secondary).__name__,message=str(secondary)))
+                raise
+            else:
+                self._guard();self.event('m2_handoff_exit',owner=owner,clock=self.clock(),dispatch_status='RETURNED')
+        finally:
+            self._handoff_active=False;self._seq_owner=None;self._legacy_busy=False;self._legacy_thread=None
+            self._seq_lock.release();self._flush_stop()
+
+    def set_preplay_evidence(self,context,snapshots):
+        require(not self._armed and self.preplay is None and len(snapshots)==2,'PrePLAY evidence once only')
+        self.context=context;self.preplay=copy.deepcopy(snapshots)
+        self.event('m2_preplay_composed',evidence=self.preplay,topology=context['topology'],
+            scenario=None if self.scenario is None else self.scenario.identity())
+
+    def _initialize_team(self,demo):
+        require(self.context is demo.context and self.preplay is not None,'Current Stage/prePLAY evidence missing')
+        extras=[dict(source_snapshot=self.preplay[r],capture_context=lambda r=r:self._capture_context(r)) for r in (0,1)]
+        self.team=TeamNative(self.context,self.sim_view,demo._carriers,clock=self.native_clock,guard=self._guard,
+            record=self.emit,stage_identity=lambda:copy.deepcopy(self.identity),play_identity=lambda:self.clock()['play_generation'],
+            setter_hooks=tuple(lambda target,indices,r=r:self._carrier_submit(r,target,indices) for r in (0,1)),
+            adapter_factory=ArmPositioningNumpyAdapter,adapter_kwargs=extras,scenario=self.scenario)
+        for r,s in enumerate(self.slots):s.adapter=self.team.adapters[r]
+        self.event('m2_native_context',scenario=None if self.scenario is None else self.scenario.identity(),robots=[dict(info=s.adapter.info if hasattr(s.adapter,'info') else self.context['robots'][r]['info'],
+            configuration=vars(self.context['robots'][r]['configuration']),expected=self.context['robots'][r]['expected'],
+            selected_pd=self.context['robots'][r]['selected_pd'],geometry=self.context['robots'][r]['geometry'],
+            frames=self.context['robots'][r]['frames'],ground_path=self.context['robots'][r]['ground_path'],
+            carrier_path=self.context['robots'][r]['carrier_path']) for r,s in enumerate(self.slots)])
+        self.team.initialize();self.native_parameters_complete=True
+
+    def _source_ref(self,r,sample):
+        receipt=self.event('mounted_native_sample',robot_id=r,sample=sample,clock=self.clock())
+        return dict(event='mounted_native_sample',journal_sequence=receipt['last_sequence'],
+            clock=list(sample['clock']),physics_step=sample['clock'][0],robot_id=r)
+
+    def _acceleration_scope(self,s):
+        if not self._business_started or s.sample['clock'][0]<=self._initial_post:return None
+        phase=s.session.phase if s.session is not None else ('PARK' if s.route_completed>=s.plan['metrics']['submissions'] else 'MOVE')
+        context={} if s.session is None else s.session.phase_context()
+        context.update(execution_phase=phase,robot_id=s.robot,task_id=None if s.binding is None else s.binding.task_id)
+        return dict(context,policy_version=acceleration.VERSION,profile=self.profile.CANDIDATE,attempt_id=str(self.output_dir),
+            row=s.sample['clock'][0]-self._initial_post,phase=phase,baseline_clock=list(self.business_origin),
+            admission_ref=copy.deepcopy(s.first_admission),expected_articulation_identity=s.sample['identity'],
+            expected_carrier_identity=s.sample['carrier']['identity'],raw_refs=dict(previous=s.previous_ref,current=s.source_ref))
+
+    @slot_failure_context
+    def _source_checks(self,s,contacts):
+        sample=s.sample;a=s.adapter;session=s.session;scope=self._acceleration_scope(s)
+        phase=session.phase if session else ('PARK' if s.plan is not None and s.route_completed>=s.plan['metrics']['submissions'] else 'MOVE')
+        policy=acceleration.STOP_ON_MODEL_BUDGET if scope is None else acceleration.RECORD_MODEL_BUDGET_EVENT
+        if s.writer is None:
+            s.writer=TranslationGuardWriter(a.provider);a.start_controller(sample)
+            s.last_target=sample['carrier']['pose'].copy()
+        else:
+            consumed=a.provider.read();require(consumed is sample,'Original provider cache identity changed')
+            def record_accel(observation):
+                s.acceleration_events+=len(observation['events'])
+                receipt=self.event('task_station_planar_acceleration_interval',robot_id=s.robot,observation=observation)
+                s.acceleration_ref=dict(event='task_station_planar_acceleration_interval',journal_sequence=receipt['last_sequence'],
+                    clock=list(sample['clock']),row=scope['row'])
+            s.writer.check_next(sample,s.last_target,no_submission=s.route_submitted==s.route_completed,
+                acceleration_policy=policy,acceleration_scope=scope,acceleration_sink=record_accel if scope else None)
+        if session is None:
+            a.check_passive(sample);targets=a.capture_drive_targets(sample,source_snapshot=self.preplay[s.robot])
+        else:
+            session.controller.check_actual(sample['q'],sample['dq']);targets=a.capture_arm_targets(sample)
+        mount=pc.pose_error(sample['carrier']['pose'],sample['root_pose'])
+        require(mount[0]<=.0005 and mount[1]<=.001,'Original authored mount tracking failed','MOUNTED_GEOMETRY_FAILURE')
+        route_row=None
+        if s.route_start is not None and s.phase in ('ROUTE','OBSERVE'):
+            route_row=sample['clock'][0]-s.route_start
+            if route_row==0:route_row=None
+        checked=validate_slot_source(sample,s.previous,robot_id=s.robot,phase=phase,
+            plan=s.plan,route_baseline=s.route_baseline,route_row=route_row,stop_baseline=s.stop_baseline,
+            session=session,drive_targets=targets,joint_ids=a.provider.joint_ids,acceleration_scope=scope,scenario=self.scenario,
+            mount_error=mount)
+        require(checked['passed'],str(checked['failures']),'NATIVE_SOURCE_CONSISTENCY_FAILED')
+        s.source_evidence=dict(clock=list(sample['clock']),source_ref=s.source_ref,phase=phase,route_row=route_row,
+            acceleration_scope=scope,checks=checked,mount=list(mount),drive_targets=targets)
+
+    def _complete_source_receipt(self,s):
+        sample=s.sample;session=s.session
+        checks=sorted(original.REQUIRED_SOURCE_CHECKS if session is None else __import__('_cr12_arm_positioning_contract').ACTIVE_SOURCE_CHECKS)
+        if session is not None and session.phase=='TRANSPORT_JOINT_HOLD':
+            checks=sorted((set(checks)-{'fixed_station'})|{'geometry_envelope','carrier_response'})
+        s.receipt=dict(clock=list(sample['clock']),identity=copy.deepcopy(sample['identity']),phase='OUTSIDE_STEP',pending=0,
+            owner_token=self._seq_owner['owner_token'],checks=checks)
+        if session is not None:
+            s.receipt.update(session.phase_context(),profile=self.profile.CANDIDATE,relative_row=sample['clock'][0]-self._initial_post,
+                last_committed_command_id=session.commits,controller_generation=session.controller.generation,
+                acceleration=dict(profile=self.profile.CANDIDATE,policy_version=acceleration.VERSION,
+                    policy=acceleration.RECORD_MODEL_BUDGET_EVENT,interval_ref=copy.deepcopy(s.acceleration_ref)))
+            checked=__import__('_cr12_arm_positioning_contract').active_source_receipt_metrics(sample,s.receipt)
+            require(checked['passed'],str(checked),'ACTIVE_SOURCE_RECEIPT_FAILED')
+        s.source_valid=True
+        self.event('m2_slot_source',robot_id=s.robot,source_receipt=s.receipt,**s.source_evidence)
+
+    def _common_geometry(self,commands=None,carriers=None):
+        commands=[None,None] if commands is None else commands;carriers=[None,None] if carriers is None else carriers
+        phases=[s.session.phase if s.session else 'PASSIVE' for s in self.slots]
+        result=scene.validate_team_candidates(self.context,[s.sample for s in self.slots],
+            q_commands=commands,carrier_poses=carriers,phases=phases)
+        self.event('m2_common_geometry',clock=list(self.native_clock()),phases=phases,
+            q_commands=commands,carrier_poses=carriers,result=result)
+        require(result.get('status')=='PASS','Actual/common predicted geometry failed','MOUNTED_GEOMETRY_FAILURE')
+        self.common_candidates+=1
+
+    def callback(self,demo,dt,original_target):
+        self._guard();self.protocol_callback_attempts+=1
+        interval_phases={s.robot:(s.session.phase if s.session else s.phase) for s in self.slots}
+        if self.failed_closeout_enabled:
+            self._last_callback_timing['interval_phases']=dict(interval_phases)
+        require(not self._waiting_main,'A physics interval advanced before required common main-thread service')
+        if self.team is None:self._initialize_team(demo)
+        packet=self.team.capture_boundary()
+        if self.failed_closeout_enabled:
+            self._last_callback_timing['source_capture_completed_at_s']=self._now()
+        self.event('m2_source_boundary',**packet)
+        for r,s in enumerate(self.slots):
+            s.previous,s.previous_ref,s.previous_receipt=s.sample,s.source_ref,s.receipt
+            s.sample=packet['samples'][r];s.source_ref=self._source_ref(r,s.sample)
+            s.source_valid=False;s.commands_this_boundary=False
+        self._current=dict(clock=self.clock());self._phase=self.clock()['phase']
+        for r,s in enumerate(self.slots):self._source_checks(s,packet['contacts'][r])
+        self._common_geometry()
+        for s in self.slots:self._complete_source_receipt(s)
+        if not self.initialization_boundary_reached:
+            self.endpoint_state_evidence=self._endpoint('initialization_endpoint',self._current)
+            self.initialization_boundary_reached=True
+            self.event('initialization_boundary',clock=self.clock(),endpoint_state_evidence=self.endpoint_state_evidence)
+        for s in self.slots:
+            session=s.session
+            phase=session.phase if session else s.phase
+            s.phase_intervals[phase]=s.phase_intervals.get(phase,0)+1
+            if session is not None and session.pending is not None:
+                s.last_feedback=s.adapter.observe_arm(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref)
+                self._camera_tick(s)
+            if s.phase in ('ROUTE','OBSERVE') and s.route_start is not None:
+                s.route_completed=s.sample['clock'][0]-s.route_start
+                count=s.plan['metrics']['submissions']
+                if s.route_completed==count:
+                    s.stop_baseline=copy.deepcopy(s.sample)
+                    self.event('m2_route_complete',robot_id=s.robot,task_id=s.binding.task_id,clock=list(s.sample['clock']),
+                        metrics=planar.endpoint_metrics(s.route_baseline,s.sample,s.plan))
+                    if s.requests_started==1:s.phase='OBSERVE'
+                    else:s.needs_arm=True
+                if s.requests_started==1 and s.route_completed==count+120:s.needs_arm=True
+            self._cache_camera_context(s)
+        self.protocol_callbacks+=1;self.last_observed_callback=self.protocol_callbacks
+        self.last_accepted=dict(clock=self.clock());self.last_observed=copy.deepcopy(self.last_accepted)
+        if self._business_started:
+            if self.scenario is not None:
+                self.event("m2_interval_phase",source_step=self.native_clock()[0],source_time=self.native_clock()[1],
+                    robots={s.robot:dict(phase=interval_phases[s.robot],source_ref=s.source_ref) for s in self.slots})
+            self.bridge.observe_interval(*self.native_clock(),{s.robot:s.source_ref for s in self.slots})
+            if self.bridge.block_ready:self._waiting_main=True
+        if any(s.needs_arm for s in self.slots):self._waiting_main=True
+        if self.bridge is not None and not self._business_started and self.native_clock()[0]>=2:
+            # First route compilation and its full evidence are CPU/main
+            # service work, using THIS same fresh pair and existing Ak. Release
+            # the callback before that work; first targets still bind this c2.
+            self._waiting_main=True
+        if not self._waiting_main and self.bridge is not None:self._dispatch()
+
+    def _new_binding(self,r,binding,proof):
+        s=self.slots[r]
+        require(s.binding is None and (s.session is None or s.session.pending is None),
+            'New claim cannot replace own active request/pending feedback')
+        self._scope(s,"idle",False)
+        s.binding=binding;s.request=fixture.make_request(s.adapter.model,self.run_instance_id,r,binding.task_id,scenario=self.scenario)
+        s.requests_started+=1;require(s.requests_started<=self._request_limit(r),'Per-robot scenario request allocation exceeded')
+        s.request_started=self._now();s.phase='CLAIMED';s.needs_arm=False
+        self._scope(s,'request',True)
+        s.completion_tail_started=None
+        s.camera_on=s.camera_off=s.was_positioned=s.request_started_fsm=False
+        s.graphics=None;s.post_outer=0;s.last_feedback=None
+
+    @slot_failure_context
+    def _preclaim_validate(self,r,task,sample,facts):
+        s=self.slots[r]
+        require(s.source_valid and s.sample is sample and (s.session is None or s.session.pending is None),
+            'Preclaim must use own current validated sample with clear pending')
+        plan=planar.compile_trajectory(sample,profile=self.profile.CANDIDATE,robot_id=r,task_id=task,
+            first_route=s.requests_started==0,scenario=self.scenario,**self._planning_arguments())
+        require(plan['metrics']['submissions']<=(self.profile.LIMITS["carrier_targets_first_segment"] if s.requests_started==0 else self.profile.LIMITS["carrier_targets_second_segment"]),
+            'Known next request carrier budget invalid')
+        require(s.carrier_returns+plan['metrics']['submissions']<=self._carrier_limit(r),'Per-robot carrier allocation exhausted')
+        self.event('m2_preclaim_input',robot_id=r,task_id=task,clock=list(sample['clock']),
+            source_ref=s.source_ref,plan_metrics=plan['metrics'])
+
+    def _begin_block(self):
+        facts={}
+        for s in self.slots:
+            pending=s.session is not None and s.session.pending is not None
+            facts[s.robot]=dict(source_valid=s.source_valid,budget_ready=s.requests_started<self._request_limit(s.robot),
+                pending_clear=not pending,motion_ready=s.source_valid,hold_verified=s.source_valid,
+                boundary=dict(physics_step=s.sample['clock'][0],physics_time=s.sample['clock'][1]))
+        return self.bridge.begin_block([s.sample for s in self.slots],facts)
+
+    def _planning_arguments(self):
+        policy=None if self.scenario is None else self.scenario.planning_policy
+        if policy is None:return {}
+        require(policy is self.profile.PLANNING_POLICY,'Runtime planning policy differs from explicit profile')
+        return dict(planning_policy=policy)
+
+    @slot_failure_context
+    def _begin_route(self,s):
+        self.bridge.require_task_write(s.robot,s.binding,step=None if not self._business_started else self.native_clock()[0])
+        plan=planar.compile_trajectory(s.sample,profile=self.profile.CANDIDATE,robot_id=s.robot,task_id=s.binding.task_id,
+            first_route=s.requests_started==1,scenario=self.scenario,**self._planning_arguments())
+        if s.requests_started==1:
+            require(s.previous is not None,'Fresh motion needs two adjacent original source samples')
+            admission=planar.admission_metrics(s.previous,s.sample,previous_receipt=s.previous_receipt,
+                current_receipt=s.receipt,plan=plan)
+            require(admission['passed'],str(admission),'PLANAR_MOTION_START_ADMISSION_NOT_ESTABLISHED')
+            receipt=self.event('task_station_planar_admission',robot_id=s.robot,evidence=admission,clock=list(s.sample['clock']))
+            s.first_admission=dict(event='task_station_planar_admission',journal_sequence=receipt['last_sequence'])
+        else:
+            require(self._handoff_active and s.delivery is not None,'Continuation needs real same-boundary receipt handoff')
+            s.session.begin_transport_hold(s.sample,request=s.request,context=self._capture_context(s.robot),
+                source_ref=s.source_ref,completion_record=s.delivery.summary(),route_targets=plan['metrics']['submissions'])
+        s.plan=plan;s.route_baseline=copy.deepcopy(s.sample);s.stop_baseline=None
+        s.route_start=s.sample['clock'][0];s.route_submitted=s.route_completed=0;s.phase='ROUTE'
+        receipt=self.event('m2_route_begin',robot_id=s.robot,task_id=s.binding.task_id,first_route=s.requests_started==1,
+            clock=list(s.sample['clock']),request=s.request,plan=plan,source_ref=s.source_ref)
+        s.route_ref=dict(event='m2_route_begin',journal_sequence=receipt['last_sequence'],robot_id=s.robot,
+            task_id=s.binding.task_id,clock=list(s.sample['clock']))
+
+    @slot_failure_context
+    def _begin_arm(self,s):
+        require(self._handoff_active and s.needs_arm and s.source_valid,'Arm admission requires main same-boundary source')
+        self.bridge.require_task_write(s.robot,s.binding,step=self.native_clock()[0])
+        self.camera_team.start_positioning(s.robot,self._now());s.request_started_fsm=True;s.request_arm_started=self._now()
+        self._scope(s,"position",True)
+        s.prediction=make_prediction_guard(s.adapter,self.context['robots'][s.robot],
+            lambda row,r=s.robot:self.emit(dict(row,robot_id=r)))
+        if s.session is None:
+            s.adapter.begin_arm(s.sample,profile=self.profile.CANDIDATE,request=s.request,context=self._capture_context(s.robot),
+                source_receipt=s.receipt,baseline_completed=self._initial_post,predicted_guard=s.prediction,
+                source_ref=s.source_ref,first_arm_boundary=s.sample['clock'][0],scenario=self.scenario)
+        else:s.session.retarget_positioning(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref)
+        s.needs_arm=False;s.phase='ARM'
+        self.event('m2_arm_started',robot_id=s.robot,task_id=s.binding.task_id,clock=list(s.sample['clock']),
+            source_ref=s.source_ref,request=s.request)
+
+    def _dispatch(self):
+        self._guard()
+        if self.bridge is None or self.bridge.finished:return
+        require(not self.bridge.block_ready,'Full D12 must finalize before next target')
+        if not self._business_started:
+            if self.native_clock()[0]<2:return
+            require(self.native_clock()[0]<=4,'Fresh source pair exceeded initialization budget')
+            for s in self.slots:self._begin_route(s)
+            self.business_origin=self.native_clock();self._initial_post=self.business_origin[0]
+            self.bridge.set_business_origin(*self.business_origin);self._business_started=True
+        for s in self.slots:
+            if s.phase=='CLAIMED':self._begin_route(s)
+        proposals=[None,None];carriers=[None,None];contexts={}
+        for s in self.slots:
+            r=s.robot
+            require(not s.commands_this_boundary,'Team dispatch cannot write a slot twice at one boundary')
+            if s.binding is not None:self.bridge.require_task_write(r,s.binding,step=self.native_clock()[0])
+            elif s.session is not None:self.bridge.require_idle(r,step=self.native_clock()[0])
+            if s.phase=='ROUTE' and s.route_submitted<s.plan['metrics']['submissions']:
+                carriers[r]=s.plan['C'][s.route_submitted]
+            if s.session is not None and s.session.phase not in ('STOPPED','REQUEST_COMPLETE'):
+                contexts[r]=self._capture_context(r)
+                proposals[r]=s.adapter.prepare_arm(s.sample,context=contexts[r],source_ref=s.source_ref,
+                    predicted_guard=s.prediction)
+        self._common_geometry([None if p is None else p['proposal'].q for p in proposals],carriers)
+        for s in self.slots:
+            r=s.robot
+            if proposals[r] is not None:
+                s.last_transaction=s.adapter.submit_prepared_arm(proposals[r],s.sample,context=contexts[r],source_ref=s.source_ref)
+            if carriers[r] is not None:
+                target=np.array([s.plan['targets_xyzw'][s.route_submitted]],dtype=np.float32)
+                indices=np.array([0],dtype=np.uint32);target.setflags(write=False);indices.setflags(write=False)
+                s.carrier_scope=dict(target=target,indices=indices,used=False,clock=self.native_clock(),
+                    target_index=s.route_submitted,binding=s.binding,Ak=self.bridge._admission)
+                try:s.adapter.submit_carrier_target(target,indices)
+                finally:s.carrier_scope=None
+                s.last_target=np.array(carriers[r],copy=True);s.route_submitted+=1
+            s.commands_this_boundary=True
+
+    @slot_failure_context
+    def _carrier_submit(self,r,target,indices):
+        self._guard();s=self.slots[r];cap=s.carrier_scope
+        require(cap is not None and not cap['used'] and cap['target'] is target and cap['indices'] is indices
+            and cap['clock']==self.native_clock() and cap['binding'] is s.binding and cap['Ak'] is self.bridge._admission,
+            'Carrier submission lacks exact current task/view/scene capability')
+        self.bridge.require_task_write(r,s.binding,step=self.native_clock()[0]);cap['used']=True
+        require(s.carrier_attempts<self._carrier_limit(r) and self.target_attempts<self.profile.LIMITS['carrier_targets'],'Carrier budget exhausted')
+        s.carrier_attempts+=1;self.target_attempts+=1
+        evidence=dict(robot_id=r,task_id=s.binding.task_id,clock=list(self.native_clock()),target_index=cap['target_index'],
+            target=target.tolist(),indices=indices.tolist(),source_ref=s.source_ref,binding=s.binding.summary(),
+            carrier_view_id=hex(id(s.adapter.raw_carrier)),Ak_identity=id(cap['Ak']))
+        s.carrier_target_packet=dict(target_index=cap['target_index'],target=target.tolist(),indices=indices.tolist())
+        s.carrier_target_before_ref=s.carrier_target_return_ref=None
+        before_receipt=self.event('m2_carrier_target_before',**evidence)
+        s.carrier_target_before_ref=dict(event='m2_carrier_target_before',journal_sequence=before_receipt['last_sequence'],
+            robot_id=r,task_id=s.binding.task_id,clock=list(evidence['clock']),target_index=cap['target_index'])
+        try:
+            result=s.adapter.raw_carrier.set_kinematic_targets(target,indices)
+            require(result is not False,'Native carrier setter returned False','NATIVE_PHYSICS_ERROR')
+            self._guard();s.carrier_returns+=1;self.target_returns+=1
+            returned_receipt=self.event('m2_carrier_target_return',**evidence,returned=result)
+            s.carrier_target_return_ref=dict(event='m2_carrier_target_return',journal_sequence=returned_receipt['last_sequence'],
+                robot_id=r,task_id=s.binding.task_id,clock=list(evidence['clock']),target_index=cap['target_index'])
+            return result
+        except BaseException as error:
+            self.event('m2_carrier_target_exception',**evidence,error=dict(type=type(error).__name__,message=str(error)))
+            raise
+
+    @slot_failure_context
+    def _camera_tick(self,s):
+        session=s.session;feedback=s.last_feedback
+        if feedback is None or feedback['execution_phase'] in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):return
+        if feedback.get('hold',{}).get('passed') is False:
+            raise CaptureRequestError('CAPTURE_HOLD_LOST','Original actual positioning hold was lost')
+        request=self.camera_team.requests[s.robot]
+        # After actual OFF, only the physical session consumes the bounded D12 tail.
+        if request.state in ('SUCCEEDED_OFF','FAILED_OFF'):return
+        n=feedback['command_id']-session.segment_start_command_id
+        position,angle=pc.pose_error(pc.scanner_from_ee(s.sample['body_poses']['link_6']),session.goal)
+        monitor=feedback.get('monitor') or {}
+        tick=dict(step=n,controlled_time_s=n*pc.DT,physics_time_s=s.sample['clock'][1],dq=s.sample['dq'].tolist(),
+            pose_reached=bool(session.positioned and not s.was_positioned),sample=dict(target_position_error_m=position,
+                target_orientation_error_rad=angle,stable_samples=monitor.get('stable_count',0),stable_span_s=monitor.get('stable_span_s',0.)))
+        self.camera_team.observe_tick(s.robot,tick,updates_enabled=s.camera_on and not s.camera_off,now=self._now())
+        if session.positioned and not s.was_positioned:
+            self._scope(s,"position",False);self._scope(s,"capture",True)
+            s.was_positioned=True
+        self.event('m2_camera_tick',robot_id=s.robot,tick=tick,request_state=request.state,source_ref=s.source_ref)
+
+    def _cache_camera_context(self,s):
+        sample=s.sample
+        state=dict(source_clock=list(sample['clock']),source_ref=copy.deepcopy(s.source_ref),identity=copy.deepcopy(sample['identity']),
+            link6_world=plain(sample['body_poses']['link_6']),scanner_world=plain(pc.scanner_from_ee(sample['body_poses']['link_6'])),
+            q=plain(sample['q']),dq=plain(sample['dq']),time_semantics='receive-time cached state; not an exact exposure pose',
+            graphical_query=copy.deepcopy(s.graphics),robot_id=s.robot)
+        if s.session is not None:state.update(controller_id=hex(id(s.session.controller)),generation=s.session.controller.generation,
+            fixed_world_goal=plain(s.session.goal),feedback_command_id=None if s.last_feedback is None else s.last_feedback['command_id'])
+        s.camera_context=state
+
+    def prepare_camera(self,stage):
+        from _cr12_camera_mount import resolve_virtual_mount,create_camera_only
+        from _cr12_transport_envelope import DEFAULT_URDF
+        from _cr12_multi_robot_camera import MultiRobotCameraTeam
+        require(self.camera_team is None and threading.get_ident()==self._main_thread,'Camera prepare once on main thread')
+        self.camera_config=resolve_virtual_mount(DEFAULT_URDF)
+        self.camera_installations=[create_camera_only(stage,c['info'],self.camera_config) for c in self.context['robots']]
+        self.camera_team=MultiRobotCameraTeam.prepare({r:self.camera_installations[r]['camera_prim'] for r in (0,1)},
+            context_providers={r:lambda r=r:copy.deepcopy(self.slots[r].camera_context or {'status':'NO_CURRENT_SOURCE'}) for r in (0,1)},
+            emit=self.event,scenario=self.scenario)
+        self.event('m2_camera_prepared',installations=self.camera_installations,configuration=self.camera_config.record())
+
+    def _idle_stamp(self):
+        require(threading.get_ident()==self._main_thread,'Main-thread Camera service required')
+        if self._seq_owner is not None or self._seq_lock.locked() or self._legacy_busy:return None
+        stamp=self.clock()
+        if stamp['pending'] or stamp['phase']!='OUTSIDE_STEP' or self._current is None or self._current['clock']!=stamp:return None
+        return stamp
+
+    @slot_failure_context
+    def _graphics(self,s,stamp):
+        from _cr12_camera_mount import actual_camera_pose,read_local_mount,read_optics
+        owner=self.camera_team.owners[s.robot]
+        require(s.graphics_queries<1200*self._request_limit(s.robot) and sum(v.graphics_queries for v in self.slots)<4800,'Per-robot/team graphics query budget exhausted')
+        s.graphics_queries+=1
+        query=dict(pose=actual_camera_pose(owner.camera,s.sample['body_poses']['link_6'],self.camera_config,
+            clock=s.sample['clock'],phase=s.session.phase,publication_mode='engine_published',
+            expected_camera_prim_path=owner.camera_prim_path,require_match=False),
+            local_mount=read_local_mount(owner.camera,self.camera_config),optics=read_optics(owner.camera,self.camera_config),
+            device=owner.device_identity())
+        after=self._idle_stamp();evidence=dict(before=stamp,after=after,source_ref=s.source_ref,
+            source_clock=list(s.sample['clock']),query=query,owner_active=False,boundary_current=stamp==after)
+        self.event('m2_camera_graphics',robot_id=s.robot,evidence=evidence)
+        if after!=stamp:return False
+        require(query['pose'].get('pass') is True and query['local_mount'].get('pass') is True,
+            'Engine-published Camera pose or mount differs','GRAPHICS_MISMATCH')
+        p,a=pc.pose_error(pc.scanner_from_ee(s.sample['body_poses']['link_6']),s.session.goal)
+        check_arrived_hold(p,a,s.sample['dq']);s.graphics=evidence;self._cache_camera_context(s)
+        return True
+
+    def _physical_boundaries(self):
+        result={}
+        for s in self.slots:
+            session=s.session;hold=None if session is None else session.last_hold
+            holding=bool(hold and hold.get('passed') and hold.get('clock')==list(s.sample['clock']))
+            # Before arm, stationary/transport continuation is healthy source, not arrival.
+            if s.binding is None:holding=s.source_valid
+            result[s.robot]=dict(physics_step=s.sample['clock'][0],holding=holding,
+                continuous_hold=bool(holding and (session is None or session.hold_failure is None)),
+                native_valid=s.source_valid,joint_pending=bool(session and session.pending is not None),resource_healthy=s.source_valid)
+        return result
+
+    @slot_failure_context
+    def _save_delivery(self,r,receipt):
+        from PIL import Image
+        from _cr12_multi_robot_bridge import plain as detached
+        from _cr12_compact_closeout_io import atomic_compact_json
+        s=self.slots[r];s.delivery=receipt
+        custody=receipt.pending.custody;relative=Path('capture')/self.camera_team.artifact_path(r);path=self.output_dir/relative
+        metadata_path=path.with_name('metadata.json')
+        rgba=custody.rgba
+        try:
+            require(not path.exists() and not metadata_path.exists(),'Artifact cannot overwrite prior evidence')
+            path.parent.mkdir(parents=True,exist_ok=True)
+            Image.fromarray(rgba,mode='RGBA').save(path)
+            with Image.open(path) as image:decoded=np.asarray(image.convert('RGBA'))
+            require(np.array_equal(decoded,rgba),'Saved RGBA differs from retained acquired pixels')
+            record=dict(robot_id=r,task_id=receipt.binding.task_id,path=str(path),relative_path=str(relative),
+                file_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),rgba_sha256=hashlib.sha256(rgba.tobytes()).hexdigest(),
+                shape=list(rgba.shape),metadata=detached(custody.metadata),receipt=receipt.summary(),verified=True,
+                metadata_path=str(metadata_path))
+            atomic_compact_json(metadata_path,record)
+            self.artifacts.append(record);self.camera_team.requests[r].record_artifact(str(path))
+            self.event('m2_artifact_saved',**record)
+            self._check_task_wall(s)
+        except BaseException as error:
+            self.camera_team.requests[r].record_artifact(error=error)
+            self.event('m2_artifact_failure',robot_id=r,receipt=receipt.summary(),path=str(path),error=str(error));raise
+
+    def _check_task_wall(self,s):
+        if s.binding is not None:
+            require(self._now()-s.request_started<self.profile.TASK_EXECUTION_SECONDS[s.requests_started-1],
+                'Per-robot task execution wall budget exhausted','BUDGET_OR_CLOSEOUT_FAILURE')
+        if getattr(s,'completion_tail_started',None) is not None:
+            require(self._now()-s.completion_tail_started<=10.,'Completion tail wall budget exhausted',
+                'BUDGET_OR_CLOSEOUT_FAILURE')
+
+    def run_legacy(self,demo,dt,original_dispatch):
+        # The original owner remains the only callback dispatcher. This signal
+        # merely lets a returned outer update wait for its durable release.
+        self._camera_owner_idle.clear()
+        previous=self._seq_last_exit
+        callback_outer=self.current_boundary_handoff.outer
+        if self.failed_closeout_enabled:
+            self._failed_closeout_callback_depth+=1
+        try:return super().run_legacy(demo,dt,original_dispatch)
+        finally:
+            try:
+                if self._seq_owner is None and not self._seq_lock.locked() and not self._legacy_busy:
+                    self._camera_owner_idle.set()
+                if self._seq_last_exit!=previous:
+                    self.current_boundary_handoff.publish_release(self._last_durable_callback_exit,callback_outer)
+                else:self.current_boundary_handoff.wake()
+            finally:
+                if self.failed_closeout_enabled:
+                    self._failed_closeout_callback_depth-=1;self._last_wrapper_exit_s=self._now()
+                    self.current_boundary_handoff.wake()
+
+    def _owner_wait_timeout(self):
+        if self.failed_closeout_enabled:return self.normal_wait_budget()['timeout_s']
+        before=self._now();stamp=self.clock();timeout=1.
+        started=getattr(self,'original_play_started_at',None)
+        if started is not None:timeout=min(timeout,max(0.,self.profile.LIMITS['playing_s']-(before-started)))
+        if not self.camera_initialized and self.camera_initial_started is not None:
+            timeout=min(timeout,max(0.,60.-(before-self.camera_initial_started)))
+        for s in self.slots:
+            if s.binding is not None and s.request_started is not None:
+                timeout=min(timeout,max(0.,self.profile.TASK_EXECUTION_SECONDS[s.requests_started-1]-(before-s.request_started)))
+            tail=getattr(s,'completion_tail_started',None)
+            if tail is not None:timeout=min(timeout,max(0.,10.-(before-tail)))
+            request=None if self.camera_team is None else self.camera_team.requests.get(s.robot)
+            if request is not None:
+                boundary=request.close_boundary or request.capture_boundary
+                if boundary is not None:
+                    limit=30. if request.close_boundary is not None else 60.
+                    timeout=min(timeout,max(0.,limit-(before-boundary['wall_time'])))
+        return timeout
+
+    def _wait_for_original_owner(self):
+        if self._seq_owner is None and not self._seq_lock.locked() and not self._legacy_busy:return
+        before=self._now();stamp=self.clock();timeout=self._owner_wait_timeout()
+        released=self._camera_owner_idle.wait(timeout)
+        elapsed=self._now()-before
+        self.camera_owner_wait_count+=1;self.camera_owner_wait_seconds+=elapsed
+        self.event('m2_camera_owner_wait',before_clock=stamp,after_clock=self.clock(),waited_seconds=elapsed,
+            completion_signal=released,owner_absent=self._seq_owner is None,lock_locked=self._seq_lock.locked(),
+            legacy_busy=self._legacy_busy)
+
+    def after_outer_update(self,outer):
+        if outer==self._main_service_done_outer:return
+        require(type(outer) is int and outer>=self._last_outer,'Original outer return must not go backwards')
+        require(outer!=self._main_service_started_outer,'Partial or failed main service cannot be replayed')
+        self._last_outer=outer
+        if not self.camera_initialized and self.camera_initial_started is None:self.camera_initial_started=self._now()
+        self._wait_for_original_owner()
+        if self._seq_owner is not None or self._seq_lock.locked() or self._legacy_busy:return
+        if self.first_failure is not None:
+            if self.bridge is not None:self.bridge.fail(self.first_failure)
+            return
+        try:
+            stamp=self._idle_stamp()
+            if stamp is None:return
+            self._main_service_started_outer=outer
+            now=self._now()
+            if not self.camera_initialized:
+                if self.camera_initial_started is None:self.camera_initial_started=now
+                self.camera_init_returns+=1
+                require(self.camera_init_returns<=240 and now-self.camera_initial_started<60,'Camera init budget exhausted')
+                started=now;off=self.camera_team.initialize_off(self.sim_view,now=self._now,per_camera_seconds=30.)
+                require(self._now()-started<60 and self._idle_stamp()==stamp,'Camera initialization crossed source/time boundary')
+                self.camera_initialized=True;self.event('m2_camera_initialized_off',evidence=off,isolation=self.camera_team.isolation)
+                from _cr12_multi_robot_bridge import MultiRobotLifecycleBridge
+                model=self.context['robots'][0]['model']
+                reach=float(sum(np.linalg.norm(v) for v in model.origins)
+                    +np.linalg.norm(pc.scanner_from_ee(np.eye(4))[:3,3]))
+                self.bridge=MultiRobotLifecycleBridge(run_instance_id=self.run_instance_id,problem_provider=lambda samples:fixture.assignment_problem(samples,scenario=self.scenario),
+                    camera_team=self.camera_team,on_new_binding=self._new_binding,camera_config=self.camera_config,
+                    arm_reach_m=reach,emit=self.event,
+                    preclaim_validator=self._preclaim_validate,scenario=self.scenario,
+                    proposal_method=getattr(self.profile,"METHOD","nearest"),solver_seed=getattr(self.profile,"SOLVER_SEED",None),
+                    business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT if self.scenario is not None else None)
+                if self.scenario is not None:
+                    from _cr12_shared_evaluation_provider import VERSION as PROVIDER_VERSION
+                    from _cr12_shared_evaluation import SCHEMA as METRIC_SCHEMA
+                    execution_identity={} if self.scenario.planning_policy is None else dict(
+                        execution_profile=self.profile.CANDIDATE,planning_policy=self.scenario.planning_policy.identity(),
+                        metric_schema=METRIC_SCHEMA['schema'])
+                    if self.wait_policy is not None:execution_identity.update(
+                        wait_policy=self.wait_policy,normal_watchdog_s=self.normal_watchdog_s)
+                    self.event("m2_evaluation_configuration",configuration=dict(scenario=self.scenario.identity(),
+                        method=self.profile.METHOD,provider_version=PROVIDER_VERSION,solver_seed=self.profile.SOLVER_SEED,
+                        instance_seed=self.profile.INSTANCE_SEED,physics_dt=self.profile.H,logical_business_dt=1./120.,
+                        business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT,evaluation_horizon_s=self.profile.EVALUATION_HORIZON_S,
+                        run_instance_id=self.run_instance_id,episode_generation=0,
+                        source_version=getattr(self,'source_version',None),**execution_identity))
+                self._begin_block()
+            for s in self.slots:
+                self._check_task_wall(s)
+                session=s.session
+                if session is None or s.binding is None or not s.was_positioned:continue
+                s.post_outer+=1;require(s.post_outer<=1200,'Per-request post-positioning outer budget exhausted')
+                request=self.camera_team.requests[s.robot]
+                if not s.camera_off:
+                    if not self._graphics(s,stamp):continue
+                    now=self._now()
+                    if not s.camera_on:
+                        self.camera_team.begin_capture(s.robot,now);s.camera_on=True
+                    if not request.acquired:
+                        custody=self.camera_team.accept_snapshot(s.robot,now=now)
+                        if custody is not None:
+                            self._scope(s,"capture",False);self._scope(s,"off",True)
+                            s.camera_off=True;self.camera_team.request_off(s.robot,now);session.request_hold_off()
+            self.camera_team.observe_outer(outer,self._now())
+            for s in self.slots:
+                if s.binding is None or s.session is None or not s.camera_off:continue
+                request=self.camera_team.requests[s.robot];session=s.session
+                if request.failure is not None:raise CaptureRequestError(request.failure['category'],request.failure['message'])
+                if request.state=='SUCCEEDED_OFF' and session.completion_feedback_command_id is None:
+                    self._scope(s,"off",False);self._scope(s,"completion_tail",True)
+                    s.completion_tail_started=self._now()
+                    remaining=12-len(self.bridge._intervals)
+                    # At a full block this is zero, not an added FINAL1.
+                    session.request_completion_block_hold(session.feedback_count+remaining)
+                    self.event('m2_completion_tail',robot_id=s.robot,clock=list(s.sample['clock']),remaining_intervals=remaining,
+                        final_command_id=session.completion_feedback_command_id)
+            completed=[]
+            if self.bridge.block_ready:
+                for s in self.slots:self._check_task_wall(s)
+                for s in self.slots:
+                    if s.binding is not None and s.session is not None and s.session.phase=='STOPPED':
+                        s.session.complete_request();completed.append(s.robot)
+                physical=self._physical_boundaries()
+                row=self.bridge.finish_block([s.sample for s in self.slots],physical,complete=completed,on_delivery=self._save_delivery)
+                for r in completed:
+                    s=self.slots[r];s.task_history.append(dict(task_id=s.binding.task_id,completion_clock=list(s.sample['clock']),
+                        route_targets=s.route_submitted,commands=s.session.feedback_count-s.session.task_start_command_id))
+                    self._scope(s,"completion_tail",False);self._scope(s,"request",False)
+                    s.completion_tail_started=None
+                    s.binding=None;s.phase='REQUEST_COMPLETE'
+                self.event('m2_evidence_checkpoint',raw_evidence_ref=copy.deepcopy(self._raw_prefix),block_index=row['block_index'])
+                if self.bridge.finished:
+                    require(all(s.session.pending is None and s.session.command is None for s in self.slots),'Final peer still has pending command')
+                    if self.scenario is not None:
+                        for s in self.slots:
+                            self._scope(s,'idle',False)
+                            s.session.stop()
+                        # Main service has released the callback owner here.
+                        # Report its already-copied common source boundary;
+                        # this event must not acquire a native-read capability.
+                        self.event('m2_team_writes_closed',clock=list(self.slots[0].sample['clock']),
+                            robots=[dict(robot_id=s.robot,pending=s.session.pending,phase=s.session.phase,
+                                final_feedback=s.session.last_feedback) for s in self.slots])
+                    with self.same_boundary_owner():
+                        self.execution_endpoint_state_evidence=self._endpoint('execution_endpoint',self._current)
+                    self._endpoint_checked=True;self._complete=True;self.seal();return
+                self._begin_block()
+            need_dispatch=self._waiting_main
+            if need_dispatch:
+                with self.same_boundary_owner():
+                    for s in self.slots:
+                        if s.binding is None and s.session is not None and s.session.phase=='REQUEST_COMPLETE':
+                            s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
+                                retirement_record=s.delivery.summary());s.phase='IDLE_MAINTENANCE'
+                            self._scope(s,'idle',True)
+                        if s.needs_arm:self._begin_arm(s)
+                    self._waiting_main=False;self._dispatch()
+            self._main_service_done_outer=outer
+        except BaseException as error:
+            if self.bridge is not None:self.bridge.fail(error)
+            self.main_failures.append(dict(type=type(error).__name__,message=str(error),clock=self.clock()))
+            self.fail(error,where='m2_main_service')
+
+    def close_camera(self,*,cleanup_context=None):
+        if self.camera_release_attempted:return self.camera_release_result
+        if self.failed_closeout_enabled:
+            qualification=self.cleanup_context_eligible(cleanup_context)
+            consumer=dict(consumer='CAMERA_SDK_RELEASE',
+                eligibility_source='UNCHANGED_ORIGINAL_MAIN_CLEANUP_CONTEXT_GATE',
+                project_owner_idle=self.failed_closeout_owner_idle(),
+                sdk_dispatch_exit='UNKNOWN_BEYOND_ORIGINAL_CALL_CONTEXT',
+                local_gate_used_as_sdk_exit_proof=False)
+            if not qualification['eligible'] or self.camera_team is None:
+                self.camera_release_result=dict(status='NOT_EXECUTED_CONTEXT_NOT_ELIGIBLE',
+                    reason='NO_CAMERA_TEAM' if self.camera_team is None else 'ORIGINAL_MAIN_CLEANUP_CONTEXT_REQUIRED',
+                    clock=self.failed_closeout_clock_copy())
+                self.camera_release_closeout=dict(actual_attempted=False,qualification=qualification,
+                    consumer_qualification=consumer,observed_at_s=self._now())
+                self._closeout_record('m2_camera_release_not_executed',evidence=self.camera_release_result,
+                    **self.camera_release_closeout)
+                return copy.deepcopy(self.camera_release_result)
+            self.camera_release_attempted=True
+            self.camera_release_result=dict(status='ATTEMPT_STARTED_RESULT_UNKNOWN')
+            self.camera_release_closeout=dict(actual_attempted=True,qualification=qualification,
+                consumer_qualification=consumer,attempted_at_s=self._now())
+            try:
+                self.camera_release_result=self.camera_team.release()
+                self.camera_release_closeout.update(outcome='RETURNED',returned_at_s=self._now())
+            except BaseException as error:
+                self.camera_release_result=dict(status='RAISED_AFTER_ATTEMPT',error=dict(type=type(error).__name__,message=str(error)))
+                self.camera_release_closeout.update(outcome='RAISED_AFTER_ATTEMPT',returned_at_s=self._now())
+                self.secondary_errors.append(dict(where='m2_camera_release',type=type(error).__name__,message=str(error)))
+            self._closeout_record('m2_camera_released',evidence=self.camera_release_result,**self.camera_release_closeout)
+            return copy.deepcopy(self.camera_release_result)
+        self.camera_release_attempted=True
+        if self._seq_owner is not None or self._seq_lock.locked() or self._legacy_busy:
+            self.camera_release_result=dict(status='NOT_EXECUTED_OWNER_NOT_RELEASED',clock=self.clock())
+            self.event('m2_camera_release_not_executed',evidence=self.camera_release_result)
+            return self.camera_release_result
+        if self.camera_team is not None:
+            self.camera_release_result=self.camera_team.release()
+            self.event('m2_camera_released',evidence=self.camera_release_result)
+        return self.camera_release_result
+
+    def seal(self):
+        if self.failed_closeout_enabled and self.first_failure is not None:
+            self._failed_closeout_seal_pending=True
+            if self.failed_closeout_deadlines is None:self._refresh_failure_deadlines()
+            self._note_failed_stop_intent()
+            return
+        if self._stop_intent_evidence is None:
+            self._stop_intent_evidence=dict(reason='m2_complete_or_failure',clock=self.clock())
+            if self.failed_closeout_enabled:
+                origin=self._now();earlier=self._failed_closeout_budget['earlier_closing_started_s']
+                origin=min(origin,earlier) if earlier is not None else origin
+                self._failed_closeout_budget['earlier_closing_started_s']=origin
+                self._stop_intent_evidence.update(closing_origin_s=origin,closeout_contract=self.closeout_contract)
+            self._queue_stop('m2_complete_or_failure')
+            try:self._stop_intent_hook('m2_complete_or_failure',clock=self.clock(),target_gate_closed=True,
+                **(dict(closeout_contract=self.closeout_contract,closing_origin_s=origin) if self.failed_closeout_enabled else {}))
+            except BaseException as error:self.secondary_errors.append(dict(where='m2_stop_intent',message=str(error)))
+        return SequentialLegacyRuntime.seal(self)
+
+    def summary(self):
+        value=SequentialLegacyRuntime.summary(self)
+        complete=bool(self._complete and self.bridge is not None and self.bridge.finished and self.first_failure is None)
+        slots=[]
+        for s in self.slots:
+            slots.append(dict(robot_id=s.robot,phase=s.phase,requests_started=s.requests_started,
+                phase_intervals=dict(s.phase_intervals),carrier_attempts=s.carrier_attempts,carrier_returns=s.carrier_returns,
+                route_submitted=s.route_submitted,route_completed=s.route_completed,source_valid=s.source_valid,
+                current_clock=None if s.sample is None else list(s.sample['clock']),task_history=s.task_history,
+                adapter=None if s.adapter is None else s.adapter.summary(compact=True),
+                session=None if s.session is None else s.session.summary(),graphics_queries=s.graphics_queries,
+                acceleration_events=s.acceleration_events))
+        business=None if self.bridge is None else self.bridge.summary()
+        # The shared entry consumes the legacy flat counter. Keep the M2
+        # canonical counters nested and project only its compatibility view.
+        lifecycle_business=None if business is None else dict(business,
+            blocks_completed=business['counts']['blocks_completed'])
+        guard=value['sequential_guard']
+        guard['complete']=bool(complete and self._seq_entries==self._seq_exits==self._seq_last_exit==self.protocol_callbacks
+            and self._seq_owner is None and not self._seq_lock.locked() and not self._legacy_busy
+            and not guard['deferred_failures_pending'] and not guard['rejections'] and not guard['exit_recording_errors']
+            and self._seq_stop_sent and self._seq_stop_returned)
+        value.update(case_id=self.profile.CASE,profile=self.profile.CANDIDATE,status=self.profile.PASS if complete else self.profile.PARTIAL if self.team else self.profile.NOT_ESTABLISHED,
+            probe_evidence_complete=complete,phase_contract_observed=complete,raw_evidence_ref=copy.deepcopy(self._raw_prefix),
+            sequential_contract_complete=guard['complete'],
+            compact_evidence=True,multi_robot=dict(scenario=None if self.scenario is None else self.scenario.identity(),slots=slots,common_source_boundaries=0 if self.team is None else self.team.boundaries,
+                common_scene_updates=0 if self.team is None else self.team.scene_updates,common_candidates=self.common_candidates,
+                business=business,artifacts=copy.deepcopy(self.artifacts),camera_release=self.camera_release_result),
+            lifecycle_reconnection=dict(business=lifecycle_business),main_failures=self.main_failures,
+            stop_intent=self._stop_intent_evidence,physical_stop='STOP_UNCONFIRMED')
+        if self.failed_closeout_enabled:
+            gate=self.current_boundary_handoff
+            released=gate.release
+            release_timing=None if released is None else {key:copy.deepcopy(released[key]) for key in
+                ('clock','accepted_sequence','owner_token','durable_prefix','writer_returned_at_s',
+                 'callback_outer_id','callback_timing','shared_writer_counters','release_record_started_at_s',
+                 'release_record_returned_at_s','release_memory_published_at_s','release_shared_writer_counters')
+                if key in released}
+            value['closeout_contract']=self.closeout_contract
+            if self.wait_policy is not None:value.update(wait_policy=self.wait_policy,normal_watchdog_s=self.normal_watchdog_s)
+            value['failed_closeout']=dict(failure_at_s=self.failure_at_s,deadlines=copy.deepcopy(self.failed_closeout_deadlines),
+                snapshot=copy.deepcopy(self._failed_closeout_snapshot),partial=copy.deepcopy(self.failed_closeout_partial),
+                last_normal_wait_budget=copy.deepcopy(self.last_normal_wait_budget),
+                callback_wrapper_depth=self._failed_closeout_callback_depth,
+                source_stopped_callback_depth=self._source_stopped_callback_depth,last_wrapper_exit_s=self._last_wrapper_exit_s,
+                released_callback=release_timing,last_wait_diagnostic=copy.deepcopy(gate.last_wait_diagnostic),
+                last_callback_timing=copy.deepcopy(self._last_callback_timing),continuation_allowed=self.first_failure is None)
+        return value
+
+
+def make_source_class(async_base,runtime=None,*,manager_provider=None):
+    class FixedScaleCR12Demo(async_base):
+        kit_settings={'/persistent/simulation/minFrameRate':120,'/physics/updateToUsd':True,'/physics/updateVelocitiesToUsd':False}
+        def __init__(self):
+            super().__init__(enable_tensor_api=True,enable_fabric=True)
+            self.sim=self._movingRB=None;self._carriers=()
+        def create(self,stage):
+            from _cr12_sleep_off_override import capture_timing
+            self._stage=stage;self.context=scene.author_mounted_scene(stage,scenario=runtime.scenario)
+            records=scene.apply_sleep_off(stage,self.context,timing=capture_timing(runtime,self,phase='SOURCE_CREATE'))
+            runtime.event('m2_sleep_off_authored',evidence=records)
+        def on_tensor_start(self,tensor_api):
+            self.sim=tensor_api.create_simulation_view('numpy');self.sim.set_subspace_roots('/')
+            self._carriers=tuple(self.sim.create_rigid_body_view(fixture.paths(r)['carrier']) for r in (0,1))
+            self._movingRB=self._carriers[0]
+        def on_physics_step(self,dt):
+            raise RuntimeError('Only the unified M2 dispatcher may submit candidates')
+        def on_shutdown(self):
+            self._carriers=()
+            if getattr(runtime,'compact_exit',False) and runtime._stopped:
+                from _cr12_compact_closeout_io import private_source_shutdown
+                if manager_provider is None:
+                    import omni.kit.app
+                    manager=omni.kit.app.get_app().get_extension_manager()
+                else:manager=manager_provider()
+                self._compact_shutdown_result=private_source_shutdown(self,runtime,manager,runtime.lifecycle_mark)
+                return self._compact_shutdown_result
+            self._movingRB=self.sim=None
+            return super().on_shutdown()
+    return FixedScaleCR12Demo
+
+
+def preplay_hook(stage,demo,runtime):
+    from _cr12_mounted_drive_capture import capture_preplay_composed
+    from _cr12_sleep_off_override import capture_timing
+    context=dict(copy.deepcopy(runtime.identity),phase='STOPPED_PREPLAY',playing=False,play_generation=0)
+    snapshots=[capture_preplay_composed(stage,c['info'],context=context) for c in demo.context['robots']]
+    runtime.set_preplay_evidence(demo.context,snapshots)
+    verified=scene.verify_sleep_off(stage,demo.context,timing=capture_timing(runtime,demo,phase='PREPLAY_AFTER_CONFIGURATION'),
+        phase='PREPLAY_AFTER_CONFIGURATION')
+    runtime.event('m2_sleep_off_verified',evidence=verified);runtime.prepare_camera(stage)
+    return dict(robots=snapshots,sleep_off=verified)
+
+
+def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_contract=profile):
+    from run_cr12_carrier_transfer import run_candidate
+    def runtime_type(**kwargs):
+        runtime=MultiRobotRuntime(**kwargs,output_dir=args.output_dir,evidence_prefix=resources['journal'].snapshot_prefix,
+            stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract)
+        runtime.source_version=dict(direct_input_sha256=copy.deepcopy(frozen.get('direct_input_sha256',{})),
+            request_sha256=frozen.get('request_sha256'),attempt_index=frozen.get('attempt_index'))
+        return runtime
+    return run_candidate(args,frozen,recorder,app,resources,candidate_contract=candidate_contract,candidate_scene=scene,
+        runtime_class=runtime_type,source_class_factory=make_source_class,preplay_hook=preplay_hook)
+

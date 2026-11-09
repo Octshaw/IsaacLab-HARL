@@ -1,0 +1,681 @@
+"""Bounded, independent M2 numeric replay of ordered copied journal records.
+
+Only two adjacent source pairs, current routes and outstanding commands are
+retained. This reader creates no native objects and grants no write authority.
+"""
+from __future__ import annotations
+import copy
+import math
+from types import SimpleNamespace
+import numpy as np
+import _cr12_pose_control as pc
+import _cr12_mobile_native as native
+import _cr12_task_station_planar_contract as planar
+import _cr12_multi_robot_scene as scene
+from _cr12_multi_robot_fixture import PROFILE,validate_request,paths
+from _cr12_mounted_numpy_adapter import CONTACT_LIMIT_N
+from _cr12_asset_math import BODY_NAMES
+from _cr12_multi_robot_control import validate_slot_source,MAX_COMMANDS
+from _cr12_arm_positioning_session import numeric_state,plain,digest
+from _cr12_pose_continuation import FrozenPoseSegment
+from _cr12_task_station_planar_handoff import numpy_dls_actual
+from _cr12_single_view_capture import check_arrived_hold
+from _cr12_native_time import NATIVE_DT
+
+
+def require(value,message):
+    if not value:raise ValueError(message)
+
+
+def same(left,right):return plain(left)==plain(right)
+
+
+def source_copy(value):
+    sample=copy.deepcopy(value)
+    for key in ('q','dq','jacobian','com_local','root_pose','root_com_velocity_w',
+            'root_link_velocity_w','body_com_velocity_w','body_link_velocity_w'):
+        sample[key]=np.array(sample[key],dtype=np.float64,order='C',copy=True)
+    sample['body_poses']={k:np.asarray(v,dtype=float) for k,v in sample['body_poses'].items()}
+    for key in ('pose','pose_xyzw','link_velocity_w','com_velocity_w'):
+        if key in sample['carrier']:sample['carrier'][key]=np.asarray(sample['carrier'][key],dtype=float)
+    return sample
+
+
+class SpatialNumericChecks:
+    """Pure metric receiver for the unchanged original spatial-check method.
+
+    No RootMotionWriter is fabricated: that method uses only this explicitly
+    initialized model/layout, its metric receiver and its numeric counters.
+    """
+    def __init__(self,model):
+        self.provider=SimpleNamespace(model=model,layout='carrier_floating')
+        self.check_counts={k:0 for k in ('identity','root_body','fk','jacobian','instantaneous_twist')}
+        self.maxima={}
+    def _metric(self,name,value,threshold):
+        native.RootMotionWriter._metric(self,name,value,threshold)
+    def check(self,sample):
+        native.RootMotionWriter._check_spatial(self,sample)
+
+
+class RouteMotionDiagnostics:
+    """Small offline reductions of copied source; never a runtime receipt.
+
+    This observer also sees a final acquired source which the writer rejected.
+    Its separate acceptance counters must not turn those calculations into
+    runtime-executed checks. Native provenance remains the other sink's job.
+    """
+    def __init__(self,scenario):
+        self.scenario=scenario;self.previous=[None,None];self.active=[None,None]
+        self.routes=[];self.errors=0;self.first_error=None
+
+    def consume(self,row,ref):
+        try:self._consume(row,ref)
+        except Exception as error:
+            self.errors+=1
+            if self.first_error is None:self.first_error=dict(event=row.get('event'),reference=copy.deepcopy(ref),
+                type=type(error).__name__,message=str(error))
+
+    @staticmethod
+    def _source(sample):
+        result=dict(clock=list(sample['clock']),identity=copy.deepcopy(sample['identity']),
+            carrier_identity=copy.deepcopy(sample['carrier']['identity']))
+        for name,value in (('root',sample['root_pose']),('agv',sample['body_poses']['agv']),
+                ('carrier',sample['carrier']['pose']),('velocity',sample['root_link_velocity_w'])):
+            result[name]=np.array(value,dtype=float,copy=True)
+            if result[name].shape!=((6,) if name=='velocity' else (4,4)) or not np.isfinite(result[name]).all():
+                raise ValueError('Invalid shape/nonfinite diagnostic source '+name)
+        return result
+
+    def _consume(self,row,ref):
+        event=row.get('event');r=row.get('robot_id')
+        if event=='m2_route_begin':
+            plan=row['plan'];m=plan['metrics'];targets=np.asarray(plan['targets_xyzw'],dtype=float)
+            state=dict(robot_id=r,task_id=row['task_id'],baseline_clock=list(row['clock']),
+                N=plan['route_steps'],target_count=plan['target_count'],measurement_count=m['measurements'],
+                route_reference=copy.deepcopy(ref),distance_m=m.get('distance_m'),duration_s=m.get('duration_s'),
+                delta_yaw_rad=plan.get('delta_yaw_rad'),frozen_M0=plain(plan['M0']),
+                planning_policy=copy.deepcopy(plan.get('planning_policy')),route_cap=plan.get('route_cap'),
+                frozen_M0_lever_m=float(np.linalg.norm(np.asarray(plan['M0'])[:3,3])),
+                submitted=0,returned=0,accepted_consumptions=0,observed_sources=0,accepted_sources=0,
+                observed_speed_peak=None,active_speed_peak=None,accepted_speed_peak=None,phase_accepted_counts={},
+                active_intervals=0,premises_pass=0,premises_fail=0,premises_unknown=0,
+                outside_active_sources=0,premise_maxima={},premise_limits={},premise_min_margins={},
+                first_premise_failure=None,last_observed=None)
+            self.routes.append(state)
+            self.active[r]=dict(report=state,targets=targets,M0=np.asarray(plan['M0'],dtype=float),last=None,pending=None)
+        elif event=='m2_source_boundary':
+            for robot,sample in enumerate(row['samples']):
+                current=self._source(sample);old=self.previous[robot];active=self.active[robot]
+                if active is not None:self._observe(active,old,current,ref)
+                self.previous[robot]=current
+        elif r in (0,1) and self.active[r] is not None:
+            active=self.active[r];report=active['report']
+            if event=='m2_carrier_target_before':
+                report['submitted']+=1
+                active['pending']=dict(index=row['target_index'],clock=list(row['clock']),returned=False,
+                    target=np.asarray(row['target'],dtype=np.float32))
+            elif event=='m2_carrier_target_return':
+                report['returned']+=int(row.get('returned') is not False)
+                pending=active['pending']
+                if pending is not None and row['target_index']==pending['index'] and list(row['clock'])==pending['clock']:
+                    pending['returned']=row.get('returned') is not False
+            elif event=='m2_slot_source':
+                last=active['last']
+                if last is None or last['clock']!=list(row['clock']):
+                    raise ValueError('Accepted slot lacks its current diagnostic copied source')
+                if last['runtime_source_accepted']:raise ValueError('Repeated diagnostic acceptance')
+                last['runtime_source_accepted']=True;last['runtime_phase']=row['phase']
+                last['runtime_later_checks_executed']='SOURCE_RECEIPT_REPORTED_SEPARATE_REVIEW'
+                report['accepted_sources']+=1
+                phase=row['phase'];report['phase_accepted_counts'][phase]=report['phase_accepted_counts'].get(phase,0)+1
+                if last['scope']=='ACTIVE_TARGET_CONSUMPTION':report['accepted_consumptions']+=1
+                for key in ('observed_speed_peak','active_speed_peak'):
+                    if report[key] is not None and report[key]['clock']==last['clock']:report[key]=copy.deepcopy(last)
+                self._peak(report,'accepted_speed_peak',last)
+
+    @staticmethod
+    def _peak(report,key,observation):
+        previous=report[key]
+        if previous is None or observation['speed_mps']>previous['speed_mps']:
+            report[key]=observation
+
+    def _observe(self,active,previous,current,ref):
+        report=active['report'];local=current['clock'][0]-report['baseline_clock'][0]
+        if local<1:return
+        scope='ACTIVE_TARGET_CONSUMPTION' if local<=report['target_count'] else 'OUTSIDE_ACTIVE_CONSUMPTION'
+        speed=float(np.linalg.norm(current['velocity'][:3]));limit=native.THRESHOLDS['base_linear_speed_mps']+native.THRESHOLDS['native_linear_velocity_resolution_mps']
+        value=dict(clock=current['clock'],source_reference=copy.deepcopy(ref),route_row=local,
+            speed_mps=speed,actual_limit_mps=limit,actual_margin_mps=limit-speed,scope=scope,
+            runtime_source_accepted=False,runtime_phase='NOT_OBSERVED_AT_THIS_BOUNDARY',
+            runtime_later_checks_executed='UNKNOWN',offline_recomputation_only=True)
+        active['last']=value;report['last_observed']=value;report['observed_sources']+=1
+        self._peak(report,'observed_speed_peak',value)
+        if scope!='ACTIVE_TARGET_CONSUMPTION':
+            value['premises_status']='NOT_APPLICABLE_OUTSIDE_ACTIVE_TARGET_CONSUMPTION'
+            report['outside_active_sources']+=1;return
+        report['active_intervals']+=1
+        self._peak(report,'active_speed_peak',value)
+        if previous is None or current['clock'][0]!=previous['clock'][0]+1 or abs(
+                current['clock'][1]-previous['clock'][1]-NATIVE_DT)>1e-12:
+            report['premises_unknown']+=1;value['premises_status']='UNKNOWN_NONADJACENT_SOURCE';return
+        if current['identity']!=previous['identity'] or current['carrier_identity']!=previous['carrier_identity']:
+            report['premises_unknown']+=1;value['premises_status']='UNKNOWN_CHANGED_IDENTITY';return
+        pending=active['pending']
+        associated=bool(pending is not None and pending['returned'] and pending['index']==local-1
+            and pending['clock'][0]+1==current['clock'][0]
+            and np.array_equal(pending['target'],np.asarray(active['targets'][local-1],np.float32)[None]))
+        value['recorded_target_association']=associated
+        if not associated:
+            report['premises_unknown']+=1;value['premises_status']='UNKNOWN_TARGET_ASSOCIATION';return
+        metrics={};M0=active['M0'];failures=[]
+        def upper(name,actual,bound):
+            actual=float(actual);metrics[name]=dict(value=actual,limit=bound,margin=bound-actual)
+            report['premise_maxima'][name]=max(actual,report['premise_maxima'].get(name,0.))
+            report['premise_limits'][name]=bound
+            report['premise_min_margins'][name]=min(bound-actual,report['premise_min_margins'].get(name,bound))
+            if not math.isfinite(actual) or actual>bound:failures.append(dict(gate=name,**metrics[name]))
+        upper('frozen_M0_lever_m',np.linalg.norm(M0[:3,3]),.00051)
+        for label,sample,index in (('previous',previous,max(0,local-2)),('current',current,local-1)):
+            target=planar._xyzw(active['targets'][index])
+            upper(label+'_root_AGV_m',pc.pose_error(sample['root'],sample['agv'])[0],1e-5)
+            upper(label+'_frozen_M0_propagation_m',pc.pose_error(sample['agv'],sample['carrier']@M0)[0],50e-6)
+            position,angle=pc.pose_error(sample['carrier'],target)
+            upper(label+'_carrier_consumption_m',position,1e-6)
+            upper(label+'_carrier_consumption_rad',angle,1e-6)
+        fd=native.interval_twist(previous['root'],current['root'],NATIVE_DT)
+        upper('root_native_minus_FD_mps',np.linalg.norm(current['velocity'][:3]-fd[:3]),.0017)
+        value['premises_status']='OFFLINE_PREDICATES_SATISFIED' if not failures else 'OFFLINE_PREDICATE_FAILURE'
+        value['baseline_endpoint']=local==1
+        report['premises_fail' if failures else 'premises_pass']+=1
+        if failures and report['first_premise_failure'] is None:
+            report['first_premise_failure']=dict(clock=current['clock'],source_reference=copy.deepcopy(ref),failures=failures)
+
+    def summary(self):
+        return plain(dict(schema='cr12_route_motion_offline_diagnostics_v1',routes=self.routes,
+            errors=self.errors,first_error=self.first_error,raw_decodes=0,native_operations=0,
+            meaning='COPIED_SOURCE_OFFLINE_RECOMPUTATION; acceptance only from distinct m2_slot_source events',
+            route_observation_scope='from route begin through the next route begin or observed end; active peak is separately scoped',
+            continuous_time_speed_bound='UNKNOWN',outside_active_margin_guarantee='NOT_APPLICABLE',
+            source_and_control_verdict='SEPARATE_NUMERIC_AND_PROVENANCE_REVIEW'))
+
+
+class NumericSourceSink:
+    def __init__(self,context,*,preplay=None,scenario=None):
+        require(isinstance(context,dict) and len(context.get('robots',()))==2,'Two actual authored numeric contexts required')
+        if scenario is not None:
+            from _cr12_shared_task_scenario import require_scenario
+            require_scenario(scenario)
+            require(context.get('scenario')==scenario.identity(),'Numeric scene/scenario differs')
+        elif context.get('scenario') is not None:
+            from _cr12_shared_task_scenario import scenario_from_identity
+            scenario=scenario_from_identity(context['scenario'])
+        self.scenario=scenario;self.profile=PROFILE if scenario is None else scenario.profile
+        self.request_limits=(2,2) if scenario is None else tuple(scenario.request_limit(r) for r in (0,1))
+        self.execution=None if scenario is None else scenario.execution_contract()
+        self.command_limits=(MAX_COMMANDS,MAX_COMMANDS) if scenario is None else tuple(self.execution['joint_limits'])
+        self.carrier_limits=(1945,1945) if scenario is None else tuple(self.execution['carrier_limits'])
+        self.context=context;self.baseline=None;self.last_sequence=0;self.source_count=0
+        self.preplay=copy.deepcopy(preplay);self.authored_checks=[0,0]
+        self.finished=False;self.verified=False;self.complete=False
+        self.sources=[None,None];self.previous=[None,None];self.source_ref=None
+        self.spatial=[SpatialNumericChecks(c['model']) for c in context['robots']]
+        self.routes=[None,None];self.route_base=[None,None];self.stop_base=[None,None]
+        self.controls=[None,None];self.first_proposals=[None,None];self.targets=[None,None]
+        self.getters=[{},{}];self.native_returns=[{},{}];self.slot_checks=[0,0];self.route_rows=[0,0]
+        self.common_geometry=0;self.acceleration_events=[0,0];self.failure=None;self.last_common_clock=None;self.last_common_q=None
+        self.last_common_carriers=None;self.route_history=[[],[]];self.carrier_pending=[None,None]
+        self.carrier_counts=[dict(attempts=0,returns=0,consumed=0) for _ in range(2)]
+        self.counts=[dict(proposals=0,commits=0,feedback=0,position_attempts=0,velocity_attempts=0,
+            position_returns=0,velocity_returns=0,position_readbacks=0,velocity_readbacks=0) for _ in range(2)]
+
+    def consume(self,row,ref):
+        """Return False and retain first discrepancy; never erase a prefix."""
+        if self.failure is not None:return False
+        try:
+            require(not self.finished,'Numeric reader consumed after finish')
+            seq=ref.get('journal_sequence',row.get('journal_sequence'))
+            require(type(seq) is int and seq>self.last_sequence,'Numeric reader needs strictly ordered journal references')
+            self.last_sequence=seq
+            self._consume(row,dict(ref,journal_sequence=seq))
+            return True
+        except Exception as exc:
+            self.failure=dict(type=type(exc).__name__,message=str(exc),event=row.get('event'),
+                reference=copy.deepcopy(ref),robot_id=row.get('robot_id'))
+            return False
+
+    def _source(self,r,clock):
+        sample=self.sources[r]
+        require(sample is not None and same(sample['clock'],clock),'Event does not bind current own copied source')
+        return sample
+
+    def _state(self,saved,c,identity):
+        require(saved.get('object_id')==identity and same({k:v for k,v in saved.items() if k!='object_id'},numeric_state(c)),
+            'Persistent numeric controller or identity changed')
+
+    def _consume(self,row,ref):
+        event=row.get('event');r=row.get('robot_id');e=row.get('evidence',row)
+        if event=='m2_preplay_composed':
+            require(self.preplay is None or same(self.preplay,row['evidence']),'PrePLAY source snapshot changed')
+            self.preplay=copy.deepcopy(row['evidence']);return
+        if event=='m2_business_origin':
+            require(self.baseline is None,'Repeated business origin')
+            value=row.get('clock',row.get('baseline_clock',[row.get('physics_step'),row.get('physics_time')]))
+            require(isinstance(value,(tuple,list)) and len(value)==2 and type(value[0]) is int and 2<=value[0]<=4,
+                'Business baseline must come from actual b=2..4')
+            self.baseline=list(value);return
+        if event=='m2_source_boundary':
+            require(len(row['samples'])==len(row['contacts'])==2,'Common source requires two native/contact rows')
+            if self.sources[0] is not None:
+                require(row['clock'][0]==self.sources[0]['clock'][0]+1,'Source boundary skipped/repeated')
+            receipt=row['sync_receipt'];clock=row['clock']
+            require(same(receipt['clock'],clock),'Shared sync receipt clock differs')
+            for robot in range(2):
+                sample=source_copy(row['samples'][robot])
+                require(same(sample['clock'],clock) and same(sample['carrier']['clock'],clock)
+                    and sample['source']=='independent_native_getters','Common clock/native source differs')
+                sync=sample['common_sync']
+                require(sync['robot_id']==robot and sync['local_instance_row']==0
+                    and sync['sequence']==receipt['sequence'] and same(sync['clock'],clock),'Per-child sync share differs')
+                if self.sources[robot] is not None:
+                    require(same(sample['identity'],self.sources[robot]['identity']),'Own source identity changed')
+                self._native_source(robot,sample)
+                self.spatial[robot].check(sample)
+                self._contacts(row['contacts'][robot],clock,robot)
+                self.previous[robot]=self.sources[robot];self.sources[robot]=sample
+            require(self.sources[0]['identity']!=self.sources[1]['identity'],'Cross-robot source identities alias')
+            self.source_count+=1
+            if self.scenario is not None: require(self.source_count<=self.execution['source_limit'],'Shared source budget exceeded')
+            self.source_ref=copy.deepcopy(ref);return
+        if r not in (0,1):
+            if event=='m2_common_geometry':
+                require(same(row['clock'],self.sources[0]['clock']),'Common geometry source clock differs')
+                checked=scene.validate_team_candidates(self.context,self.sources,row.get('q_commands'),
+                    row.get('carrier_poses'),row['phases'])
+                require(same(checked,row['result']),'Independent actual/mixed geometry differs')
+                self.common_geometry+=1;self.last_common_clock=list(row['clock'])
+                self.last_common_q=copy.deepcopy(row.get('q_commands'))
+                self.last_common_carriers=copy.deepcopy(row.get('carrier_poses'))
+            return
+        if event=='mounted_native_getter':
+            self.getters[r][row['scope']+'.'+row['api']]=copy.deepcopy(row);return
+        if event=='mounted_native_return':
+            self.native_returns[r][row['scope']+'.'+row['api']]=copy.deepcopy(row);return
+        if event=='mounted_drive_target_sample':
+            sample=self._source(r,e['clock'])
+            for kind in ('position','velocity'):
+                raw=self.getters[r].get('articulation.get_dof_'+kind+'_targets')
+                require(raw is not None and same(raw['before_clock'],e['clock']) and same(raw['after_clock'],e['clock'])
+                    and same(raw['packet'],e[kind]['packet']),'Source target copy lacks current native getter')
+            if self.controls[r] is None and self.preplay is not None:
+                from _cr12_mounted_drive_capture import resolve_target_mapping,compare_target_evidence
+                source=self.preplay[r];mapping=resolve_target_mapping(source,**e['native_mapping_metadata'])
+                require(same(mapping,e['mapping']),'Passive native target mapping differs')
+                comparison=compare_target_evidence(source,mapping,e['position']['packet']['values'],
+                    e['velocity']['packet']['values'],sample['q'],sample['dq'],compact=True)
+                require(comparison['status']=='SAMPLED_NATIVE_TARGETS_MATCH_SOURCE' and same(comparison,e['comparison']),
+                    'Passive targets differ from current prePLAY authored source')
+                self.authored_checks[r]+=1
+            self.targets[r]=copy.deepcopy(e);return
+        if event=='m2_route_begin':
+            sample=self._source(r,row['clock'])
+            plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=row['task_id'],first_route=row['first_route'],scenario=self.scenario,
+                **({} if self.scenario is None else dict(planning_policy=self.scenario.planning_policy)))
+            require(same(plan,row['plan']),'Independent compiled route differs')
+            history=self.route_history[r]
+            require(len(history)<self.request_limits[r] and row['first_route']==(not history),'Route order/first flag differs')
+            if history:
+                require(self.route_rows[r]==self.routes[r]['metrics']['measurements'] and self.carrier_pending[r] is None,
+                    'New route discarded prior actual consumption/observation')
+                require(row['task_id'] not in [h['task_id'] for h in history],'Same task route repeated')
+            history.append(dict(task_id=row['task_id'],first_route=row['first_route'],clock=list(row['clock']),
+                target_count=plan['target_count'],measurement_count=plan['metrics']['measurements'],attempts=0,returns=0,complete=False))
+            self.routes[r]=plan;self.route_base[r]=copy.deepcopy(sample);self.stop_base[r]=None;self.route_rows[r]=0;return
+        if event=='m2_carrier_target_before':
+            sample=self._source(r,row['clock']);plan=self.routes[r];history=self.route_history[r][-1]
+            require(self.baseline is not None and plan is not None and self.carrier_pending[r] is None,
+                'Carrier target lacks origin/route or discarded previous pending response')
+            index=history['attempts'];require(row['target_index']==index and index<plan['target_count']
+                and row['task_id']==history['task_id'] and row['indices']==[0]
+                and same(row['target'],np.asarray(plan['targets_xyzw'][index],dtype=np.float32)[None]),
+                'Carrier native target differs from compiled next float32 row')
+            require(same(self.last_common_clock,sample['clock']) and self.last_common_carriers is not None
+                and same(self.last_common_carriers[r],plan['C'][index]),'Carrier target lacks common candidate admission')
+            self.carrier_counts[r]['attempts']+=1;history['attempts']+=1
+            require(self.carrier_counts[r]['attempts']<=self.carrier_limits[r],'Per-device carrier budget exceeded')
+            if self.scenario is not None:
+                require(sum(x['attempts'] for x in self.carrier_counts)<=self.execution['carrier_total'],'Coupled shared carrier budget exceeded')
+            self.carrier_pending[r]=dict(before=copy.deepcopy(row),returned=False);return
+        if event=='m2_carrier_target_return':
+            pending=self.carrier_pending[r]
+            require(pending is not None and not pending['returned'] and row.get('returned') is not False
+                and same({k:v for k,v in row.items() if k not in ('event','returned','journal_sequence','journal_identity')},
+                    {k:v for k,v in pending['before'].items() if k not in ('event','journal_sequence','journal_identity')}),
+                'Carrier return is unmatched/repeated or failed')
+            pending['returned']=True;self.carrier_counts[r]['returns']+=1;self.route_history[r][-1]['returns']+=1;return
+        if event=='m2_slot_source':
+            sample=self._source(r,row['clock']);route_row=row.get('route_row')
+            if route_row is not None:
+                require(route_row==self.route_rows[r]+1,'Route-local response skipped/repeated')
+                if route_row<=self.routes[r]['target_count']:
+                    pending=self.carrier_pending[r]
+                    require(pending is not None and pending['returned'] and pending['before']['target_index']==route_row-1
+                        and sample['clock'][0]==pending['before']['clock'][0]+1,
+                        'Carrier response lacks own preceding target return/next actual boundary')
+                    self.carrier_pending[r]=None;self.carrier_counts[r]['consumed']+=1
+            checked=validate_slot_source(sample,self.previous[r],robot_id=r,phase=row['phase'],plan=self.routes[r],
+                route_baseline=self.route_base[r],route_row=route_row,stop_baseline=self.stop_base[r],
+                acceleration_scope=row.get('acceleration_scope'),**({} if self.scenario is None else dict(scenario=self.scenario)))
+            require(checked['passed'],'Independent source/response failed: '+str(checked['failures']))
+            active=self.controls[r]
+            if active is not None and active['last'] is not None:
+                target=self.targets[r];require(target is not None and same(target['clock'],sample['clock'])
+                    and same(target['expected_command'],active['last']),'Current source lacks own last native targets')
+                ids=target['native_mapping_metadata']['provider_joint_ids']
+                require(sorted(ids)==list(range(6)),'Active target mapping differs')
+                for kind,key in (('position','q_cmd'),('velocity','dq_cmd')):
+                    packet=target[kind]['packet']
+                    require(packet['descriptor']['shape']==[1,6] and packet['descriptor']['dtype']=='float32'
+                        and np.array_equal(np.asarray(packet['values'],np.float32)[0,ids],np.asarray(active['last'][key],np.float32)),
+                        'Current source target differs from independently committed command')
+            if route_row is not None:
+                self.route_rows[r]=route_row
+                if route_row==self.routes[r]['target_count']:self.stop_base[r]=copy.deepcopy(sample)
+            if checked['pair'] and checked['pair'].get('acceleration'):
+                self.acceleration_events[r]+=len(checked['pair']['acceleration']['events'])
+            self.slot_checks[r]+=1;return
+        if event=='m2_route_complete':
+            sample=self._source(r,row['clock']);plan=self.routes[r];history=self.route_history[r][-1]
+            require(not history['complete'] and self.route_rows[r]==plan['target_count']
+                and history['returns']==plan['target_count'] and row['task_id']==history['task_id'],
+                'Motion completion precedes full route consumption')
+            metrics=planar.endpoint_metrics(self.route_base[r],sample,plan)
+            require(metrics['passed'] and same(metrics,row['metrics']),'Independent route endpoint differs')
+            history['complete']=True;return
+        if event=='arm_positioning_proposal' and self.controls[r] is None:
+            require(self.first_proposals[r] is None,'Repeated proposal before first transfer')
+            self.first_proposals[r]=(copy.deepcopy(row),copy.deepcopy(ref));return
+        if event=='arm_positioning_transfer':
+            require(self.controls[r] is None,'Second controller transfer is forbidden')
+            sample=self._source(r,e['clock']);goal=validate_request(e['request'],self.context['robots'][r]['model'],scenario=self.scenario)
+            require(e['request']['robot_id']==r and same(e['baseline_completed'],self.baseline[0]),'Transfer robot/baseline differs')
+            if self.scenario is not None:
+                require(self.routes[r] is not None and self.route_rows[r]==self.routes[r]['metrics']['measurements']
+                    and self.route_history[r][-1]['complete'] and self.routes[r]['task_id']==e['request']['task_id']
+                    and sample['clock'][0]==self.route_base[r]['clock'][0]+self.routes[r]['metrics']['measurements'],
+                    'Shared first arm transfer skips its actual route/120 observation prefix')
+            old,new=e['old_controller'],e['new_controller'];c=pc.CommandIntegrator(old['initial_q'],limits=old['limits'],
+                dt=old['dt'],profile=pc.select_motion_profile(old['profile']))
+            self._state(old,c,old['object_id']);self._state(new,c,new['object_id'])
+            require(old['object_id']!=new['object_id'] and same(goal,e['fixed_world_goal']), 'Transfer goal/one-way identity differs')
+            scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
+            require(same(scanner,e['initial_scanner']),'Transfer used nonactual initial Scanner')
+            self.controls[r]=dict(controller=c,identity=new['object_id'],old_identity=old['object_id'],
+                request=copy.deepcopy(e['request']),goal=goal,segment=FrozenPoseSegment(scanner,goal),monitor=pc.PoseMonitor(),
+                segment_start=0,segment_clock=list(sample['clock']),phase='ARM_POSITIONING',reference=None,
+                positioned=None,off=None,tail=None,command=None,pending=None,last=None,last_feedback=None,
+                context=copy.deepcopy(e['context']),intent=None,attempts=[],returns=[],readbacks={},last_actual=None,
+                request_index=0,arm_start=0,transport_targets=None)
+            buffered=self.first_proposals[r];require(buffered is not None,'Transfer lacks its first prepared proposal')
+            self.first_proposals[r]=None;self._proposal(r,buffered[0]['evidence']);return
+        state=self.controls[r]
+        if state is None:return
+        c=state['controller'];count=self.counts[r]
+        if event=='arm_positioning_proposal':self._proposal(r,e);return
+        if event=='arm_positioning_intent':
+            sample=self._source(r,e['clock']);p=state['command'];require(p is not None and state['intent'] is None,'Intent lacks unique prepared proposal')
+            require(e['command_id']==c.generation+1 and e['source_digest']==digest(sample) and e['committed'] is False,'Intent source/generation differs')
+            require(same(self.last_common_clock,e['clock']),'Target intent precedes common candidate geometry')
+            require(self.last_common_q is not None and same(self.last_common_q[r],p.q),'Target intent differs from jointly checked candidate')
+            self._state(e['controller_before'],c,state['identity']);ids=e['joint_ids']
+            require(sorted(ids)==list(range(6)) and e['indices']==[0] and e['dtype']=='float32' and e['indices_dtype']=='uint32','Intent local mapping differs')
+            for kind,value in (('position',p.q),('velocity',p.dq)):
+                expected=np.empty((1,6),np.float32);expected[0,ids]=value
+                require(same(expected,e[kind]),'Native intent differs from recomputed proposal')
+            state['intent']=copy.deepcopy(e);state['attempts']=[];state['returns']=[];state['readbacks']={};state['ready']=False;return
+        if event in ('arm_positioning_target_attempt','arm_positioning_target_return','arm_positioning_readback'):
+            require(state['intent'] is not None and row['command_id']==c.generation+1 and same(row['clock'],state['intent']['clock']),
+                'Target operation escaped own intent')
+            kind=row['kind'];require(kind in ('position','velocity'),'Unknown target kind')
+            if event.endswith('_attempt'):
+                require(kind==('position' if not state['attempts'] else 'velocity') and len(state['attempts'])<2,'Repeated/out-of-order target attempt')
+                state['attempts'].append(kind);count[kind+'_attempts']+=1
+            elif event.endswith('_return'):
+                returned=row['returned'];kind_name=type(returned).__module__+'.'+type(returned).__name__
+                raw=self.native_returns[r].get('articulation.set_dof_'+kind+'_targets')
+                value_matches=(same(raw.get('returned'),returned) and row['returned_type']==kind_name
+                    if raw is not None and returned!='OBJECT' else raw is not None
+                    and raw.get('returned')=='OBJECT:'+row['returned_type'].rsplit('.',1)[-1])
+                require(state['attempts']==state['returns']+[kind] and returned is not False and value_matches
+                    and same(raw['before_clock'],row['clock']) and same(raw['after_clock'],row['clock']),
+                    'Target return lacks corresponding one-use attempt')
+                state['returns'].append(kind);count[kind+'_returns']+=1
+            else:
+                packet=row['packet'];require(state['returns']==['position','velocity'] and kind not in state['readbacks'], 'Readback before returns/repeated')
+                require(packet['descriptor']['shape']==[1,6] and packet['descriptor']['dtype']=='float32'
+                    and same(packet['values'],state['intent'][kind]),'Readback differs from exact float32 intent')
+                raw=self.getters[r].get('articulation.get_dof_'+kind+'_targets')
+                require(raw is not None and same(raw['packet'],packet) and same(raw['before_clock'],row['clock'])
+                    and same(raw['after_clock'],row['clock']),'Readback lacks the corresponding native getter packet')
+                state['readbacks'][kind]=np.asarray(packet['values'],np.float32);count[kind+'_readbacks']+=1
+            return
+        if event=='arm_positioning_commit_ready':
+            require(state['intent'] is not None and not state['ready'] and row['generation_before']==c.generation
+                and row['command_id']==c.generation+1 and state['returns']==['position','velocity']
+                and set(state['readbacks'])=={'position','velocity'} and row['readbacks_match'] is True
+                and row['position_and_velocity_returned'] is True,'Commit-ready lacks both exact native target readbacks')
+            state['ready']=True;return
+        if event in ('arm_positioning_commit','arm_positioning_transaction_failure'):
+            if not e['committed']:
+                require(e['generation_after']==c.generation and e['pending'] is None,'Partial target failure fabricated commit')
+                state['transaction_failure']=copy.deepcopy(e);return
+            require(state['intent'] is not None and state.get('ready') is True and state['returns']==['position','velocity'] and set(state['readbacks'])=={'position','velocity'},
+                'Commit lacks two independently matched target readbacks')
+            p=state['command'];ids=state['intent']['joint_ids'];before=c.generation
+            c.commit(p,state['readbacks']['position'][0,ids],state['readbacks']['velocity'][0,ids])
+            pending=dict(command_id=c.generation,clock=state['intent']['clock'],q_cmd=p.q.tolist(),dq_cmd=p.dq.tolist(),
+                generation=c.generation,controller_id=state['identity'])
+            require(e['generation_before']==before and e['generation_after']==c.generation and same(e['pending'],pending),'Commit/pending history differs')
+            if 'controller_after' in e:self._state(e['controller_after'],c,state['identity'])
+            state['pending']=pending;state['last']=copy.deepcopy(pending);state['command']=None;state['intent']=None
+            count['commits']+=1;return
+        if event=='arm_positioning_feedback':self._feedback(r,e);return
+        if event=='arm_positioning_hold_off_scope':
+            require(state['positioned'] is not None and state['phase']=='HOLD_CAPTURE','OFF precedes independently positioned feedback')
+            state['off']=count['feedback'];state['phase']='HOLD_OFF'
+            require(e['phase_context']['hold_off_started_at']==state['off'],'OFF local feedback differs');return
+        if event=='arm_positioning_completion_scope':
+            require(state['phase']=='HOLD_OFF' and state['tail'] is None,'Completion tail precedes OFF or is replaced')
+            end=e['phase_context']['completion_feedback_command_id'];n=count['feedback']
+            require(n+int(state['pending'] is not None)<=end<=min(n+12,self.command_limits[r],state['arm_start']+1812),'Completion tail budget differs')
+            state['tail']=end;state['phase']='STOPPED' if end==n else 'COMPLETION_BLOCK_HOLD';return
+        if event=='arm_positioning_request_complete':
+            require(state['phase']=='STOPPED' and state['pending'] is None and count['feedback']==state['tail'],'Request completed before final own feedback')
+            state['phase']='REQUEST_COMPLETE';return
+        if event=='arm_positioning_idle_reference':
+            require(state['phase']=='REQUEST_COMPLETE' and state['pending'] is None and state['last_feedback'] is not None,'Idle lacks prior final feedback')
+            reference=np.asarray(state['last']['q_cmd'],float).copy()
+            expected=digest(dict(robot_id=r,q_ref=reference,last_committed=state['last'],last_feedback_clock=state['last_feedback']['clock']))
+            require(same(reference,row['q_ref_idle']) and row['reference_sha256']==expected,'Idle reanchored reference/digest')
+            state.update(reference=reference,phase='IDLE_MAINTENANCE',segment_start=c.generation,segment_clock=list(row['clock']),idle_digest=expected);return
+        if event=='arm_positioning_transport_handoff':
+            sample=self._source(r,row['clock']);require(state['phase'] in ('REQUEST_COMPLETE','IDLE_MAINTENANCE') and state['pending'] is None,'Transport loses own final feedback')
+            goal=validate_request(row['request'],self.context['robots'][r]['model'],scenario=self.scenario);ctx=row['phase_context']
+            require(state['request_index']+1<self.request_limits[r] and row['request']['robot_id']==r
+                and row['request']['task_id']!=state['request']['task_id'], 'Next fixed request identity/quota differs')
+            require(1<=ctx['transport_target_count']<=(903 if self.scenario is None else self.scenario.continuation_route_cap),
+                'Transport target scope differs')
+            require(same(row['q_hold'],sample['q']) and ctx['segment_start_command_id']==c.generation,'Transport reference/history differs')
+            state.update(request=copy.deepcopy(row['request']),goal=goal,reference=sample['q'].copy(),phase='TRANSPORT_JOINT_HOLD',
+                request_index=state['request_index']+1,segment_start=c.generation,segment_clock=list(row['clock']),positioned=None,off=None,tail=None,
+                transport_targets=ctx['transport_target_count']);return
+        if event=='arm_positioning_task_retarget':
+            sample=self._source(r,row['clock']);require(state['phase']=='TRANSPORT_JOINT_HOLD' and state['pending'] is None
+                and c.generation-state['segment_start']==state['transport_targets'],'Retarget skipped own route feedback')
+            scanner=pc.scanner_from_ee(sample['body_poses']['link_6']);require(same(scanner,row['initial_scanner']) and same(state['goal'],row['fixed_world_goal']),'Retarget substitutes commanded pose')
+            state.update(segment=FrozenPoseSegment(scanner,state['goal']),monitor=pc.PoseMonitor(),phase='ARM_POSITIONING',
+                segment_start=c.generation,segment_clock=list(row['clock']),arm_start=c.generation,reference=None);return
+
+    def _proposal(self,r,e):
+        state=self.controls[r];c=state['controller'];sample=self._source(r,e['clock']);n=c.generation+1
+        require(state['pending'] is None and state['command'] is None and n<=self.command_limits[r],'Proposal skips pending/duplicates command')
+        ctx=e['phase_context'];local=n-state['segment_start'];phase=state['phase']
+        self._context(r,e['context'],sample,phase)
+        require(e['command_id']==n and e['global_command_id']==n and e['local_step']==local
+            and e['generation']==c.generation and e['controller_id']==state['identity'] and e['source_digest']==digest(sample)
+            and ctx['execution_phase']==phase and ctx['robot_id']==r and ctx['task_id']==state['request']['task_id']
+            and ctx['segment_start_command_id']==state['segment_start'] and same(ctx['segment_start_clock'],state['segment_clock']),
+            'Proposal source/controller/global/request/segment clock differs')
+        if phase=='ARM_POSITIONING':require(local<=960,'Positioning budget exceeded')
+        elif phase=='TRANSPORT_JOINT_HOLD':require(local<=state['transport_targets'],'Transport budget exceeded')
+        elif phase=='HOLD_CAPTURE':require(n<=state['positioned']+601,'Capture budget exceeded')
+        elif phase=='HOLD_OFF':require(n<=state['off']+241,'OFF budget exceeded')
+        elif phase=='COMPLETION_BLOCK_HOLD':require(n<=state['tail'],'Fixed tail exceeded')
+        elif phase!='IDLE_MAINTENANCE':require(False,'Closed phase proposed')
+        if phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
+            require(n-state['arm_start']<=(1812 if phase=='COMPLETION_BLOCK_HOLD' else 1801),'Request budget exceeded')
+        if phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
+            reference=None;qik=state['reference'].copy();dls=dict(mode='FIXED_JOINT_REFERENCE',world_goal_tracking=False,
+                q_hold=qik,reference_locked_at=state['segment_clock'],kind=phase)
+        else:
+            reference=state['segment'].reference(local*pc.DT)
+            qik,dls=numpy_dls_actual(sample,reference,self.context['robots'][r]['model'])
+        p=c.propose(sample['q'],sample['dq'],qik)
+        for key,value in dict(reference=reference,q_ik=qik,dls=dls,q_cmd=p.q,dq_cmd=p.dq,raw_delta=p.raw_delta,reference_time_s=local*pc.DT).items():
+            require(same(value,e[key]),'Independent DLS/integrator proposal differs: '+key)
+        state['command']=p;state['last_actual']=copy.deepcopy(sample);self.counts[r]['proposals']+=1
+
+    def _context(self,r,context,sample,phase):
+        from _cr12_root_body_twist_reread import validate_context
+        validate_context(context,context);state=self.controls[r]
+        require(same(context['identity'],state['context']['identity'])
+            and same(context['view_identity'],state['context']['view_identity']),
+            'Numerical command escaped its original Stage/PLAY/exact views')
+        clock=context['clock'];owner=context['owner'];step=sample['clock'][0]
+        require(clock['post_count']==step and clock['completed_time_s']==sample['clock'][1],
+            'Numerical command owner is not current copied source')
+        handoff=owner.get('scope_kind')=='SAME_BOUNDARY_HANDOFF'
+        require(owner['accepted_sequence']==step and ((handoff and owner.get('original_callback_exited') is True
+            and owner['owner_token']!=step) or (not handoff and owner.get('scope_kind') is None and owner['owner_token']==step)),
+            'Numerical command has no valid callback or same-boundary owner')
+        if phase=='IDLE_MAINTENANCE':
+            scope=context.get('maintenance_scope')
+            require(isinstance(scope,dict) and scope.get('robot_id')==r
+                and scope.get('reference_sha256')==state.get('idle_digest')
+                and same(scope.get('view_identity'),context['view_identity'])
+                and isinstance(scope.get('Ak_identity'),dict) and bool(scope['Ak_identity']),
+                'Idle proposal lacks exact device/reference/view/current Ak scope')
+
+    def _feedback(self,r,e):
+        state=self.controls[r];pending=state['pending'];sample=self._source(r,e['clock']);count=self.counts[r]
+        require(pending is not None and same(e['last_committed'],pending) and e['command_id']==count['feedback']+1
+            and sample['clock'][0]==pending['clock'][0]+1 and abs(sample['clock'][1]-pending['clock'][1]-NATIVE_DT)<=1e-12,
+            'Feedback is not own next physical interval')
+        scanner=pc.scanner_from_ee(sample['body_poses']['link_6']);phase=state['phase'];n=pending['command_id'];local=n-state['segment_start']
+        require(e['execution_phase']==phase and e['local_step']==local and same(e['scanner'],scanner)
+            and same(e['q'],sample['q']) and same(e['dq'],sample['dq'])
+            and same(e['q_change'],sample['q']-state['last_actual']['q'])
+            and same(e['dq_change'],sample['dq']-state['last_actual']['dq']),'Feedback actual/phase differs')
+        if phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
+            require(e['reference'] is None and same(e['joint_reference_hold']['reference'],state['reference'])
+                and same(e['joint_reference_hold']['q_error'],sample['q']-state['reference']),'Joint hold reference changed')
+        else:
+            reference=state['segment'].reference(local*pc.DT);require(same(e['reference'],reference),'Feedback reference differs')
+            if state['positioned'] is None:
+                monitor=state['monitor'].observe(local,sample['clock'][1]-state['segment_clock'][1],scanner,reference,state['goal'],sample['dq'],guards_passed=True)
+                require(same(e['monitor'],monitor),'Original PoseMonitor replay differs')
+                if state['monitor'].reached:state['positioned']=n;state['phase']='HOLD_CAPTURE'
+            if state['positioned'] is not None:
+                pe,ae=pc.pose_error(scanner,state['goal']);check_arrived_hold(pe,ae,sample['dq'])
+                require(e['hold']['passed'] is True and e['hold']['position_error_m']==pe and e['hold']['orientation_error_rad']==ae,'Hold residual evidence differs')
+            if phase=='COMPLETION_BLOCK_HOLD' and n==state['tail']:state['phase']='STOPPED'
+        state['pending']=None;state['last_feedback']=copy.deepcopy(e);count['feedback']+=1
+
+    def _contacts(self,row,clock,r):
+        require(same(row['clock'],clock) and row['native_dt_s']==NATIVE_DT
+            and set(row['bodies'])==set(BODY_NAMES)|{'carrier'},'Contact sample clock/body domain differs')
+        own=paths(r);peer=paths(1-r);body_paths={n:own['robot']+'/'+n for n in BODY_NAMES}
+        peer_paths={peer['robot']+'/'+n for n in BODY_NAMES}|{peer['carrier']}
+        for name,item in row['bodies'].items():
+            identity=item['identity'];sensor=own['carrier'] if name=='carrier' else body_paths[name]
+            if name=='carrier':expected={self.context['robots'][r]['ground_path'],*body_paths.values(),*peer_paths}
+            else:
+                index=BODY_NAMES.index(name)
+                expected={body_paths[other] for j,other in enumerate(BODY_NAMES) if abs(index-j)>1}|{own['carrier']}|peer_paths
+                if name!='agv':expected.add(self.context['robots'][r]['ground_path'])
+            require(identity['sensor_paths']==[sensor] and set(identity['filter_paths'])==expected
+                and len(identity['filter_paths'])==len(expected),'Contact namespace/peer-filter mapping differs')
+            forces=np.asarray(item['force_matrix'],float);net=np.asarray(item['net_forces'],float)
+            require(forces.shape==(1,item['identity']['filter_count'],3) and net.shape==(1,3)
+                and np.isfinite(forces).all() and np.isfinite(net).all(),'Contact shape/finite differs')
+            require(float(np.linalg.norm(forces[0],axis=-1).max())<=CONTACT_LIMIT_N,'Forbidden contact force')
+            for api,value in (('get_contact_force_matrix',forces),('get_net_contact_forces',net)):
+                raw=self.getters[r].get('contact:'+name+'.'+api)
+                require(raw is not None and same(raw['before_clock'],clock) and same(raw['after_clock'],clock)
+                    and same(raw['packet']['values'],value),'Contact copy lacks current original native getter')
+
+    def _native_source(self,r,sample):
+        """Rebuild the provider copy from current exact-child getter packets."""
+        clock=sample['clock'];identity=sample['identity'];info=self.context['robots'][r]['info']
+        bi=identity['body_indices'];ji=identity['joint_indices']
+        require(sorted(bi)==list(range(7)) and sorted(ji)==list(range(6))
+            and identity['fixed_base'] is False and identity['root_paths']==[info['body_paths']['agv']]
+            and [identity['body_paths'][i] for i in bi]==[info['body_paths'][n] for n in BODY_NAMES],
+            'Original exact-child/body mapping differs')
+        from _cr12_asset_math import JOINT_NAMES
+        require([identity['joint_paths'][i] for i in ji]==[info['joint_paths'][n] for n in JOINT_NAMES],
+            'Original six named joint columns differ')
+        def get(scope,api,shape):
+            row=self.getters[r].get(scope+'.'+api)
+            require(row is not None and same(row['before_clock'],clock) and same(row['after_clock'],clock),
+                'Source lacks current original native getter '+scope+'.'+api)
+            packet=row['packet'];meta=packet['descriptor'];values=np.asarray(packet['values'],float)
+            require(meta['shape']==list(shape) and meta['dtype']=='float32' and values.shape==shape
+                and np.isfinite(values).all() and np.array_equal(values,values.astype(np.float32).astype(float)),
+                'Source native getter shape/dtype/finite differs')
+            return values
+        root=native._pose_xyzw(get('articulation','get_root_transforms',(1,7))[0])
+        root_com=get('articulation','get_root_velocities',(1,6))[0]
+        body_rows=get('articulation','get_link_transforms',(1,7,7))[0,bi]
+        body_com=get('articulation','get_link_velocities',(1,7,6))[0,bi]
+        com=get('articulation','get_coms',(1,7,7))[0,bi]
+        poses={name:native._pose_xyzw(value) for name,value in zip(BODY_NAMES,body_rows)}
+        mapping=pc.resolve_mapping([identity['body_paths'][i].rsplit('/',1)[-1] for i in range(7)],
+            [identity['joint_paths'][i].rsplit('/',1)[-1] for i in range(6)],False,layout='carrier_floating')
+        jac=get('articulation','get_jacobians',(1,7,6,12))[0,mapping['jacobian_row']][:,mapping['arm_columns']].copy()
+        derived=dict(root_pose=root,body_poses=poses,q=get('articulation','get_dof_positions',(1,6))[0,ji],
+            dq=get('articulation','get_dof_velocities',(1,6))[0,ji],jacobian=jac,com_local=com[:,:3],
+            root_com_velocity_w=root_com,root_link_velocity_w=native.com_to_link_twist(root_com,root,com[0,:3]),
+            body_com_velocity_w=body_com,body_link_velocity_w=np.asarray([native.com_to_link_twist(t,poses[n],p[:3])
+                for n,t,p in zip(BODY_NAMES,body_com,com)]))
+        for key,value in derived.items():require(same(sample[key],value),'Copied source differs from native getters: '+key)
+        vector=get('carrier','get_transforms',(1,7))[0];pose=native._pose_xyzw(vector)
+        twist=get('carrier','get_velocities',(1,6))[0];center=get('carrier','get_coms',(1,7))[0]
+        for key,value in dict(pose_xyzw=vector,pose=pose,com_local_xyz_xyzw=center,com_velocity_w=twist,
+                link_velocity_w=native.com_to_link_twist(twist,pose,center[:3])).items():
+            require(same(sample['carrier'][key],value),'Copied carrier differs from native getter: '+key)
+
+    def summary(self):
+        return plain(dict(schema='cr12_m2_numeric_incremental_review_v1',independently_recomputed=self.failure is None,
+            verified=self.verified,prefix_verified=self.finished and self.failure is None,complete=self.complete,
+            first_failure=self.failure,last_sequence=self.last_sequence,baseline_clock=self.baseline,
+            source_boundaries=self.source_count,slot_source_checks=self.slot_checks,route_rows=self.route_rows,
+            common_geometry=self.common_geometry,counts=self.counts,acceleration_deviations=self.acceleration_events,
+            authored_target_comparisons=self.authored_checks,carrier_counts=self.carrier_counts,route_history=self.route_history,
+            pending=[None if s is None else s['pending'] for s in self.controls],
+            phases=[None if s is None else s['phase'] for s in self.controls],
+            retained_source_boundaries=2 if self.previous[0] is not None else int(self.sources[0] is not None),
+            authority_receipts_and_resource_exit='SEPARATE_REVIEW_REQUIRED',native_operations=0,
+            **({} if self.scenario is None else dict(scenario=self.scenario.identity(),
+                third_mobile_request_exercised=any(len(h)==3 for h in self.route_history)))))
+
+    def finish(self):
+        self.finished=True;self.verified=self.failure is None
+        coverage=(all(len(history)==2 for history in self.route_history) if self.scenario is None else
+            sorted(row['task_id'] for history in self.route_history for row in history)==list(range(4)))
+        self.complete=bool(self.verified and self.baseline is not None and all(self.authored_checks) and coverage
+            and all(s is not None and s['request_index']==len(self.route_history[r])-1 and s['phase'] in ('REQUEST_COMPLETE','IDLE_MAINTENANCE')
+                and s['pending'] is None for r,s in enumerate(self.controls))
+            and all(history and len(history)<=self.request_limits[r] and all(row['complete'] for row in history)
+                for r,history in enumerate(self.route_history))
+            and all(self.route_rows[r]==self.routes[r]['metrics']['measurements'] for r in (0,1)))
+        return self.summary()

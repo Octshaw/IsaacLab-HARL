@@ -1,0 +1,55 @@
+{
+  "evidence": "CPU_REAL_CAMERA_SOFTWARE_SYNTHETIC_DEVICE_EVENTS_BINDING",
+  "production_modified": false,
+  "native": false,
+  "checks": [
+    {
+      "check": "bound_pre_on_not_active_request",
+      "rejection": "camera_capture_identity",
+      "message": "Operation must refer to the retained request"
+    },
+    {
+      "check": "off_confirmed_still_missing_active_request",
+      "rejection": "camera_capture_identity",
+      "message": "Operation must refer to the retained request"
+    },
+    {
+      "check": "cancelled_fsm_conflated_with_device_health",
+      "request_failure": "CANCELLED",
+      "backend_errors": [],
+      "facts": {
+        "off_confirmed": true,
+        "no_pending_data": true,
+        "resource_healthy": false,
+        "request_state": "FAILED_OFF",
+        "request_acquired": false,
+        "retained_request_retired": false,
+        "source": "retained_camera_request_device_state"
+      }
+    }
+  ],
+  "pass_expected_gaps": true,
+  "before": {
+    "off_confirmed": true,
+    "no_pending_data": true,
+    "resource_healthy": true,
+    "request_state": "MOVING_OFF",
+    "request_acquired": false,
+    "retained_request_retired": false,
+    "source": "retained_camera_request_device_state"
+  },
+  "after": {
+    "off_confirmed": true,
+    "no_pending_data": true,
+    "resource_healthy": false,
+    "request_state": "FAILED_OFF",
+    "request_acquired": false,
+    "retained_request_retired": false,
+    "source": "retained_camera_request_device_state"
+  },
+  "camera_on_request_count": 0,
+  "request_state": "FAILED_OFF",
+  "off_opportunities": 30,
+  "image_present": false,
+  "binding_scope": "synthetic Camera binding only; no Claim or authority substituted"
+}

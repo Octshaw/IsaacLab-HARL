@@ -1,0 +1,27 @@
+{
+  "schema": "lifecycle_h2_model_v1",
+  "evidence_level": "FORMAL_LIFECYCLE_SOFTWARE_WITH_EXPLICIT_CPU_EXECUTION_MODEL",
+  "source_scenario": "cr12_shared_task_m2n4_development_v1",
+  "robot_ids": [0, 1],
+  "task_ids": [0, 1, 2, 3],
+  "model_dt_s": 0.1,
+  "position_speed_mps": 0.2,
+  "stall_confirm_s": 1.0,
+  "progress_epsilon_m": 1e-9,
+  "stop_ack_steps": 1,
+  "operation_drain_steps": 1,
+  "retry_cooldown_s": 2.0,
+  "max_attempts_per_pair": 2,
+  "evaluation_horizon_s": 60.0,
+  "injection": {
+    "robot_id": 1,
+    "task_id": 0,
+    "after_active_s": 0.2,
+    "short_pause_s": 0.3
+  },
+  "methods": ["recovery", "persistent_assignment"],
+  "cases": ["no_disturbance", "short_pause", "persistent_stall"],
+  "completion_condition": "current attempt reaches exact fixed goal WORLD xyz and completes model stop/OFF/drain",
+  "unmodeled": ["orientation convergence", "arm or base dynamics", "collision or swept geometry", "SDK operations", "physical braking", "Camera or images", "scan quality"],
+  "parameter_basis": "A normal active step advances up to 0.02 m; progress epsilon only removes numeric roundoff. The 0.3 s pause is shorter than the 1.0 s confirmation window. Stop acknowledgement and one outstanding model operation each consume a distinct 0.1 s step. Uniform pair retry budget permits one extra attempt; cooldown is 2.0 s. H=60 s bounds four successful attempts plus at most two failed attempts of the single disturbed pair using the model's scenario distance bound, shutdown and cooldown allowances; it is fixed before all six runs."
+}

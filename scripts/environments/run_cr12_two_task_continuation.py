@@ -1,0 +1,18 @@
+"""One owned App: two fixed CR12 tasks in one retained lifecycle episode."""
+import _cr12_two_task_continuation_profile as contract
+import run_cr12_mounted_transfer as mounted
+from run_cr12_task_station_planar_motion import run_planar
+
+
+def run_two_task_continuation(args, frozen, recorder, app, resources):
+    return run_planar(args, frozen, recorder, app, resources, candidate_contract=contract)
+
+
+def main(argv=None):
+    from _cr12_two_task_continuation_supervision import validate_frozen
+    from _cr12_compact_closeout_io import CompactRecorder
+    return mounted.main(argv, candidate_contract=contract, validator=validate_frozen,
+        runner=run_two_task_continuation, recorder_type=CompactRecorder)
+
+
+if __name__ == '__main__': raise SystemExit(main())

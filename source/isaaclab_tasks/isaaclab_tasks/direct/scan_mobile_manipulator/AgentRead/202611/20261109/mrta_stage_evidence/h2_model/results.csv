@@ -1,0 +1,7 @@
+﻿case,method,completed_at_H,completion_fraction_at_H,AUC_H,makespan_s,attempts,retries,same_pair_retries,releases,short_pause_false_releases,end_reason,cpu_wall_s
+no_disturbance,recovery,4,1.0,0.9216666666666666,9.4,4,0,0,0,,all_completed,1.1767397000076016
+no_disturbance,persistent_assignment,4,1.0,0.9216666666666666,9.4,4,0,0,0,,all_completed,1.0729704000113998
+short_pause,recovery,4,1.0,0.9204166666666665,9.7,4,0,0,0,0,all_completed,1.1476343000103952
+short_pause,persistent_assignment,4,1.0,0.9204166666666665,9.7,4,0,0,0,0,all_completed,1.1234960000001593
+persistent_stall,recovery,4,1.0,0.9108333333333333,12.0,5,1,0,1,,all_completed,1.4058881999953883
+persistent_stall,persistent_assignment,3,0.75,0.7108333333333333,,4,0,0,0,,horizon,7.17518679999921

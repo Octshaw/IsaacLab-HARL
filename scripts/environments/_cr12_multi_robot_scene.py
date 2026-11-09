@@ -1,0 +1,174 @@
+"""One authored world, two mounted namespaces, and joint candidate geometry.
+
+USD imports occur only in explicit scene operations. Numeric candidate checks
+use original mesh and envelope functions; finite FK poses are not swept safety.
+"""
+from __future__ import annotations
+import copy
+import itertools
+import numpy as np
+import _cr12_pose_control as pc
+import _cr12_mounted_transfer_scene as mounted
+import _cr12_multi_robot_fixture as fixture
+from _cr12_asset_math import BODY_NAMES
+from _cr12_carrier_transfer_contract import scene_contract as _carrier_scene_contract
+from _cr12_runtime_support import check_cross_geometry, DriveCheckError
+
+SCENE_PATH = mounted.SCENE_PATH
+BODY_PATH = fixture.paths(0)['carrier']
+
+def scene_contract(*,scenario=None):
+    if scenario is not None:
+        from _cr12_shared_task_scenario import require_scenario
+        require_scenario(scenario)
+    return _carrier_scene_contract()
+
+def author_mounted_scene(stage, *, scenario=None):
+    if scenario is not None:
+        from _cr12_shared_task_scenario import require_scenario
+        require_scenario(scenario)
+    mounted.author_mounted_world(stage)
+    robots = [mounted.author_mounted_instance(stage, robot_root=fixture.paths(r)['robot'],
+        initial_position=fixture.initial_station(r,scenario=scenario)[:3], plural_instance=True) for r in range(2)]
+    context = dict(schema='cr12_multi_robot_scene_v1', robots=robots, stage_object_id=hex(id(stage)),
+        scene_path=SCENE_PATH, ground_path=mounted.GROUND,
+        world_author_count=1, robot_author_count=2)
+    if scenario is not None:
+        context['scenario']=scenario.identity()
+        for robot in robots: robot['scenario']=scenario.identity()
+    context['topology'] = inspect_team_topology(stage, context)
+    return context
+
+author_scene = author_mounted_scene
+
+def inspect_team_topology(stage, context):
+    from pxr import UsdPhysics
+    prims=list(stage.Traverse())
+    observed=dict(rigid_bodies=[str(p.GetPath()) for p in prims if p.HasAPI(UsdPhysics.RigidBodyAPI)],
+        joints=[str(p.GetPath()) for p in prims if p.IsA(UsdPhysics.Joint)],
+        collisions=[str(p.GetPath()) for p in prims if p.HasAPI(UsdPhysics.CollisionAPI)],
+        articulations=[str(p.GetPath()) for p in prims if p.HasAPI(UsdPhysics.ArticulationRootAPI)],
+        physics_scenes=[str(p.GetPath()) for p in prims if p.IsA(UsdPhysics.Scene)],
+        filtered_pairs={str(p.GetPath()):list(map(str,UsdPhysics.FilteredPairsAPI(p).GetFilteredPairsRel().GetTargets()))
+            for p in prims if p.HasAPI(UsdPhysics.FilteredPairsAPI)})
+    wanted=dict(rigid_bodies=[],joints=[],collisions=[mounted.GROUND],articulations=[])
+    for r,ctx in enumerate(context['robots']):
+        p=fixture.paths(r);info=ctx['info']
+        if info['body_paths']['agv']!=p['articulation'] or ctx['carrier_path']!=p['carrier']:
+            raise ValueError('Actual Stage robot namespace mapping differs')
+        wanted['rigid_bodies'].extend([*info['body_paths'].values(),p['carrier']])
+        wanted['joints'].extend([*info['joint_paths'].values(),p['mount']])
+        wanted['collisions'].extend([*(v['path'] for v in info['colliders']),p['shape']])
+        wanted['articulations'].append(p['articulation'])
+    for key,paths in wanted.items():
+        if len(paths)!=len(set(paths)) or set(observed[key])!=set(paths):
+            raise ValueError('Actual shared Stage topology differs: '+key)
+    if observed['physics_scenes']!=[SCENE_PATH] or any(observed['filtered_pairs'].values()):
+        raise ValueError('One physics scene and no added collision filtering required')
+    return dict(observed,status='PASS',rigid_body_count=16,joint_count=14,collider_count=23,
+        original_mesh_count=20,carrier_shape_count=2,ground_shape_count=1,
+        source='actual_composed_Stage_not_native_mapping')
+
+def configuration_snapshot(stage,settings,physx,extensions,contract,*,context=None):
+    if not isinstance(context,dict) or len(context.get('robots',()))!=2:
+        raise ValueError('Explicit two-instance scene context required')
+    rows=[mounted.configuration_snapshot(stage,settings,physx,extensions,contract,context=c)
+        for c in context['robots']]
+    topology=inspect_team_topology(stage,context)
+    problems=[f'robot{r}:{p}' for r,row in enumerate(rows) for p in row['admission_problems']]
+    return dict(schema='cr12_multi_robot_scene_readback_v1', observed=rows[0]['observed'],
+        admission_problems=problems,
+        evidence=dict(robots=rows,topology=topology,
+            geometry=rows[0]['evidence']['geometry'],
+            geometry_admission=dict(status='PASS' if not problems and topology['status']=='PASS' else 'NOT_ESTABLISHED',
+                problems=problems,scope='both per-instance actual composed readbacks and full shared Stage topology')))
+
+def geometry_contract(*,scenario=None):
+    if scenario is not None:
+        from _cr12_shared_task_scenario import require_scenario
+        require_scenario(scenario)
+    return dict(schema='cr12_multi_robot_mounted_geometry_v1',world_count=1,physics_scene_count=1,
+        robots=[dict(robot_id=r,**fixture.paths(r)) for r in range(2)],
+        rigid_body_count=16,joint_count=14,collider_count=23,original_mesh_count=20,
+        carrier_shape_count=2,ground_shape_count=1,original_mesh_cross_pairs=100,
+        carrier_cross_pairs=21,native_directed_peer_filters=128,contact_offset_each_m=mounted.OFFSET,
+        carrier_mass_kg=1.,carrier_com_local=[0.,0.,0.],carrier_diagonal_inertia=[.01]*3,
+        mount_excluded=True,added_collision_filters=[],native_mapping_recheck_required=True,
+        **({} if scenario is None else dict(scenario=scenario.identity())))
+
+def apply_sleep_off(stage,context,*,timing):
+    from _cr12_sleep_off_override import apply_sleep_off as apply
+    records=[]
+    context['sleep_off_records']=records
+    for r,ctx in enumerate(context['robots']):
+        records.append(apply(stage,ctx['info'],profile=context.get('scenario',{}).get('profile',fixture.PROFILE),timing=timing))
+    return copy.deepcopy(records)
+
+def verify_sleep_off(stage,context,*,timing,phase='BEFORE_FIRST_PLAY'):
+    from _cr12_sleep_off_override import verify_sleep_off as verify
+    records=context.get('sleep_off_records',())
+    if len(records)!=2:raise ValueError('Two pre-PLAY sleep-off records required')
+    return [verify(stage,c['info'],records[r],phase=phase,timing=timing) for r,c in enumerate(context['robots'])]
+
+def validate_slot_geometry(context,sample,*,phase):
+    return mounted.validate_current_geometry(context,sample,execution_phase=phase,
+        profile=context.get('scenario',{}).get('profile',fixture.PROFILE))
+
+def cross_geometry(context,samples):
+    if len(samples)!=2 or len(context['robots'])!=2:raise ValueError('Two candidate slots required')
+    scenes=[dict(c,prim_path=fixture.paths(r)['robot']) for r,c in enumerate(context['robots'])]
+    result=check_cross_geometry(scenes[0],samples[0]['body_poses'],scenes[1],samples[1]['body_poses'])
+    boxes=[]
+    for c,s in zip(context['robots'],samples):
+        values=[mounted._bounds(x['local_bbox_min'],x['local_bbox_max'],s['body_poses'][x['body']])
+            for x in c['info']['colliders']]
+        local=np.eye(4);local[:3,3]=mounted.SHAPE_CENTER
+        values.append(mounted._bounds([-mounted.SIZE/2]*3,[mounted.SIZE/2]*3,
+            pc._transform(s['carrier']['pose'])@local))
+        boxes.append([(lo-mounted.OFFSET,hi+mounted.OFFSET) for lo,hi in values])
+    gaps=[]
+    for i,j in itertools.product(range(11),repeat=2):
+        if i!=10 and j!=10:continue
+        lo0,hi0=boxes[0][i];lo1,hi1=boxes[1][j]
+        gap=float(np.max(np.maximum(lo1-hi0,lo0-hi1)));gaps.append(gap)
+        if gap<0:raise DriveCheckError('cross_geometry','Cross-carrier candidate overlap',left=i,right=j)
+    return dict(result,carrier_cross_pairs=21,carrier_min_axis_gap_m=min(gaps),
+        logical_shape_pairs=121,contact_proven=False)
+
+def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,phases=('PASSIVE','PASSIVE')):
+    """Both actuals, simultaneous FK mid/end, and all mixed slot combinations.
+
+    The mount relation comes from each supplied actual carrier/AGV pair. A
+    proposed carrier origin is never treated as an AGV station origin.
+    """
+    if len(samples)!=2 or tuple(samples[0]['clock'])!=tuple(samples[1]['clock']):
+        raise ValueError('Joint geometry requires one common completed clock')
+    if len(phases)!=2:raise ValueError('Each slot requires its own session phase')
+    q_commands=(None,None) if q_commands is None else q_commands
+    carrier_poses=(None,None) if carrier_poses is None else carrier_poses
+    if len(q_commands)!=2 or len(carrier_poses)!=2:raise ValueError('Two joint/carrier candidate rows required')
+    variants=[];local_results=[]
+    for r,(ctx,s) in enumerate(zip(context['robots'],samples)):
+        q0=pc._array(s['q'],(6,),'actual q');q1=q0 if q_commands[r] is None else pc._array(q_commands[r],(6,),'candidate q')
+        c0=pc._transform(s['carrier']['pose']);c1=c0 if carrier_poses[r] is None else pc._transform(carrier_poses[r])
+        b0=pc._transform(s['body_poses']['agv']);mount=np.linalg.inv(c0)@b0
+        p0,w0=pc.pose_to_wxyz(c0);p1,w1=pc.pose_to_wxyz(c1)
+        # Quaternion shortest-arc normalized interpolation is exact at endpoints
+        # and for the midpoint of this planar carrier segment.
+        if np.dot(w0,w1)<0:w1=-w1
+        wm=w0+w1;wm=wm/np.linalg.norm(wm)
+        cm=pc.pose_from_wxyz((p0+p1)*.5,wm)
+        rows=[s]
+        for u,c in ((.5,cm),(1.,c1)):
+            v=copy.deepcopy(s);q=q0+u*(q1-q0);base=c@mount
+            v.update(q=q.copy(),root_pose=base.copy(),body_poses=ctx['model'].forward(q,base))
+            v['carrier']['pose']=c.copy();rows.append(v)
+        checks=[validate_slot_geometry(ctx,v,phase=phases[r]) for v in rows]
+        if any(x['status']!='PASS' for x in checks):
+            raise ValueError('Robot local candidate geometry failed: '+str(dict(robot_id=r,checks=checks)))
+        variants.append(rows);local_results.append(checks)
+    cross=[dict(left=i,right=j,**cross_geometry(context,(variants[0][i],variants[1][j])))
+        for i,j in itertools.product(range(3),repeat=2)]
+    return dict(status='PASS',clock=list(samples[0]['clock']),phases=list(phases),local=local_results,
+        cross=cross,configurations_checked=9,shape_pairs_each=121,
+        evidence_kind='ACTUAL_AND_NOMINAL_FK_MID_ENDPOINT_MIXED_NOT_CONTINUOUS_SWEPT',physics_operations=0)

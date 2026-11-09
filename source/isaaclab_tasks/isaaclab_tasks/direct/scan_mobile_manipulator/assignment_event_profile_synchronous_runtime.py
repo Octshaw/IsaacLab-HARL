@@ -234,6 +234,15 @@ def _derive_control_assignment_from_admitted_publication(
     return assignment.detach().clone().contiguous()
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class _EventProfilePendingStep:
+    """Retained sequencing handle; admission authority remains in the domain."""
+
+    admission: _PhysicalStepAdmission = field(repr=False)
+    assignment: torch.Tensor = field(repr=False)
+    actions: object = field(repr=False)
+
+
 @dataclass(frozen=True, slots=True, init=False, eq=False)
 class EventProfileSynchronousRuntimeCoordinator:
     """HARL-independent O1 sequencing over narrow runtime capabilities."""
@@ -246,6 +255,7 @@ class EventProfileSynchronousRuntimeCoordinator:
     _terminal_consumer_port: _EventProfileTerminalConsumerPort = field(repr=False)
     _fence_read_port: _EventProfileInterStepFenceReadPort | None = field(repr=False)
     _stage_observer: Callable[[str, object | None], None] | None = field(repr=False)
+    _pending_step: _EventProfilePendingStep | None = field(repr=False)
 
     def __init__(
         self,
@@ -326,6 +336,7 @@ class EventProfileSynchronousRuntimeCoordinator:
         object.__setattr__(self, "_terminal_consumer_port", terminal_consumer_port)
         object.__setattr__(self, "_fence_read_port", fence_read_port)
         object.__setattr__(self, "_stage_observer", stage_observer)
+        object.__setattr__(self, "_pending_step", None)
         self._emit("S0_COORDINATOR_READY")
 
     def read_current(self) -> _EventRuntimeCurrentPublication:
@@ -448,7 +459,38 @@ class EventProfileSynchronousRuntimeCoordinator:
         *,
         action_builder: Callable[[object, torch.Tensor], object] | None = None,
     ) -> _EventProfileNoClaimStepReceipt:
-        """Run one zero-claim step and return its exact Ak-bound diagnostic receipt."""
+        """Run the unchanged synchronous default through the split sequencer."""
+
+        pending = self.begin_environment_step_without_new_claim(action_builder=action_builder)
+        return self.run_pending_environment_step(pending)
+
+    def run_pending_environment_step(self, pending: _EventProfilePendingStep) -> _EventProfileNoClaimStepReceipt:
+        """Consume a retained step with the original synchronous environment call."""
+
+        self._require_pending_step(pending)
+        try:
+            result = self._environment.step(pending.actions)
+        except BaseException as exc:
+            self.fail_environment_step(pending, exc)
+            raise
+        return self.finish_environment_step_without_new_claim(pending, environment_result=result)
+
+    def begin_environment_step_without_new_claim(
+        self,
+        *,
+        action_builder: Callable[[object, torch.Tensor], object] | None = None,
+    ) -> _EventProfilePendingStep:
+        """Begin Ak and build actions, retaining its original ContextVar admission.
+
+        The environment still owns its one entry validation and finalization.
+        No operation lock is retained across the return to the physical loop.
+        """
+
+        if self._pending_step is not None:
+            raise EventProfileSynchronousRuntimeError(
+                "a physical step is already pending", failure_code="split_step_pending",
+                stage="split_step_begin",
+            )
 
         self._emit("S5_ZERO_CLAIM_CONTINUATION")
         self._emit("S7_STEP_ADMISSION_REQUESTED")
@@ -464,19 +506,49 @@ class EventProfileSynchronousRuntimeCoordinator:
             else:
                 actions = action_builder(self._environment, assignment)
             self._emit("S9_CONTROL_ACTION_BUILT", assignment)
-            result = self._environment.step(actions)
-            self._emit("S12_ENV_STEP_RETURNED", result)
-            window = self._physical_step_admission_port.commit_successful_return(admission)
+            pending = _EventProfilePendingStep(admission, assignment, actions)
+            object.__setattr__(self, "_pending_step", pending)
+            return pending
         except BaseException as exc:
             self._emit("F_PHYSICAL_STEP_FAILURE", exc)
             self._physical_step_admission_port.report_abnormal_failure(admission, exc)
             raise
+
+    def _require_pending_step(self, pending: _EventProfilePendingStep) -> None:
+        if type(pending) is not _EventProfilePendingStep or pending is not self._pending_step:
+            raise EventProfileSynchronousRuntimeError(
+                "split completion requires the exact retained pending step",
+                failure_code="split_step_identity", stage="split_step_finish",
+            )
+
+    def fail_environment_step(self, pending: _EventProfilePendingStep, error: BaseException) -> None:
+        """Preserve the original abnormal-admission poison semantics."""
+
+        self._require_pending_step(pending)
+        object.__setattr__(self, "_pending_step", None)
+        self._emit("F_PHYSICAL_STEP_FAILURE", error)
+        self._physical_step_admission_port.report_abnormal_failure(pending.admission, error)
+
+    def finish_environment_step_without_new_claim(
+        self, pending: _EventProfilePendingStep, *, environment_result: object,
+    ) -> _EventProfileNoClaimStepReceipt:
+        """Complete the original Ak after environment finalization, without stepping."""
+
+        self._require_pending_step(pending)
+        admission = pending.admission
+        try:
+            self._emit("S12_ENV_STEP_RETURNED", environment_result)
+            window = self._physical_step_admission_port.commit_successful_return(admission)
+        except BaseException as exc:
+            self.fail_environment_step(pending, exc)
+            raise
+        object.__setattr__(self, "_pending_step", None)
         self._emit("S13_AK_COMPLETED", admission)
         self._emit("S14_WINDOW_OPEN", window)
         return _EventProfileNoClaimStepReceipt._create(
-            environment_result=result,
+            environment_result=environment_result,
             admitted_publication=admission.admitted_publication,
-            admitted_control_assignment=assignment,
+            admitted_control_assignment=pending.assignment,
             completed_window=window,
             factory_capability=_NO_CLAIM_STEP_RECEIPT_FACTORY_CAPABILITY,
         )

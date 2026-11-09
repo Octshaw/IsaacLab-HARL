@@ -339,9 +339,18 @@ def check_fixed_neighborhood(q_actual, q_park):
             "kind": "fixed_park_neighborhood", "passed": True}
 
 
-def resolve_mapping(body_names, joint_names, is_fixed_base):
+def resolve_mapping(body_names, joint_names, is_fixed_base, *, layout="fixed"):
     body_ids = _indices(body_names, BODY_NAMES, "body names")
     joint_ids = _indices(joint_names, JOINT_NAMES, "joint names")
+    if layout == "carrier_floating":
+        if is_fixed_base or body_ids[0] != 0:
+            raise PoseCheckError("SETUP_JACOBIAN_SEMANTICS", "Expected floating agv root at body index zero")
+        return {"body_ids": body_ids, "joint_ids": joint_ids, "ee_body_index": body_ids[-1],
+                "jacobian_row": body_ids[-1], "body_names": list(body_names), "joint_names": list(joint_names),
+                "layout": layout, "jacobian_shape": (1, 7, 6, 12),
+                "arm_columns": [6 + index for index in joint_ids]}
+    if layout != "fixed":
+        raise PoseCheckError("SETUP_JACOBIAN_SEMANTICS", "Unknown explicit articulation layout")
     if not is_fixed_base or body_ids[0] != 0:
         raise PoseCheckError("SETUP_JACOBIAN_SEMANTICS", "Expected fixed agv root at body index zero")
     return {"body_ids": body_ids, "joint_ids": joint_ids, "ee_body_index": body_ids[-1],
@@ -351,10 +360,16 @@ def resolve_mapping(body_names, joint_names, is_fixed_base):
 def extract_jacobian(raw, mapping):
     """Copy native float32 (1,6,6,6) data; device is checked by the runtime before CPU transfer."""
     raw = np.asarray(raw)
-    if raw.shape != (1, 6, 6, 6) or raw.dtype != np.float32 or not np.isfinite(raw).all():
+    floating = mapping.get("layout") == "carrier_floating"
+    if floating and mapping != resolve_mapping(mapping["body_names"], mapping["joint_names"], False,
+                                                layout="carrier_floating"):
+        raise PoseCheckError("SETUP_JACOBIAN_SEMANTICS", "Floating mapping differs from exact named layout")
+    shape = (1, 7, 6, 12) if floating else (1, 6, 6, 6)
+    if raw.shape != shape or raw.dtype != np.float32 or not np.isfinite(raw).all():
         raise PoseCheckError("SETUP_JACOBIAN_SEMANTICS", "Native Jacobian shape/dtype/finite check failed",
                              shape=list(raw.shape), dtype=str(raw.dtype))
-    return raw[0, mapping["jacobian_row"]][:, mapping["joint_ids"]].astype(np.float64, copy=True)
+    columns = mapping["arm_columns"] if floating else mapping["joint_ids"]
+    return raw[0, mapping["jacobian_row"]][:, columns].astype(np.float64, copy=True)
 
 
 def select_jacobian_adapter(native, analytic_e, analytic_c):

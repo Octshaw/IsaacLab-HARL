@@ -191,7 +191,8 @@ class Cr12ExecutionAdapter:
         _require(type(current_read_port) is _EventProfileLifecycleCurrentReadPort,
             "read_port", "A real retained-domain current read port is required")
         _require(type(run_instance_id) is str and bool(run_instance_id), "run_identity", "Nonempty run identity required")
-        profiles = {"single_m1n2": (1, 1, 2), "dual_m2n4": (1, 2, 4), "shared_m2n1": (1, 2, 1)}
+        profiles = {"single_m1n2": (1, 1, 2), "dual_m2n4": (1, 2, 4), "shared_m2n1": (1, 2, 1),
+                    "mobile_m1n1": (1, 1, 1)}
         _require(type(execution_profile) is str and execution_profile in profiles,
             "integration_scale", "Only the fixed CR12 execution profiles are supported")
         identity = current_read_port._domain.identity

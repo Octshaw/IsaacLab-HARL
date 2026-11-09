@@ -1,0 +1,384 @@
+{
+  "scope": "SOURCE_CPU_ISOLATED_CR12_BUSINESS_CANDIDATE_WITH_EXPLICIT_DEVICE_AND_PHYSICAL_DOUBLES",
+  "formal_business_pass": true,
+  "mobile_camera_cancellation_implemented": false,
+  "native_run": false,
+  "production_modules_modified": false,
+  "model_adapter_used": false,
+  "original_methods": [
+    "Cr12ExecutionAdapter all methods",
+    "domain/authority/facade/resolver/Claim",
+    "MultiRobotLifecycleBridge constructor/reset/builder/observe_interval/receipt_validator/finish wrapper"
+  ],
+  "isolated_proposed_methods": [
+    "M2 begin_block temporary available mask and forced NOOP",
+    "M2 _finish_block cancel collection and null-custody receipt metadata"
+  ],
+  "device_limit": "CpuDevicePort replaces Camera guard and retirement; actual pre-ON mobile Camera gap remains",
+  "physical_limit": "all samples, hold, request data and retreat settlement explicitly synthetic",
+  "first_proposal": [
+    [
+      1,
+      2
+    ]
+  ],
+  "second_proposal": [
+    [
+      0,
+      3
+    ]
+  ],
+  "owner_during_unsettled_command": [
+    [
+      0,
+      -1,
+      -1,
+      -1
+    ]
+  ],
+  "release": {
+    "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+    "env_id": 0,
+    "episode_generation": 0,
+    "robot_id": 0,
+    "task_id": 0,
+    "claim_token": 1,
+    "source_store_version": 4,
+    "committed_store_version": 5,
+    "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_goal",
+    "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_capture",
+    "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+    "outcome": "cancelled",
+    "acquired": false,
+    "facts_consume_token": 4,
+    "authority_receipt_id": 5,
+    "transition_generation": 4
+  },
+  "retry_policy": {
+    "cooldown": "one next OPEN/D12; until completed_blocks+1 after cancellation retirement",
+    "max_attempts_per_pair": 2,
+    "mask_at_release": [
+      [
+        [
+          false,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true
+        ]
+      ]
+    ],
+    "pair_attempts": {
+      "(0, 1)": 1,
+      "(1, 2)": 1,
+      "(0, 0)": 1,
+      "(1, 3)": 1,
+      "(1, 0)": 1
+    },
+    "expired_after_next_D12": true
+  },
+  "no_candidate_terminal": false,
+  "nominal_feasibility_unchanged": true,
+  "takeover": [
+    [
+      -1,
+      0
+    ]
+  ],
+  "old_binding": {
+    "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+    "env_id": 0,
+    "episode_generation": 0,
+    "robot_id": 0,
+    "task_id": 0,
+    "claim_token": 1,
+    "source_store_version": 4,
+    "committed_store_version": 5,
+    "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_goal",
+    "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_capture",
+    "attempt_id": "CPU_H2_BUSINESS_CANDIDATE"
+  },
+  "new_binding": {
+    "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+    "env_id": 0,
+    "episode_generation": 0,
+    "robot_id": 1,
+    "task_id": 0,
+    "claim_token": 2,
+    "source_store_version": 8,
+    "committed_store_version": 9,
+    "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_goal",
+    "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_capture",
+    "attempt_id": "CPU_H2_BUSINESS_CANDIDATE"
+  },
+  "old_late_result_rejected": "result_binding",
+  "world_goal_unchanged": true,
+  "failed_pair_written": false,
+  "counts": {
+    "blocks_completed": 6,
+    "business_intervals": 72,
+    "finalize_count": 6,
+    "claim_batches": 3,
+    "bind_count": 5,
+    "baseline_calls": 3,
+    "completion_count": 4,
+    "receipt_count": 5,
+    "camera_retire_count": 5,
+    "adapter_retire_count": 5,
+    "logical_rebuild_count": 1,
+    "terminal_ack_count": 1
+  },
+  "event_order": [
+    {
+      "event": "m2_binding",
+      "robot_id": 0,
+      "receipt": null
+    },
+    {
+      "event": "m2_binding",
+      "robot_id": 1,
+      "receipt": null
+    },
+    {
+      "event": "m2_receipt",
+      "robot_id": 0,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 0,
+        "task_id": 1,
+        "claim_token": 0,
+        "source_store_version": 2,
+        "committed_store_version": 3,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t1_claim0_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t1_claim0_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 1,
+        "authority_receipt_id": 2,
+        "transition_generation": 1
+      }
+    },
+    {
+      "event": "m2_adapter_retired",
+      "robot_id": 0,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 0,
+        "task_id": 1,
+        "claim_token": 0,
+        "source_store_version": 2,
+        "committed_store_version": 3,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t1_claim0_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t1_claim0_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 1,
+        "authority_receipt_id": 2,
+        "transition_generation": 1
+      }
+    },
+    {
+      "event": "m2_receipt",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 2,
+        "claim_token": 0,
+        "source_store_version": 2,
+        "committed_store_version": 3,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t2_claim0_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t2_claim0_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 1,
+        "authority_receipt_id": 2,
+        "transition_generation": 1
+      }
+    },
+    {
+      "event": "m2_adapter_retired",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 2,
+        "claim_token": 0,
+        "source_store_version": 2,
+        "committed_store_version": 3,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t2_claim0_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t2_claim0_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 1,
+        "authority_receipt_id": 2,
+        "transition_generation": 1
+      }
+    },
+    {
+      "event": "m2_binding",
+      "robot_id": 0,
+      "receipt": null
+    },
+    {
+      "event": "m2_binding",
+      "robot_id": 1,
+      "receipt": null
+    },
+    {
+      "event": "m2_receipt",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 3,
+        "claim_token": 1,
+        "source_store_version": 4,
+        "committed_store_version": 5,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t3_claim1_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t3_claim1_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 2,
+        "authority_receipt_id": 3,
+        "transition_generation": 2
+      }
+    },
+    {
+      "event": "m2_adapter_retired",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 3,
+        "claim_token": 1,
+        "source_store_version": 4,
+        "committed_store_version": 5,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t3_claim1_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t3_claim1_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 2,
+        "authority_receipt_id": 3,
+        "transition_generation": 2
+      }
+    },
+    {
+      "event": "m2_receipt",
+      "robot_id": 0,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 0,
+        "task_id": 0,
+        "claim_token": 1,
+        "source_store_version": 4,
+        "committed_store_version": 5,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "cancelled",
+        "acquired": false,
+        "facts_consume_token": 4,
+        "authority_receipt_id": 5,
+        "transition_generation": 4
+      }
+    },
+    {
+      "event": "m2_adapter_retired",
+      "robot_id": 0,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 0,
+        "task_id": 0,
+        "claim_token": 1,
+        "source_store_version": 4,
+        "committed_store_version": 5,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r0_t0_claim1_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "cancelled",
+        "acquired": false,
+        "facts_consume_token": 4,
+        "authority_receipt_id": 5,
+        "transition_generation": 4
+      }
+    },
+    {
+      "event": "m2_binding",
+      "robot_id": 1,
+      "receipt": null
+    },
+    {
+      "event": "m2_receipt",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 0,
+        "claim_token": 2,
+        "source_store_version": 8,
+        "committed_store_version": 9,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 5,
+        "authority_receipt_id": 6,
+        "transition_generation": 5
+      }
+    },
+    {
+      "event": "m2_adapter_retired",
+      "robot_id": 1,
+      "receipt": {
+        "run_instance_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "env_id": 0,
+        "episode_generation": 0,
+        "robot_id": 1,
+        "task_id": 0,
+        "claim_token": 2,
+        "source_store_version": 8,
+        "committed_store_version": 9,
+        "goal_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_goal",
+        "capture_id": "CPU_H2_BUSINESS_CANDIDATE_e0_r1_t0_claim2_capture",
+        "attempt_id": "CPU_H2_BUSINESS_CANDIDATE",
+        "outcome": "completed",
+        "acquired": true,
+        "facts_consume_token": 5,
+        "authority_receipt_id": 6,
+        "transition_generation": 5
+      }
+    }
+  ],
+  "business_prefix_note": "Short synthetic CPU prefix creates actual initial claims/completions; not a native run or normal long-chain revalidation"
+}
