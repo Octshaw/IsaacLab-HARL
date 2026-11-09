@@ -110,6 +110,31 @@ class EventOnPolicyCriticBufferEPV2(OnPolicyCriticBufferEP):
             (self.episode_length,), dtype=torch.bool, device=self.device
         )
         self._event_returns_computed = False
+        self._prefix_ownership_state = "ACTIVE"
+
+    @property
+    def prefix_ownership_state(self) -> str:
+        return self._prefix_ownership_state
+
+    def require_update_owner_v1(self) -> None:
+        if self._prefix_ownership_state != "ACTIVE":
+            _fail("critic buffer has no execution ownership", failure_code="prefix_ownership", stage="event_buffer_owner", actual=self._prefix_ownership_state)
+
+    def freeze_prefix_transfer_v1(self) -> None:
+        """Fail closed while retaining all source/target evidence for inspection."""
+        self._prefix_ownership_state = "TRANSFER_FAILED"
+
+    def create_empty_prefix_buffer_v1(self, *, episode_length: int) -> "EventOnPolicyCriticBufferEPV2":
+        """Construct exact capacity without resizing or editing either cursor."""
+        if type(episode_length) is not int or not 0 < episode_length <= self.episode_length:
+            _fail("invalid exact prefix capacity", failure_code="prefix_length", stage="prefix_buffer_create", actual=episode_length)
+        args = {
+            "episode_length": episode_length, "n_rollout_threads": self.n_rollout_threads,
+            "hidden_sizes": list(self.hidden_sizes), "recurrent_n": self.recurrent_n,
+            "gamma": self.gamma, "gae_lambda": self.gae_lambda, "use_gae": self.use_gae,
+            "use_proper_time_limits": self.use_proper_time_limits,
+        }
+        return EventOnPolicyCriticBufferEPV2(args, list(self.share_obs.shape[2:]), device=self.device)
 
     def insert(self, *args, **kwargs) -> None:
         """Reject stock insertion that would silently omit I5a terminal fields."""
@@ -123,6 +148,8 @@ class EventOnPolicyCriticBufferEPV2(OnPolicyCriticBufferEP):
         )
 
     def validate_event_slot_available(self, transition_slot: int) -> None:
+        if self._prefix_ownership_state not in ("ACTIVE", "PREFIX_COLLECTING"):
+            _fail("critic buffer has no insertion ownership", failure_code="prefix_ownership", stage="event_buffer_insert", actual=self._prefix_ownership_state)
         if type(transition_slot) is not int or not 0 <= transition_slot < self.episode_length:
             _fail(
                 "event critic transition slot is outside the rollout",
@@ -270,6 +297,7 @@ class EventOnPolicyCriticBufferEPV2(OnPolicyCriticBufferEP):
     ) -> EventGAEReturnComputationV2:
         """Compute B2-I5b returns once from the completed I5a rollout fields."""
 
+        self.require_update_owner_v1()
         if not self.use_gae:
             _fail(
                 "B2-I5b is an event GAE contract and requires use_gae",
@@ -312,12 +340,17 @@ class EventOnPolicyCriticBufferEPV2(OnPolicyCriticBufferEP):
         return result
 
     def after_update(self) -> None:
+        self.require_update_owner_v1()
         super().after_update()
         self.termination_reason.fill_(int(TerminationReason.NONE))
         self.timeout_bootstrap_value_preds.zero_()
         self.timeout_bootstrap_masks.zero_()
         self._event_slot_written.zero_()
         self._event_returns_computed = False
+
+    def compute_returns(self, *args, **kwargs):
+        self.require_update_owner_v1()
+        return super().compute_returns(*args, **kwargs)
 
 
 class EventTerminalLearnerCollectorV2:
@@ -337,6 +370,101 @@ class EventTerminalLearnerCollectorV2:
         self.critic_buffer = critic_buffer
         self._consumed_terminal_keys: set[tuple[int, int, int]] = set()
         self._poisoned = False
+        self._prefix_transfer_enabled = False
+        self._prefix_batches: list[EventTerminalCriticEvaluationBatchV2] = []
+        self._prefix_ownership_state = "ACTIVE"
+        self._consumption_count = 0
+        self._imported_slot_count = 0
+        self._seal_token: object | None = None
+
+    @property
+    def consumption_count(self) -> int:
+        return self._consumption_count
+
+    @property
+    def imported_slot_count(self) -> int:
+        return self._imported_slot_count
+
+    def enable_prefix_transfer_v1(self) -> None:
+        if (self._prefix_ownership_state != "ACTIVE" or self._consumption_count or self._prefix_transfer_enabled
+            or self.critic_buffer.step != 0 or bool(self.critic_buffer._event_slot_written.any().item())
+            or self.critic_buffer._event_returns_computed):
+            _fail("prefix retention must be enabled once before collection", failure_code="prefix_enable", stage="collector_prefix")
+        self._prefix_transfer_enabled = True
+        self.critic_buffer._prefix_ownership_state = "PREFIX_COLLECTING"
+
+    def activate_transferred_update_v1(self, *, seal_token: object) -> None:
+        if self._prefix_ownership_state != "SEALED_READY" or seal_token is not self._seal_token:
+            _fail("invalid transferred update ownership", failure_code="prefix_ownership", stage="collector_update")
+        self._prefix_ownership_state = "ACTIVE"
+        self.critic_buffer._prefix_ownership_state = "ACTIVE"
+
+    def complete_transferred_update_v1(self, *, seal_token: object) -> None:
+        if (self._prefix_ownership_state != "ACTIVE" or seal_token is not self._seal_token
+            or self._consumed_terminal_keys or self.critic_buffer.step != 0
+            or bool(self.critic_buffer._event_slot_written.any().item())
+            or self.critic_buffer._event_returns_computed):
+            _fail("transferred owner did not complete reviewed rollover", failure_code="prefix_completion", stage="collector_update")
+        self._prefix_ownership_state = "UPDATE_CONSUMED"
+        self.critic_buffer._prefix_ownership_state = "UPDATE_CONSUMED"
+
+    def begin_prefix_transfer_v1(self) -> None:
+        if not self._prefix_transfer_enabled or self._prefix_ownership_state != "ACTIVE" or self._poisoned:
+            _fail("collector cannot transfer this owner", failure_code="prefix_ownership", stage="collector_prefix")
+        self._prefix_ownership_state = "SEALING"
+        self.critic_buffer._prefix_ownership_state = "SEALING"
+
+    def freeze_prefix_transfer_v1(self) -> None:
+        self._prefix_ownership_state = "TRANSFER_FAILED"
+        self.critic_buffer.freeze_prefix_transfer_v1()
+
+    def transfer_completed_prefix_v1(
+        self, *, target_collector: "EventTerminalLearnerCollectorV2",
+        event_batches: tuple[EventTerminalCriticEvaluationBatchV2, ...], seal_token: object,
+    ) -> None:
+        """Transfer already consumed keys; never consume or evaluate a terminal again."""
+        target = target_collector
+        try:
+            if type(target) is not EventTerminalLearnerCollectorV2 or target is self or seal_token is None:
+                _fail("invalid collector transfer target/token", failure_code="prefix_target", stage="collector_transfer")
+            source_buffer, target_buffer = self.critic_buffer, target.critic_buffer
+            length = len(event_batches)
+            if (self._prefix_ownership_state != "SEALING" or self._poisoned
+                or target._prefix_ownership_state != "ACTIVE" or target._poisoned
+                or target._consumption_count or target._consumed_terminal_keys or target._seal_token is not None
+                or target_buffer is source_buffer or target_buffer.episode_length != length
+                or length != self._consumption_count or len(self._prefix_batches) != length
+                or any(left is not right for left, right in zip(event_batches, self._prefix_batches))
+                or not bool(target_buffer._event_slot_written.all().item()) or target_buffer.step != 0
+                or source_buffer._event_returns_computed or target_buffer._event_returns_computed):
+                _fail("collector transfer provenance/state mismatch", failure_code="prefix_provenance", stage="collector_transfer")
+            keys = []
+            for slot, batch in enumerate(event_batches):
+                if type(batch) is not EventTerminalCriticEvaluationBatchV2:
+                    _fail("noncanonical event batch", failure_code="prefix_batch", stage="collector_transfer")
+                keys.extend(key.value for key in batch.correlation.terminal_keys)
+                for name, value in (("termination_reason", batch.termination_reason), ("timeout_bootstrap_masks", batch.timeout_bootstrap_masks), ("timeout_bootstrap_value_preds", batch.timeout_bootstrap_value_preds)):
+                    if not torch.equal(getattr(target_buffer, name)[slot], value):
+                        _fail("imported event batch changed", failure_code="prefix_batch", stage="collector_transfer", actual=(slot, name))
+            if len(set(keys)) != len(keys) or set(keys) != self._consumed_terminal_keys:
+                _fail("terminal ownership ledger mismatch", failure_code="prefix_keys", stage="collector_transfer")
+            for name in ("share_obs", "rnn_states_critic", "masks", "bad_masks", "value_preds", "rewards", "termination_reason", "timeout_bootstrap_masks", "timeout_bootstrap_value_preds"):
+                count = length + 1 if name in ("share_obs", "rnn_states_critic", "masks", "bad_masks") else length
+                if not torch.equal(getattr(source_buffer, name)[:count], getattr(target_buffer, name)[:count]):
+                    _fail("critic transfer changed a source slot", failure_code="prefix_slot", stage="collector_transfer", actual=name)
+            target._consumed_terminal_keys.update(keys)
+            target._imported_slot_count = length
+            target._seal_token = seal_token
+            target._prefix_ownership_state = "SEALED_READY"
+            target_buffer._prefix_ownership_state = "SEALED_READY"
+            self._seal_token = seal_token
+            self._prefix_ownership_state = "SEALED_TRANSFERRED"
+            source_buffer._prefix_ownership_state = "SEALED_TRANSFERRED"
+        except Exception:
+            self.freeze_prefix_transfer_v1()
+            if type(target) is EventTerminalLearnerCollectorV2 and target is not self:
+                target.freeze_prefix_transfer_v1()
+            raise
 
     @property
     def consumed_terminal_keys(self) -> tuple[tuple[int, int, int], ...]:
@@ -345,6 +473,8 @@ class EventTerminalLearnerCollectorV2:
     def reset_consumption_ledger_after_buffer_update(self) -> None:
         """Bound the exactly-once ledger to one completed rollout buffer."""
 
+        if self._prefix_ownership_state != "ACTIVE":
+            _fail("retired collector ledger cannot clear", failure_code="prefix_ownership", stage="collector_ledger_reset")
         if self._poisoned:
             _fail(
                 "a poisoned terminal collector cannot be reused",
@@ -362,6 +492,8 @@ class EventTerminalLearnerCollectorV2:
                 actual=(self.critic_buffer.step, self.critic_buffer._event_slot_written),
             )
         self._consumed_terminal_keys.clear()
+        self._prefix_batches.clear()
+        self._consumption_count = 0
 
     def consume_before_optimizer_update(
         self,
@@ -374,6 +506,8 @@ class EventTerminalLearnerCollectorV2:
         critic: object,
         rollout_critic_guard: EventRolloutCriticGuardV2,
     ) -> EventTerminalCriticEvaluationBatchV2:
+        if self._prefix_ownership_state != "ACTIVE":
+            _fail("collector has no sampling ownership", failure_code="prefix_ownership", stage="collector_consume")
         if self._poisoned:
             _fail(
                 "event terminal collector is poisoned after a failed consumption",
@@ -517,6 +651,9 @@ class EventTerminalLearnerCollectorV2:
         except Exception:
             self._poisoned = True
             raise
+        self._consumption_count += 1
+        if self._prefix_transfer_enabled:
+            self._prefix_batches.append(event_batch)
         return event_batch
 
 

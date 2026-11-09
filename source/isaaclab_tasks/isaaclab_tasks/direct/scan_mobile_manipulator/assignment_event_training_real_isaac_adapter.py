@@ -998,6 +998,108 @@ def _reconcile_bound_actor_evidence_v1(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class EventRealTransactionPreflightV1:
+    """Read-only applicability evidence; not an optimization or execution permit."""
+
+    config: B2RResolvedConfigV1
+    terminal_keys: tuple[tuple[int, int, int], ...]
+    actor_partition_count: int
+    critic_partition_count: int
+    checks: tuple[str, ...]
+    deferred_checks: tuple[str, ...]
+
+
+def preflight_real_isaac_single_transaction_v1(
+    *, route: object, actors: Sequence[object], critic: object,
+    live_value_normalizer: object, algo_args: Mapping[str, object],
+    real_environment_resets: int, real_rollout_steps: int,
+) -> EventRealTransactionPreflightV1:
+    """Validate the completed data/current/rollover boundary before any returns.
+
+    No forward, returns, normalization update, backward, optimizer, rollover or
+    progression occurs. Advantage-dependent plans still belong to the reviewed
+    transaction after returns exist, and are explicitly not certified here.
+    """
+    _require(not bool(route.poisoned), "real route is already poisoned")
+    owner_check = getattr(route, "require_reviewed_preflight_owner_v1", None)
+    if owner_check is not None:
+        owner_check()
+    _require(len(route.actors) == len(actors) and all(left is right for left, right in zip(route.actors, actors))
+        and route.critic is critic, "preflight model owner changed")
+    config = _resolved_config(route=route, actors=actors, critic=critic,
+        live_value_normalizer=live_value_normalizer, algo_args=algo_args)
+    T, E, M, N, B = config.resolved_T, config.resolved_E, config.resolved_M, config.resolved_N, config.B
+    storages, buffer = tuple(route.actor_storages), route.critic_buffer
+    _require(type(real_environment_resets) is int and type(real_rollout_steps) is int
+        and real_environment_resets == 1 and real_rollout_steps == T,
+        "real run count differs from the bounded gate")
+    _require(len(storages) == M and all(storage.next_action_slot == T for storage in storages), "real actor rollout is incomplete")
+    _require(buffer.episode_length == T and buffer.step == 0
+        and bool(buffer._event_slot_written.all().item()), "real critic rollout is incomplete")
+    _require(not bool(buffer._event_returns_computed), "real event returns were already computed")
+    keys = _derive_expected_terminal_keys_v1(completed_storages=storages,
+        termination_reason=buffer.termination_reason, T=T, E=E)
+    R5.reconcile_terminal_evidence_v1(expected_terminal_keys=keys,
+        observed_terminal_keys=tuple(route.collector.consumed_terminal_keys))
+    final_bundle = route.current_decision_bundle
+    route._current_decision_validator(final_bundle)
+    route._critic_guard.validate(critic, stage="reviewed_preflight")
+    _require(all(storage.decision_bundle_refs[-1] is final_bundle for storage in storages),
+        "rollover current differs from completed slot T")
+    _require(torch.equal(buffer.share_obs[-1], final_bundle.evidence_snapshot.runner_share_obs[:, 0]),
+        "critic final current differs from slot T")
+    _require(live_value_normalizer is not None, "real adapter requires live ValueNorm")
+    if getattr(route, "prefix_ownership_state", "COLLECTING") != "COLLECTING":
+        _require(route.value_normalizer_v1 is live_value_normalizer, "sealed ValueNorm owner changed")
+    vn_state = canonical_live_valuenorm_state_v1(live_value_normalizer)
+    _require(all(value.device == buffer.share_obs.device and value.dtype == torch.float32
+        and bool(torch.isfinite(value).all().item()) for value in vn_state.values()),
+        "ValueNorm state device/dtype/finite contract differs")
+    for name in ("share_obs", "rnn_states_critic", "value_preds", "rewards", "masks", "bad_masks", "timeout_bootstrap_value_preds"):
+        value = getattr(buffer, name)
+        _require(value.dtype == torch.float32 and value.device == buffer.share_obs.device
+            and not value.requires_grad and bool(torch.isfinite(value).all().item()), f"invalid critic prefix field {name}")
+    _require(tuple(route._actor_rnn_states.shape[:3]) == (T + 1, E, M)
+        and tuple(route._actor_masks.shape) == (T + 1, E, M, 1), "actor RNN/mask timeline differs")
+    for value in (route._actor_rnn_states, route._actor_masks):
+        _require(value.dtype == torch.float32 and value.device == buffer.share_obs.device
+            and not value.requires_grad and bool(torch.isfinite(value).all().item()), "invalid actor RNN/mask timeline")
+    actor_inputs = {}
+    for actor_id, storage in enumerate(storages):
+        # This placeholder is never used as an advantage: reconciliation reads
+        # only canonical actor evidence. It is not a returns/plan computation.
+        actor_inputs[actor_id] = R3.B2R3ActorInputsV1(
+            obs=storage.obs[:-1].reshape(B, storage.obs_dim),
+            rnn_states=route._actor_rnn_states[:-1, :, actor_id].reshape(B, *route._actor_rnn_states.shape[-2:]),
+            actions=storage.action_ids.reshape(B, 1), masks=route._actor_masks[:-1, :, actor_id].reshape(B, 1),
+            available_actions=storage.available_actions[:-1].reshape(B, N + 1),
+            behavior_old_logprobs=storage.action_logprobs.reshape(B, 1),
+            advantages=torch.empty((0,), dtype=torch.float32, device=buffer.share_obs.device),
+            decision_valid_mask=storage.decision_valid_masks[:-1].reshape(B, 1),
+            active_mask=storage.active_masks[:-1].to(torch.bool).reshape(B, 1))
+    _reconcile_bound_actor_evidence_v1(update_id="read-only-preflight", completed_storages=storages,
+        actor_inputs=actor_inputs, T=T, E=E, M=M, N=N)
+    manager = _RealActorRolloverManagerV1(route=route, completed_storages=storages)
+    for actor_id, storage in enumerate(storages):
+        candidate = create_event_policy_actor_slot_storage_v2(episode_length=T, agent_id=actor_id,
+            current_decision_bundle=manager.final_bundle, initial_active_masks=storage.active_masks[-1])
+        _require(_tensor_tuple_digest(storage.obs[-1], storage.available_actions[-1],
+            storage.decision_valid_masks[-1], storage.active_masks[-1]) ==
+            _tensor_tuple_digest(candidate.obs[0], candidate.available_actions[0],
+            candidate.decision_valid_masks[0], candidate.active_masks[0]),
+            "future rollover slot-zero digest would differ from completed slot T")
+    actor_partitions = build_exact_partitions_v1(B=B, epoch_count=config.actor_epoch_count,
+        minibatch_count=config.actor_minibatch_count, partition_policy=config.actor_partition_policy)
+    critic_partitions = build_exact_partitions_v1(B=B, epoch_count=config.critic_epoch_count,
+        minibatch_count=config.critic_minibatch_count, partition_policy=config.critic_partition_policy)
+    return EventRealTransactionPreflightV1(config, tuple(keys), sum(map(len, actor_partitions)), sum(map(len, critic_partitions)),
+        ("owner", "real_counts", "complete_slots", "terminal_keys", "canonical_actor_evidence",
+         "current_identity", "rollover_digest", "critic_guard", "valuenorm_interface", "exact_partitions"),
+        ("returns_and_advantages", "advantage_dependent_immutable_plan", "mutation_authority_and_audit",
+         "optimizer_and_valuenorm_execution", "rollover_execution", "S10_quiescence"))
+
+
 def execute_real_isaac_single_transaction_v1(
     *,
     repository_head: str,
@@ -1025,9 +1127,18 @@ def execute_real_isaac_single_transaction_v1(
     factor_segment_observer: Callable[[Mapping[str, object]], None] | None = None,
     critic_progress_observer: Callable[[Mapping[str, object]], None] | None = None,
     post_failure_observer: Callable[[Mapping[str, object]], None] | None = None,
+    prefix_update_permit: object | None = None,
 ) -> B2R5IRealTransactionEvidenceV1:
     """Bind one completed real rollout and execute exactly one R5 transaction."""
 
+    preflight_real_isaac_single_transaction_v1(route=route, actors=actors, critic=critic,
+        live_value_normalizer=live_value_normalizer, algo_args=algo_args,
+        real_environment_resets=real_environment_resets, real_rollout_steps=real_rollout_steps)
+    consume_permit = getattr(route, "consume_reviewed_update_permit_v1", None)
+    if consume_permit is not None:
+        consume_permit(prefix_update_permit)
+    else:
+        _require(prefix_update_permit is None, "prefix permit requires canonical route ownership")
     _require(not bool(route.poisoned), "real route is already poisoned")
     completed_storages = tuple(route.actor_storages)
     config = _resolved_config(
@@ -1666,12 +1777,14 @@ def execute_real_isaac_single_transaction_v1(
             ("terminal_ledger_resets", counter.terminal_ledger_resets),
             ("actor_storage_rollovers", counter.actor_storage_rollovers),
         )
+        complete_owner = getattr(route, "complete_reviewed_update_v1", None)
+        next_rollout_ready = True if complete_owner is None else complete_owner()
         return B2R5IRealTransactionEvidenceV1(
             classification=classification,
             real_audit=audit,
             r5_transaction=transaction,
             exact_execution_counts=exact_counts,
-            next_rollout_ready=True,
+            next_rollout_ready=next_rollout_ready,
             checkpoint_weight_io=0,
             training_campaigns=0,
             evaluation_playback=0,

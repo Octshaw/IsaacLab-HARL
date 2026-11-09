@@ -22,6 +22,10 @@ def instance_specs():
 
 def configure_parser(parser):
     parser.add_argument('--integration-case', choices=(CASE,), required=True)
+    parser.add_argument('--record-handover-video', action='store_true',
+                        help='Observe the existing viewport at normal render boundaries; default off')
+    parser.add_argument('--recording-ffmpeg', default=None,
+                        help='Existing local CPU FFmpeg executable; no download or installation')
 
 
 def validate_case(args):
@@ -29,6 +33,13 @@ def validate_case(args):
         raise ValueError('Only the reviewed fixed shared handover case is authorized')
     args.motion_profile = shared.PROFILE_NAME
     args.physics_steps = shared.TOTAL_CONTROLLED_MAX_STEPS
+    if getattr(args, 'record_handover_video', False):
+        from pathlib import Path
+        if not args.recording_ffmpeg or not Path(args.recording_ffmpeg).is_file():
+            raise ValueError('Recording requires an explicit existing local FFmpeg executable')
+        args.recording_ffmpeg = str(Path(args.recording_ffmpeg).resolve())
+    elif getattr(args, 'recording_ffmpeg', None):
+        raise ValueError('--recording-ffmpeg requires --record-handover-video')
 
 
 def next_proposals(host, publication):
@@ -157,6 +168,16 @@ def run_shared(args, app, recorder, resources, expected, camera_config):
     resources['integration_facade'] = facade
     try:
         facade.reset()
+        if getattr(args, 'record_handover_video', False):
+            video = resources.get('visual_recording')
+            ready = (video is not None and not resources.get('visual_recording_hook_failure')
+                     and video.ready_for_claim())
+            recorder.result['visual_recording_ready_at_first_claim'] = bool(ready)
+            recorder.emit('visual_recording_preclaim', ready=bool(ready),
+                          global_step=host.setup_ticks)
+            if not ready:
+                raise DriveCheckError('recording_preclaim',
+                                      'No usable viewport frame by the original first-claim boundary')
         update_layers(host, layers)
         descriptor = build_assignment_event_profile_schema_v2_descriptor(scale_contract=host.scale)
         schema = {key: descriptor[key+'_schema']['dimension'] for key in ('actor', 'critic')}

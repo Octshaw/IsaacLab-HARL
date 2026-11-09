@@ -131,6 +131,7 @@ def _fail_closed(method):
 
 class Cr12PoseControlSession:
     """Nonblocking command/readback phases around one externally owned tick."""
+    mobile_control = None
 
     def __init__(self, args, app, recorder, resources, expected, *, scene, initial,
                  integration=False, continuation=None, continue_after_arrival=True,
@@ -143,6 +144,7 @@ class Cr12PoseControlSession:
         self.resources, self.expected = resources, expected
         self.scene, self.initial = scene, initial
         self.integration, self.continuation = bool(integration), continuation
+        self.mobile_control = None  # Explicit private host attachment only; legacy defaults unchanged.
         self.shared_robot_id = shared_robot_id
         if shared_robot_id is not None:
             from _cr12_shared_task_profile import PROFILE_NAME
@@ -191,7 +193,14 @@ class Cr12PoseControlSession:
         self.config = self.scene['configuration']
         (self.baseline, self.initial_root) = (self.initial['baseline'], self.initial['initial_root'])
         self.recorder.phase = 'pose_setup'
-        self.mapping = pc.resolve_mapping(self.robot.body_names, self.robot.joint_names, self.robot.is_fixed_base)
+        layout = self.info.get('layout', 'fixed')
+        if layout == 'carrier_floating':
+            from _cr12_carrier_motion_profile import PROFILE_NAME
+            if (getattr(self.args, 'integration_case', None) != PROFILE_NAME or
+                    self.scene.get('carrier_provider') is None):
+                raise pc.PoseCheckError('SETUP_JACOBIAN_SEMANTICS', 'Floating layout requires the explicit carrier case and ready provider')
+        self.mapping = pc.resolve_mapping(self.robot.body_names, self.robot.joint_names, self.robot.is_fixed_base,
+                                          **({'layout': layout} if layout != 'fixed' else {}))
         if list(self.mapping['joint_ids']) != list(self.joint_ids) or list(self.mapping['body_ids']) != list(self.body_ids):
             raise pc.PoseCheckError('SETUP_JACOBIAN_SEMANTICS', 'Shared/native name maps differ')
         (self.q_tensor, self.dq_tensor) = _native_state(self.robot, self.joint_ids)
@@ -592,7 +601,8 @@ class Cr12PoseControlSession:
                     and self.index-self.segment_start_step >= self.profile.max_steps):
                 raise pc.PoseCheckError('TIMEOUT', 'Bound physical segment exhausted its fixed budget')
             self._shared_actual_guard()
-        if not self._goal_submitted and not self.idle_hold:
+        transport = self.mobile_control is not None and self.mobile_control.transport_active
+        if not self._goal_submitted and not self.idle_hold and not transport:
             raise pc.PoseCheckError('EXECUTOR_PROTOCOL', 'Submit a goal before preparing motion')
         if boundary is not None and tuple(boundary) != _clock(self.sim):
             raise pc.PoseCheckError('PHYSICS_GUARD', 'Prepare boundary differs from the actual clock')
@@ -620,6 +630,18 @@ class Cr12PoseControlSession:
             self.reference_time = (self.index + 1 - self.goal_start_step) * pc.DT
         if self.shared:
             self.reference_time = (self.index + 1 - self.segment_start_step) * pc.DT
+        if transport:
+            # Transport holds admitted arm q, never a frozen world Scanner pose.
+            self.mobile_control.prepare_tick()
+            self.reference = self.actual_scanner.copy()
+            self.q_ik = self.mobile_control.transport_q.copy()
+            self.proposal = self.controller_ref.propose(self.q, self.dq, self.q_ik)
+            self.raw_delta = float(np.max(np.abs(self.q_ik-self.q)))
+            for _, predicted_poses in self.model.sanity_samples(self.q, self.proposal.q, self.poses['agv']):
+                _check_geometry(self.info['colliders'], predicted_poses, self.config.CONTACT_OFFSET)
+                self.stats['sanity_checks'] += 1
+            self._phase = 'prepared'
+            return self.proposal
         self.reference = self.target.target.copy() if self.idle_hold else self.target.reference(self.reference_time)
         self.actual_e_r = pc.in_root(self.poses['agv'], self.poses['link_6'])
         self.reference_e_r = pc.in_root(self.poses['agv'], pc.ee_from_scanner(self.reference))
@@ -653,6 +675,8 @@ class Cr12PoseControlSession:
         (self.submitted_q, self.submitted_dq) = _capture_submitted_targets(self.robot, self.joint_ids, self.pos_cmd, self.vel_cmd)
         self.stats['submitted_target_checks'] += 1
         self.controller_ref.commit(self.proposal, self.submitted_q, self.submitted_dq)
+        if self.mobile_control is not None:
+            self.mobile_control.submit_root()
         if self.index == 0:
             self.recorder.result['controlled_step_attempted'] = True
             self.recorder.save()
@@ -685,6 +709,10 @@ class Cr12PoseControlSession:
         (self.q_tensor, self.dq_tensor) = _native_state(self.robot, self.joint_ids)
         (self.q, self.dq) = (self.q_tensor[0].cpu().numpy().copy(), self.dq_tensor[0].cpu().numpy().copy())
         self.sample.update(q=self.q, dq=self.dq)
+        if (self.info.get('layout') == 'carrier_floating' and self.mobile_control is not None):
+            # Carrier-only S4 raw capture precedes numerical joint/contact guards.
+            # Later mobile.observe consumes this exact cache without another sync/read.
+            self.mobile_control.capture_post_physics()
         _checked_tick_guard(self.sample, self.counts, 'joint', lambda : self.controller_ref.check_actual(self.q, self.dq))
         if self.shared:
             try:
@@ -706,15 +734,19 @@ class Cr12PoseControlSession:
             lambda: _check_contacts(self.contacts, pc.DT, context=contact_context))
         self.poses = _body_poses(self.robot, self.body_ids)
         self.actual_scanner = pc.scanner_from_ee(self.poses['link_6'])
+        if self.mobile_control is not None:
+            self.mobile_control.observe_physics()
         self.minimum_z = _checked_tick_guard(self.sample, self.counts, 'geometry', lambda : _check_geometry(self.info['colliders'], self.poses, self.config.CONTACT_OFFSET))
-        (self.distance, self.angle, self.fixed_errors) = _checked_tick_guard(self.sample, self.counts, 'frame', lambda : _check_frames(self.stage, self.info, self.frames, self.poses, self.initial_root))
+        (self.distance, self.angle, self.fixed_errors) = _checked_tick_guard(self.sample, self.counts, 'frame', lambda : _check_frames(self.stage, self.info, self.frames, self.poses, self.initial_root,
+            **({'mobile_guard': self.mobile_control.frame_guard} if self.mobile_control is not None else {})))
         for (prefix, transform) in (('actual', self.actual_scanner), ('reference', self.reference), ('target', self.target.target)):
             (self.sample[prefix + '_p'], self.sample[prefix + '_qwxyz']) = pc.pose_to_wxyz(transform)
         (self.ep, self.er) = pc.pose_error(self.actual_scanner, self.target.target)
         (self.ref_ep, self.ref_er) = pc.pose_error(self.actual_scanner, self.reference)
         self.sample.update(target_position_error_m=self.ep, target_orientation_error_rad=self.er, reference_position_error_m=self.ref_ep, reference_orientation_error_rad=self.ref_er)
-        if ((self.idle_hold and not (self.shared and self._setup_phase in ('SETUP_SETTLING', 'SETUP_HOLD_READY')))
-                or (self.continue_after_arrival and self.monitor.reached)):
+        if (not (self.mobile_control is not None and self.mobile_control.transport_active)
+                and ((self.idle_hold and not (self.shared and self._setup_phase in ('SETUP_SETTLING', 'SETUP_HOLD_READY')))
+                or (self.continue_after_arrival and self.monitor.reached))):
             from _cr12_single_view_capture import check_arrived_hold
             check_arrived_hold(self.ep, self.er, self.dq)
         if self.visuals is not None:
@@ -754,7 +786,9 @@ class Cr12PoseControlSession:
             _assert_active(self.app, self.sim)
         _checked_tick_guard(self.sample, self.counts, 'render_clock', render_guard)
         self.stats.update(maximum_forbidden_contact_n=max(self.stats['maximum_forbidden_contact_n'], self.force), maximum_root_translation_m=max(self.stats['maximum_root_translation_m'], self.distance), maximum_root_rotation_rad=max(self.stats['maximum_root_rotation_rad'], self.angle), minimum_arm_collision_z_m=min(self.stats['minimum_arm_collision_z_m'], self.minimum_z), q_min_rad=np.minimum(self.stats['q_min_rad'], self.q).tolist(), q_max_rad=np.maximum(self.stats['q_max_rad'], self.q).tolist(), max_abs_dq_rad_s=np.maximum(self.stats['max_abs_dq_rad_s'], np.abs(self.dq)).tolist(), max_raw_dls_update_rad=max(self.stats['max_raw_dls_update_rad'], self.raw_delta), max_command_step_rad=max(self.stats['max_command_step_rad'], float(np.max(np.abs(self.proposal.dq))) * pc.DT), final_fixed_frame_errors=self.fixed_errors, final_actual_scanner=_pose_record(self.actual_scanner), final_q_rad=self.q.tolist(), final_dq_rad_s=self.dq.tolist(), final_position_error_m=self.ep, final_orientation_error_rad=self.er)
-        if self.shared and self._setup_phase in ('SETUP_SETTLING', 'SETUP_HOLD_READY'):
+        if self.mobile_control is not None and self.mobile_control.transport_active:
+            self.observation = {'status': self.mobile_control.phase, 'stable_count': 0, 'stable_span_s': 0.}
+        elif self.shared and self._setup_phase in ('SETUP_SETTLING', 'SETUP_HOLD_READY'):
             self.observation = self._observe_setup_hold()
         elif self.idle_hold:
             self.observation = {'status': 'IDLE_HOLD', 'stable_count': self.stats['stable_samples'],

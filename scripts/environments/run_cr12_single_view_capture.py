@@ -165,7 +165,12 @@ def _make_camera_pre_physics(args, recorder, resources, camera_config, receive_c
         capture = OwnedCameraCapture.prepare(recorder.result['camera_mount']['camera_prim'],
             resolution=camera_config.resolution, context_provider=lambda: copy.deepcopy(receive_context),
             **(resource_names or {}),
-            **({'max_requests': camera_request_limit, 'integration_mode': True} if camera_integration
+            **({'max_requests': camera_request_limit, 'integration_mode': True,
+                **({'mobile_single_request': True} if getattr(args, 'integration_case', None)
+                   in ('cr12_native_root_move_scan_m1n1_v1', 'cr12_transport_hold_baseline_v1',
+                       'cr12_transport_envelope_hold_m1n1_v1',
+                       'cr12_transport_envelope_native_move_m1n1_v1',
+                       'cr12_kinematic_carrier_short_move_m1n1_v1') else {})} if camera_integration
                else ({} if camera_request_limit == 1 else {'max_requests': camera_request_limit})))
         resources['capture'] = capture
         capture.assert_off('pre_physics_prepared')
@@ -192,13 +197,14 @@ def _initialize_camera_off(scene, recorder, resources):
     recorder.result['initialization']['app_update_events_before_motion'] = resources.get('app_update_counter', {}).get('count')
 
 
-def prepare_scene(args, app, recorder, resources, expected, camera_config, receive_context, *, camera_request_limit=1, camera_integration=False):
+def prepare_scene(args, app, recorder, resources, expected, camera_config, receive_context, *, camera_request_limit=1, camera_integration=False, carrier_profile=None):
     pre_physics = _make_camera_pre_physics(args, recorder, resources, camera_config, receive_context,
         camera_request_limit=camera_request_limit, camera_integration=camera_integration)
     def before_native_read(*, robot, sim):
         recorder.result['setup_native_validity'] = native_validity(robot, sim)
     scene = create_fixed_cr12_scene(args, app, recorder, resources, expected,
-        pre_physics=pre_physics, before_native_read=before_native_read)
+        pre_physics=pre_physics, before_native_read=before_native_read,
+        **({} if carrier_profile is None else {'carrier_profile': carrier_profile}))
     initial = initialize_fixed_cr12_state(args, recorder, scene)
     _initialize_camera_off(scene, recorder, resources)
     return scene, initial
@@ -292,11 +298,12 @@ def refresh_initial_camera_publication(scene, initial, capture, camera_config, r
     """Preserved single-instance wrapper around the common Fabric publication."""
     return refresh_initial_camera_publications((dict(scene=scene, initial=initial, capture=capture,
         camera_config=camera_config, recorder=recorder, resources=resources),))[0]
-def initialize_capture_run(args, app, recorder, resources, expected, camera_config, *, camera_request_limit=1, camera_integration=False):
+def initialize_capture_run(args, app, recorder, resources, expected, camera_config, *, camera_request_limit=1, camera_integration=False, carrier_profile=None):
     """One scene/sensor/native lifecycle; shared by explicit one/two-view entries."""
     from _cr12_camera_mount import read_optics
     receive_context = {}
     scene, initial = prepare_scene(args, app, recorder, resources, expected, camera_config, receive_context,
+        **({} if carrier_profile is None else {'carrier_profile': carrier_profile}),
         **({'camera_request_limit': camera_request_limit, 'camera_integration': True} if camera_integration
            else ({} if camera_request_limit == 1 else {'camera_request_limit': camera_request_limit})))
     sim, robot, capture = scene['sim'], scene['robot'], resources['capture']
@@ -363,12 +370,55 @@ class _InstanceRecorder(Recorder):
         self.parent.emit(event, **facts)
 
 
-def initialize_dual_capture_runs(args, app, recorder, resources, expected, camera_config, specs, *, profile_name='legacy'):
+def _set_recording_view(world, recorder):
+    """One spectator, framed from the bounded shared-path visual envelope."""
+    import itertools
+    import numpy as np
+    from pxr import UsdGeom
+    target = np.array((.549169288, -.15, 1.5))
+    eye = np.array((1.949169288, -6.15, 3.4))
+    world['sim'].set_camera_view(eye=eye.tolist(), target=target.tolist())
+    camera = UsdGeom.Camera(world['stage'].GetPrimAtPath('/OmniverseKit_Persp'))
+    focal = float(camera.GetFocalLengthAttr().Get())
+    horizontal = float(camera.GetHorizontalApertureAttr().Get())
+    vertical = float(camera.GetVerticalApertureAttr().Get())
+    if not np.isfinite((focal, horizontal, vertical)).all() or min(focal, horizontal, vertical) <= 0:
+        raise ValueError('Invalid spectator optics; cannot establish recording framing')
+    # Use the narrower of authored vertical aperture and the 16:9 crop.
+    tan_h, tan_v = horizontal / (2*focal), min(vertical, horizontal*720/1280) / (2*focal)
+    forward = target-eye
+    distance = float(np.linalg.norm(forward))
+    forward /= distance
+    right = np.cross(forward, (0., 0., 1.))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, forward)
+    bounds = ((-.777, 1.875338575), (-.980000061, .680000061), (-.10, 3.503529801))
+    corners = np.array(list(itertools.product(*bounds))) - target
+    required = max(float(np.max(np.abs(corners @ right)/tan_h - corners @ forward)),
+                   float(np.max(np.abs(corners @ up)/tan_v - corners @ forward))) + .15
+    eye = target - forward*max(distance, required)
+    world['sim'].set_camera_view(eye=eye.tolist(), target=target.tolist())
+    recorder.result['visual_recording_view'] = {
+        'camera_path': '/OmniverseKit_Persp', 'eye': eye.tolist(), 'target': target.tolist(),
+        'focal_length': focal, 'horizontal_aperture': horizontal, 'vertical_aperture': vertical,
+        'padded_visual_bounds': bounds, 'resolution': [1280, 720],
+        'fixed_for_entire_task': True, 'scan_cameras_unchanged': True,
+        'basis': 'Current visual bounds at five nominal samples per robot; not collision qualification'}
+
+
+def initialize_dual_capture_runs(args, app, recorder, resources, expected, camera_config, specs, *, profile_name='legacy',
+                                 camera_request_limit=2):
     """Two explicit instances, one reset and one common zero-state publication."""
     from _cr12_runtime_support import (create_fixed_cr12_world, spawn_fixed_cr12_instance,
         prepare_fixed_cr12_contacts, reset_fixed_cr12_world, read_fixed_cr12_instance)
     from _cr12_camera_mount import read_optics
     from _cr12_camera_capture import verify_camera_isolation
+    learning_quotas = {4: 'cr12_partitioned_m2n4_learning_l2_v1',
+                      16: 'cr12_partitioned_m2n4_learning_l3_v1'}
+    if (type(camera_request_limit) is not int or camera_request_limit not in (2, *learning_quotas)
+            or camera_request_limit in learning_quotas and getattr(args, 'integration_case', None)
+                != learning_quotas[camera_request_limit]):
+        raise DriveCheckError('instance_setup', 'Extended Camera lifetime quota requires its explicit L2 or L3 profile')
     specs = _validated_dual_specs(specs, profile_name=profile_name)
     shared = profile_name == 'shared_m2n1'
     if 'runs' in resources:
@@ -391,7 +441,7 @@ def initialize_dual_capture_runs(args, app, recorder, resources, expected, camer
             camera_config=camera_config, spec=spec)
         runs.append(run)
         hook = _make_camera_pre_physics(args, instance_recorder, instance_resources, camera_config,
-            run['receive_context'], camera_request_limit=2, camera_integration=True,
+            run['receive_context'], camera_request_limit=camera_request_limit, camera_integration=True,
             prim_path=spec['prim_path'], nominal_root=spec['expected_root_pose'], fixture_path=spec['fixture_path'],
             resource_names={key: spec[key] for key in ('product_name', 'camera_name', 'observer_name')},
             defer_visual_seal=True, **({'shared_fixture': shared_fixture} if shared else {}))
@@ -409,7 +459,11 @@ def initialize_dual_capture_runs(args, app, recorder, resources, expected, camer
         overlay.seal_before_physics_initialization()
         run['recorder'].result['visual_preinit']['stage_checks'].append(overlay.verify_stable('preinit'))
         run['capture'].assert_off('both_prepared_before_shared_reset')
-    world['sim'].set_camera_view(eye=(3., -3., 3.), target=(0., 1., 1.3))
+    if getattr(args, 'record_handover_video', False):
+        # Spectator only, outside both sealed robot subtrees and scan cameras.
+        _set_recording_view(world, recorder)
+    else:
+        world['sim'].set_camera_view(eye=(3., -3., 3.), target=(0., 1., 1.3))
     reset_fixed_cr12_world(world, app, recorder, [run['scene'] for run in runs])
     for run in runs:
         scene, instance_recorder = run['scene'], run['recorder']
@@ -750,14 +804,28 @@ def release_capture_with_record(capture, recorder):
     return release
 
 
-def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_PASS', entry_source=None, configure_parser=None, pre_app_validator=None, completion_label=None):
+def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_PASS', entry_source=None, configure_parser=None, pre_app_validator=None, completion_label=None, startup_observer=None):
     recorder, resources, app, failure = Recorder(), {}, None, None
+    def observe(stage, **details):
+        if startup_observer is not None:
+            try:
+                startup_observer(stage, details)
+            except Exception as diagnostic:
+                # Explicit opt-in diagnostics cannot replace a primary error.
+                try:
+                    print('[startup observer unavailable] '+stage+': '+repr(diagnostic), file=sys.stderr, flush=True)
+                except Exception:
+                    pass
     recorder.emit('process_started', python=sys.executable, cwd=os.getcwd(), argv=list(sys.argv), utf8_mode=sys.flags.utf8_mode)
     try:
+        observe('app_launcher_import_before')
         from isaaclab.app import AppLauncher
+        observe('app_launcher_import_after')
         args = parse_args(AppLauncher, **({} if configure_parser is None else {'configure_parser': configure_parser}))
+        observe('args_parsed', args=args)
         if pre_app_validator is not None:
             pre_app_validator(args)
+        observe('pre_app_validation_complete')
         args.output_dir.mkdir(parents=True, exist_ok=True)
         result_path = args.output_dir / 'result.json'
         if result_path.exists():
@@ -778,20 +846,27 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
             camera_config_frozen_before_app=config.record(),
             external_forces_request={'mode': 'on', 'source': args.external_forces_source})
         recorder.phase = 'startup_preparation'
+        observe('windows_preparation_begin', args=args)
         startup = prepare_windows_runtime_args(args, list(sys.argv))
         if startup['requested_backend'] != 'D3D12':
             raise DriveCheckError('SETUP', 'D3D12 required')
         recorder.result['startup'] = startup
         recorder.emit('startup_prepared', **startup)
+        observe('windows_preparation_return', args=args, startup=startup)
         recorder.emit('pre_app_cuda_begin')
+        observe('cuda_preparation_begin')
         recorder.result['pre_app_cuda'] = _prepare_cuda_before_app(args.device)
         recorder.emit('pre_app_cuda_ready', **recorder.result['pre_app_cuda'])
+        observe('cuda_preparation_return', cuda=recorder.result['pre_app_cuda'])
         if args.gui_startup_diagnostics:
             from _cr12_gui_startup_diagnostics import record_gui_startup_diagnostics
             record_gui_startup_diagnostics(args, recorder, 'before_app')
         phase_saved(recorder, 'app_constructor_begin')
+        observe('constructor_begin', args=args, argv=list(sys.argv))
         launcher = AppLauncher(args)
         app = launcher.app
+        observe('constructor_return', experience=getattr(launcher, '_sim_experience_file', None),
+                simulation_app_config=getattr(launcher, '_sim_app_config', None), argv=list(sys.argv))
         if args.gui_startup_diagnostics:
             record_gui_startup_diagnostics(args, recorder, 'after_app', launcher=launcher)
         import carb
@@ -802,6 +877,7 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
             'xr': launcher._xr, 'device': args.device, 'user_config_path': settings.get('/app/userConfigPath')}
         recorder.result['app'] = effective
         recorder.emit('app_ready', **effective)
+        observe('app_ready', effective=effective)
         if (launcher._headless or not launcher._enable_cameras or launcher._livestream or launcher._xr
                 or settings.get('/app/vulkan') is not False
                 or Path(effective['user_config_path']).resolve() != Path(args.private_user_config)):
@@ -810,6 +886,7 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
         resources['app_update_counter'] = {'count': 0}
         resources['app_update_subscription'] = omni.kit.app.get_app().get_update_event_stream().create_subscription_to_pop(
             lambda event: count_app_update(resources, event), name='cr12.capture.initialization_update_count')
+        observe('original_business_dispatch')
         (run_capture if capture_runner is None else capture_runner)(args, app, recorder, resources, expected, config)
         if protected_inputs(args.usd_path) != protected:
             raise DriveCheckError('asset_protection', 'Accepted asset/source content changed')
@@ -818,6 +895,7 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
             classification=success_label if completion_label is None else completion_label(recorder.result), diagnostics_complete=True)
         phase_saved(recorder, 'work_completed', completed_physics_steps=recorder.result['completed_physics_steps'])
     except BaseException as exc:
+        observe('primary_exception', exception_type=type(exc).__name__, message=str(exc), phase=recorder.phase)
         failure = exc
         recorder.result['classification'] = ('NOT_HIT'
             if recorder.result.get('case_classification') == 'NOT_HIT'
@@ -862,6 +940,24 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
                 recorder.result['contact_summary'] = _contact_summary(resources['contacts'])
             except BaseException as exc:
                 failure = cleanup_failure(recorder, exc, 'contact_summary', failure)
+        video = resources.get('visual_recording')
+        if video is not None:
+            try:
+                video.finish(timeout_s=10.)
+                recorder.result['visual_recording'] = video.summary()
+            except Exception as exc:
+                recorder.result['visual_recording'] = {
+                    'enabled': True, 'complete': False, 'status': 'RECORDING_FAILED',
+                    'errors': [str(exc)], 'phase': 'recording_close'}
+            hook_failure = resources.get('visual_recording_hook_failure')
+            if hook_failure:
+                recorder.result['visual_recording'].update(
+                    complete=False, status='RECORDING_FAILED', hook_failure=hook_failure)
+            # Video is an auxiliary result. Camera/authority/exit facts are untouched.
+            try:
+                recorder.save()
+            except Exception:
+                pass  # Continue the original camera/STOP/App cleanup on auxiliary I/O failure.
         resources['app_update_subscription'] = None
         if resources.get('sim') is not None:
             try:
@@ -873,6 +969,7 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
             except BaseException as exc:
                 failure = cleanup_failure(recorder, exc, 'simulation_stop', failure)
         if app is not None:
+            observe('app_close_begin')
             recorder.phase = 'app_close'
             recorder.result['app_close_requested'] = True
             try:
@@ -883,10 +980,13 @@ def main(*, capture_runner=None, success_label='SINGLE_VIEW_CAPTURE_INTEGRATION_
             try:
                 app.close()
                 recorder.emit('app_close_returned')
+                observe('app_close_returned')
             except BaseException as exc:
                 failure = cleanup_failure(recorder, exc, 'app_close', failure)
         else:
             recorder.save()
+        observe('exit', failure_type=None if failure is None else type(failure).__name__,
+                work_completed=recorder.result.get('work_completed', False))
     if failure is not None:
         raise failure
     return 0

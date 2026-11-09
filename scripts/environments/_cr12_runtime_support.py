@@ -165,11 +165,13 @@ def _calibrate_root_anchor(stage, info):
             "body_world_frame": expected.tolist(), "scene_layer_only": True}
 
 
-def _read_physics(robot, expected, configuration, recorder, selected_pd):
+def _read_physics(robot, expected, configuration, recorder, selected_pd, *, layout="fixed"):
     import numpy as np
     from _cr12_asset_math import BODY_NAMES, JOINT_NAMES, JOINT_LIMITS, name_indices, checked_physx_body_inertia
 
-    if not robot.is_initialized or not robot.is_fixed_base or robot.num_instances != 1 or robot.num_bodies != 7 or robot.num_joints != 6:
+    if layout not in ("fixed", "carrier_floating"):
+        raise DriveCheckError("asset_parameters", "Unknown explicit physical layout")
+    if not robot.is_initialized or bool(robot.is_fixed_base) != (layout == "fixed") or robot.num_instances != 1 or robot.num_bodies != 7 or robot.num_joints != 6:
         raise DriveCheckError("asset_parameters", "Expected one initialized fixed-base 7-body/6-DOF articulation")
     body_ids = name_indices(robot.body_names, BODY_NAMES)
     joint_ids = name_indices(robot.joint_names, JOINT_NAMES)
@@ -263,13 +265,15 @@ def _frame_locals(stage, info):
     return result
 
 
-def _check_frames(stage, info, initial_frames, poses, initial_root):
+def _check_frames(stage, info, initial_frames, poses, initial_root, *, mobile_guard=None):
     import numpy as np
 
     root = poses["agv"]
     distance = float(np.linalg.norm(root[:3, 3] - initial_root[:3, 3]))
     angle = _rotation_error(root[:3, :3], initial_root[:3, :3])
-    if distance > 1e-4 or angle > 1e-4:
+    if mobile_guard is not None:
+        mobile_guard(root)
+    elif distance > 1e-4 or angle > 1e-4:
         raise DriveCheckError("fixed_root_drift", "Actual agv LINK frame drift", translation_m=distance, rotation_rad=angle)
     current = _frame_locals(stage, info)
     differences = {}
@@ -483,7 +487,8 @@ def _check_native_instance(scene):
     from _cr12_asset_math import BODY_NAMES, JOINT_NAMES, name_indices
 
     robot, info = scene["robot"], scene["info"]
-    if not robot.is_initialized or not robot.is_fixed_base or robot.num_instances != 1:
+    floating = scene.get("carrier_profile") is not None
+    if not robot.is_initialized or bool(robot.is_fixed_base) == floating or robot.num_instances != 1:
         raise DriveCheckError("instance_mapping", "Expected one initialized fixed articulation per object")
     view = robot.root_physx_view
     prims, links, dofs = (_flatten_paths(getattr(view, name)) for name in ("prim_paths", "link_paths", "dof_paths"))
@@ -896,7 +901,7 @@ def create_fixed_cr12_world(args, app, recorder, resources):
 
 def spawn_fixed_cr12_instance(args, app, recorder, resources, expected, *, world,
                               prim_path="/World/CR12", expected_root_pose=None, pre_physics=None,
-                              profile_name="legacy", initial_q=None):
+                              profile_name="legacy", initial_q=None, carrier_profile=None):
     """Compose one instance before the shared reset; do not construct contacts yet."""
     import copy
     from isaaclab.assets import Articulation
@@ -904,6 +909,10 @@ def spawn_fixed_cr12_instance(args, app, recorder, resources, expected, *, world
 
     if world["_reset_started"]:
         raise DriveCheckError("instance_setup", "Cannot spawn after shared reset began")
+    if carrier_profile is not None:
+        from _cr12_kinematic_carrier import PROFILE_NAME
+        if carrier_profile != PROFILE_NAME or profile_name != "legacy" or world["_instances"] or prim_path != "/World/CR12":
+            raise DriveCheckError("instance_setup", "Carrier requires its explicit single legacy-task scene")
     strict = expected_root_pose is not None
     if not isinstance(prim_path, str) or not prim_path.startswith("/World/") or prim_path.endswith("/"):
         raise DriveCheckError("instance_setup", "Expected an absolute, explicit robot root path")
@@ -933,6 +942,11 @@ def spawn_fixed_cr12_instance(args, app, recorder, resources, expected, *, world
     resources["robot"] = robot
     info = inspect_usd_stage(stage, prim_path, expected["bodies"])
     recorder.result["source_collision_bounds"] = check_source_collision_bounds(info, expected)
+    carrier_topology = None
+    if carrier_profile is not None:
+        from _cr12_kinematic_carrier import author_carrier_topology
+        info, carrier_topology = author_carrier_topology(stage, info, pose)
+        recorder.result["carrier_topology"] = copy.deepcopy(carrier_topology)
     recorder.result["usd_readback"] = info
     scene = {
         "sim": sim, "stage": stage, "robot": robot, "info": info, "setup": world["setup"],
@@ -943,9 +957,12 @@ def spawn_fixed_cr12_instance(args, app, recorder, resources, expected, *, world
         "profile_name": profile_name, "initial_q": initial_values,
         "recorder": recorder, "resources": resources, "usd_path": args.usd_path,
     }
-    if strict:
+    if carrier_profile is not None:
+        scene.update(carrier_profile=carrier_profile, carrier_topology=carrier_topology)
+    if strict and carrier_profile is None:
         recorder.result["preinit_instance_mapping"] = _check_instance_composition(scene)
-    recorder.result["root_anchor"] = _calibrate_root_anchor(stage, info)
+    recorder.result["root_anchor"] = (_calibrate_root_anchor(stage, info) if carrier_profile is None else
+        {"source": "explicit_carrier_topology", "calibration_calls": 0, "old_world_joint_inactive": True})
     scene["frames"] = _frame_locals(stage, info)
     world["_instances"].append(scene)
     if pre_physics is not None:
@@ -981,6 +998,11 @@ def reset_fixed_cr12_world(world, app, recorder, instances):
         raise DriveCheckError("instance_setup", "Reset requires all prepared instances exactly once")
     if len(instances) == 2:
         _check_dual_preinit(world, instances)
+    for scene in instances:
+        if scene.get("carrier_profile") is not None:
+            from _cr12_kinematic_carrier import validate_carrier_composition
+            scene["carrier_topology"] = validate_carrier_composition(scene["stage"], scene["info"])
+            scene["recorder"].result["carrier_topology"] = copy.deepcopy(scene["carrier_topology"])
     sim, cfg = world["sim"], world["cfg"]
     for scene in instances:
         scene["recorder"].result["simulation"] = {
@@ -1021,12 +1043,16 @@ def read_fixed_cr12_instance(scene, recorder, expected, *, before_native_read=No
     robot, sim = scene["robot"], scene["sim"]
     if before_native_read is not None:
         before_native_read(robot=robot, sim=sim)
-    if scene["strict_instance"]:
+    if scene["strict_instance"] or scene.get("carrier_profile") is not None:
         recorder.result["native_instance_mapping"] = _check_native_instance(scene)
+    read_kwargs = {"layout": "carrier_floating"} if scene.get("carrier_profile") is not None else {}
     body_ids, joint_ids, readback = _read_physics(
-        robot, expected["bodies"], scene["configuration"], recorder, scene["selected_pd"])
+        robot, expected["bodies"], scene["configuration"], recorder, scene["selected_pd"], **read_kwargs)
     recorder.result["physx_readback"] = readback
     scene.update(body_ids=body_ids, joint_ids=joint_ids, _parameters_read=True)
+    if scene.get("carrier_profile") is not None:
+        from _cr12_kinematic_carrier import initialize_carrier_view
+        initialize_carrier_view(scene)
     if scene["strict_instance"]:
         others = [item for item in scene["world"]["_instances"] if item is not scene and "_native_paths" in item]
         for other in others:
@@ -1037,11 +1063,13 @@ def read_fixed_cr12_instance(scene, recorder, expected, *, before_native_read=No
     return scene
 
 
-def create_fixed_cr12_scene(args, app, recorder, resources, expected, *, pre_physics=None, before_native_read=None):
+def create_fixed_cr12_scene(args, app, recorder, resources, expected, *, pre_physics=None, before_native_read=None,
+                            carrier_profile=None):
     """Original single-instance default, composed from the shared phases."""
     world = create_fixed_cr12_world(args, app, recorder, resources)
+    carrier_kwargs = {} if carrier_profile is None else {"carrier_profile": carrier_profile}
     scene = spawn_fixed_cr12_instance(args, app, recorder, resources, expected,
-                                     world=world, pre_physics=pre_physics)
+                                     world=world, pre_physics=pre_physics, **carrier_kwargs)
     prepare_fixed_cr12_contacts(scene, resources)
     scene["sim"].set_camera_view(eye=(3.0, -3.0, 2.4), target=(0.0, 0.0, 1.0))
     reset_fixed_cr12_world(world, app, recorder, [scene])

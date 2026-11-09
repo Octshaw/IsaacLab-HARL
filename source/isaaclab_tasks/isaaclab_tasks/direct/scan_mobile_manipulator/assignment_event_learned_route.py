@@ -30,6 +30,7 @@ from .assignment_event_proposal_adapter import EventProposalDecisionSnapshot
 from .assignment_event_runtime_facade import EventFacadeProposalStepResult
 from .assignment_event_terminal_learner_transport import (
     EventRolloutCriticGuardV2,
+    EventTerminalCriticEvaluationBatchV2,
     attach_event_terminal_infos_to_harl_step_v2,
     capture_event_learner_transition_expectation_v2,
     capture_event_rollout_critic_guard_v2,
@@ -95,6 +96,15 @@ class EventDormantLearnedStepReceiptV2:
     harl_step_result: tuple[object, object, object, torch.Tensor, object, object] = field(
         repr=False
     )
+
+
+@dataclass(frozen=True, slots=True)
+class EventPrefixUpdatePermitV1:
+    """One route-bound handoff; a dry-run permit never authorizes execution."""
+
+    route: object = field(repr=False)
+    seal_token: object = field(repr=False)
+    dry_run: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -324,6 +334,8 @@ class EventDormantLearnedPolicyRouteV2:
         actor_rnn_shape: tuple[int, int],
         call_observer: Callable[[str, object | None], None] | None,
         factory_capability: object,
+        enable_prefix_transfer: bool = False,
+        harl_step_validator: Callable[[tuple], None] | None = None,
     ) -> None:
         if factory_capability is not _PRIVATE_ROUTE_FACTORY_CAPABILITY:
             _fail(
@@ -373,6 +385,17 @@ class EventDormantLearnedPolicyRouteV2:
         self._actor_rnn_states: torch.Tensor | None = None
         self._actor_masks: torch.Tensor | None = None
         self._critic_guard: EventRolloutCriticGuardV2 | None = None
+        if type(enable_prefix_transfer) is not bool or (harl_step_validator is not None and not callable(harl_step_validator)):
+            _fail("invalid optional prefix/step validator contract", failure_code="prefix_config", stage="route_construct")
+        self._prefix_transfer_enabled = enable_prefix_transfer
+        self._prefix_state = "COLLECTING"
+        self._prefix_entries: list[tuple[EventDormantLearnedStepReceiptV2, EventTerminalCriticEvaluationBatchV2]] = []
+        self._prefix_seal_token: object | None = None
+        self._prefix_update_permit: EventPrefixUpdatePermitV1 | None = None
+        self._prefix_failure_reason: str | None = None
+        self._harl_step_validator = harl_step_validator
+        if enable_prefix_transfer:
+            self.collector.enable_prefix_transfer_v1()
 
     def _observe(self, stage: str, detail: object | None = None) -> None:
         if self._observer is not None:
@@ -381,6 +404,170 @@ class EventDormantLearnedPolicyRouteV2:
     def _require_live(self, *, stage: str) -> None:
         if self._poisoned:
             _fail("event route is poisoned after an irreversible composition failure", failure_code="route_poisoned", stage=stage, expected="fresh route", actual="poisoned")
+        if self._prefix_state != "COLLECTING":
+            _fail("route no longer owns online collection", failure_code="prefix_ownership", stage=stage, actual=self._prefix_state)
+
+    @property
+    def prefix_ownership_state(self) -> str:
+        return self._prefix_state
+
+    @property
+    def value_normalizer_v1(self) -> object | None:
+        return self._value_normalizer
+
+    @property
+    def committed_prefix_entries(self) -> tuple[tuple[EventDormantLearnedStepReceiptV2, EventTerminalCriticEvaluationBatchV2], ...]:
+        return tuple(self._prefix_entries)
+
+    def prefix_actor_state_v1(self, *, state_slot: int | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+        if self._actor_rnn_states is None or self._actor_masks is None:
+            _fail("route has no actor state", failure_code="route_not_initialized", stage="prefix_read")
+        if state_slot is not None:
+            if type(state_slot) is not int or not 0 <= state_slot <= self.episode_length:
+                _fail("invalid actor state slot", failure_code="prefix_state_slot", stage="prefix_read", actual=state_slot)
+            return _readonly(self._actor_rnn_states[state_slot]), _readonly(self._actor_masks[state_slot])
+        return _readonly(self._actor_rnn_states), _readonly(self._actor_masks)
+
+    def freeze_prefix_transfer_v1(self, reason: str) -> None:
+        """Irreversibly freeze failed transfer evidence, without faking poison."""
+        if not self._prefix_transfer_enabled and self._prefix_seal_token is None:
+            _fail("prefix transfer is not enabled", failure_code="prefix_disabled", stage="prefix_freeze")
+        self._prefix_state = "TRANSFER_FAILED"
+        self._prefix_failure_reason = str(reason)
+        self.collector.freeze_prefix_transfer_v1()
+
+    def require_reviewed_preflight_owner_v1(self) -> None:
+        if self._poisoned or self._prefix_state not in ("COLLECTING", "SEALED_READY", "UPDATE_PERMITTED", "DRY_RUN_PERMITTED"):
+            _fail("route has no reviewed preflight ownership", failure_code="prefix_ownership", stage="reviewed_preflight", actual=self._prefix_state)
+        if self._prefix_transfer_enabled and self._prefix_state == "COLLECTING":
+            _fail("online prefix must seal before reviewed preparation", failure_code="prefix_not_sealed", stage="reviewed_preflight")
+
+    def acquire_reviewed_update_permit_v1(self, *, seal_token: object, dry_run: bool = True) -> EventPrefixUpdatePermitV1:
+        if (type(dry_run) is not bool or self._prefix_state != "SEALED_READY"
+            or self._prefix_update_permit is not None or seal_token is not self._prefix_seal_token):
+            _fail("prefix update permit is unavailable", failure_code="prefix_permit", stage="prefix_permit", actual=self._prefix_state)
+        permit = EventPrefixUpdatePermitV1(self, seal_token, dry_run)
+        self._prefix_update_permit = permit
+        self._prefix_state = "DRY_RUN_PERMITTED" if dry_run else "UPDATE_PERMITTED"
+        return permit
+
+    def consume_reviewed_update_permit_v1(self, permit: EventPrefixUpdatePermitV1 | None) -> None:
+        """Called by the reviewed adapter only after its read-only preflight."""
+        if self._prefix_seal_token is None:
+            if self._prefix_transfer_enabled or permit is not None:
+                _fail("online prefix has no update ownership", failure_code="prefix_permit", stage="prefix_execute")
+            self.critic_buffer.require_update_owner_v1()
+            return
+        if (self._prefix_state != "UPDATE_PERMITTED" or permit is not self._prefix_update_permit
+            or type(permit) is not EventPrefixUpdatePermitV1 or permit.dry_run
+            or permit.route is not self or permit.seal_token is not self._prefix_seal_token):
+            _fail("missing, reused, or dry-run execution permit", failure_code="prefix_permit", stage="prefix_execute")
+        self.collector.activate_transferred_update_v1(seal_token=permit.seal_token)
+        self._prefix_state = "UPDATE_RUNNING"
+
+    def complete_reviewed_update_v1(self) -> bool:
+        """Retire the one-use imported owner after S10; legacy routes may resume."""
+        if self._prefix_seal_token is None:
+            return True
+        if self._prefix_state != "UPDATE_RUNNING":
+            _fail("imported update did not own execution", failure_code="prefix_completion", stage="prefix_complete")
+        self.collector.complete_transferred_update_v1(seal_token=self._prefix_seal_token)
+        self._prefix_state = "UPDATE_CONSUMED"
+        return False
+
+    def import_completed_prefix_v1(
+        self, *, receipts: tuple[EventDormantLearnedStepReceiptV2, ...],
+        event_batches: tuple[EventTerminalCriticEvaluationBatchV2, ...], seal_token: object,
+    ) -> "EventDormantLearnedPolicyRouteV2":
+        """Move exact committed data into fresh storage, never reset or re-consume."""
+        self._require_live(stage="prefix_transfer")
+        if not self._prefix_transfer_enabled or self._prefix_seal_token is not None:
+            _fail("route is not an original transferable prefix owner", failure_code="prefix_disabled", stage="prefix_transfer")
+        target = None
+        self._prefix_state = "SEALING"
+        try:
+            self.collector.begin_prefix_transfer_v1()
+            length = len(receipts)
+            if (type(receipts) is not tuple or type(event_batches) is not tuple or type(seal_token) is not object
+                or not 0 < length <= self.episode_length or len(event_batches) != length
+                or len(self._prefix_entries) != length
+                or any(receipt is not recorded[0] or batch is not recorded[1]
+                       for receipt, batch, recorded in zip(receipts, event_batches, self._prefix_entries))):
+                _fail("prefix differs from successful committed receipt journal", failure_code="prefix_provenance", stage="prefix_transfer")
+            buffer = self.critic_buffer
+            if (buffer.step != length % self.episode_length or buffer._event_returns_computed
+                or not bool(buffer._event_slot_written[:length].all().item())
+                or bool(buffer._event_slot_written[length:].any().item())
+                or any(storage.next_action_slot != length for storage in self.actor_storages)
+                or not bool(receipts[-1].harl_step_result[3].all().item())
+                or not bool((event_batches[-1].termination_reason != 0).all().item())):
+                _fail("prefix is incomplete or not a full episode boundary", failure_code="prefix_boundary", stage="prefix_transfer")
+            if self.current_decision_bundle is not receipts[-1].next_decision_bundle:
+                _fail("prefix final current identity changed", failure_code="prefix_current", stage="prefix_transfer")
+            self._current_decision_validator(self.current_decision_bundle)
+            assert self._critic_guard is not None
+            self._critic_guard.validate(self.critic, stage="prefix_transfer")
+            for slot, (receipt, batch) in enumerate(zip(receipts, event_batches)):
+                if (type(receipt) is not EventDormantLearnedStepReceiptV2 or receipt.transition_slot != slot
+                    or (slot and receipts[slot - 1].next_decision_bundle is not receipt.decision_bundle)):
+                    _fail("committed prefix chain changed", failure_code="prefix_chain", stage="prefix_transfer")
+                receipt.proposal_envelope.validate_decision_bundle(receipt.decision_bundle)
+                if batch.correlation.expectation.p2_publication_identity is not receipt.decision_bundle.evidence_identity.p2_publication_identity:
+                    _fail("collector batch differs from receipt source", failure_code="prefix_batch", stage="prefix_transfer")
+                for storage in self.actor_storages:
+                    if storage.decision_bundle_refs[slot] is not receipt.decision_bundle or storage.decision_bundle_refs[slot + 1] is not receipt.next_decision_bundle:
+                        _fail("actor source identity chain changed", failure_code="prefix_chain", stage="prefix_transfer")
+            new_buffer = buffer.create_empty_prefix_buffer_v1(episode_length=length)
+            target = _compose_dormant_event_learned_policy_route_v2(
+                episode_length=length, actors=self.actors, critic=self.critic, critic_buffer=new_buffer,
+                admitted_reset=self._admitted_reset, current_decision_supplier=self._current_decision_supplier,
+                current_decision_validator=self._current_decision_validator, capture_i42_decision=self._capture_i42_decision,
+                step_i42_proposals=self._step_i42_proposals, action_builder=self._action_builder,
+                actor_trainer=self._actor_trainer, critic_trainer=self._critic_trainer,
+                value_normalizer=self._value_normalizer, actor_rnn_shape=self._actor_rnn_shape,
+                call_observer=self._observer, harl_step_validator=self._harl_step_validator,
+            )
+            target._prefix_seal_token = seal_token
+            target._prefix_state = "SEALING"
+            initial = receipts[0].decision_bundle
+            storages = tuple(create_event_policy_actor_slot_storage_v2(
+                episode_length=length, agent_id=actor_id, current_decision_bundle=initial,
+                initial_active_masks=source.active_masks[0],
+            ) for actor_id, source in enumerate(self.actor_storages))
+            for name in ("share_obs", "rnn_states_critic", "masks", "bad_masks"):
+                getattr(new_buffer, name)[0].copy_(getattr(buffer, name)[0])
+            for slot, (receipt, batch) in enumerate(zip(receipts, event_batches)):
+                for source, storage in zip(self.actor_storages, storages):
+                    storage.insert_transition(slot=slot, proposal_envelope=receipt.proposal_envelope,
+                        next_decision_bundle=receipt.next_decision_bundle, next_active_masks=source.active_masks[slot + 1])
+                new_buffer.insert_event(buffer.share_obs[slot + 1], buffer.rnn_states_critic[slot + 1],
+                    buffer.value_preds[slot], buffer.rewards[slot], buffer.masks[slot + 1], buffer.bad_masks[slot + 1],
+                    transition_slot=slot, event_batch=batch)
+            for source, storage in zip(self.actor_storages, storages):
+                for name in ("obs", "available_actions", "decision_valid_masks", "active_masks", "action_ids", "action_logprobs"):
+                    expected, actual = getattr(source, name)[:len(getattr(storage, name))], getattr(storage, name)
+                    equal = torch.equal(expected, actual)
+                    if expected.is_floating_point():
+                        equal = torch.equal(torch.isnan(expected), torch.isnan(actual)) and torch.equal(torch.nan_to_num(expected), torch.nan_to_num(actual))
+                    if not equal:
+                        _fail("actor prefix import changed data", failure_code="prefix_actor_slot", stage="prefix_transfer", actual=name)
+            target._actor_storages = storages
+            target._actor_rnn_states = _readonly(self._actor_rnn_states[:length + 1])
+            target._actor_masks = _readonly(self._actor_masks[:length + 1])
+            target._current_bundle = self.current_decision_bundle
+            target._critic_guard = self._critic_guard
+            target._initialized = True
+            target._current_decision_validator(target.current_decision_bundle)
+            self.collector.transfer_completed_prefix_v1(target_collector=target.collector, event_batches=event_batches, seal_token=seal_token)
+            target._prefix_state = "SEALED_READY"
+            self._prefix_seal_token = seal_token
+            self._prefix_state = "SEALED_TRANSFERRED"
+            return target
+        except Exception as exc:
+            self.freeze_prefix_transfer_v1(f"prefix transfer failed: {type(exc).__name__}")
+            if target is not None:
+                target.freeze_prefix_transfer_v1(f"prefix transfer failed: {type(exc).__name__}")
+            raise
 
     @property
     def current_decision_bundle(self) -> EventPolicyDecisionBundle:
@@ -458,6 +645,8 @@ class EventDormantLearnedPolicyRouteV2:
         """Collect one exact transition and commit its actor/critic slots."""
 
         self._require_live(stage="collect_step")
+        if self._prefix_transfer_enabled and len(self._prefix_entries) >= self.episode_length:
+            _fail("prefix capacity is already complete", failure_code="rollout_complete", stage="collect_step")
         if not self._initialized:
             _fail("collect requires reset", failure_code="route_not_initialized", stage="collect_step", expected="reset", actual=None)
         slot = self.critic_buffer.step
@@ -520,6 +709,8 @@ class EventDormantLearnedPolicyRouteV2:
             self._observe("next_I1_I2_current", next_bundle)
             base_step = _build_harl_step_result_v2(facade_result=facade_result, next_bundle=next_bundle)
             harl_step = attach_event_terminal_infos_to_harl_step_v2(harl_step_result=base_step, facade_result=facade_result, expectation=expectation)
+            if self._harl_step_validator is not None:
+                self._harl_step_validator(harl_step)
             self._observe("I5a_terminal_infos", harl_step[4])
             dones = harl_step[3]
             done_env = dones[:, 0]
@@ -545,10 +736,15 @@ class EventDormantLearnedPolicyRouteV2:
             self._current_bundle = next_bundle
             self._physical_step_started = False
             self._observe("actor_slot_insert", slot)
-            return EventDormantLearnedStepReceiptV2(slot, bundle, envelope, facade_result, next_bundle, harl_step)
+            receipt = EventDormantLearnedStepReceiptV2(slot, bundle, envelope, facade_result, next_bundle, harl_step)
+            if self._prefix_transfer_enabled:
+                self._prefix_entries.append((receipt, event_batch))
+            return receipt
         except Exception:
             if self._physical_step_started:
                 self._poisoned = True
+            elif self._prefix_transfer_enabled and self.collector.consumption_count != len(self._prefix_entries):
+                self.freeze_prefix_transfer_v1("successful collector insertion lacked a committed step receipt")
             raise
 
     def finish_rollout(
@@ -560,6 +756,8 @@ class EventDormantLearnedPolicyRouteV2:
         """Compute event returns, invoke injected trainers, then roll slot zero."""
 
         self._require_live(stage="finish_rollout")
+        if self._prefix_transfer_enabled:
+            _fail("prefix route requires a sealed reviewed update", failure_code="prefix_not_sealed", stage="finish_rollout")
         complete = (
             self._initialized
             and bool(self.critic_buffer._event_slot_written.all().item())
@@ -673,6 +871,8 @@ def _compose_dormant_event_learned_policy_route_v2(
     actor_trainer: Callable[..., object] = train_event_policy_happo_sequence_v2,
     value_normalizer: object | None = None,
     call_observer: Callable[[str, object | None], None] | None = None,
+    enable_prefix_transfer: bool = False,
+    harl_step_validator: Callable[[tuple], None] | None = None,
 ) -> EventDormantLearnedPolicyRouteV2:
     """Private/test-only B2-I6 factory; no public readiness bypass exists."""
 
@@ -693,6 +893,8 @@ def _compose_dormant_event_learned_policy_route_v2(
         actor_rnn_shape=actor_rnn_shape,
         call_observer=call_observer,
         factory_capability=_PRIVATE_ROUTE_FACTORY_CAPABILITY,
+        enable_prefix_transfer=enable_prefix_transfer,
+        harl_step_validator=harl_step_validator,
     )
 
 

@@ -252,9 +252,9 @@ class OwnedCameraCapture:
         if type(completion_evidence_guard_enabled) is not bool or (completion_evidence_guard_enabled
                 and not (mobile_single_request or mobile_two)):
             raise ValueError('Completion evidence guard requires explicit mobile single request mode')
-        quotas = (1,) if mobile_single_request else ((2, 3, 4) if integration_mode else (1, 2))
+        quotas = (1,) if mobile_single_request else ((2, 3, 4, 16) if integration_mode else (1, 2))
         if type(max_requests) is not int or max_requests not in quotas:
-            raise ValueError("Legacy supports one/two requests; explicit integration supports two/three/four")
+            raise ValueError("Legacy supports one/two requests; explicit integration supports two/three/four/sixteen")
         if any(not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', name)
                for name in (product_name, camera_name, observer_name)):
             raise ValueError('Camera resource names must be nonempty unambiguous identifiers')
