@@ -49,7 +49,9 @@ class TranslationGuardWriter(RootMotionWriter):
 
     def check_next(self, sample, reference, *, no_submission=False,
             acceleration_policy=acceleration_contract.STOP_ON_MODEL_BUDGET,
-            acceleration_scope=None, acceleration_sink=None):
+            acceleration_scope=None, acceleration_sink=None,root_linear_fd_revision=None):
+        from _cr12_demo_fd_diagnostic import validate_revision,observation,angular_enabled
+        validate_revision(root_linear_fd_revision)
         self._reference = np.array(reference, dtype=float, copy=True)
         row = dict(clock=list(sample['clock']), previous_clock=list(self.last['clock']),
             reference_pose=self._reference.tolist(), checks_passed=False)
@@ -73,8 +75,16 @@ class TranslationGuardWriter(RootMotionWriter):
             row.update(interval_twist_w=fd.tolist(), fd_denominator_s=self.measurement_dt,
                 fd_linear_error_mps=linear, fd_angular_error_rps=angular,
                 position_tracking_m=p, rotation_tracking_rad=a)
-            self._metric('fd_linear_mps', linear, THRESHOLDS['fd_linear_mps'])
-            self._metric('fd_angular_rps', angular, THRESHOLDS['fd_angular_rps'])
+            if root_linear_fd_revision is None:
+                self._metric('fd_linear_mps', linear, THRESHOLDS['fd_linear_mps'])
+            else:
+                row['root_linear_fd_diagnostic']=observation(sample['root_link_velocity_w'][:3],fd[:3],THRESHOLDS['fd_linear_mps'],revision=root_linear_fd_revision)
+                self.maxima['fd_linear_mps']=max(linear,self.maxima.get('fd_linear_mps',0.))
+            if angular_enabled(root_linear_fd_revision):
+                row['root_angular_fd_diagnostic']=observation(sample['root_link_velocity_w'][3:],fd[3:],THRESHOLDS['fd_angular_rps'],revision=root_linear_fd_revision,angular=True)
+                self.maxima['fd_angular_rps']=max(angular,self.maxima.get('fd_angular_rps',0.))
+            else:
+                self._metric('fd_angular_rps', angular, THRESHOLDS['fd_angular_rps'])
             self.check_counts['root_interval_velocity'] += 1
             self.observations += 1
             self.hold_observations += int(no_submission)

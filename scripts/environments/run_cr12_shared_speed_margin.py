@@ -4,15 +4,29 @@ import run_cr12_mounted_transfer as mounted
 
 
 def run_shared(args, frozen, recorder, app, resources):
+    from _cr12_demo_spec import contract_from_frozen
+    selected=contract_from_frozen(frozen)
     from _cr12_multi_robot_runtime import run_multi_robot_baseline
-    return run_multi_robot_baseline(args, frozen, recorder, app, resources,
-                                   candidate_contract=contract)
+    observation=None
+    if frozen.get('gui_observation') is not None:
+        from _cr12_gui_observation import Observation
+        observation=Observation(args.output_dir,recorder,configuration=frozen['gui_observation'])
+    try:
+        return run_multi_robot_baseline(args, frozen, recorder, app, resources,
+                                       candidate_contract=selected,observation=observation)
+    finally:
+        if observation is not None: observation.finish()
 
 
-def main(argv=None):
-    from _cr12_shared_speed_margin_supervision import validate_frozen
+def main(argv=None,selection='baseline'):
+    from _cr12_demo_spec import current_contract
+    selected=current_contract(selection)
+    if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
+        from _cr12_integrated_demo_supervision import validate_frozen
+    else:
+        from _cr12_shared_speed_margin_supervision import validate_frozen
     from _cr12_compact_closeout_io import CompactRecorder
-    return mounted.main(argv, candidate_contract=contract, validator=validate_frozen,
+    return mounted.main(argv, candidate_contract=selected, validator=validate_frozen,
                         runner=run_shared, recorder_type=CompactRecorder)
 
 

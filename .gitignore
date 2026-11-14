@@ -13,6 +13,7 @@
 **/*.usda
 **/*.usdc
 **/*.usdz
+**/*.STEP
 
 # no textures allowed in the repo dont track textures folder
 **/textures/*
@@ -66,6 +67,19 @@ _build
 
 # Pre-Trained Checkpoints
 /.pretrained_checkpoints/
+
+# Local experiment products outside logs/results/outputs.
+# These rules do not untrack historical evidence already committed to Git.
+# Keep production scripts/configs/tests and AgentRead Markdown reports visible.
+/TEMP/
+**/events.out.tfevents.*
+**/checkpoints/
+**/AgentRead/**/checkpoint/
+**/AgentRead/**/*_artifacts/
+**/AgentRead/**/*_artifacts.zip
+**/AgentRead/**/windows_runtime_backend_validation/
+**/AgentRead/**/mrta_stage_evidence/
+**/AgentRead/**/*.jsonl
 
 # Phase-B final closure smoke: retain compact JSON evidence, keep tensors local.
 /source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint/generation_*/*/*.pt

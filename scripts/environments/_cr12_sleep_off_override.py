@@ -15,6 +15,7 @@ LIFECYCLE_PROFILE = 'cr12_task_station_lifecycle_m1n1_v1'
 TWO_TASK_PROFILE = 'cr12_task_station_lifecycle_m1n2_v1'
 MULTI_ROBOT_PROFILE = 'cr12_task_station_lifecycle_m2n4_baseline_v1'
 SHARED_PROFILE = 'cr12_task_station_lifecycle_m2n4_shared_eval_v1'
+from _cr12_demo_spec import PROFILE as DEMO_PROFILE
 SHARED_SPEED_MARGIN_PROFILE = 'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
 SCHEMA = 'cr12_articulation_sleep_off_override_v1'
 PROPERTY_NAME = 'physxArticulation:sleepThreshold'
@@ -167,7 +168,7 @@ def apply_sleep_off(stage, info, *, profile, timing, physx_schema=None, usd_phys
         other_articulation_properties_before=None, other_articulation_properties_after=None,
         asset_save_calls=0, physical_property_write_count=0, setter_succeeded=False,
         physical_property_write_count_semantics='Set call attempts; success is recorded separately')
-    if profile not in (PROFILE, ARM_PROFILE, HOLD_PROFILE, LIFECYCLE_PROFILE, TWO_TASK_PROFILE, MULTI_ROBOT_PROFILE, SHARED_PROFILE, SHARED_SPEED_MARGIN_PROFILE):
+    if profile not in (PROFILE, ARM_PROFILE, HOLD_PROFILE, LIFECYCLE_PROFILE, TWO_TASK_PROFILE, MULTI_ROBOT_PROFILE, SHARED_PROFILE, SHARED_SPEED_MARGIN_PROFILE, DEMO_PROFILE):
         return record
     try:
         _timing(timing)
@@ -214,7 +215,7 @@ def verify_sleep_off(stage, info, record, *, phase, timing=None,
                      physx_schema=None, usd_physics=None, default_time=None):
     """Read only immediately before first PLAY; never reset or reapply the value."""
     try:
-        if record.get('profile') not in (PROFILE, ARM_PROFILE, HOLD_PROFILE, LIFECYCLE_PROFILE, TWO_TASK_PROFILE, MULTI_ROBOT_PROFILE, SHARED_PROFILE, SHARED_SPEED_MARGIN_PROFILE) or record.get('status') != 'CONFIGURED':
+        if record.get('profile') not in (PROFILE, ARM_PROFILE, HOLD_PROFILE, LIFECYCLE_PROFILE, TWO_TASK_PROFILE, MULTI_ROBOT_PROFILE, SHARED_PROFILE, SHARED_SPEED_MARGIN_PROFILE, DEMO_PROFILE) or record.get('status') != 'CONFIGURED':
             raise ValueError('A successful explicit sleep-off configuration record is required')
         _timing(timing)
         if timing['identity'] != record['timing']['identity']:

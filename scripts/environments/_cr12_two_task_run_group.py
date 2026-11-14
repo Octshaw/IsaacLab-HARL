@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 CANDIDATE='cr12_task_station_lifecycle_m1n2_v1'
 MULTI_ROBOT='cr12_task_station_lifecycle_m2n4_baseline_v1'
 SHARED='cr12_task_station_lifecycle_m2n4_shared_eval_v1'
+from _cr12_demo_spec import PROFILE as DEMO_PROFILE
 SPEED_MARGIN='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
 
 def validate_speed_margin_output(path, *, closeout_contract=None,wait_policy=None,normal_watchdog_s=None):
@@ -50,14 +51,14 @@ def validate_output(path):
 def validate_run_group(frozen,*,candidate_contract):
     group=frozen.get('run_group')
     if group is None:
-        if candidate_contract.CANDIDATE in (MULTI_ROBOT,SHARED,SPEED_MARGIN):raise ValueError('M2 requires its own authorization run group')
+        if candidate_contract.CANDIDATE in (MULTI_ROBOT,SHARED,SPEED_MARGIN,DEMO_PROFILE):raise ValueError('M2 requires its own authorization run group')
         return candidate_contract.OUTPUT
-    multi=candidate_contract.CANDIDATE in (MULTI_ROBOT,SHARED,SPEED_MARGIN)
-    if candidate_contract.CANDIDATE not in (CANDIDATE,MULTI_ROBOT,SHARED,SPEED_MARGIN) or group.get('schema')!=(
-            'cr12_shared_speed_margin_run_group_v1' if candidate_contract.CANDIDATE==SPEED_MARGIN else
+    multi=candidate_contract.CANDIDATE in (MULTI_ROBOT,SHARED,SPEED_MARGIN,DEMO_PROFILE)
+    if candidate_contract.CANDIDATE not in (CANDIDATE,MULTI_ROBOT,SHARED,SPEED_MARGIN,DEMO_PROFILE) or group.get('schema')!=(
+            'cr12_shared_speed_margin_run_group_v1' if candidate_contract.CANDIDATE in (SPEED_MARGIN,DEMO_PROFILE) else
             'cr12_shared_evaluation_run_group_v1' if candidate_contract.CANDIDATE==SHARED else 'cr12_multi_robot_run_group_v1' if multi else 'cr12_two_task_run_group_v1'):
         raise ValueError('Run-group identity requires the original explicit N2 profile')
-    if candidate_contract.CANDIDATE==SPEED_MARGIN:
+    if candidate_contract.CANDIDATE in (SPEED_MARGIN,DEMO_PROFILE):
         output=validate_speed_margin_output(ROOT/group['output_relative_path'],closeout_contract=frozen.get('closeout_contract'),
             wait_policy=frozen.get('wait_policy'),normal_watchdog_s=frozen.get('normal_watchdog_s'))
     else:

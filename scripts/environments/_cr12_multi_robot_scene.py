@@ -36,6 +36,8 @@ def author_mounted_scene(stage, *, scenario=None):
     if scenario is not None:
         context['scenario']=scenario.identity()
         for robot in robots: robot['scenario']=scenario.identity()
+    from _cr12_demo_surfaces import author as author_demo_surfaces
+    context['demo_surfaces']=author_demo_surfaces(stage,scenario)
     context['topology'] = inspect_team_topology(stage, context)
     return context
 
@@ -78,7 +80,7 @@ def configuration_snapshot(stage,settings,physx,extensions,contract,*,context=No
     problems=[f'robot{r}:{p}' for r,row in enumerate(rows) for p in row['admission_problems']]
     return dict(schema='cr12_multi_robot_scene_readback_v1', observed=rows[0]['observed'],
         admission_problems=problems,
-        evidence=dict(robots=rows,topology=topology,
+        evidence=dict(robots=rows,topology=topology,demo_surfaces=context.get("demo_surfaces",[]),
             geometry=rows[0]['evidence']['geometry'],
             geometry_admission=dict(status='PASS' if not problems and topology['status']=='PASS' else 'NOT_ESTABLISHED',
                 problems=problems,scope='both per-instance actual composed readbacks and full shared Stage topology')))

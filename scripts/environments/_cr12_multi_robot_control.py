@@ -12,6 +12,8 @@ from _cr12_arm_positioning_session import (ArmPositioningSession,require,control
 from _cr12_acceleration_diagnostic_contract import MULTI_ROBOT_PROFILE
 from _cr12_multi_robot_fixture import validate_request
 
+from _cr12_demo_spec import positioning_limit,request_limit
+from _cr12_demo_reference import make_reference
 MAX_COMMANDS=4653
 
 
@@ -50,7 +52,9 @@ def validate_slot_source(sample,previous,*,robot_id,phase,plan=None,route_baseli
     pair=None
     if previous is not None:
         policy=acceleration.STOP_ON_MODEL_BUDGET if acceleration_scope is None else acceleration.RECORD_MODEL_BUDGET_EVENT
-        pair=original.pair_metrics(previous,sample,acceleration_policy=policy,acceleration_scope=acceleration_scope)
+        from _cr12_demo_fd_diagnostic import for_scenario
+        pair=original.pair_metrics(previous,sample,acceleration_policy=policy,acceleration_scope=acceleration_scope,
+            root_linear_fd_revision=for_scenario(scenario))
         failures.extend(pair['failures'])
     route=None;station=None
     if route_row is not None:
@@ -132,7 +136,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         require(n<=self.command_limit,'M2 per-controller command budget exhausted')
         if self.last_committed is not None:
             require(sample['clock'][0]>self.last_committed['clock'][0], 'M2 cannot write twice at one global boundary')
-        if self.phase=='ARM_POSITIONING':require(local_n<=960,'Positioning feedback budget exhausted')
+        if self.phase=='ARM_POSITIONING':require(local_n<=positioning_limit(self.profile),'Positioning feedback budget exhausted')
         elif self.phase=='TRANSPORT_JOINT_HOLD':
             require(1<=local_n<=self.transport_target_count,'Transport joint hold exceeds actual route')
         elif self.phase=='HOLD_CAPTURE':require(n<=self.positioned_at+601,'Capture endpoint exhausted')
@@ -147,7 +151,7 @@ class MultiRobotArmSession(ArmPositioningSession):
                 'Current robot/reference/view/Ak maintenance scope required')
         else:require(False,'M2 phase cannot submit')
         if self.phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
-            limit=1812 if self.phase=='COMPLETION_BLOCK_HOLD' else 1801
+            limit=request_limit(self.profile,self.phase=='COMPLETION_BLOCK_HOLD')
             require(n-self.request_arm_start_command_id<=limit,'Request ordinary/terminal-tail budget exhausted')
         if self.command is not None:
             self.validate_command(self.command,sample,context);return self.command
@@ -225,7 +229,7 @@ class MultiRobotArmSession(ArmPositioningSession):
             and self.completion_feedback_command_id is None,'M2 completion requires live OFF and fixed endpoint')
         n=self.feedback_count
         require(type(final_command_id) is int and n+int(self.pending is not None)<=final_command_id<=min(n+12,self.command_limit,
-            self.request_arm_start_command_id+1812),'M2 tail exceeds nearest D12 allocation')
+            self.request_arm_start_command_id+request_limit(self.profile,True)),'M2 tail exceeds nearest D12 allocation')
         self.completion_hold_started_at=n;self.completion_feedback_command_id=final_command_id
         self.phase='COMPLETION_BLOCK_HOLD' if final_command_id>n else 'STOPPED'
         self._emit('completion_scope',clock=self.last_feedback['clock'],phase_context=self.phase_context())
@@ -294,7 +298,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.segment_kind='ARM';self.segment_start_command_id=self.commits;self.segment_start_clock=list(sample['clock'])
         self.request_arm_start_command_id=self.commits
         self.initial_scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        self.segment=FrozenPoseSegment(self.initial_scanner,self.goal);self.monitor=pc.PoseMonitor();self.phase='ARM_POSITIONING'
+        self.segment=make_reference(self.profile,sample,self.goal,self.model);self.monitor=pc.PoseMonitor(profile=self.controller.profile);self.phase='ARM_POSITIONING'
         self._emit('task_retarget',clock=sample['clock'],source_ref=source_ref,initial_scanner=self.initial_scanner,
             fixed_world_goal=self.goal,controller=controller_state(self.controller),phase_context=self.phase_context())
         return self.phase_context()

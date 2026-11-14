@@ -10,7 +10,9 @@ import hashlib
 import json
 import math
 
+from _cr12_demo_spec import PROFILE as DEMO_PROFILE
 PROFILE = 'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
+PROFILES = (PROFILE,DEMO_PROFILE)
 POLICY_ID = 'active_consumption_linear_margin_v1'
 H_NATIVE = 0.008333333767950535
 L_MAX = 0.00051
@@ -94,7 +96,7 @@ POLICY = PlanningSpeedMarginPolicy()
 
 
 def require_policy(policy, profile):
-    if profile!=PROFILE or type(policy) is not PlanningSpeedMarginPolicy:
+    if profile not in PROFILES or type(policy) is not PlanningSpeedMarginPolicy:
         raise ValueError('Explicit speed-margin profile and immutable planning policy required together')
     policy.__post_init__()
     return policy

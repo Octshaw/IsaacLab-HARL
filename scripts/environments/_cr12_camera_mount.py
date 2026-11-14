@@ -17,6 +17,8 @@ import _cr12_pose_control as pc
 
 # Local Isaac Sim 4.5 camera.py W_U_TRANSFORM, not a quaternion-order shortcut.
 WORLD_TO_USD_AXES = np.array(((0., 0., -1.), (-1., 0., 0.), (0., 1., 0.)))
+LEGACY_OPTICS = 'legacy_usd_optics_v1'
+RTX_OPTICS = 'rtx_optics_scale100_v1'
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,23 @@ class VirtualCameraConfig:
     far_m: float = 10.0
     name: str = 'virtual_camera_mount_v1'
     channel: str = 'RGBA'
+    rotation_sc: tuple = None
+    optics_representation: str = LEGACY_OPTICS
+
+    @property
+    def representation_scale(self):
+        if self.optics_representation == LEGACY_OPTICS: return 1.
+        if self.optics_representation == RTX_OPTICS: return 100.
+        raise ValueError('Unknown explicit Camera optics representation')
+
+    def usd_optics(self, aperture_offsets_raw=(0., 0.)):
+        """Backend representation, NOT physical lens calibration; legacy order retained."""
+        scale = self.representation_scale
+        return dict(focalLength=self.focal_length_m * 10 * scale,
+                    horizontalAperture=self.horizontal_aperture_m * 10 * scale,
+                    verticalAperture=self.horizontal_aperture_m * 10 * self.resolution[1] / self.resolution[0] * scale,
+                    horizontalApertureOffset=float(aperture_offsets_raw[0]) * scale,
+                    verticalApertureOffset=float(aperture_offsets_raw[1]) * scale)
 
     @property
     def focal_length_m(self):
@@ -41,6 +60,8 @@ class VirtualCameraConfig:
     @property
     def t_sc(self):
         result = np.eye(4)
+        if self.rotation_sc is not None:
+            result[:3, :3] = self.rotation_sc
         result[:3, 3] = self.translation_sc_m
         return result
 
@@ -51,6 +72,10 @@ class VirtualCameraConfig:
     def record(self):
         from dataclasses import asdict
         data = asdict(self)
+        if self.optics_representation == LEGACY_OPTICS:
+            data.pop('optics_representation')  # Missing historical field means legacy, not the current demo default.
+        if self.rotation_sc is None:
+            data.pop('rotation_sc')  # Preserve the historical default record exactly.
         focal_px = self.resolution[0] * self.focal_length_m / self.horizontal_aperture_m
         data.update(T_ES=pc.scanner_from_ee(np.eye(4)).tolist(), T_SC=self.t_sc.tolist(), T_EC=self.t_ec.tolist(),
                     focal_length_m=self.focal_length_m,
@@ -60,7 +85,32 @@ class VirtualCameraConfig:
                     calibration='virtual interface test only; not manufacturer data or hand-eye calibration',
                     world_axes='+X forward, +Z up', usd_axes='-Z forward, +Y up',
                     WORLD_TO_USD_AXES=WORLD_TO_USD_AXES.tolist(), distortion='none', depth_of_field=False)
+        if self.optics_representation != LEGACY_OPTICS:
+            data.update(representation_scale=self.representation_scale,
+                nominal_optics=dict(focal_m=self.focal_length_m,horizontal_aperture_m=self.horizontal_aperture_m,
+                    vertical_aperture_m=data['vertical_aperture_m'],fx_fy_px=[focal_px,focal_px],
+                    fov_deg=[self.horizontal_fov_deg,math.degrees(2*math.atan(data['vertical_aperture_m']/(2*self.focal_length_m)))]),
+                usd_authored_optics={k:v for k,v in self.usd_optics().items() if not k.endswith('Offset')},
+                optics_units='USD raw focal/filmback: tenths of stage length; scaled backend representation, not a physical lens',
+                rendered_projection_status='NOT_MEASURED_BY_CONFIG_RECORD')
         return data
+
+
+def resolve_scenario_mount(derived_urdf, scenario=None):
+    """Explicit accepted OBJ-based nominal mount; historical scenes retain v1."""
+    from dataclasses import replace
+    config = resolve_virtual_mount(derived_urdf)
+    if scenario is not None and getattr(scenario, 'camera_mount_selection', None) is not None:
+        from _cr12_central_camera_check import MOUNT, T_SC
+        if scenario.camera_mount_selection != MOUNT:
+            raise ValueError('Unknown explicit Camera installation')
+        config = replace(config, name=MOUNT, translation_sc_m=tuple(T_SC[:3,3]),
+                         rotation_sc=tuple(tuple(row) for row in T_SC[:3,:3]))
+    representation = getattr(scenario, 'camera_optics_representation', None)
+    if representation is not None:
+        config = replace(config, optics_representation=representation)
+        config.representation_scale  # Resolve only explicit known representations.
+    return config
 
 
 def resolve_virtual_mount(derived_urdf):
@@ -188,15 +238,26 @@ def create_camera_only(stage, info, config):
     _author_transform(camera.GetPrim(), usd_camera_transform(config.t_ec))
     camera.CreateProjectionAttr('perspective')
     # USD focal/aperture attributes are tenths of stage length units.
-    camera.CreateHorizontalApertureAttr(config.horizontal_aperture_m * 10)
-    camera.CreateVerticalApertureAttr(config.horizontal_aperture_m * 10 * config.resolution[1] / config.resolution[0])
-    camera.CreateFocalLengthAttr(config.focal_length_m * 10)
+    raw = config.usd_optics()
+    if config.optics_representation != LEGACY_OPTICS:
+        raw = config.usd_optics((camera.GetHorizontalApertureOffsetAttr().Get(),
+                                 camera.GetVerticalApertureOffsetAttr().Get()))
+    camera.CreateHorizontalApertureAttr(raw['horizontalAperture'])
+    camera.CreateVerticalApertureAttr(raw['verticalAperture'])
+    camera.CreateFocalLengthAttr(raw['focalLength'])
+    if config.optics_representation != LEGACY_OPTICS:
+        camera.CreateHorizontalApertureOffsetAttr(raw['horizontalApertureOffset'])
+        camera.CreateVerticalApertureOffsetAttr(raw['verticalApertureOffset'])
     camera.CreateClippingRangeAttr(Gf.Vec2f(config.near_m, config.far_m))
     camera.CreateFStopAttr(0.0)
     if any(camera.GetPrim().HasAPI(schema) for schema in
            (UsdPhysics.MassAPI, UsdPhysics.RigidBodyAPI, UsdPhysics.CollisionAPI)):
         raise ValueError('Camera must remain nonphysical')
-    return {'camera_prim': camera_path, 'nonphysical': True, 'camera_world_pose_writes_during_run': 0}
+    record = {'camera_prim': camera_path, 'nonphysical': True, 'camera_world_pose_writes_during_run': 0}
+    if config.optics_representation != LEGACY_OPTICS:
+        record.update(optics_representation=config.optics_representation,representation_scale=config.representation_scale,
+                      usd_authored_optics=raw)
+    return record
 
 
 def create_camera_and_fixture(stage, info, config, model, nominal_root, *,
@@ -272,6 +333,22 @@ def read_optics(camera, config):
             or not np.allclose(intrinsic, config.record()['expected_intrinsics_px'], rtol=1e-6, atol=1e-5)
             or not np.allclose(values['clipping_range_m'], [config.near_m, config.far_m], rtol=1e-6, atol=1e-7)):
         raise ValueError('Camera optics readback differs from frozen virtual configuration')
+    if config.optics_representation != LEGACY_OPTICS:
+        expected=config.usd_optics()
+        if not all(np.isclose(values['usd_raw'][key],expected[key],rtol=1e-6,atol=1e-7)
+                   for key in ('focalLength','horizontalAperture','verticalAperture')):
+            raise ValueError('Camera composed optics differ from selected USD representation')
+        values.update(optics_representation=config.optics_representation,representation_scale=config.representation_scale,
+            api_stage_length_values={key:values[key] for key in
+                ('focal_length_m','horizontal_aperture_m','vertical_aperture_m')},
+            nominal_optics=config.record()['nominal_optics'],
+            usd_authored_optics={k:v for k,v in expected.items() if not k.endswith('Offset')},
+            rendered_projection_status='NOT_MEASURED_BY_ATTRIBUTE_GETTERS')
+        # Keep nominal optics distinct from the API's scaled raw/10 length values.
+        values.update(focal_length_m=config.focal_length_m,horizontal_aperture_m=config.horizontal_aperture_m,
+                      vertical_aperture_m=config.record()['vertical_aperture_m'])
+        values['usd_composed_aperture_offsets_raw']={key:float(camera.prim.GetAttribute(key).Get())
+            for key in ('horizontalApertureOffset','verticalApertureOffset')}
     return values
 
 

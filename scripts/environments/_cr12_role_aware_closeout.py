@@ -245,7 +245,7 @@ def source_cleanup_returned(entry):
     """Accept only the explicit private exit contract, never impersonate source return."""
     if entry.get('candidate') not in ('cr12_mounted_compact_closeout_v1',
             'cr12_mounted_identifiable_translation_v1', 'cr12_task_station_planar_motion_v1',
-            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
         return entry.get('source_on_shutdown_returned') is True
     value=entry.get('source_exit_cleanup') or {}
     preconditions=value.get('preconditions') or {}

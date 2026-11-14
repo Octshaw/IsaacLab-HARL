@@ -287,7 +287,7 @@ def _check_frames(stage, info, initial_frames, poses, initial_root, *, mobile_gu
     return distance, angle, differences
 
 
-def _check_geometry(colliders, poses, offset):
+def _check_geometry(colliders, poses, offset, *, refine=False):
     """Actual-pose AABB guard; an overlap is conservative geometry failure, not contact proof."""
     import numpy as np
     from _cr12_asset_math import BODY_NAMES
@@ -314,6 +314,11 @@ def _check_geometry(colliders, poses, offset):
         if abs(BODY_NAMES.index(left["body"]) - BODY_NAMES.index(right["body"])) <= 1:
             continue  # same aggregate and six adjacent joint pairs are approved exceptions
         if np.all(np.minimum(left_hi, right_hi) - np.maximum(left_lo, right_lo) > 0):
+            if refine:
+                from _cr12_collision_refinement import box_from_bounds,pair_separation
+                a=box_from_bounds(left['local_bbox_min'],left['local_bbox_max'],poses[left['body']])
+                b=box_from_bounds(right['local_bbox_min'],right['local_bbox_max'],poses[right['body']])
+                if pair_separation(a,b,margin=offset)['separated']:continue
             raise DriveCheckError("geometry_guard", "Forbidden conservative actual-pose collision enclosures overlap",
                                  left=left["path"], right=right["path"], contact_proven=False)
     return minimum_arm_z

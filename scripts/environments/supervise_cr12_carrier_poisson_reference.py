@@ -144,6 +144,9 @@ def configure_sequential_legacy():
 
 
 def transfer_helpers(candidate=None):
+    if (CANDIDATE if candidate is None else candidate)=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':
+        import _cr12_integrated_demo_supervision as helpers
+        return helpers
     if (CANDIDATE if candidate is None else candidate)=='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2':
         import _cr12_shared_speed_margin_supervision as helpers
         return helpers
@@ -428,9 +431,13 @@ def configure_shared_evaluation(*,output=None):
     LEDGER_SCHEMA="cr12_shared_evaluation_two_app_ledger_v1"
     RECOVERY_ROLES=set(profile.ACTIVE_CASES)
 
-def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_policy=None,normal_watchdog_s=None):
+def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_policy=None,normal_watchdog_s=None,scenario='baseline'):
     global OUTPUT,CANDIDATE,LIMITS,LEDGER_SCHEMA,RECOVERY_ROLES,FAILED_CLOSEOUT_CONTRACT,WAIT_POLICY,NORMAL_WATCHDOG_S
-    import _cr12_shared_speed_margin_profile as profile
+    from _cr12_demo_spec import current_contract
+    profile=current_contract(scenario)
+    if scenario in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
+        import _cr12_integrated_demo_supervision as selected_review
+        selected_review.contract=profile
     from _cr12_two_task_run_group import validate_speed_margin_output
     from _cr12_failure_closeout_contract import validate_wait_policy
     selected=validate_wait_policy(wait_policy,normal_watchdog_s)
@@ -448,6 +455,7 @@ def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_poli
     RECOVERY_ROLES=set(profile.ACTIVE_CASES)
 
 def cumulative_tree_limit():
+    if CANDIDATE=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':return LIMITS['cumulative_tree_s']
     if CANDIDATE=='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2':return 13000
     if CANDIDATE=="cr12_task_station_lifecycle_m2n4_shared_eval_v1":return 23000
     if CANDIDATE=='cr12_task_station_lifecycle_m2n4_baseline_v1':return 9000
@@ -474,6 +482,7 @@ def role_limits(frozen):
 
 
 def app_limit():
+    if CANDIDATE=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':return 1
     if CANDIDATE=='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2':return 1
     if CANDIDATE=="cr12_task_station_lifecycle_m2n4_shared_eval_v1":return 2
     if CANDIDATE=='cr12_task_station_lifecycle_m2n4_baseline_v1':return 2
@@ -646,14 +655,14 @@ def validate_hashes(frozen):
 
 def _validate_common(frozen, index):
     if TRANSFER_MODE:
-        if frozen.get('candidate')=='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2':
+        if frozen.get('candidate') in ('cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
             if frozen.get('closeout_contract')!=FAILED_CLOSEOUT_CONTRACT:
                 raise ValueError('Supervisor explicit closeout contract and frozen entry differ')
             from _cr12_failure_closeout_contract import validate_wait_policy
             if validate_wait_policy(frozen.get('wait_policy'),frozen.get('normal_watchdog_s'))!=dict(
                     wait_policy=WAIT_POLICY,normal_watchdog_s=NORMAL_WATCHDOG_S):
                 raise ValueError('Supervisor explicit wait policy and frozen entry differ')
-        if frozen.get('candidate') in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+        if frozen.get('candidate') in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
             from _cr12_two_task_run_group import validate_run_group
             two=transfer_helpers(frozen['candidate']).contract
             if validate_run_group(frozen,candidate_contract=two)!=OUTPUT:
@@ -744,14 +753,18 @@ def build_failed_closeout_administrative_budget(frozen, *, started, prior_cumula
     Windows Python time.monotonic uses the same system-wide clock in this parent
     and its fixed-environment child. No epoch/native-time conversion is made.
     """
-    if (frozen.get('closeout_contract')!='failed_closeout_v1' or frozen.get('candidate')!=
-            'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+    if (frozen.get('closeout_contract')!='failed_closeout_v1' or frozen.get('candidate') not in (
+            'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')):
         raise ValueError('Administrative transfer requires the explicit approved software contract')
     values=(started,prior_cumulative_s,cumulative_limit_s,issued_at_s)
     if any(type(v) not in (int,float) or not math.isfinite(v) for v in values):
         raise ValueError('Finite supervisor monotonic timestamps and accounting required')
     limits=frozen['limits'];owned_limit=limits['owned_tree_s'];closing=limits['closing_s']
-    if (owned_limit!=13000 or cumulative_limit_s!=13000 or closing!=60 or
+    expected=13000
+    if frozen['candidate']=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':
+        from _cr12_integrated_demo_profile import LIMITS as demo_limits
+        expected=demo_limits['owned_tree_s']
+    if (owned_limit!=expected or cumulative_limit_s!=expected or closing!=60 or
             prior_cumulative_s<0 or prior_cumulative_s>=cumulative_limit_s or issued_at_s<started):
         raise ValueError('Original one-attempt hard administrative limits required')
     attempt=Path(attempt).resolve()
@@ -782,8 +795,8 @@ def build_child_environment(frozen, inherited=None, *, attempt=None,administrati
     from _cr12_failure_closeout_contract import validate_wait_policy
     selected_wait=validate_wait_policy(frozen.get('wait_policy'),frozen.get('normal_watchdog_s'))
     if selected_wait['wait_policy'] is not None:
-        if (frozen.get('closeout_contract')!='failed_closeout_v1' or frozen.get('candidate')!=
-                'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+        if (frozen.get('closeout_contract')!='failed_closeout_v1' or frozen.get('candidate') not in (
+                'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')):
             raise ValueError('W5 child environment requires the explicitly frozen speed-margin closeout contract')
         value=json.dumps(selected_wait,ensure_ascii=False,separators=(',',':'),allow_nan=False)
         env[WAIT_POLICY_ENV]=overrides[WAIT_POLICY_ENV]=value
@@ -1443,7 +1456,7 @@ def execution_native_audit(entry,outer,frozen):
 def lifecycle_main_seal_owner_check(row,interval_contract,count,last_exit):
     """Pure evidence seal inside its control scope, after callback owner exit."""
     if not (interval_contract and interval_contract.get('schema') in (
-            'cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+            'cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
             and row.get('event')=='probe_sealed' and row.get('legacy_owner_token') is None
             and row.get('legacy_accepted_sequence') is None):
         return False
@@ -1588,9 +1601,9 @@ def sequential_record_checks(entry,attempt,*,require_complete=True,interval_cont
                             (interval_contract.get('schema') == 'cr12_mounted_identifiable_translation_v1'
                              and event.startswith('identifiable_translation_')) or
                             (interval_contract.get('schema') in ('cr12_task_station_planar_motion_v1',
-                                'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+                                'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
                              and event.startswith('task_station_planar_')) or
-                            (interval_contract.get('schema') in ('cr12_task_station_arm_positioning_v1','cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+                            (interval_contract.get('schema') in ('cr12_task_station_arm_positioning_v1','cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
                              and event.startswith('arm_positioning_')))
                         and isinstance(value,list) and len(value)==2):
                     return (type(value[0]) is int and value[0]==begin['clock']['post_count']
@@ -1605,7 +1618,7 @@ def sequential_record_checks(entry,attempt,*,require_complete=True,interval_cont
         prefix=sealed['sequential_guard'];last=entries[-1]
         expected_owner={key:last[key] for key in ('owner_token','accepted_sequence','python_thread_id','native_thread_id')}
         lifecycle_main_seal=(interval_contract is not None
-            and interval_contract.get('schema') in ('cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+            and interval_contract.get('schema') in ('cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
             and exits[-1]['journal_sequence']<seals[0]['journal_sequence'])
         if lifecycle_main_seal:
             if not lifecycle_main_seal_owner_check(seals[0],interval_contract,count,exits[-1]):
@@ -1807,7 +1820,7 @@ def _planar_constructor_no_trace_review(entry, process, frozen, attempt):
         if r.get('pid') == process.get('target_pid')]
     checks = dict(
         matching_candidate=frozen.get('candidate') in ('cr12_task_station_planar_motion_v1',
-            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
             and all(v.get('candidate') == frozen.get('candidate') for v in (entry, process)),
         constructor_raw_prefix=startup,
         target_identity=len(target) == 1 and type(target[0].get('creation_filetime')) is int
@@ -1866,7 +1879,7 @@ def reconcile_attempt(index):
         result['checks']['native_capture_clean'] = native_formal_capture_clean(frozen, outer)
     trace = attempt/'probe_trace.jsonl'
     planar_missing_trace = (TRANSFER_MODE and CANDIDATE in ('cr12_task_station_planar_motion_v1',
-        'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+        'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
         and frozen.get('candidate') == CANDIDATE and not trace.exists())
     result.update(case_id=frozen['case_id'], qualified=all(result['checks'].values()),
         result_sha256=owned.sha(attempt/'result.json'), supervisor_sha256=owned.sha(attempt/'supervisor_result.json'),
@@ -2405,7 +2418,7 @@ class RoleProcessRegistry(NativeProcessRegistry):
         self.force_request_pids=set();self.held_snapshot_sequence=0
         self.core_observation_run_identity=dict(run_group=str(Path(attempt).resolve().parent),
             attempt_path=str(Path(attempt).resolve()),attempt_index=frozen['attempt_index'],candidate=frozen['candidate'])
-        self.persist_all_observed_exits=frozen.get('candidate') in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2')
+        self.persist_all_observed_exits=frozen.get('candidate') in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
         self.identity_path=Path(attempt)/'process_identity_observations.jsonl'
         self.identity_path.open('x',encoding='utf-8').close()
         self.kernel.GetProcessId.argtypes=[wintypes.HANDLE];self.kernel.GetProcessId.restype=wintypes.DWORD
@@ -2543,7 +2556,7 @@ def compact_remainder_closeout(attempt,index,frozen,result,*,elapsed_prior,ledge
     """
     if frozen.get('candidate') not in ('cr12_mounted_compact_closeout_v1',
             'cr12_mounted_identifiable_translation_v1', 'cr12_task_station_planar_motion_v1',
-            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
         return None
     unresolved = (bool(result.get('remaining_owned_pids'))
         or result.get('all_owned_processes_exited') is not True
@@ -2876,7 +2889,7 @@ def build_command(attempt, frozen):
 
 
 def supervise(index):
-    if CANDIDATE not in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):return _supervise(index)
+    if CANDIDATE not in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):return _supervise(index)
     from _cr12_supervision_persistence import AttemptPersistence
     persistence=AttemptPersistence(attempt_path(index),index=index,append_ledger=append_ledger,
         app_limit=app_limit(),cumulative_limit=cumulative_tree_limit(),read_entry=owned.read_entry_result)
@@ -3284,7 +3297,7 @@ def _supervise(index,*,persistence=None):
         result['postprocess_timing_scope']='after owned cleanup/held-handle exit facts; excludes final supervisor JSON/ledger write'
         result['postprocess_started_owned_remainder']=list(result['remaining_owned_pids'])
     if frozen.get('candidate') in ('cr12_task_station_planar_motion_v1',
-            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'):
+            'cr12_task_station_planar_acceleration_diagnostic_v1', 'cr12_task_station_parking_observation_v1', 'cr12_root_body_twist_reread_diagnostic_v1', 'cr12_root_link_sleep_state_diagnostic_v1', 'cr12_task_station_sleep_off_intervention_v1', 'cr12_task_station_arm_positioning_v1', 'cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1','cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
         result['cr12_mounted_motion']=((result.get('transfer_validation') or {}).get(
             'planar_motion_status', 'NOT_ESTABLISHED'))
         result['motion_qualification']=False

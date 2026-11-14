@@ -27,6 +27,11 @@ _CANDIDATE = {
 
 
 def candidate_manifest(name='strict_body_xy'):
+    if name == 'integrated_demo':
+        value=copy.deepcopy(_CANDIDATE);value['name']=name;value['bounds_B_m']['upper'][0]=1.05
+        value['production_enabled']=True
+        value['sources']['x_upper']='Reviewed integrated demo source geometry and retained 20mm moving reserve'
+        return value
     if name != _CANDIDATE['name']:
         raise ValueError('Only the frozen strict_body_xy CPU candidate exists')
     return copy.deepcopy(_CANDIDATE)
@@ -42,6 +47,6 @@ def validate_candidate(value):
         if isinstance(expected, list):
             return len(actual) == len(expected) and all(equal(a,b) for a,b in zip(actual,expected))
         return actual == expected
-    if not equal(value, _CANDIDATE):
+    if not equal(value, candidate_manifest(value.get('name') if isinstance(value,dict) else None)):
         raise ValueError('Envelope differs from the frozen review-only candidate; it cannot grow with q')
 

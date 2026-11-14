@@ -60,6 +60,12 @@ def required_cpu_inputs(frozen):
     inputs={p for p in NEW_SOURCES if p.endswith('.py')} | NEW_TESTS
     if frozen.get('closeout_contract')=='failed_closeout_v1':inputs|=CLOSEOUT_SOURCES|CLOSEOUT_TESTS
     if frozen.get('wait_policy')=='fixed_5s_active_scope_v1':inputs|=FIXED5S_SOURCES|FIXED5S_TESTS
+    if frozen.get('gui_observation') is not None:
+        from _cr12_gui_observation import SOURCES,TEST
+        inputs |= SOURCES | {TEST}
+    if frozen.get('candidate')=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':
+        from _cr12_integrated_demo_supervision import DEMO_SOURCES,DEMO_TESTS
+        inputs |= DEMO_SOURCES | DEMO_TESTS
     return inputs
 
 
@@ -85,7 +91,7 @@ def validate_closeout_identity(frozen):
         return False
     from _cr12_failure_closeout_contract import CONTRACT,failed_closeout_manifest
     require(selected==CONTRACT and exact(frozen.get('closeout_contract_manifest'),failed_closeout_manifest(
-        wait_policy=frozen.get('wait_policy'),normal_watchdog_s=frozen.get('normal_watchdog_s'))),
+        wait_policy=frozen.get('wait_policy'),normal_watchdog_s=frozen.get('normal_watchdog_s'),profile=frozen.get('candidate'))),
         'Exact explicit failed-closeout software manifest required')
     refs=frozen.get('closeout_references') or {}
     require(set(refs)==set(CLOSEOUT_REFERENCES),'Exact accepted closeout design and runtime references required')
@@ -103,7 +109,13 @@ def read_prior(frozen):
     return True
 
 
-def validate_frozen(frozen, *, index=None):
+def validate_frozen(frozen, *, index=None, contract=contract):
+    if frozen.get('profile',{}).get('scenario',{}).get('control_revision') is not None:
+        from _cr12_demo_spec import contract_from_frozen
+        contract=contract_from_frozen(frozen)
+    if frozen.get('gui_observation') is not None:
+        from _cr12_gui_observation import manifest
+        require(exact(frozen['gui_observation'],manifest(frozen.get('candidate'))),'Explicit GUI observation manifest differs')
     closeout=validate_closeout_identity(frozen)
     fixed5s=frozen.get('wait_policy')=='fixed_5s_active_scope_v1'
     first_reason=FIXED5S_FIRST_REASON if fixed5s else CLOSEOUT_FIRST_REASON if closeout else FIRST_REASON
@@ -135,15 +147,15 @@ def admit_case(index, frozen, state, *, shared):
     read_prior(frozen)
 
 
-def interval_contract(callbacks=None):
+def interval_contract(callbacks=None, *, contract=contract):
     return prior.prior.interval_contract(callbacks, contract=contract)
 
 
-def raw_checks(entry, attempt, *, shared):
+def raw_checks(entry, attempt, *, shared, contract=contract):
     return prior.prior.raw_checks(entry, attempt, shared=shared, contract=contract)
 
 
-def completion_checks(entry, outer, attempt, *, shared):
+def completion_checks(entry, outer, attempt, *, shared, contract=contract):
     return prior.prior.completion_checks(entry, outer, attempt, shared=shared,
                                        contract=contract, reference_validator=read_prior)
 

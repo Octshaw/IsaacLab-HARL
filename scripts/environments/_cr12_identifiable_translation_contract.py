@@ -357,7 +357,10 @@ def source_pose_metrics(sample, *, mount_error=None):
 
 def pair_metrics(previous_sample, sample, *,
         acceleration_policy=acceleration_contract.STOP_ON_MODEL_BUDGET,
-        acceleration_scope=None, acceleration_sink=None):
+        acceleration_scope=None, acceleration_sink=None,root_linear_fd_revision=None):
+    from _cr12_demo_fd_diagnostic import validate_revision,observation,angular_enabled
+    validate_revision(root_linear_fd_revision)
+    linear_diagnostics={};angular_diagnostics={}
     failures=[];metrics={};points={}
     diagnostic=None
     if acceleration_policy != acceleration_contract.STOP_ON_MODEL_BUDGET:
@@ -376,8 +379,18 @@ def pair_metrics(previous_sample, sample, *,
         fd=native.interval_twist(prev[name][0],pose,H);residual=twist-fd
         points[name]=dict(fd_twist_world=fd.tolist(),native_link_twist_world=twist.tolist(),
             native_minus_fd_world=residual.tolist(),native_acceleration_world=((twist-prev[name][1])/H).tolist())
-        _upper(failures,metrics,name+'_fd_linear_mps',np.linalg.norm(residual[:3]),t['fd_linear_mps'])
-        _upper(failures,metrics,name+'_fd_angular_rps',np.linalg.norm(residual[3:]),t['fd_angular_rps'])
+        if root_linear_fd_revision is not None and name in ('root','agv'):
+            d=observation(twist[:3],fd[:3],t['fd_linear_mps'],revision=root_linear_fd_revision);linear_diagnostics[name]=d
+            metrics[name+'_fd_linear_mps']=dict(value=d['residual_mps'],limit=t['fd_linear_mps'],
+                margin=t['fd_linear_mps']-d['residual_mps'],disposition='DIAGNOSTIC_ONLY')
+        else:
+            _upper(failures,metrics,name+'_fd_linear_mps',np.linalg.norm(residual[:3]),t['fd_linear_mps'])
+        if angular_enabled(root_linear_fd_revision) and name in ('root','agv'):
+            d=observation(twist[3:],fd[3:],t['fd_angular_rps'],revision=root_linear_fd_revision,angular=True);angular_diagnostics[name]=d
+            metrics[name+'_fd_angular_rps']=dict(value=d['residual_rps'],limit=t['fd_angular_rps'],
+                margin=t['fd_angular_rps']-d['residual_rps'],disposition='DIAGNOSTIC_ONLY')
+        else:
+            _upper(failures,metrics,name+'_fd_angular_rps',np.linalg.norm(residual[3:]),t['fd_angular_rps'])
     pose,twist=current['root'];old_pose,old_twist=prev['root']
     dp,da=pc.pose_error(pose,old_pose);acceleration=(twist-old_twist)/H
     for key,value,limit in (
@@ -397,6 +410,8 @@ def pair_metrics(previous_sample, sample, *,
         else:
             _upper(failures,metrics,key,value,limit)
     result=_result(failures,metrics=metrics,points=points)
+    if root_linear_fd_revision is not None:result['root_linear_fd_diagnostic']=linear_diagnostics
+    if angular_enabled(root_linear_fd_revision):result['root_angular_fd_diagnostic']=angular_diagnostics
     if diagnostic is not None:result['acceleration']=diagnostic
     return result
 

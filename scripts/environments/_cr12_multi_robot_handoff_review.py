@@ -136,11 +136,21 @@ class HandoffReviewSink:
         watchdog=self.expected_wait_policy['normal_watchdog_s']
         limits={'NORMAL_ENGINEERING_WATCHDOG':watchdog,'PLAY':12500.,'CAMERA_INITIALIZATION':60.,
             'ACTIVE_TASK':5000.,'COMPLETION_TAIL':10.,'ACTIVE_CAPTURE':60.,'ACTIVE_OFF':30.}
+        # Explicit external profile, never infer an administrative limit from raw rows.
+        external=(self.expected_administrative_budget or {}).get('administrative_budget',{})
+        from _cr12_demo_spec import PROFILE, selected_contract
+        if external.get('candidate')==PROFILE:
+            contract=selected_contract(PROFILE)
+            limits['PLAY']=contract.LIMITS['playing_s']
+            task_limits=contract.load_scenario().execution_contract()['task_execution_seconds']
+        else:
+            task_limits=None
         seen=set();cameras=set();tasks=set()
         for term in terms:
             scope=term['scope'];require(scope in limits,'Unknown active wait scope')
             key=(scope,term.get('robot_id'));require(key not in seen,'Duplicate scope identity');seen.add(key)
-            self._same_time(term['deadline_s'],self._finite(term['started_at_s'])+limits[scope])
+            duration=(task_limits[term['robot_id']] if scope=='ACTIVE_TASK' and task_limits is not None else limits[scope])
+            self._same_time(term['deadline_s'],self._finite(term['started_at_s'])+duration)
             self._same_time(term['remaining_s'],max(0.,term['deadline_s']-sample))
             if scope=='NORMAL_ENGINEERING_WATCHDOG':self._same_time(term['remaining_s'],watchdog)
             if scope=='PLAY' and self.expected_administrative_budget is not None:

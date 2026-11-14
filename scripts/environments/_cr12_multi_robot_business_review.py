@@ -66,6 +66,11 @@ class BusinessCameraSink:
     def __init__(self, *, require_complete=True, require_source=True, scenario=None, method='nearest', solver_seed=None):
         self.require_complete, self.require_source = require_complete, require_source
         self.scenario = scenario
+        self.camera_installation=None
+        if getattr(scenario,'camera_mount_selection',None) is not None:
+            from _cr12_camera_mount import resolve_scenario_mount
+            from _cr12_transport_envelope import DEFAULT_URDF
+            self.camera_installation=resolve_scenario_mount(DEFAULT_URDF,scenario)
         self.provider = ProposalProvider(method, solver_seed)
         self.feasible = fixed.FEASIBLE if scenario is None else [[t in scenario.legal_tasks(r) for t in range(4)] for r in (0,1)]
         self.completed_by_robot = [set(),set()]
@@ -93,12 +98,36 @@ class BusinessCameraSink:
         scanner = pc.scanner_from_ee(pc._transform(sample['body_poses']['link_6']))
         base = pc._transform(sample['body_poses']['agv'])
         self.sources[robot] = dict(clock=list(sample['clock']), scanner=scanner[:3, 3].copy(),
-            base=base[:3, 3].copy(), ref=ref)
+            base=base[:3, 3].copy(), ref=ref,link6_world=np.array(sample['body_poses']['link_6'],copy=True))
+
+    def _selected_camera_graphics(self,row):
+        """Replay existing install/pose tolerances for the explicit new installation."""
+        if self.camera_installation is None:return
+        from _cr12_camera_mount import usd_camera_transform
+        r=row['robot_id'];ev=row['evidence'];q=ev['query'];pose=q['pose'];source=self.sources[r]
+        expected=source['link6_world']@self.camera_installation.t_ec
+        ep,er=pc.pose_error(np.asarray(pose['actual_world_style_matrix']),expected)
+        require(ev['source_clock']==source['clock']==pose['physics_clock'],'Selected Camera source clock differs')
+        require(pose['camera_prim_path']==f'/World/CR12_{r}/link_6/SingleViewCamera',
+                'Selected Camera robot identity differs')
+        require(np.allclose(pose['expected_native_link_composition'],expected,rtol=0,atol=1e-12)
+            and math.isclose(pose['position_error_m'],ep,abs_tol=1e-12)
+            and math.isclose(pose['orientation_error_rad'],er,abs_tol=1e-12)
+            and pose['pass'] is (ep<=1e-4 and er<=1e-4),'Selected Camera pose evidence differs')
+        require(np.allclose(q['local_mount']['actual_local_usd_matrix'],
+            usd_camera_transform(self.camera_installation.t_ec),rtol=0,atol=1e-6),
+            'Selected Camera local installation differs')
 
     def consume(self, row, ref):
         event = row['event']
         try:
             if event == 'm2_source': self.observe_source(int(row['robot_id']), row['sample'], ref)
+            elif event == 'm2_camera_prepared' and self.camera_installation is not None:
+                config=row['configuration']
+                require(config['name']==self.camera_installation.name
+                    and np.array_equal(config['T_SC'],self.camera_installation.t_sc)
+                    and np.allclose(config['T_EC'],self.camera_installation.t_ec,rtol=0,atol=1e-15),
+                    'Selected Camera configuration differs from recorded scenario')
             elif event == 'm2_source_boundary':
                 for robot in (0, 1): self.observe_source(robot, row['samples'][robot], ref)
             elif event == 'm2_camera_preclaim':
@@ -137,7 +166,9 @@ class BusinessCameraSink:
                 self.last_time = float(row['physics_time'])
                 self.block['start'] = self.origin
             elif event == 'm2_interval': self._interval(row)
-            elif event == 'm2_camera_graphics':self._camera_count('graphics_queries',row['robot_id'])
+            elif event == 'm2_camera_graphics':
+                self._camera_count('graphics_queries',row['robot_id'])
+                self._selected_camera_graphics(row)
             elif event == 'm2_camera_on':
                 robot = row['robot_id']; camera = self.cameras[robot]
                 require(camera['on'] is None and ids_match(camera['ids'], row['ids']), 'ON repeated/foreign request')

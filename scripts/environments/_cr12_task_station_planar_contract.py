@@ -489,11 +489,11 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
         raise ValueError('Native carrier quaternion is not unit within float32 representation')
     C0 = _xyzw(B0); A0 = _pose(A0_pose); M0 = pc.inverse_pose(C0)@A0
     from _cr12_shared_task_scenario import PROFILES as SHARED_PROFILES,require_scenario
-    from _cr12_planning_speed_margin_policy import PROFILE as MARGIN_PROFILE,require_policy
+    from _cr12_planning_speed_margin_policy import PROFILES as MARGIN_PROFILES,require_policy
     shared=profile in SHARED_PROFILES
     if shared: scenario=require_scenario(scenario,profile=profile)
     elif scenario is not None: raise ValueError('Shared scenario requires its explicit profile')
-    if profile==MARGIN_PROFILE:
+    if profile in MARGIN_PROFILES:
         planning_policy=require_policy(planning_policy,profile)
         if planning_policy.identity()!=scenario.planning_policy.identity():
             raise ValueError('Compiler and scenario planning policies differ')
@@ -642,13 +642,13 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
 def validate_plan_execution_identity(plan):
     """Route/admission consumers reject mixed versions, even when both use N900."""
     from _cr12_shared_task_scenario import PROFILES as SHARED_PROFILES,scenario_from_identity
-    from _cr12_planning_speed_margin_policy import PROFILE as MARGIN_PROFILE
+    from _cr12_planning_speed_margin_policy import PROFILES as MARGIN_PROFILES
     profile=plan.get('profile')
     policy_fields=('planning_policy','planning_policy_input_domain','execution_contract_sha256','route_cap')
     if profile in SHARED_PROFILES:
         scenario=scenario_from_identity(plan.get('scenario'))
         if scenario.profile!=profile: raise ValueError('Compiled plan and scenario execution profile differ')
-        if profile==MARGIN_PROFILE:
+        if profile in MARGIN_PROFILES:
             policy=scenario.planning_policy
             if plan.get('planning_policy')!=policy.manifest():
                 raise ValueError('Compiled plan is missing or mixes its immutable planning policy')
@@ -685,6 +685,8 @@ def residual_budget(sample, plan):
 
 
 def admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan=None):
+    from _cr12_demo_fd_diagnostic import for_scenario
+    fd_revision=for_scenario(validate_plan_execution_identity(plan)) if plan is not None else None
     failures = list(source_receipt_metrics(sample, current_receipt)['failures'])
     failures.extend(source_pose_metrics(sample)['failures'])
     pair = None; budget = None
@@ -697,7 +699,7 @@ def admission_metrics(previous_sample, sample, *, previous_receipt, current_rece
                 and type(previous_receipt.get('owner_token')) is int and type(current_receipt.get('owner_token')) is int
                 and current_receipt['owner_token'] <= previous_receipt['owner_token']):
             failures.append(dict(gate='pair_owner_sequence', value=current_receipt['owner_token'], limit='strictly increasing'))
-        pair = pair_metrics(previous_sample, sample); failures.extend(pair['failures'])
+        pair = pair_metrics(previous_sample, sample,root_linear_fd_revision=fd_revision); failures.extend(pair['failures'])
     step, _ = _sample_clock(sample)
     if not 2 <= step <= 4:
         failures.append(dict(gate='fresh_baseline_index', value=step, limit=[2, 4]))
@@ -779,8 +781,10 @@ def _response_metrics(baseline, previous_sample, sample, *, row, plan, stop_base
     b, bt = _sample_clock(baseline); observed = _sample_clock(sample)
     if observed[0] != b+row or abs(observed[1]-bt-row*H) > TIME_TOLERANCE_S:
         failures.append(dict(gate='absolute_response_clock', value=observed, limit=[b+row, bt+row*H]))
+    from _cr12_demo_fd_diagnostic import for_scenario
+    fd_revision=for_scenario(validate_plan_execution_identity(plan))
     pair = (pair_metrics(previous_sample, sample, acceleration_policy=acceleration_policy,
-        acceleration_scope=acceleration_scope) if source_pair is None else source_pair)
+        acceleration_scope=acceleration_scope,root_linear_fd_revision=fd_revision) if source_pair is None else source_pair)
     failures.extend(pair['failures'])
     _same(failures, 'baseline_articulation_identity', sample['identity'], baseline['identity'])
     _same(failures, 'baseline_carrier_identity', sample['carrier']['identity'], baseline['carrier']['identity'])

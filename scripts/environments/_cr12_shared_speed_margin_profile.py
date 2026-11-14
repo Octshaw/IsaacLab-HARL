@@ -71,19 +71,19 @@ def limits(case=CASE):
     return dict(LIMITS)
 
 
-def scene_contract():
+def scene_contract(*, scenario=None):
     from _cr12_multi_robot_scene import scene_contract as declared
-    return declared(scenario=load_scenario())
+    return declared(scenario=load_scenario() if scenario is None else scenario)
 
 
-def lifecycle_contract():
-    return dict(prior.lifecycle_contract(),schema=CANDIDATE,scenario=load_scenario().identity(),
+def lifecycle_contract(*, scenario=None):
+    return dict(prior.lifecycle_contract(),schema=CANDIDATE,scenario=(load_scenario() if scenario is None else scenario).identity(),
         maximum_business_intervals=BUSINESS_INTERVAL_LIMIT,maximum_business_transitions=BUSINESS_TRANSITION_LIMIT)
 
 
-def hold_camera_contract():
+def hold_camera_contract(*, scenario=None):
     return dict(prior.hold_camera_contract(),profile=CANDIDATE,command_limit=ARM_COMMAND_LIMIT,
-        lifecycle=lifecycle_contract())
+        lifecycle=lifecycle_contract(scenario=scenario))
 
 
 def backend_contract():
@@ -95,7 +95,7 @@ def backend_contract():
         carrier_targets_each_robot=max(CARRIER_LIMITS))
 
 
-def motion_contract():
+def motion_contract(*, scenario=None):
     value=prior.motion_contract()
     value.update(schema=CANDIDATE,physics_dt=H,measurement_intervals=MEASUREMENT_COUNT,
         total_physics=TOTAL_PHYSICS_LIMIT,planning_policy=PLANNING_POLICY.manifest(),
@@ -103,16 +103,16 @@ def motion_contract():
         later_target_limit=_B['continuation_route_cap'],
         arm_positioning=dict(value['arm_positioning'],command_limit_each_robot=ARM_COMMAND_LIMIT),
         sleep_off_intervention=dict(value['sleep_off_intervention'],profile=CANDIDATE),
-        hold_camera=hold_camera_contract(),lifecycle=lifecycle_contract())
+        hold_camera=hold_camera_contract(scenario=scenario),lifecycle=lifecycle_contract(scenario=scenario))
     return value
 
 
 def sealing_contract(): return dict(prior.sealing_contract(),schema=CANDIDATE)
 
 
-def protocol_manifest():
-    return dict(schema=CANDIDATE,case=CASE,limits=limits(),motion=motion_contract(),
-        backend=backend_contract(),lifecycle=lifecycle_contract(),sealing=sealing_contract(),
+def protocol_manifest(*, scenario=None):
+    return dict(schema=CANDIDATE,case=CASE,limits=limits(),motion=motion_contract(scenario=scenario),
+        backend=backend_contract(),lifecycle=lifecycle_contract(scenario=scenario),sealing=sealing_contract(),
         initialization_physics_limit=4,measurement_interval_limit=MEASUREMENT_COUNT,
         total_physics_limit=TOTAL_PHYSICS_LIMIT,callback_limit=SOURCE_LIMIT,
         one_source_callback_per_global_boundary=True,planning_policy=PLANNING_POLICY.identity())
@@ -126,11 +126,11 @@ def execution_conditions():
 def observation_contract(): return prior.observation_contract()
 
 
-def profile_manifest():
+def profile_manifest(*, scenario=None):
     from _cr12_multi_robot_fixture import fixture_manifest
-    scenario=load_scenario()
-    return dict(schema=CANDIDATE,backend=backend_contract(),protocol=protocol_manifest(),
-        motion=motion_contract(),sealing=sealing_contract(),tasks=fixture_manifest(scenario=scenario),
+    scenario=load_scenario() if scenario is None else scenario
+    return dict(schema=CANDIDATE,backend=backend_contract(),protocol=protocol_manifest(scenario=scenario),
+        motion=motion_contract(scenario=scenario),sealing=sealing_contract(),tasks=fixture_manifest(scenario=scenario),
         scenario=scenario.identity(),planning_policy=PLANNING_POLICY.manifest(),
         execution_contract=scenario.execution_contract(),method=METHOD,solver_seed=SOLVER_SEED,
         instance_seed=INSTANCE_SEED,physics_dt=PHYSICS_DT,logical_business_dt=LOGICAL_BUSINESS_DT,
@@ -138,8 +138,8 @@ def profile_manifest():
         scope='one App/world/physical episode; fixed shared tasks; no method comparison or dynamics guarantee')
 
 
-def contract_sha256():
-    return hashlib.sha256(json.dumps(profile_manifest(),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+def contract_sha256(*, scenario=None):
+    return hashlib.sha256(json.dumps(profile_manifest(scenario=scenario),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
 
 def __getattr__(name): return getattr(prior,name)

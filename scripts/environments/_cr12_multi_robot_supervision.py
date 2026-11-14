@@ -372,10 +372,10 @@ def expected_closeout_administrative_budget(entry,attempt):
         return None,None
     require(selected=='failed_closeout_v1' and entry.get('closeout_contract')==selected,
         'Entry and frozen failed-closeout contract differ')
-    from _cr12_failure_closeout_contract import validate_administrative_budget,PROFILE
+    from _cr12_failure_closeout_contract import validate_administrative_budget,PROFILES
     packet=entry.get('failed_closeout_administrative_budget')
     validate_administrative_budget(packet)
-    require(packet.get('candidate')==PROFILE and packet.get('attempt_index')==1
+    require(packet.get('candidate') in PROFILES and packet.get('candidate')==frozen.get('candidate')==entry.get('candidate') and packet.get('attempt_index')==1
         and Path(packet.get('attempt_path','')).resolve()==attempt.resolve()
         and Path(packet.get('run_group','')).resolve()==attempt.resolve().parent,
         'Administrative packet is for another owned attempt')

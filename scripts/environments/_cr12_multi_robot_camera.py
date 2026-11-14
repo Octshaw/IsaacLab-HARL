@@ -147,7 +147,8 @@ class MultiRobotCameraTeam:
             previous_custody=proof.previous_custody)
         self.ids[robot] = ids
         self.requests[robot] = SingleViewRequest(ids['goal_id'], ids['attempt_id'],
-            self.owners[robot].product_path, ids['capture_id'], delivery_policy='raw-held-with-custody')
+            self.owners[robot].product_path, ids['capture_id'], delivery_policy='raw-held-with-custody',
+            execution_profile=self.scenario.profile if self.scenario is not None and self.scenario.profile=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1' else None)
         self._emit('m2_camera_bound', robot_id=robot, binding=ids, record=result)
         return result
 

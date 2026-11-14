@@ -39,11 +39,12 @@ class ActualOnlyController(pc.CommandIntegrator):
 
 class IdentifiableTranslationNumpyAdapter(DriveEvidenceNumpyAdapter):
     """One existing NumPy view, with one scoped carrier target forwarding port."""
-    def __init__(self, *args, sample_limit=95, compact_evidence=True, **kwargs):
+    def __init__(self, *args, sample_limit=95, compact_evidence=True, motion_profile=None, **kwargs):
         if sample_limit != 95 or compact_evidence is not True:
             raise ValueError('Translation requires the explicit compact 95-sample maximum')
         # Do not expand the old adapter's public profile acceptance.
         super().__init__(*args, sample_limit=4, compact_evidence=True, **kwargs)
+        self.motion_profile = motion_profile
         self.sample_limit = 95
         self.drive_target_samples = LatestRecord()
         self.contact_samples = LatestRecord()
@@ -55,8 +56,10 @@ class IdentifiableTranslationNumpyAdapter(DriveEvidenceNumpyAdapter):
         self._validate_sample(sample)
         if self.controller is not None:
             self._reject('Controller must be initialized once at the first fresh sample')
+        from _cr12_demo_spec import motion_for
         self.controller = ActualOnlyController(sample['q'],
-            limits=self.parameter_admission['joints']['get_dof_limits'])
+            limits=self.parameter_admission['joints']['get_dof_limits'],
+            profile=motion_for(self.candidate_profile) if getattr(self,'motion_profile',None) is None else self.motion_profile)
         self._controller_id = id(self.controller)
         self._initial_anchor = self.controller.initial_q.copy()
         self._trust = self.controller.trust_radians.copy()
@@ -65,6 +68,12 @@ class IdentifiableTranslationNumpyAdapter(DriveEvidenceNumpyAdapter):
         self.controller.check_actual(sample['q'], sample['dq'])
         self._emit(dict(event='mounted_readiness_controller_created', clock=list(sample['clock']),
             state=self.controller_state()))
+
+    def controller_state(self):
+        value=super().controller_state()
+        if value is not None and self.controller.profile.trust_policy==pc.NO_INITIAL_ANCHOR_BOX:
+            value.update(profile=self.controller.profile.name,trust_policy=self.controller.profile.trust_policy)
+        return value
 
     def check_passive(self, sample):
         self._validate_sample(sample)

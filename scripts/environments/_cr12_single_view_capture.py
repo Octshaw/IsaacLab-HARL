@@ -48,7 +48,11 @@ class SingleViewRequest:
             raise ValueError('Unsupported data delivery policy')
         self.delivery_policy = delivery_policy
         self.pose_steps, self.total_steps = POSE_STEPS, TOTAL_STEPS
-        if execution_profile is not None:
+        if execution_profile == 'cr12_task_station_lifecycle_m2n4_integrated_demo_v1':
+            if delivery_policy != 'raw-held-with-custody': raise ValueError('Demo requires original held-custody delivery')
+            from _cr12_demo_spec import POSITIONING_STEPS
+            self.pose_steps,self.total_steps=POSITIONING_STEPS,POSITIONING_STEPS+CAPTURE_STEPS+CLOSE_STEPS
+        elif execution_profile is not None:
             from _cr12_shared_task_profile import PROFILE_NAME, MAX_STEPS, REQUEST_MAX_STEPS
             if execution_profile != PROFILE_NAME or delivery_policy != 'raw-held-with-custody':
                 raise ValueError('Only the trusted shared capture integration profile is supported')

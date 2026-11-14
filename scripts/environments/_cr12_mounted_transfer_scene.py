@@ -21,6 +21,7 @@ from _cr12_transport_envelope import DEFAULT_URDF, load_cr12_geometry
 from _cr12_transport_envelope_contract import candidate_manifest
 from _cr12_carrier_transfer_scene import _attr
 from _cr12_acceleration_diagnostic_contract import SHARED_SPEED_MARGIN_PROFILE
+from _cr12_demo_spec import PROFILE as DEMO_PROFILE
 
 ROOT=Path(__file__).resolve().parents[2]
 ASSET=DEFAULT_URDF.parent/'usd/cr12_fixed_lift0.usd'
@@ -395,10 +396,10 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
     evidence={};problems=[]
     try:
         active = execution_phase in ('ARM_POSITIONING','HOLD_CAPTURE','HOLD_OFF','FINAL_FEEDBACK','COMPLETION_BLOCK_HOLD') or (
-            profile in ('cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE) and execution_phase=='IDLE_MAINTENANCE')
+            profile in ('cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE) and execution_phase=='IDLE_MAINTENANCE')
         allowed_active=(profile=='cr12_task_station_arm_positioning_v1' and execution_phase=='ARM_POSITIONING') or (
-            profile in ('cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE) and active)
-        transport=profile in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE) and execution_phase=='TRANSPORT_JOINT_HOLD'
+            profile in ('cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE) and active)
+        transport=profile in ('cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE) and execution_phase=='TRANSPORT_JOINT_HOLD'
         if execution_phase!='PASSIVE' and not allowed_active and not transport:
             raise ValueError('Geometry phase requires the explicit positioning profile')
         poses={name:_pose(value) for name,value in native_sample['body_poses'].items()}
@@ -413,7 +414,7 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
         evidence['carrier_geometry']=check_native_geometry(context['geometry'],poses,carrier)
         if evidence['carrier_geometry']['status']!='PASS':problems.extend(evidence['carrier_geometry']['problems'])
         evidence['original_collision']=dict(status='PASS',minimum_arm_z_world_m=float(
-            _check_geometry(context['info']['colliders'],poses,OFFSET)),contact_proven=False)
+            _check_geometry(context['info']['colliders'],poses,OFFSET,refine=profile==DEMO_PROFILE)),contact_proven=False)
         # The frozen envelope frame is the agv body itself. Root and link
         # getters remain independently checked above; their admitted numerical
         # discrepancy must not translate fixed agv geometry in its own frame.
@@ -421,7 +422,7 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
         for part in geometry.parts:
             lo,hi=_bounds(part.lower,part.upper,inverse@poses[part.body])
             bounds.append(dict(part=part.name,body=part.body,fixed=part.fixed,lower=lo.tolist(),upper=hi.tolist()))
-        envelope=check_part_bounds(bounds)
+        envelope=check_part_bounds(bounds,candidate=candidate_manifest('integrated_demo' if profile==DEMO_PROFILE else 'strict_body_xy'))
         envelope.update(evidence_kind='source_asset_bounds_transformed_by_current_native_body_poses',
             frame_source='native_sample.body_poses.agv',root_agv_position_error_m=position,
             root_agv_rotation_error_rad=rotation,
@@ -439,7 +440,7 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
 
 def validate_positioning_prediction(context,native_sample,q_cmd,*,profile,execution_phase='ARM_POSITIONING'):
     """Original two FK sanity poses; no native calls or swept-volume claim."""
-    if profile not in ('cr12_task_station_arm_positioning_v1','cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE):
+    if profile not in ('cr12_task_station_arm_positioning_v1','cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE):
         raise ValueError('Prediction requires the explicit positioning profile')
     rows=[]
     for label,poses in context['model'].sanity_samples(native_sample['q'],q_cmd,

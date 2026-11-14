@@ -48,7 +48,7 @@ def read_wait_policy_entry(frozen, *, environ=None, values=None):
     environment=os.environ if environ is None else environ
     encoded=environment.get('CR12_WAIT_POLICY_JSON')
     if expected['wait_policy'] is not None:
-        if (frozen.get('candidate')!='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
+        if (frozen.get('candidate') not in ('cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1')
                 or frozen.get('closeout_contract')!='failed_closeout_v1'):
             raise ValueError('Explicit wait policy requires the existing speed-margin failed-closeout profile')
         if encoded is None:raise ValueError('Missing supervisor wait policy binding')
@@ -71,8 +71,8 @@ def read_failed_closeout_entry_budget(frozen, *, environ=None, values=None):
             supplied=values[values.index('--closeout-contract')+1]
         if supplied!=selected:raise ValueError('Entry and frozen closeout contract differ')
     if selected is None:return None
-    profile='cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
-    if selected!='failed_closeout_v1' or frozen.get('candidate')!=profile:
+    profile=frozen.get('candidate')
+    if selected!='failed_closeout_v1' or profile not in ('cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2','cr12_task_station_lifecycle_m2n4_integrated_demo_v1'):
         raise ValueError('Explicit failed_closeout_v1 requires the existing speed-margin profile')
     environment=os.environ if environ is None else environ
     budget=json.loads(environment['CR12_FAILED_CLOSEOUT_BUDGET_JSON'])
@@ -256,7 +256,7 @@ def make_fabric_observer(case, *, candidate_contract=contract, **kwargs):
 
 def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=contract,
                   candidate_scene=scene, runtime_class=None, source_class_factory=make_source_class,
-                  preplay_hook=None):
+                  preplay_hook=None, main_update_hook=None):
     contract, scene = candidate_contract, candidate_scene
     import carb
     import carb.logging
@@ -463,6 +463,8 @@ def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=
         recorder.save()
     try:
         while not stop.is_set():
+            if main_update_hook is not None and not main_update_hook(runtime):
+                break
             native_check()
             if recorder.result['playing_outer_updates'] >= limits['playing_updates'] or time.monotonic()-started >= limits['playing_s']:
                 runtime.abort('PLAY outer-update/time limit',category='BUDGET_OR_CLOSEOUT_FAILURE'); break

@@ -43,10 +43,12 @@ def require(condition, message):
 
 
 def controller_state(controller):
-    return plain(dict(object_id=hex(id(controller)), initial_q=controller.initial_q,
+    value=plain(dict(object_id=hex(id(controller)), initial_q=controller.initial_q,
         previous=controller.previous, trust_radians=controller.trust_radians,
         generation=controller.generation, limits=controller.limits, dt=controller.dt,
         profile=controller.profile.name))
+    if controller.profile.trust_policy==pc.NO_INITIAL_ANCHOR_BOX:value['trust_policy']=controller.profile.trust_policy
+    return value
 
 
 def numeric_state(controller):
@@ -100,8 +102,9 @@ class ArmPositioningSession:
         self.context_identity = copy.deepcopy(context['identity'])
         self.view_identity = copy.deepcopy(context['view_identity'])
         self.initial_scanner = pc.scanner_from_ee(sample['body_poses']['link_6'])
-        self.segment = FrozenPoseSegment(self.initial_scanner, self.goal)
-        self.monitor = pc.PoseMonitor()
+        from _cr12_demo_reference import make_reference
+        self.segment = make_reference(self.profile,sample,self.goal,self.model)
+        self.monitor = pc.PoseMonitor(profile=self.controller.profile)
         self.phase = 'ARM_POSITIONING'
         self.failure = None
         self.positioned = False

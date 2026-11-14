@@ -247,6 +247,8 @@ class NativeAndNumericSink:
                 if self.scenario is not None:
                     require(row.get('scenario')==self.scenario.identity(),'Native context scenario identity differs')
                     self.context['scenario']=copy.deepcopy(row['scenario'])
+                    for robot in robots:
+                        robot['scenario']=copy.deepcopy(row['scenario'])
                 self.numeric=NumericSourceSink(self.context,preplay=self.preplay,scenario=self.scenario)
                 from _cr12_multi_robot_provenance_review import NativeProvenanceSink
                 self.provenance=NativeProvenanceSink(self.context,source_limit=self.contract.SOURCE_LIMIT,
@@ -283,9 +285,14 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
         if identity['profile']=='cr12_task_station_lifecycle_m2n4_shared_eval_v1':
             import _cr12_shared_eval_profile as contract
         else:
-            import _cr12_shared_speed_margin_profile as contract
+            from _cr12_demo_spec import selected_contract
+            contract=selected_contract(identity['profile'])
         from _cr12_shared_evaluation_stream import SharedEvaluationSink
-        scenario=contract.load_scenario()
+        # Never select a new disposition merely from today's demo default.
+        from _cr12_shared_task_scenario import load_scenario,scenario_from_identity
+        from _cr12_demo_spec import PROFILE as DEMO_PROFILE
+        scenario=(load_scenario(profile=identity['profile'],planning_policy=contract.PLANNING_POLICY)
+            if identity['profile']==DEMO_PROFILE else contract.load_scenario())
         preflight=Path(path).parent/'preflight.json';binding=None
         if preflight.is_file():
             data=preflight.read_bytes()
@@ -296,6 +303,21 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
                     direct_input_sha256=record.get('direct_input_sha256'),request_sha256=record.get('request_sha256'))
             except (ValueError,UnicodeError) as error:
                 binding=dict(path=preflight.name,sha256=hashlib.sha256(data).hexdigest(),parse_error=str(error))
+        if record is not None and record.get('profile',{}).get('scenario',{}).get('control_revision') is not None:
+            from _cr12_demo_spec import contract_from_frozen
+            contract=contract_from_frozen(record)
+            scenario=contract.load_scenario()
+        elif record is not None and identity['profile']==DEMO_PROFILE:
+            scenario=scenario_from_identity(record['profile']['scenario'])
+            # Same physical scene/limits, but scene identity follows recorded revision.
+            class RecordedScenarioContract:
+                def __init__(self,base,recorded):self.base=base;self.recorded=recorded
+                def __getattr__(self,name):return getattr(self.base,name)
+                def load_scenario(self):return self.recorded
+                def scene_contract(self):
+                    from _cr12_multi_robot_scene import scene_contract
+                    return scene_contract(scenario=self.recorded)
+            contract=RecordedScenarioContract(contract,scenario)
         evaluation=SharedEvaluationSink(scenario,preflight_binding=binding)
     if record is not None:
         preflight_wait_policy=validate_wait_policy(record.get('wait_policy'),record.get('normal_watchdog_s'))

@@ -14,6 +14,10 @@ import numpy as np
 # Keep original standalone-file imports dependency-free. The new fixed profile
 # is loaded only when explicitly selected; old formal/manual callers need none.
 _SHARED_PROFILE_NAME = 'shared_m2n1'
+FIXED_INITIAL_ANCHOR_BOX = 'fixed_initial_anchor_box'
+NO_INITIAL_ANCHOR_BOX = 'no_initial_anchor_box'
+MOBILE_NO_ANCHOR = 'mobile_shared_no_initial_anchor_v1'
+DEMO_NO_ANCHOR = 'integrated_demo_no_initial_anchor_v1'
 
 
 def _shared_config():
@@ -52,8 +56,16 @@ class MotionProfile:
     name: str = "formal"
 
     def __post_init__(self):
-        if self.name not in ("formal", "manual_visible_local_v1", _SHARED_PROFILE_NAME):
+        if self.name not in ("formal", "manual_visible_local_v1", _SHARED_PROFILE_NAME, "integrated_task_demo_v1", MOBILE_NO_ANCHOR, DEMO_NO_ANCHOR):
             raise PoseCheckError("SETUP", "Unknown fixed motion profile", name=self.name)
+
+    @property
+    def trust_policy(self):
+        return NO_INITIAL_ANCHOR_BOX if self.name in (MOBILE_NO_ANCHOR, DEMO_NO_ANCHOR) else FIXED_INITIAL_ANCHOR_BOX
+
+    @property
+    def timing_profile(self):
+        return 'integrated_task_demo_v1' if self.name == DEMO_NO_ANCHOR else self.name
 
     @property
     def manual_visual_only(self):
@@ -61,24 +73,28 @@ class MotionProfile:
 
     @property
     def reference_seconds(self):
+        if self.timing_profile == "integrated_task_demo_v1": return 20.
         if self.name == _SHARED_PROFILE_NAME:
             return _shared_config().REFERENCE_SECONDS
         return 6.0 if self.manual_visual_only else REFERENCE_SECONDS
 
     @property
     def max_seconds(self):
+        if self.timing_profile == "integrated_task_demo_v1": return 26.
         if self.name == _SHARED_PROFILE_NAME:
             return _shared_config().MAX_SECONDS
         return 10.0 if self.manual_visual_only else MAX_SECONDS
 
     @property
     def max_steps(self):
+        if self.timing_profile == "integrated_task_demo_v1": return 3120
         if self.name == _SHARED_PROFILE_NAME:
             return _shared_config().MAX_STEPS
         return 1200 if self.manual_visual_only else MAX_STEPS
 
     @property
     def trust_degrees(self):
+        if self.timing_profile == "integrated_task_demo_v1": return (5.,25.,5.,5.,5.,5.)
         return _shared_config().TRUST_DEG if self.name == _SHARED_PROFILE_NAME else (5.,)*6
 
     @property
@@ -96,6 +112,7 @@ SHARED_M2N1 = MotionProfile(_SHARED_PROFILE_NAME)
 
 
 def select_motion_profile(name="formal"):
+    if name in ("integrated_task_demo_v1", MOBILE_NO_ANCHOR, DEMO_NO_ANCHOR): return MotionProfile(name)
     if name == "formal":
         return FORMAL_PROFILE
     if name == "manual_visible_local_v1":
@@ -518,6 +535,8 @@ class CommandIntegrator:
                            _array(dq, (6,), "actual dq", "PHYSICS_GUARD"))
 
     def _trust(self, q, label):
+        if self.profile.trust_policy == NO_INITIAL_ANCHOR_BOX:
+            return
         if np.any(np.abs(q - self.initial_q) > self.trust_radians):
             raise PoseCheckError("COMMAND_REJECTED", f"{label} exceeds the fixed initial-anchor trust region",
                                  trust_degrees=list(self.profile.trust_degrees))

@@ -7,7 +7,9 @@ import copy
 import math
 
 CONTRACT = 'failed_closeout_v1'
+from _cr12_demo_spec import PROFILE as DEMO_PROFILE
 PROFILE = 'cr12_task_station_lifecycle_m2n4_shared_eval_speed_margin_v2'
+PROFILES=(PROFILE,DEMO_PROFILE)
 CLOCK_DOMAIN = 'python.time.monotonic.system_wide'
 ADMIN_SCHEMA = 'cr12_failed_closeout_administrative_budget_v1'
 FIXED_WAIT_POLICY = 'fixed_5s_active_scope_v1'
@@ -34,10 +36,11 @@ def validate_wait_policy(wait_policy=None,normal_watchdog_s=None):
     return dict(wait_policy=FIXED_WAIT_POLICY,normal_watchdog_s=5.)
 
 
-def failed_closeout_manifest(*,wait_policy=None,normal_watchdog_s=None):
+def failed_closeout_manifest(*,wait_policy=None,normal_watchdog_s=None,profile=PROFILE):
+    if profile not in PROFILES: raise ValueError("Unknown closeout profile")
     selected=validate_wait_policy(wait_policy,normal_watchdog_s)
     value=dict(schema='cr12_failed_closeout_contract_manifest_v1',closeout_contract=CONTRACT,
-        profile=PROFILE,clock_domain=CLOCK_DOMAIN,normal_watchdog_s=selected['normal_watchdog_s'],closing_seconds=60.,
+        profile=profile,clock_domain=CLOCK_DOMAIN,normal_watchdog_s=selected['normal_watchdog_s'],closing_seconds=60.,
         closing_reserve_s=5.,owned_reserve_s=10.,cumulative_reserve_s=10.,
         camera_capture_states=sorted(CAPTURE_STATES),camera_closing_states=sorted(CLOSING_STATES),
         camera_terminal_states=sorted(TERMINAL_STATES),capture_seconds=60.,off_seconds=30.,
@@ -58,7 +61,7 @@ def finite(value,name):
 def validate_administrative_budget(value):
     if not isinstance(value,dict):raise ValueError('Original administrative budget object required')
     result=copy.deepcopy(value)
-    for key,expected in (('schema',ADMIN_SCHEMA),('closeout_contract',CONTRACT),('candidate',PROFILE),
+    for key,expected in (('schema',ADMIN_SCHEMA),('closeout_contract',CONTRACT),('candidate',result.get('candidate') if result.get('candidate') in PROFILES else PROFILE),
             ('deadline_kind','RAW_HARD_NOT_RESERVE_SUBTRACTED'),
             ('clock_domain',CLOCK_DOMAIN),('source','owned_supervisor_before_resume')):
         if result.get(key)!=expected:raise ValueError('Administrative budget identity differs: '+key)

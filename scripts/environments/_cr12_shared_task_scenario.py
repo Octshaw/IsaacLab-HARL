@@ -14,8 +14,9 @@ from _cr12_native_time import NATIVE_DT
 from _cr12_planning_speed_margin_policy import (PROFILE as SPEED_MARGIN_PROFILE,
     require_policy, policy_from_identity)
 
+import _cr12_demo_spec as demo
 PROFILE = 'cr12_task_station_lifecycle_m2n4_shared_eval_v1'
-PROFILES = frozenset((PROFILE,SPEED_MARGIN_PROFILE))
+PROFILES = frozenset((PROFILE,SPEED_MARGIN_PROFILE,demo.PROFILE))
 FILE_SHA256 = '4e6663fec01814a0bcf56da8c9487e7e2f2941fc9d3189732bd16298e8c0b6ea'
 SCHEMA = 'cr12_shared_task_candidate_v1'
 SCENARIO_ID = 'cr12_shared_task_m2n4_development_v1'
@@ -42,6 +43,7 @@ def _task(t):
 def execution_contract_for_profile(profile):
     """Exact version selection; copies prevent callers changing canonical limits."""
     if profile not in PROFILES: raise ValueError('Unknown shared execution profile')
+    if profile==demo.PROFILE:return demo.execution_budget(execution_contract_for_profile(SPEED_MARGIN_PROFILE))
     newer=profile==SPEED_MARGIN_PROFILE
     business=14100 if newer else 12696
     return dict(profile=profile,physics_dt=NATIVE_DT,logical_business_dt=1./120.,
@@ -68,6 +70,11 @@ class SharedTaskScenario:
     raw: bytes = field(repr=False)
     execution_profile: str = PROFILE
     planning_policy: object = field(default=None,repr=False)
+    root_linear_fd_revision: str = None
+    camera_mount_selection: str = None
+    camera_optics_representation: str = None
+    layout_selection: str = None
+    control_revision: str = None
     _goals: tuple = field(init=False, repr=False)
     _initial: tuple = field(init=False, repr=False)
     _pairs: tuple = field(init=False, repr=False)
@@ -79,7 +86,13 @@ class SharedTaskScenario:
     @property
     def profile(self): return self.execution_profile
 
-    def execution_contract(self): return execution_contract_for_profile(self.execution_profile)
+    def execution_contract(self):
+        value=execution_contract_for_profile(self.execution_profile)
+        if self.root_linear_fd_revision is not None:value['root_linear_fd_revision']=self.root_linear_fd_revision
+        if self.control_revision is not None:
+            motion=demo.motion_for(self.profile,scenario=self)
+            value['control_policy']=dict(revision=self.control_revision,motion_profile=motion.name,trust_policy=motion.trust_policy)
+        return value
 
     def execution_contract_sha256(self):
         return hashlib.sha256(json.dumps(self.execution_contract(),sort_keys=True,
@@ -98,16 +111,40 @@ class SharedTaskScenario:
     def continuation_route_cap(self): return self.execution_contract()['continuation_route_cap']
 
     def __post_init__(self):
+        if self.control_revision is not None:demo.motion_for(self.profile,scenario=self)
+        if self.camera_optics_representation is not None:
+            from _cr12_camera_mount import LEGACY_OPTICS, RTX_OPTICS
+            if self.camera_optics_representation not in (LEGACY_OPTICS,RTX_OPTICS):
+                raise ValueError('Unknown explicit Camera optics representation')
+        from _cr12_demo_fd_diagnostic import for_scenario
+        for_scenario(self)
         if self.execution_profile not in PROFILES:
             raise ValueError('Unknown shared execution profile')
-        if self.execution_profile==SPEED_MARGIN_PROFILE:
+        if self.execution_profile in (SPEED_MARGIN_PROFILE,demo.PROFILE):
             require_policy(self.planning_policy,self.execution_profile)
         elif self.planning_policy is not None:
             raise ValueError('Legacy shared scenario cannot carry the speed-margin policy')
-        if type(self.raw) is not bytes or hashlib.sha256(self.raw).hexdigest()!=FILE_SHA256:
+        expected_file=demo.FILE_SHA256 if self.profile==demo.PROFILE else FILE_SHA256
+        expected_id=demo.SCENARIO_ID if self.profile==demo.PROFILE else SCENARIO_ID
+        expected_goals=demo.GOAL_SHA256 if self.profile==demo.PROFILE else GOAL_SHA256
+        if self.camera_mount_selection is not None:
+            from _cr12_central_camera_check import MOUNT, FILE_SHA256 as camera_sha, SCENARIO_ID as camera_id
+            if self.profile!=demo.PROFILE or self.camera_mount_selection!=MOUNT:
+                raise ValueError('Unknown explicit shared Camera test scenario')
+            expected_file,expected_id=camera_sha,camera_id
+        if self.layout_selection is not None:
+            import _cr12_staggered_demo as staggered
+            from _cr12_central_camera_check import MOUNT
+            if self.layout_selection!=staggered.SELECTION or self.profile!=demo.PROFILE or self.camera_mount_selection!=MOUNT:
+                raise ValueError('Unknown explicit shared task layout')
+            expected_file,expected_id,expected_goals=staggered.FILE_SHA256,staggered.SCENARIO_ID,staggered.GOAL_SHA256
+        object.__setattr__(self,'file_sha256',expected_file)
+        object.__setattr__(self,'scenario_id',expected_id)
+        object.__setattr__(self,'_goal_hashes',expected_goals)
+        if type(self.raw) is not bytes or hashlib.sha256(self.raw).hexdigest()!=expected_file:
             raise ValueError('Approved complete scenario file bytes changed')
         value=json.loads(self.raw.decode('utf-8-sig'))
-        if (value.get('schema'),value.get('scenario_id'),value.get('E'),value.get('M'),value.get('N'))!=(SCHEMA,SCENARIO_ID,1,2,4):
+        if (value.get('schema'),value.get('scenario_id'),value.get('E'),value.get('M'),value.get('N'))!=(SCHEMA,expected_id,1,2,4):
             raise ValueError('Shared scenario schema/identity/scale differs')
         if (value['units']!=dict(position='m',angle='rad',time='s') or value['world_up']!='Z'
                 or value['transform_convention']!='T_AB expresses frame B in A; column vectors'
@@ -118,8 +155,8 @@ class SharedTaskScenario:
             goal=pc._transform(task['world_goal']); raw=np.asarray(goal,dtype='<f8').tobytes()
             if (task['task_id']!=t or task['goal_encoding']!=GOAL_ENCODING
                     or task['world_goal_frame']!='WORLD scanner origin and axes; T_WS column-vector transform'
-                    or task['world_goal_bytes_hex']!=raw.hex() or task['world_goal_sha256']!=GOAL_SHA256[t]
-                    or hashlib.sha256(raw).hexdigest()!=GOAL_SHA256[t]):
+                    or task['world_goal_bytes_hex']!=raw.hex() or task['world_goal_sha256']!=expected_goals[t]
+                    or hashlib.sha256(raw).hexdigest()!=expected_goals[t]):
                 raise ValueError('Fixed WORLD goal bytes/frame/identity differs')
             goals.append(raw)
         pairs=tuple((p['robot_id'],p['task_id'],tuple(p['station_xyzyaw'])) for p in value['pairs'])
@@ -127,7 +164,7 @@ class SharedTaskScenario:
                 or len(pairs)!=5 or len(goals)!=4 or value['request_limits_each_robot']!=[2,3]):
             raise ValueError('Missing/extra pair or request quota')
         for p in value['pairs']:
-            if p['station_frame']!='WORLD / AGV link origin' or p['target_goal_sha256']!=GOAL_SHA256[p['task_id']]:
+            if p['station_frame']!='WORLD / AGV link origin' or p['target_goal_sha256']!=expected_goals[p['task_id']]:
                 raise ValueError('Pair station frame or task-goal reference differs')
         object.__setattr__(self,'_goals',tuple(goals))
         object.__setattr__(self,'_pairs',pairs)
@@ -135,10 +172,15 @@ class SharedTaskScenario:
 
     def identity(self):
         value=dict(scenario_id=self.scenario_id,schema=self.schema_version,file_sha256=self.file_sha256,
-            profile=self.profile,task_goal_sha256=list(GOAL_SHA256))
-        if self.profile==SPEED_MARGIN_PROFILE:
+            profile=self.profile,task_goal_sha256=list(self._goal_hashes))
+        if self.profile in (SPEED_MARGIN_PROFILE,demo.PROFILE):
             value.update(planning_policy=require_policy(self.planning_policy,self.profile).identity(),
                 execution_contract_sha256=self.execution_contract_sha256())
+        if self.root_linear_fd_revision is not None:value['root_linear_fd_revision']=self.root_linear_fd_revision
+        if self.camera_mount_selection is not None:value['camera_mount_selection']=self.camera_mount_selection
+        if self.camera_optics_representation is not None:value['camera_optics_representation']=self.camera_optics_representation
+        if self.layout_selection is not None:value['layout_selection']=self.layout_selection
+        if self.control_revision is not None:value['control_revision']=self.control_revision
         return value
 
     def legal_pair(self,robot,task): return FEASIBLE[_robot(robot)][_task(task)]
@@ -197,8 +239,18 @@ class SharedTaskScenario:
             pairs=value['pairs'],task_sequence=None,shared_physical_candidates=True,collision_filtering_added=False)
 
 
-def load_scenario(path=CONFIG_PATH, *, profile=PROFILE, planning_policy=None):
-    return SharedTaskScenario(Path(path).read_bytes(),execution_profile=profile,planning_policy=planning_policy)
+def load_scenario(path=CONFIG_PATH, *, profile=PROFILE, planning_policy=None,root_linear_fd_revision=None,camera_mount_selection=None,
+                  camera_optics_representation=None,layout_selection=None,control_revision=None):
+    if profile==demo.PROFILE and path==CONFIG_PATH:path=CONFIG_PATH.with_name(demo.SCENARIO_ID+'.json')
+    if camera_mount_selection is not None:
+        from _cr12_central_camera_check import CONFIG_PATH as camera_path
+        path=camera_path
+    if layout_selection is not None:
+        from _cr12_staggered_demo import CONFIG_PATH as layout_path
+        path=layout_path
+    return SharedTaskScenario(Path(path).read_bytes(),execution_profile=profile,planning_policy=planning_policy,
+        root_linear_fd_revision=root_linear_fd_revision,camera_mount_selection=camera_mount_selection,
+        camera_optics_representation=camera_optics_representation,layout_selection=layout_selection,control_revision=control_revision)
 
 
 def require_scenario(scenario, *, profile=None):
@@ -212,7 +264,10 @@ def scenario_from_identity(identity):
     if not isinstance(identity,dict) or identity.get('profile') not in PROFILES:
         raise ValueError('Unknown shared scenario execution identity')
     profile=identity['profile']
-    policy=policy_from_identity(identity.get('planning_policy')) if profile==SPEED_MARGIN_PROFILE else None
-    scenario=load_scenario(profile=profile,planning_policy=policy)
+    policy=policy_from_identity(identity.get('planning_policy')) if profile in (SPEED_MARGIN_PROFILE,demo.PROFILE) else None
+    scenario=load_scenario(profile=profile,planning_policy=policy,
+        root_linear_fd_revision=identity.get('root_linear_fd_revision'),camera_mount_selection=identity.get('camera_mount_selection'),
+        camera_optics_representation=identity.get('camera_optics_representation'),layout_selection=identity.get('layout_selection'),
+        control_revision=identity.get('control_revision'))
     if identity!=scenario.identity(): raise ValueError('Shared scenario identity differs at consumer')
     return scenario

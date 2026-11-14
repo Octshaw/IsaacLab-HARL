@@ -1,3 +1,224 @@
+> 2026-11-14 Git忽略规则补充：根`.gitignore`保留既有STEP及logs/results/outputs等规则，新增TEMP、TensorBoard、checkpoints及AgentRead下`*_artifacts`/ZIP、checkpoint、windows_runtime_backend_validation、mrta_stage_evidence、JSONL的产物忽略。定向文件名/目录检查发现早期产物还有本机`.git/info/exclude`规则，本轮未修改该文件；新增仓库规则使对应目录策略可随仓库保存。15项忽略与8项源码/配置/测试/报告/人工笔记可见性检查通过；无文件删除、暂存或取消跟踪。当前146个已跟踪文件匹配忽略规则（含119个AgentRead小型历史证据、15个logs脚本及12个其他文件），仍保持跟踪，不宣称它们已停止同步。未运行实验/App，研究状态如下保持。
+
+# 2026-11-14 新Trust合同原生4/4完成：Staggered完整Demo已交付
+
+[本次原生运行、四张原图和Camera-goal-only视频](202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md)：唯一新App cc0f42eb，明确mobile_shared_initial_anchor_policy_v1 / integrated_demo_no_initial_anchor_v1 / no_initial_anchor_box实际进入first-fresh、交接、retarget及IDLE。正式准备47项CPU通过、214输入绑定未变，无本轮生产修改。自然r0:t1→t0、r1:t2→t3，4个Complete/交付/PNG/双退役、ACK1，87.716671仿真秒结束；r1原IDLE持续28.7秒，actual趋向参考，r0完成t0，无新控制首错。
+
+独立integrity/semantic、verified/complete/scene_verified均true，errors=[]；正式raw仅归约一次。runtime STOPPED和私有source cleanup实际返回，Camera两机release完成，进程自然退出、资源PASS、全部退出码0。App close返回仍NOT_OBSERVED，review固定PHYSICAL_STOP=STOP_UNCONFIRMED及cleanup包装UNKNOWN原样分列，未据此改写或重构关闭机制。约93.72秒新视频已完整解码并抽看，5263条机位投影一致，四图正确图案；完整人工动作审看留给用户。
+
+本轮新增运行/离线证据、主报告及必要导航，未改控制/阈值/目标/Camera/预算，未Git写操作，无相关残留执行进程。旧4729b331的3/4及前轮CPU状态均保持历史原文。本次有限demo业务与可回看媒体目标完成，停止等待用户/GPT审阅；不自动再运行或进入H2/H3。
+
+---
+
+# 2026-11-14 Initial-anchor Trust合同收窄已实施：CPU已核对，未原生验证
+
+[实施报告与证据边界](202611/20261114/CR12_INITIAL_ANCHOR_TRUST_POLICY_NARROWING_IMPLEMENTATION_REPORT.md)：按已接受方案B，当前移动共享baseline/integrated/staggered新合同显式使用no_initial_anchor_box，旧profile及缺版本历史保持原trust。first-fresh、clone/retarget、冻结身份与numeric review已接通；只改变初态累计盒，其他控制公式、阈值、目标/Camera/布局/预算保持。最终新增9项CPU通过；真实idle样本旧拒绝/新生产单步允许，限定几何核对通过，未提交。
+
+扩展70方法回归有3个旧numeric-review方法/4个失败断言：旧合成夹具缺checks，本轮修改前reader同样失败，原日志保留，不称全套PASS。复用19个既有理想反馈接续结果；旧fixed-root整盒证明及原3/4、ACK0、verified=true/complete=false保持。状态IMPLEMENTED_CPU_VERIFIED_NOT_NATIVE_VERIFIED；未prepare、App或Git写操作，尚未验证新IDLE后续/4任务，停止待审阅。下方保留先前报告形成时的状态。
+
+---
+
+# 2026-11-14 显示精简已实施；Initial-anchor trust独立审查待审
+
+[显示实施与新旧同帧对照](202611/20261114/CR12_DEMO_CAMERA_GOAL_VISUAL_SIMPLIFICATION_REPORT.md)：仅显式staggered场景采用四组Camera goal小三轴及tN Cam；原Scanner/冗余surface标签隐藏，旧场景保留。原片离线生成独立新版近似1×视频；4项CPU通过，3555帧全部PTS及展示索引与旧版一致，控制/Camera/场景及旧媒体未改。实际结果仍为上一轮3/4、ACK0，未新运行。
+
+[Initial-anchor trust必要性审查](202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NECESSITY_REVIEW.md)：真实idle单步在独立CPU对象仅去trust后通过其余数值及所检查的实际/预测几何，未提交原生命令。累计姿态盒与限速不等价；旧固定底盘policy/L2/L3确有整盒空间证明依赖，不能全仓删除。推荐方案B按合同收窄：当前移动共享全阶段取消缺少独立依据的初态盒硬拒绝，旧有限合同保持；这只是待审建议，生产trust未改。25个idle边界、小反例及既有19合法前缀边界见报告，不能推出后续4/4或全域安全。
+
+本轮无prepare、App、physics、新Camera或Git写操作；保留全部原错误、旧结论及工作树。显示Task A完成，审查Task B完成并停止，下一步由用户/GPT决定，不自动实施trust建议或启动原生运行。
+
+---
+
+# 2026-11-14 高低错落、多方向Demo正式接入：唯一App取得3/4，停止交付
+
+[CR12_STAGGERED_MULTIDIRECTION_DEMO_NATIVE_RUNTIME_REPORT](202611/20261114/CR12_STAGGERED_MULTIDIRECTION_DEMO_NATIVE_RUNTIME_REPORT.md)：新独立场景完整复制已接受目标/固定板，中央安装与RTX×100、原控制/预算保持；9项及入口38项CPU通过、正式绑定一致。唯一App自然形成r0:t1→t0、r1:t2→t3，t1/t2/t3各获真实原图、Complete/交付/双退役，ACK0。r1实际t2→t3肘/腕端点变化32.23/53.25cm，三图正确图案约279–280px；有近似1×真实前缀视频。
+
+59.216670s在r1完成t3后的IDLE_MAINTENANCE触发原q_proposal trust拒绝，离线原样复现第3轴相对锚点−5.008°；实际反馈−4.212°，不混同。t0仍运输、未定位采集。独立verified=true/complete=false/errors=[]；source STOPPED及私有cleanup缺项、停止FAIL，所属进程自然退出/资源PASS分开记录。没有放宽判据或第二App，全部归约结束，无相关残留进程，无Git写操作。完整4/4目标未达成；停止等待审阅，旧成功与候选历史正文保留。
+
+---
+
+# 2026-11-14 四任务高度错落、多方向候选：CPU审查完成，未启用
+
+[候选、四张布局/姿态图及审查报告](202611/20261114/CR12_STAGGERED_MULTIDIRECTION_DEMO_LAYOUT_DESIGN_REPORT.md)：基于当前中央Camera安装和RTX×100，固定C目标换算S及四板；原初态、停车点、五个合法pair和控制保持。五配对IK及19连续前缀理想反馈CPU通过，原路线/运输包络和离散几何检查无拒绝；不代表原生动力学通过。
+
+候选Camera总高度跨度19.46cm（原14.85cm）；t2/t3方向夹角32.67°，r1肘部变化15.89→32.23cm，r0肘部幅度基本相同。板面网格检查原t2被t0遮挡673/4617点，候选均0，不是像素级/原生无遮挡证明。独立候选标记CPU_DESIGN_ONLY_NOT_FORMAL_RUNTIME_INPUT；未改生产/配置/控制，无prepare、App或Git写操作。等待用户/GPT审阅，再决定独立场景接入；旧4/4、尺度修复与关闭问题边界保留。
+
+---
+
+# 2026-11-13 demo光学兼容正式接入：中央正式原图279px，与名义278.05px一致
+
+[本轮修改、原图叠图和独立关闭边界](202611/20261113/CR12_DEMO_CAMERA_OPTICS_COMPATIBILITY_FIX_REPORT.md)：baseline/缺字段历史保持legacy；integrated-demo及central-camera-check显式f/h/v同比×100，分别保留原安装，名义K/FOV、目标和动作不变。针对性9项、入口原38项CPU通过；唯一central-camera-check App取得r1/t2 fresh PNG、Complete/receipt/两类退役各1、ACK0，279px对278.0542px（约±2px），composed匹配author，原像素hash一致。本轮正式路径支持尺度修复，未读独立product矩阵、未跑新四任务。
+
+同capture四事实触发原operator-stop；业务子复核通过，整体复核因停止后active outer epoch缺项未通过；source STOPPED/私有cleanup缺项、停止FAIL保持。所属进程自然退出、无强杀、资源PASS，监督/外层退出1；归约结束且相关进程查询为空。未修关闭/FD、未加App或Git写操作。本轮完成并停止；旧报告形成时的待接入状态保留于下方。
+
+---
+# 2026-11-13 静态相机A/B复测完成：真实图像与product投影支持绝对量级影响
+
+[两张原图、矩阵及关闭记录](202611/20261113/CR12_CAMERA_PROJECTION_AB_NATIVE_RECHECK_REPORT.md)：本轮唯一App中A/B各一fresh RGBA；A实测447px、B280px（边缘约±2px），声明均278.05px，CameraParams矩阵分别预测445.93/278.05px。A矩阵等效raw focal约0.5而标量仍0.31177，B矩阵与声明一致，支持参数绝对量级相关；未唯一证明RTX内部clamp函数。两组位姿/view一致，t2下缘均有遮挡，仅比较宽度。
+
+原样修复probe当前CPU检查与本次原生property stack READ成立；两组OFF确认/释放完成、无case错误。App close发起未观察返回，进程自然退出0、相关查询为空，分别记录。无正式相机/业务/配置修改，无第二App/MRTA/Git写操作。建议审阅显式等比例参数表示的正式接入；本轮停在结果交付，不自动启用B。下方保留旧失败及未运行时的历史结论。
+
+---
+# 2026-11-13 静态相机A/B唯一App：probe在采集前失败，无成像结论
+
+[本轮实施、首错及局部修复报告](202611/20261113/CR12_CAMERA_PROJECTION_AB_NATIVE_TEST_REPORT.md)：独立probe完成CPU投影/安装/身份检查；唯一App的A在创建扫描product前因GetPropertyStack缺少显式TimeCode失败，B未执行。无RGBA/CameraParams/实测宽度，不能判断绝对参数量级相关。A composed原参数及零offset已读回；原始退出0不表示成功，close发起但返回未观察，相关进程查询为空。
+
+保留运行版与冻结输入，修复独立probe的TimeCode调用，并将可选层来源查询改为记录缺失；针对性CPU通过，未原生复测。无第二App、生产/配置/默认参数或Git写操作；未用历史图代替结果。额度已用完，停止待审阅；后续如获新授权，仍是同一静态A/B新目录，不自动正式修复或MRTA。
+
+---
+# 2026-11-13 扫描投影尺度核查与A/B候选（只读＋CPU，未运行）
+
+[参数链、两图叠图与最小对照](202611/20261113/CR12_CAMERA_PROJECTION_SCALE_CAUSE_AND_MINIMAL_TEST_PLAN.md)：新t2/旧t1均约448px宽，声明K及几何预测约278px。单位/保存/可用几何读回未发现解释1.6倍的错误；本机Kit106.5/Camera0.2.9已确认。官方OMPE-68242焦距限幅线索支持优先检验绝对量级，但未证明本机内部0.5 clamp；固定crop/product映射仍未排除。安装CameraParams接口可读扫描product投影等，但历史未采集，不先称最终光线真值。
+
+独立候选A原raw、B f/h/v同时×100；理论K/FOV/像素不变，float32写入影响约7.1e-6px，非1.61补偿。推荐待授权一个静态App、两个独立product各一fresh图；原条件若不复现，不自动追加完整MRTA。仅新增诊断脚本/JSON/图/报告导航，无生产/测试/配置修改、prepare、attempt、App或Git写操作。已交付，停止待审阅；旧4/4及中央正式采集保持，停止链/遮挡布局不在本轮处理。
+
+---
+
+# 2026-11-13 中央相机元数据修复原生复测：1次交付/双退役，停止后整体复核未通过
+
+[原图、视频、停止及复核报告](202611/20261113/CR12_CENTRAL_CAMERA_CAPTURE_METADATA_FIX_NATIVE_RECHECK_REPORT.md)：保持当前central-camera-check，未改生产。新增正式保存往返CPU检查，针对性7项及入口36项通过；唯一新App取得r1/t2原始PNG、Complete/receipt/Camera退役/adapter退役各1、ACK0。自动观察器发出operator-stop且runtime接收，无更早首错。图中绿白t2板可辨、下缘被红白前景遮挡；横向像素约为属性K预测1.61倍，最终renderer投影原因仍未确定。
+
+业务子复核verified=true，但整体verified=false/complete=false：停止后m2_next_update_blocked缺active outer epoch；未修改reviewer。source STOPPED/私有清理缺项、停止证据FAIL保留；所属进程自然退出、无强杀、资源PASS。约35.82秒近似1×视频已解码抽看，原图在结果页。无第二App、无Git写操作；本轮结束待审阅，不自动改布局、投影或关闭链。下方保留此前失败与CPU修复的历史状态。
+
+---
+
+# 2026-11-13 中央相机安装短测：位姿接入成立，交付前metadata类型失败
+
+[安装接入、唯一App及视频/读回报告](202611/20261113/CR12_CENTRAL_CAMERA_MOUNT_INTEGRATION_AND_CAPTURE_CHECK_REPORT.md)：用户已确认原候选，独立 `--scenario central-camera-check` 保留原Scanner目标/运动，只改测试安装和固定靶面。运行前34项CPU/prepare通过；唯一App中r1/t2定位保持、RGBA到达并OFF确认，但新增metadata的NumPy标量被正式custody拒绝：0 Complete/交付/退役/ACK，无原PNG，预定停止未触发。独立复核verified=true/complete=false（失败前缀），资源自然退出PASS；runtime source STOPPED/私有清理缺项保留，停止证据FAIL。
+
+已在App和原复核结束后复用plain归一化新增安装metadata，6项正式消费者CPU回归通过；运行版原字节/哈希另存，未改旧输入/日志，未再prepare/App。当前修复未原生复测。约35.82秒真实运动前缀视频及单任务S/C/P读回标注图可看；Camera独立读回与接受安装一致，但无PNG不能判断内容/遮挡或1.6倍问题。旧baseline/integrated-demo默认、旧4/4保持，无Git写操作。本轮额度已用完，停止等待审阅。
+
+---
+
+> 同日STEP补核：用户已提供 `assets/rokeaCR12/CR12.STEP`；原“未定位”仅为首版状态。已追到扫描组件装配链与解析圆，发现其前部四圆中心距12×20mm，而当前OBJ为12.3×12.3mm；精确导出/局部对应关系尚未建立。原当前网格候选和F/U保持、未启用，新增对照见[报告§6](202611/20261113/CR12_CENTRAL_CAMERA_MOUNT_CANDIDATE_REVIEW.md#6-用户提供step后的同日补核)。无生产修改或App。
+
+# 2026-11-13 中央相机名义安装候选（待用户确认，未启用）
+
+[模型定位、正侧面对照图与候选外参](202611/20261113/CR12_CENTRAL_CAMERA_MOUNT_CANDIDATE_REVIEW.md)：当前OBJ与用户图3/4中央四开口单元对应，推荐其前框几何中心S≈(0,−296.356,245.500)mm，F=−Y_S，U=+Z_S待确认。相比旧AABB虚拟安装移动243.348mm、旋转90°。候选在模型实体前框上，不是实物光心标定；未自行前移或改可见性。整体STEP本次未定位，STEP全局导出变换仍未知；已完成当前OBJ→URDF→E/S关系核对。仅独立候选JSON/图/CPU脚本和报告导航；无生产/配置/资产修改，无prepare/App/Git写入，未处理投影尺寸问题。等待用户确认蓝点及F/U，不自动替换或运行。
+
+---
+
+# 2026-11-13 integrated-demo Scanner / Camera / 视频frame核查（只读＋CPU）
+
+[坐标语义、四任务复算与t1诊断图](202611/20261113/CR12_TASK_SCANNER_CAMERA_FRAME_SEMANTICS_REVIEW.md)：任务定义为Scanner工作frame；S与link_6同原点、轴差135°，IK/DLS/实际到位及保持换算一致，Camera独立读回与正确外参目标接近。虚拟光心距S约287mm，t1插图在38.0167–59.0000秒保留历史图，不能当实时画面。另发现四PNG板尺寸约为记录内参预测的1.6倍，实际扫描product投影尚缺读回；未把姿态一致说成光学参数全部正确。4/4原事实保持。仅新增诊断脚本/小数据/图和报告导航；无生产/配置/测试/资产修改，无prepare/App/Git写操作。媒体术语改善与最小投影补证待用户/GPT判断，不自动实施。
+
+---
+
+# 2026-11-13 integrated-demo 根线/角FD诊断v2：一次原生4/4完成
+
+[实施、四图与完整流程视频](202611/20261113/CR12_DEMO_ROOT_TWIST_FD_DIAGNOSTIC_V2_IMPLEMENTATION_AND_RUNTIME_REPORT.md)：显式新v2贯通writer/pair/source/route/独立review；无标识和v1历史语义保持。针对性12项CPU及原入口29项（含19理想接续前缀）通过，唯一新App完成t2、t1、t3、t0：4次Complete/交付/Camera退役/adapter退役、1次ACK。单遍独立复核verified=true/complete=true/errors=[]，独立核对21050次根比较、线偏离4687/角偏离1034；差异保留，非后端问题已修复。
+
+四段主动移动的原线向规划前提均成立，中央witness及其他硬检查保持、无新执行失败；域外不宣称规划保证。source STOPPED及私有清理RETURNED，本次停止证据/资源PASS，所属进程全部自然退出，无强杀。约93.7秒近似1×展示片及四真实图案PNG已核查；最后0.0167秒交付/ACK由真实事件页呈现，未补帧。监督结束后仅修离线结果页末帧3/4计数及四图展示，保留运行版/后处理SHA；未再运行App。历史2/4及停止缺项不改写。无Git写操作，收口停止；本轮1次额度不限制用户后续手动命令。
+
+---
+
+# 2026-11-13 根角FD增量评估完成：诊断化建议待审，未实施
+
+[角向原因、联合处置与最小待审修改](202611/20261113/CR12_ROOT_ANGULAR_FD_INCREMENTAL_CAUSE_AND_NECESSITY_REVIEW.md)：6051/6052原始getter四元数逐值相同，生产及独立旋转算法均给零角FD，原0.002500785rad/s完整复现。首错前0.425秒两机各52样本（仅定向读32MiB）支持持续两路不相容；角向普通舍入/简单错帧不足以解释整体量级。COM换点贡献1.518mm/s与COM自身0.846mm/s差异分开，唯一后端原因未确定。
+
+角比较有独立价值：一致构造的共同角偏差通过瞬时FK/J/twist和绝对门，仅角FD拒绝；0.0025的历史工程预算缺当前连续/后端语义前提，当前消费者不要求该残差界。唯一推荐B：未来显式新demo修订root/AGV角FD非阻断，保留比较/参考线及全部其他检查、carrier和witness；现有linear_v1及旧raw角硬门语义不变。只新增诊断脚本/小数据、报告和导航；生产/正式测试/配置未改，App/prepare/新attempt=0，无Git写操作。前轮2/4与修正后verified=true/complete=false有效前缀保持，停止缺项不顺带处理。等待用户/GPT审阅，不自动修改或运行。
+
+---
+
+# 2026-11-12 integrated-demo 根线FD诊断化已实施：一次原生2/4
+
+[实施、真实视频与结果报告](202611/20261112/CR12_DEMO_ROOT_LINEAR_FD_DIAGNOSTIC_IMPLEMENTATION_AND_RUNTIME_REPORT.md)：显式新修订贯通writer/pair/source/route/reviewer；无标识旧记录保持旧硬门，0.0017参考线/原值与其他检查不改。运行前29项CPU（含原19理想前缀）通过；唯一App已运行并退出，t2/t1各采集、Complete、交付和Camera/adapter退役，ACK0；r1/t3越过原线FD停止位置，208次ARM线FD偏离被记录后继续，50.4333秒被未改角FD 0.002500785>0.0025拒绝，t0仍移动。完整demo未完成，不追加App或放宽角门。
+
+约56.43秒近似1×展示片与两张真实图案PNG已核对；移动域已观察区间原规划前提成立，ARM偏离不在其适用域。资源全部自然退出PASS与source STOPPED/私有清理缺项、simulation stop FAIL分列。第一次独立归约发现本轮新增任务归属时序接线错误，App退出后按正式binding/retirement事件修复并6项CPU重测，原结果/运行版保留，修正版同raw离线归约另存：verified=true、complete=false、errors=[]，仅有效前缀，208次偏离独立重算一致。runtime局部12101比较与最终source凭据12100差一个r0末边界，报告解释且不补造凭据。无Git写操作，已有工作与旧结论保持；完成后停止，不自动继续其他任务。
+
+---
+
+# 2026-11-12 根线速度一致性评估：仅SOURCE＋CPU，建议待审
+
+[差异原因、消费者与硬停止必要性报告](202611/20261112/CR12_ROOT_VELOCITY_CONSISTENCY_CAUSE_AND_NECESSITY_REVIEW.md)：原样复算1.704813mm/s；首错前0.425秒两机各52样本显示r1持续差异，COM本身差约0.611mm/s，正确角速度换点贡献约1.09mm/s。应用层错机/跳帧、普通位置舍入及简单±1帧不能解释主要差异；内部求解/同步阶段的唯一原因未确定。原0.0017为参考加速度＋数值allowance的工程门，actual连续前提未证实；诊断有独立价值，当前整轮硬停止依据不足。
+
+唯一建议：当前integrated-demo root/AGV线FD降为非阻断诊断，同步writer/pair/source/review语义；原规划速度裕量的FD前提仍须如实标识，失效不能宣称条件保证成立。其他速度/位移/角向/carrier/身份/到位检查不动。正式消费者CPU反例确认部分故障仍被原门拒绝，也明确共同native偏差并非其他检查全部覆盖。本轮生产/配置未改、App/prepare/新attempt=0、无Git写入，历史失败/停止问题保留；候选尚未实施，交用户/GPT审阅后停止。
+
+---
+
+# 2026-11-12 IK冗余硬拒绝已删除：同场景原生2/4，部分结果收口
+
+[IK必要性、针对性回归与本次视频](202611/20261112/CR12_DEMO_IK_NECESSITY_REVIEW_AND_RUNTIME_REPORT.md)：删除混合单位模型残差1e-8硬门，无替代阈值/solver-success门；原WORLD目标与实际2mm/.25°稳定到位合同不变。23项CPU通过（含原19理想接续前缀、实际停车样本及retarget/坏输出）。唯一新App已用并结束：跨过旧拒绝点，t2/t1实际换姿、真实图案采集、各Complete/交付/退役后接t3/t0；2/4、ACK0。r1/t3定位在48.625s因既有native根速度与位姿差分一致性检查拒绝（0.001704813对0.0017），没有改该阈值或追加运行。
+
+近似1×展示片约54.62秒，含本次两张原图插图与真实失败结果页，原片/索引保留并完整解码、抽看关键帧。所属进程全部自然退出、资源PASS；runtime STOPPED/私有清理未成立，simulation_stop FAIL。当前raw独立归约一遍：integrity true、semantic/overall verified false；失败收口事件早于failure一条的原错误保留。报告区分执行首错、停止链与记录顺序，不宣称完整demo成功。没有Git写操作，历史正文/已有工作保留；本轮停止，不自动修其他守卫或再开App。
+
+---
+
+# 2026-11-12 integrated demo 实施与唯一一次原生观察：部分结果收口
+
+[实施、实际视频与首错报告](202611/20261112/CR12_INTEGRATED_TASK_DEMO_IMPLEMENTATION_AND_RUNTIME_REPORT.md)：显式 `--scenario integrated-demo` 已接入新配置/局部参考/几何/预算/媒体，旧裸命令默认不变；运行前19项CPU通过（含19理想接续前缀），实际App额度1/1已用。nearest认领r0/t1、r1/t2，两机实际移动；r1到站后在仿真8.541667秒因新增IK综合残差1e-8过严而拒绝定位参考，0/4、无采集。实际样本CPU诊断求解已收敛，端点残差远小于既有到位容差；该新增判据缺陷未修后重跑，不能说机器人不可达或完整demo成功。
+
+展示片约14.53秒（8.52秒实际移动前缀＋6秒结果页），原片51.2秒保留，真实帧近似1×请求仿真时间，无插值。进程全部自然退出、无强杀；派生资源归约PASS，但runtime source STOPPED未观察、私有source清理未执行，simulation_stop仍FAIL。原监督退出1及离线profile漏接错误保留；消费者局部修复仅CPU/短记录检查，完整raw一遍verified=false不改写。下一步讨论IK端点接受定义与失败后停止事实，不自动再开App或转H2/H3。旧成功、设计原文及所有已有工作保留，无Git写操作。
+
+---
+
+# 2026-11-12 完整任务 demo 候选：仅设计与 CPU 核对
+
+[目标—动作—图像对应方案](202611/20261112/CR12_INTEGRATED_TASK_DEMO_SCENARIO_PLAN.md)：保留 E1/M2/N4、原站位/五对/nearest，独立目标与四静态图案表面候选已保存。B四PNG确实RGB全零，身份/像素hash匹配，当前无指定被测对象；不能断定缺对象是黑图唯一原因。13条原站位路线正式CPU编译完成，19个任务前缀已做理想FK/IK/DLS与采样几何；明确需要候选参考曲线、AABB→OBB细化及固定trust/运输包络/时长的局部适配，均未写入正式执行。待用户/GPT审阅，不是改JSON即可运行，不新增App授权；本轮无App、物理、真实Camera或Git写操作，旧成功和全部已有工作保留。
+
+---
+
+# 2026-11-12 GUI照明与两次原生观察已收口
+
+[默认照明、主动停止与 nearest 动作录像](202611/20261112/CR12_GUI_LIGHTING_STOP_AND_NEAREST_OBSERVATION_REPORT.md)：按用户本轮授权用满2次串行 App。Camera Light 一次性默认启用、双机器人显示修复保留，有真实画面支持。A 在首批移动中经同一请求接口停止，0/4、无先行首错、资源 PASS、原监督 exit1 保留；真实键盘 Enter 未由工具覆盖。B 新目录/私有配置、同184个Python输入，4/4 Complete、各4delivery/退役/PNG、ACK1，独立复核 verified=true/complete=true，资源 PASS，监督 exit0。
+
+B 视频334.3秒/3343帧，实际视口抽样，解码通过并抽看头中尾；两机入镜，末段部分相互遮挡，未逐帧审阅动作。无桌面/音频采集、无补帧或额外推进仿真。12项不同CPU方法通过；未改控制/物理/场景/阈值，未Git写入，所有旧工作保留。本轮新进程已退出；完成交付停止，无H2/H3或第三次App。固定人工命令不变，见更新后的[使用说明](202611/20261111/CR12_SHARED_GUI_MANUAL_OBSERVATION_ENTRY.md)。下方历史正文保留。
+
+---
+
+# 2026-11-11 可重复人工 GUI 观察入口：已实现，原生待用户运行
+
+[实现、固定命令与使用说明](202611/20261111/CR12_SHARED_GUI_MANUAL_OBSERVATION_ENTRY.md)：新增常规 `observe_cr12_shared_gui.py`，每次手动调用生成独立 group/private config，按当前源码检查及正式 prepare 后只启动一轮正式 nearest 监督流程；日志、退出、配置前后差异保留，不复用旧 attempt、不自动重试。Enter 请求接原 failed-closeout，用户请求、实际完成、原始错误及资源关闭分别记录。
+
+当前双机器人构造此前漏接已有 visual helper；仅在新观察入口为两根路径分别 pre-init apply/seal，carrier 和物理不变，旁观机位只设置一次。两个当前独立准备各 9 方法 CPU PASS、正式 prepare process_created=false，8 个改动 Python 的 AST/绑定及 diff 检查通过。Codex 未启动 App；真实显示、主动结束与再次运行效果待用户手动确认。现有全部工作、历史报告和原四任务成功保留，无 Git 写操作。
+
+用户新补充：旧首次 GUI 是观察外观问题后主动中止；1 Complete、身份异常、KeyboardInterrupt 与退出码原样保留，不把全部异常必然归因于手动停止。下方旧诊断/准备正文保持历史原文，逐次找 Codex 准备的旧限制已由本次固定入口替代；当前用户已授权以后每次亲自调用启动一轮观察，不授权 Codex 自动运行。
+
+---
+
+# 2026-11-11 GUI再次启动诊断：私有配置绑定拒绝，原attempt已用
+
+[两次调用分离排查](202611/20261111/CR12_SHARED_GUI_REPEAT_LAUNCH_DIAGNOSIS.md)：第二次已有traceback，`Source or private config changed before App`在创建子进程前触发。全局源配置未变，首次运行后的私有配置与启动前snapshot不同；重复attempt检查在其后，不能写成实际首错。
+
+首次21:52–22:06已退出并归约，摘要记录1次Complete/1张r1-t2图像、ACK0；runtime首错为legacy physics identity，未完成四任务。资源关闭PASS，监督exit1；独立复核包含KeyboardInterrupt，未补跑或归因用户操作。22:29只读查询无相关进程。新一次观看需另行授权新group准备，不清旧账本、不改attempt2；本轮只诊断和文档，无App、运行状态修改或Git写操作。下方准备说明保留历史状态，其旧命令不能重复使用。
+
+---
+
+# 2026-11-11 移动共享 CR12 nearest GUI：准备完成，待用户启动
+
+[启动命令与观看说明](202611/20261111/CR12_SHARED_GUI_LAUNCH_PREPARATION.md)：新建独立 `logs/scan_assignment/20261111_cr12_fixed5s_handoff_gui/`，复用历史准备逻辑生成当前源码绑定输入，正式 `--prepare` 返回 `prepared=true、process_created=false`。四项短 CPU 检查4方法/15子例PASS；只检查输入/命令，不启动App或physics，不执行四任务。
+
+正式 nearest、E1/M2/N4及原W5/控制/场景保持。GUI/D3D12由现有入口自动配置，用户可直接执行报告中的PowerShell命令。历史成功继续成立，当前helper grace/M31/M33后补仍不宣称原生复验。仅新增本次准备产物和说明/必要导航，保留原有未提交文档，无Git写操作。下一步由用户亲自启动观看；不自动进入H2/H3、运行排错或重试。下方历史原文保留。
+
+---
+
+# 2026-11-11 移动共享CR12 H3有限对照方案（仅设计）
+
+[本轮方案](202611/20261111/CR12_SHARED_H3_LEARNING_COMPARISON_PLAN.md)：用户已决定优先H3。推荐保留当前E1/M2/N4，在相同移动CR12后端以fresh W0采一条完整轨迹、一次reviewed HAPPO更新得到W1，再以三个fresh App分别确定性评估W0/W1/nearest。计划共四次App、一次更新，预计总墙钟5–12小时，仅为估计；低统计能力和无变化结果明确保留。只导出两组actor及语义配置，不建设优化器checkpoint/续训平台。
+
+未定位到适用的现成共享训练权重。必要接线包括canonical collect_step的begin/complete窄拆分、共享schema/profile、reward/terminal/collector、终态后单次更新hook与actor保存。当前H到达且live binding保留时不能直接seal成学习batch，列为既有接口限制，不扩展H2或伪造终态。正常nearest新数据仅用于共同对照，不重开旧目标。
+
+本地main@5f53fc8d5882ab7e02e3bcd8a6bbc5ab7b080843一致，开始已有两导航及11月10日报告改动，暂存区为空。本轮仅定向只读核对与方案/必要导航写入，无源码/配置/测试修改，无训练/评估/App/模型/测试及Git写操作。待用户/GPT审阅后再决定实施；Phase B及原正常CR12关闭保持，U12/U4继续暂缓。下方历史原文保留。
+
+---
+
+# 2026-11-10 MRTA现状梳理：暂停小训练预算选择
+
+[本次现状报告](202611/20261110/MRTA_CURRENT_STATE_AND_REMAINING_WORK_REVIEW.md)补齐CR12之前的Fixed12四方法效果比较、N50启发式/消融、100k训练与best/final三初态退化结果；Phase B不仅有最终两步关闭，还有重复更新和正常时域证据。CR12固定底盘L2连续采样、L3一次真实更新成立；当前移动共享nearest四任务正常目标已完成，但共享bridge尚未接learner reward/collector/update/checkpoint。H2模型六组与原生设计边界分别保留。
+
+U12/U4按用户要求暂缓，原方案不改写；本轮不重新推荐路线、选择预算或实施运行。Phase B CLOSED、原CR12正常目标关闭；论文C1/C2证据需求按保留主张条件讨论，不把原生H2、全部UNKNOWN或当前快照未统一原生复验变成前置。下一步待用户/GPT阅读报告后决定。
+
+本地main@5f53fc8d5882ab7e02e3bcd8a6bbc5ab7b080843一致；开始已有上一轮方案及两导航改动，暂存区为空。本轮仅新增现状报告并更新必要导航，无业务源码/配置/测试修改，无App/训练/评估/模型/测试及Git写操作。下方历史原文保留，旧推荐以本条暂缓决定为准。
+
+---
+
+# 2026-11-10 固定规模小训练—评估预实验方案（仅设计）
+
+[方案主报告](202611/20261110/FIXED_SIZE_LEARNING_EVALUATION_PILOT_PLAN.md)：推荐复用M3/N12 task-space proxy与私有event学习链，T300/E2、seed1、12次更新，固定W0/W12/nearest三组；学习策略各8个采样episode，nearest重复slot不计独立样本。当前源码有效time-limit为299步约29.9s，复用完成比例/AUC/makespan；需新增薄的训练/评估编排及权重、指标导出，尚无可直接运行的共同CLI。U4为运行前可选的更小预算。
+
+本轮仅源码/既有报告核对和方案文档；本地main@5f53fc8d5882ab7e02e3bcd8a6bbc5ab7b080843、开始工作区干净。未改业务源码/配置/测试，未运行App、训练、评估、模型或测试，无Git写操作。等待GPT查漏补缺及用户明确实施/运行授权；Phase B CLOSED、CR12正常目标完成、H2证据边界保持，原生H2和全部UNKNOWN不成为前置。下方历史原文保留。
+
+---
+
 # 2026-11-09 阶段收口：正常 CR12 已完成，保存版本与换窗
 
 当前总览：[Lifecycle MRTA 阶段总结与主交接](202611/20261109/MRTA_STAGE_SUMMARY_AND_HANDOFF.md)。Phase B 已关闭；原 CR12 固定 E1/M2/N4 nearest 四任务正常完整运行已完成（4C/4delivery/两类退役各4/4图像/ACK1，独立复核及资源关闭通过），这是原成功执行版证据。helper grace 后补与 M31/M33 六个不同方法仅有 CPU 证据；M32因首错兼容保留，不是必须修复的欠账。
