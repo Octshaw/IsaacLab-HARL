@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "created_local": "2026-11-15T20:02:13.122916+08:00",
+  "pid": 15512,
+  "executable": "C:\\isaacenvs\\isaac45_harl\\python.exe",
+  "python": "3.10.20 | packaged by Anaconda, Inc. | (main, Mar 11 2026, 17:42:35) [MSC v.1942 64 bit (AMD64)]",
+  "torch": "2.5.1+cu121",
+  "numpy": "1.26.4",
+  "gymnasium": "1.2.0",
+  "loader": "scripts/environments/_cr12_shared_actor_snapshot.py:load_snapshot",
+  "loader_sha256": "a079d93213425c43dcd7b590321cb01a5a808321c09f849784db582aa9efe4dd",
+  "arguments": {
+    "directory": "artifacts/cr12_shared_happo_abc_20261115",
+    "inference_only": true
+  },
+  "scope": "Independent process, strict CPU load only; no forward inference, action probability comparison, training or native initialization",
+  "snapshots": {
+    "W0": {
+      "strict_load": true,
+      "keys_dtype_shape_finite_full_state_digest_checked_by_existing_loader": true,
+      "actor_state_sha256": [
+        "a6f9da34fcc76adf8144cab7a3a304facca40176d727a976c8f182e0b7c16f72",
+        "7b47f17b1bd1e1ad5ae240d72eff4be92b32fcb42c274adebdbf564ef2376d57"
+      ],
+      "tensors_per_actor": [
+        12,
+        12
+      ],
+      "device": "cpu",
+      "eval": true,
+      "requires_grad": false,
+      "optimizer_constructed": false,
+      "source_kind": "cr12_runtime",
+      "snapshot": "W0",
+      "file_sha256": "ac2942e147e90c9911047022edd98e6e1644a37251dfaa792a9ee090f763cc75"
+    },
+    "W1": {
+      "strict_load": true,
+      "keys_dtype_shape_finite_full_state_digest_checked_by_existing_loader": true,
+      "actor_state_sha256": [
+        "ef5f93b15ccebbd9e0e737838c4acf10fea5c6c040a247d308231452995453f8",
+        "1e1d51a8c73bed7ac678fe1d58ba889a5043189052243eb843a9d26d77c66848"
+      ],
+      "tensors_per_actor": [
+        12,
+        12
+      ],
+      "device": "cpu",
+      "eval": true,
+      "requires_grad": false,
+      "optimizer_constructed": false,
+      "source_kind": "cr12_runtime",
+      "snapshot": "W1",
+      "file_sha256": "ed96c80714e941d79f182b36bced7b46802eaa44c18cbf269e4e3f4185e8f8ba"
+    }
+  },
+  "forbidden_imports": [],
+  "installed_harl_source_sha256": {
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\policy_models\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\utils\\__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\smac\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\common\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\common\\base_logger.py": "816991d3e396ce63b3d88e2a84d2b5f72129b3ee1f7dc0c0f3521911a5d0cb5e",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\smac\\smac_logger.py": "5fa2acb59630f5b07f1b1007c0387095df3916ad69c0095275d99607e98478da",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\smacv2\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\smacv2\\smacv2_logger.py": "6bcd35d64bd080989cf509499ae4297477354cc818e611ba7525fcc604d471e8",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\mamujoco\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\mamujoco\\mamujoco_logger.py": "160538b5818f10d9c21b91d39931dd2e6bfc2807bd36c316bd3d619941a9f4b7",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\pettingzoo_mpe\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\pettingzoo_mpe\\pettingzoo_mpe_logger.py": "fe8fab888d3ec52884d99ce03dfc12a40219908df1d216f400217124127582c9",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\gym\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\gym\\gym_logger.py": "180c97241fc87c519a26eb29405b45651dbc3ed7923d6ca01645b10bb20273e3",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\football\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\football\\football_logger.py": "c963b2967b4f1434883e33090e8f70227275fe8683f79f0727591bbff209831e",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\dexhands\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\dexhands\\dexhands_logger.py": "5bddf6449e1d29244cc0275fa25548fa4f34593f246c6f08183a670cfaf44cfb",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\lag\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\lag\\lag_logger.py": "ed9ed24e5015d725de24fa107a1f913b4350eb918734265d329f08cc884e6f77",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\isaaclab\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\isaaclab\\Isaac_lab_logger.py": "fcfe85874360b3cd082a4c72848afbefdf47dd1cb4fa053961b30b1107776b0a",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\__init__.py": "112253e187954498a5e3541e6836843bd463e7f8c8cb5fdb3893cea95acad5ce",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\envs\\env_wrappers.py": "3a90b5c8681566fa9bd839d6021675bc00aefb8c80463930df3b29a4471d12bc",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\utils\\envs_tools.py": "9807e898f220d251325cf558fb7a4fd0cd8cd321d3880c4940fae1e4c3716f93",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\utils\\models_tools.py": "a8730ca59e977928dc81420639f81d07b02681702a9a99c14e918f5837dfbb58",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\flatten.py": "7d824c20d522bcb3c4d80be50791f6795fa82cd08e7d79ca0fcdcc558e157e50",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\cnn.py": "473e259934c4bfd3e78ce2a55f6b22613faf6cceaf218122dae1ebdd76ec2255",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\mlp.py": "6babf5cf8b4fb9102ecd5744d8dfad6c732be9b91ef4593ab54fb97db0c2527e",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\rnn.py": "7110d97ac2469d72f438b6ade9b74eb3b8b4c7e0ea05505e1c3be5219ff40e2b",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\distributions.py": "086b4c05eb3ad511b0728c9720d1bec70354a967d62a01fe854b3ca4503576cf",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\base\\act.py": "807342555af8819894750c5171cf3c0ba2b7f18e913cc51b3e0faa7991211915",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\harl\\models\\policy_models\\stochastic_policy.py": "e8744557a8c9ed79261702660836e7e3ff55e78de1d18e3b77cdd7cec9f52c35"
+  }
+}

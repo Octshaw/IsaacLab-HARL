@@ -15,7 +15,7 @@ from _cr12_shared_evaluation import SCHEMA, reduce_trace, solver_clock_costs
 
 PHASE = dict(ROUTE='MOVE', TRANSPORT_JOINT_HOLD='MOVE', ARM_POSITIONING='POSITION',
     HOLD_CAPTURE='CAPTURE_WAIT', HOLD_OFF='OFF_WAIT', COMPLETION_BLOCK_HOLD='HOLD',
-    IDLE_JOINT_HOLD='IDLE', IDLE_MAINTENANCE='IDLE', OBSERVE='OBSERVE')
+    IDLE_JOINT_HOLD='IDLE', IDLE_MAINTENANCE='IDLE', INITIAL_AUTHORED='IDLE', OBSERVE='OBSERVE')
 
 
 def binding(value):
@@ -103,6 +103,8 @@ class SharedEvaluationSink:
             step=int(row['source_step']);now=float(row['source_time']);items=row['robots']
             for robot in (0,1):
                 value=items.get(str(robot),items.get(robot));phase=PHASE.get(value['phase'],value['phase'])
+                if value['phase']=='INITIAL_AUTHORED' and robot in self.active:
+                    raise ValueError('Initial unassigned phase contradicts a live binding')
                 if phase not in ('MOVE','POSITION','CAPTURE_WAIT','OFF_WAIT','HOLD','IDLE','OBSERVE'):raise ValueError('Unknown actual interval phase: '+phase)
                 current=self.current_source.get(robot);a=self.actual[robot];previous=a['last']
                 if current is None or current['step']!=step:raise ValueError('Phase does not bind the copied current source')
@@ -198,6 +200,8 @@ class SharedEvaluationSink:
                 observed_until_s=observed,evaluation_horizon_s=self.scenario.evaluation_horizon_s,
                 observed_end_reason=self.end_reason,resource_closeout_status='UNKNOWN',physical_stop='STOP_UNCONFIRMED',
                 full_episode_evidence=True,source_step_window=None if self.origin is None else [self.origin['source_step'],self.last_step])
+            if c.get('policy_source')=='frozen_W1':
+                meta.update({k:c[k] for k in ('policy_source','inference_mode','training_updates','actor_state_sha256')})
             if self.scenario.planning_policy is not None:
                 meta.update(execution_profile=self.scenario.profile,planning_policy=self.scenario.planning_policy.identity(),
                     metric_schema=c.get('metric_schema'))

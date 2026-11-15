@@ -18,9 +18,16 @@ def run_shared(args, frozen, recorder, app, resources):
         if observation is not None: observation.finish()
 
 
-def main(argv=None,selection='baseline'):
+def main(argv=None,selection='baseline',shared_learning=False,shared_learned_eval=False):
     from _cr12_demo_spec import current_contract
     selected=current_contract(selection)
+    if shared_learning and shared_learned_eval:raise ValueError('Training and frozen evaluation are exclusive')
+    if shared_learned_eval:
+        from _cr12_shared_frozen_policy import FrozenW1ExecutionContract
+        selected=FrozenW1ExecutionContract(selected)
+    if shared_learning:
+        from _cr12_shared_learning_profile import SharedLearningExecutionContract
+        selected=SharedLearningExecutionContract(selected)
     if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
         from _cr12_integrated_demo_supervision import validate_frozen
     else:

@@ -431,10 +431,19 @@ def configure_shared_evaluation(*,output=None):
     LEDGER_SCHEMA="cr12_shared_evaluation_two_app_ledger_v1"
     RECOVERY_ROLES=set(profile.ACTIVE_CASES)
 
-def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_policy=None,normal_watchdog_s=None,scenario='baseline'):
+def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_policy=None,normal_watchdog_s=None,scenario='baseline',shared_learning=False,shared_learned_eval=False):
     global OUTPUT,CANDIDATE,LIMITS,LEDGER_SCHEMA,RECOVERY_ROLES,FAILED_CLOSEOUT_CONTRACT,WAIT_POLICY,NORMAL_WATCHDOG_S
     from _cr12_demo_spec import current_contract
     profile=current_contract(scenario)
+    if shared_learning and shared_learned_eval:raise ValueError('Training and frozen evaluation are exclusive')
+    if shared_learned_eval:
+        if scenario!='staggered-multidirection-demo':raise ValueError('Frozen W1 requires the bound staggered scene')
+        from _cr12_shared_frozen_policy import FrozenW1ExecutionContract
+        profile=FrozenW1ExecutionContract(profile)
+    if shared_learning:
+        if scenario!='staggered-multidirection-demo':raise ValueError('Shared learning requires the current staggered scene')
+        from _cr12_shared_learning_profile import SharedLearningExecutionContract
+        profile=SharedLearningExecutionContract(profile)
     if scenario in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
         import _cr12_integrated_demo_supervision as selected_review
         selected_review.contract=profile

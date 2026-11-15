@@ -17,7 +17,7 @@ from .assignment_cr12_learning_contract import (
     Cr12LearningContractError, validate_cr12_team_rewards_v1,
 )
 from .assignment_cr12_learning_profile import (
-    Cr12LearningProfileV1, Cr12LearningCounterEvidenceV1,
+    Cr12LearningProfileV1, Cr12SharedLearningProfileV1, Cr12LearningCounterEvidenceV1,
     PREFIX_SEAL_CONTRACT_VERSION,
 )
 from .assignment_event_learned_route import (
@@ -73,7 +73,7 @@ fixtures use cpu_synthetic; a real resource supplier must be qualified in L2.
 class Cr12LearningBackendV1:
     """Explicit pre-collector reward gate; evaluation never instantiates this."""
     def __init__(self, *, profile, reward_ledger):
-        _require(type(profile) is Cr12LearningProfileV1 and type(reward_ledger) is Cr12TeamRewardLedgerV1,
+        _require(type(profile) in (Cr12LearningProfileV1, Cr12SharedLearningProfileV1) and type(reward_ledger) is Cr12TeamRewardLedgerV1,
                  "backend_contract", "Exact CR12 profile and canonical reward ledger required")
         _require(reward_ledger.max_transitions == profile.collector_capacity,
                  "backend_capacity", "Reward journal and collector must share the same bound")
@@ -315,14 +315,43 @@ class Cr12CommittedPrefixJournalV1:
                  and tuple(bundle.runner_available_actions.shape) == (1, 2, 5),
                  "prefix_schema", "Actor/critic/action projections must preserve v2")
 
-    def collect_step(self):
+    def _check_collect_slot(self):
         _require(self._state == "COLLECTING", "journal_state", "A sealed or failed journal cannot collect")
         slot = len(self._entries)
         _require(slot < self.backend.profile.collector_capacity, "journal_full", "No sampling beyond bounded capacity")
         _require(len(self.route.committed_prefix_entries) == slot, "journal_hole", "All source steps must commit through this journal")
+        self._validate_profile_bundle(self.route.current_decision_bundle)
+        return slot
+
+    def begin_collect_step(self):
+        self._check_collect_slot()
         try:
-            self._validate_profile_bundle(self.route.current_decision_bundle)
-            receipt = self.route.collect_step()
+            return self.route.begin_collect_step()
+        except Exception:
+            self._state = "FAILED_CLOSED"
+            self.route.freeze_prefix_transfer_v1("CR12 journal begin failed")
+            raise
+
+    def complete_collect_step(self, facade_result):
+        slot = self._check_collect_slot()
+        try:
+            return self._record_receipt(slot, self.route.complete_collect_step(facade_result))
+        except Exception:
+            self._state = "FAILED_CLOSED"
+            self.route.freeze_prefix_transfer_v1("CR12 journal complete failed")
+            raise
+
+    def collect_step(self):
+        slot = self._check_collect_slot()
+        try:
+            return self._record_receipt(slot, self.route.collect_step())
+        except Exception:
+            self._state = "FAILED_CLOSED"
+            self.route.freeze_prefix_transfer_v1("CR12 journal collect failed")
+            raise
+
+    def _record_receipt(self, slot, receipt):
+        try:
             entries = self.route.committed_prefix_entries
             _require(len(entries) == slot+1 and entries[-1][0] is receipt and receipt.transition_slot == slot,
                      "journal_commit", "Only an actual successful canonical collect_step may commit")

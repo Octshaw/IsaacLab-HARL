@@ -685,6 +685,35 @@ def residual_budget(sample, plan):
 
 
 def admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan=None):
+    """Original team/single-device fresh initialization; global b=2..4."""
+    return _admission_metrics(previous_sample, sample, previous_receipt=previous_receipt,
+        current_receipt=current_receipt, plan=plan, team_origin=None)
+
+
+SHARED_FIRST_ROUTE_ADMISSION = 'shared_current_state_first_route_v1'
+
+
+def shared_first_route_admission_metrics(previous_sample, sample, *, previous_receipt,
+                                        current_receipt, plan, team_origin):
+    """Current shared first route after an already established fresh team origin.
+
+    Binding/owner and same-boundary write authority remain the caller's original
+    lifecycle checks. This entry reuses all original numeric admission checks.
+    """
+    from _cr12_demo_spec import PROFILE
+    if plan.get('profile') != PROFILE or plan.get('continuation') is not False:
+        raise ValueError('Current shared first-route plan required')
+    validate_plan_execution_identity(plan)
+    if (not isinstance(team_origin, (tuple, list)) or len(team_origin) != 2
+            or type(team_origin[0]) is not int or not 2 <= team_origin[0] <= 4
+            or abs(team_origin[1]-team_origin[0]*H) > TIME_TOLERANCE_S
+            or _sample_clock(sample)[0] <= team_origin[0]):
+        raise ValueError('Delayed first route requires the original completed fresh team origin')
+    return _admission_metrics(previous_sample, sample, previous_receipt=previous_receipt,
+        current_receipt=current_receipt, plan=plan, team_origin=team_origin)
+
+
+def _admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan, team_origin):
     from _cr12_demo_fd_diagnostic import for_scenario
     fd_revision=for_scenario(validate_plan_execution_identity(plan)) if plan is not None else None
     failures = list(source_receipt_metrics(sample, current_receipt)['failures'])
@@ -701,7 +730,7 @@ def admission_metrics(previous_sample, sample, *, previous_receipt, current_rece
             failures.append(dict(gate='pair_owner_sequence', value=current_receipt['owner_token'], limit='strictly increasing'))
         pair = pair_metrics(previous_sample, sample,root_linear_fd_revision=fd_revision); failures.extend(pair['failures'])
     step, _ = _sample_clock(sample)
-    if not 2 <= step <= 4:
+    if team_origin is None and not 2 <= step <= 4:
         failures.append(dict(gate='fresh_baseline_index', value=step, limit=[2, 4]))
     # Compilation and residual budget follow the original source/pair checks.
     if not failures:

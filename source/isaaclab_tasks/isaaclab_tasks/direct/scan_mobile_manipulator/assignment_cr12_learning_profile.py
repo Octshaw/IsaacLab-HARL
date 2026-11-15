@@ -222,6 +222,59 @@ structure. This gate supplements, never replaces, reviewed optimizer guards.
         return dict(device=str(device), actors=2, shared_parameters=False, value_normalizer=True)
 
 
+
+SHARED_LEARNING_PROFILE_VERSION = "cr12_shared_happo_learning_ab_v1"
+SHARED_SEED = 20261114
+
+
+@dataclass(frozen=True, slots=True)
+class Cr12SharedLearningProfileV1(Cr12LearningProfileV1):
+    """One current shared episode; bounds/scene are supplied by its execution contract."""
+    scene_contract_json: str = ""
+    scene_env_spacing: float = 4.
+
+    def __post_init__(self):
+        for name in ("collector_capacity", "episode_transition_limit", "process_transition_limit"):
+            _integer(getattr(self, name), name, 1)
+        scene = json.loads(self.scene_contract_json)
+        _require(self.episode_count == 1 and self.control_decimation == 12
+                 and self.physics_dt_seconds == 1/120 and self.scene_env_spacing == 4.,
+                 "shared_timebase", "Shared K1 profile preserves current timebase and scales")
+        _require(self.collector_capacity == self.process_transition_limit == self.episode_transition_limit
+                 and scene["business_interval_limit"] == self.collector_capacity*self.control_decimation,
+                 "shared_budget", "Capacity must derive from the current execution horizon")
+        _require(scene["scenario_name"] == "cr12_shared_task_m2n4_staggered_multidirection_v1"
+                 and scene["allowed_pairs"] == [[True, True, False, False], [True, False, True, True]]
+                 and scene["requests_per_robot"] == [2, 3],
+                 "shared_scene", "Only the explicit current shared scenario is admitted")
+
+    @property
+    def profile_version(self):
+        return SHARED_LEARNING_PROFILE_VERSION
+
+    @property
+    def camera_lifetime_requests_per_robot(self):
+        return (2, 3)
+
+    def schema_descriptor(self):
+        scale = build_event_policy_scale_contract_v2(M=2, N=4,
+            ordered_agent_names=ORDERED_AGENT_NAMES, ordered_task_ids=ORDERED_TASK_IDS,
+            scene_env_spacing=self.scene_env_spacing, sim_dt_seconds=self.physics_dt_seconds,
+            control_decimation=self.control_decimation,
+            episode_time_limit_seconds=self.episode_transition_limit*self.control_decimation*self.physics_dt_seconds)
+        return build_assignment_event_profile_schema_v2_descriptor(scale_contract=scale)
+
+    def to_metadata(self):
+        result = Cr12LearningProfileV1.to_metadata(self)
+        result.update(profile_version=self.profile_version, scene_contract=json.loads(self.scene_contract_json),
+                      learner_device="cpu", domain_device="cpu", native_source_kind="cr12_runtime")
+        result["models"]["seed_candidate"] = SHARED_SEED
+        result["budgets"].update(requests_per_robot_per_episode=[2, 3], camera_lifetime_requests_per_robot=[2, 3])
+        result["budgets"].pop("request_reserve_ticks")
+        result["update_candidate"]["status"] = "one authorized shared on-policy reviewed update"
+        result["compatibility"].update(actor_only_W0_W1=True, full_optimization_checkpoint=False)
+        return result
+
 def build_cr12_learning_profile_v1(**kwargs):
     return Cr12LearningProfileV1(**kwargs)
 
@@ -242,7 +295,7 @@ class Cr12LearningCounterEvidenceV1:
             _integer(getattr(self, name), name)
 
     def validate(self, *, profile, effective_length, completed_episodes, transferred=False):
-        _require(type(profile) is Cr12LearningProfileV1 and type(transferred) is bool,
+        _require(type(profile) in (Cr12LearningProfileV1, Cr12SharedLearningProfileV1) and type(transferred) is bool,
                  "counter_profile", "Exact profile and explicit transfer status required")
         _integer(effective_length, "effective_length", 1)
         _integer(completed_episodes, "completed_episodes", 1)

@@ -1,3 +1,63 @@
+# 2026-11-15 Shared HAPPO A+B+C：S1归档完成，等待用户手动提交
+
+[阶段收口报告与46项精确提交清单](202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md)：B的4/4、878槽和一次reviewed更新成立；C冻结部署链成立但仅3/4/Horizon截断，资源关闭FAIL及物理停止UNKNOWN保留。四个W0/W1原文件已逐字节复制到正常artifacts目录，独立CPU严格加载PASS；Actor-only不可完整续训，既有.pt LFS规则未改。
+
+本轮只做源码/模型/文档归档及最小检查，未改运行代码、未启动App/训练/评估、未重解码raw。无Git暂存/提交/push；排除已有.gitignore修改及全部原logs数据。S1完成，等待用户手动Git操作；S2离线NO_CLAIM诊断、S3正式训练与论文设计仅记录，未执行。
+
+---
+
+# 2026-11-15 Shared HAPPO C：冻结W1原生部署链已验证，3/4 Horizon前缀，关闭未通过
+
+[唯一C原生部署、全部1420条DVM及分层结果](202611/20261115/CR12_SHARED_HAPPO_FROZEN_W1_NATIVE_DEPLOYMENT_REPORT.md)：3项定向CPU通过；唯一fresh App（PID13676）严格加载真实B W1，deterministic/零训练，Actor完整state前后相同。r0执行t1→t0、r1执行t2，3次Claim/Route/Arm/RGBA/Authority Complete及Retire成立。r1随后1417次合法NO_CLAIM，1715个D12/20580业务步到原Horizon，最终3/4、truncated=true、无live binding，正常terminal ACK=0。
+
+独立单次raw审阅verified=true、complete=false、errors=[]（PREFIX_ONLY），不能写成4/4或完整episode成功。原监督器closing_cleanup_reserve触发force，target exit124、无owned残留，但simulation_stop/core_exit/resource关闭未通过，physical_stop未确认、App.close返回未观察。B快照8文件和历史报告均保留，未训练/重跑/回退；单App额度耗尽，待GPT独立审查。未暂存/提交。
+
+---
+
+# 2026-11-15 Shared HAPPO：CPU生命周期与唯一原生学习闭环通过
+
+[CPU生命周期、原生878槽与一次真实更新](202611/20261115/CR12_SHARED_HAPPO_CPU_LIFECYCLE_AND_B_NATIVE_REPORT.md)：6项CPU通过；唯一fresh App（PID34728）自然stochastic Proposal，包含初始/完成后NO_CLAIM、延后首次Claim和872个全forced D12，完成4/4任务。878完整D12=878 collector，terminal/ACK及exact-prefix T_eff=878；原reviewed HAPPO更新1次、S10/progression完成，W0/W1独立CPU严格加载PASS（7条实际DVM观测，概率误差0）。
+
+关闭与独立raw复核按主报告分层记录；不由学习成功推导物理停机或App.close返回。未启动第二App，未进入C，待GPT独立审查。旧失败报告、raw/W0和历史导航原样保留，未暂存/提交。
+
+---
+
+# 2026-11-15 Shared HAPPO：延后首次 route 已原生通过，B 学习仍为失败前缀
+
+[合同修订、CPU、唯一原生及后续有限修复](202611/20261115/CR12_SHARED_HAPPO_DELAYED_FIRST_ROUTE_AND_B_NATIVE_REPORT.md)：保留 fresh [2,4] 和原数值保护，显式 current-state first-route admission；4项针对性CPU通过，旧continuation/retarget另有PASS。唯一App（PID24964）初始raw=[1,4]，step14 r1自然选择t3，真实当前baseline准入并消费24个route targets；r0消费36个。step38全队forced Continue的普通facade result与canonical collector类型不符，实际3个D12但仅2个collector槽，C/update=0，无W1。
+
+退出后修复learned K=0 proposal路径及INITIAL_AUTHORED的idle统计投影，2项CPU＋8个subtests通过；未再原生运行。新真实W0与旧W0参数及sampling RNG精确一致，独立CPU核对3条实际DVM输入概率误差0。原始离线整体verified=false保持；修复后另存离线归约verified=true/complete=false。资源进程退出PASS，无force/残留，但physical stop未确认、simulation stop FAIL、App.close返回未观察。唯一App额度耗尽，不进入C，待GPT审查。旧报告/raw/W0/失败源码均保留，未暂存/提交。
+
+---
+
+# 2026-11-14 Shared HAPPO B 恢复：CPU 发现首次 route 准入合同阻断，未启动新 App
+
+[本轮恢复验证与设计问题](202611/20261114/CR12_SHARED_HAPPO_LEARNING_B_NATIVE_RECOVERY_REPORT.md)：上一轮空 plan 修复 hash 精确匹配。仅新增一条 CPU 回归，两个定向执行均在同一位置失败；synthetic 中完成 1 D12、1 reward receipt（-0.0004）、1 collector insert，r1 仍 DVM=true，合法 t2 proposal 经原 Resolver/Authority 建立新 binding。但首次 route admission 要求全局 step∈[2,4]，延后领取发生于 step14，因此拒绝，route/session 尚未建立。测试保留 FAIL，未改控制合同或伪造时钟。
+
+按本次附件“涉及控制合同变更时停止并提交设计问题”的明确条件停止 B-R2：本轮新原生 App=0、额度未消耗、真实 update=0、新原生 W0/W1 未生成，C 未启动。待 GPT 审查如何区分团队 fresh 起点与延后首次运动准入。旧 A+B 报告、原生失败、W0、源码 snapshot 及下方历史全部保留；未暂存/提交。
+
+---
+
+# 2026-11-14 Shared HAPPO A+B：接口与 CPU 已交付，唯一原生尝试失败前缀
+
+[实施、原生首错、修复与 W0 加载核对](202611/20261114/CR12_SHARED_HAPPO_LEARNING_AB_IMPLEMENTATION_REPORT.md)：main@0349eea5，已接共享145/143维策略、异步D12 collector、canonical reward、K1 profile、原reviewed update及Actor快照。原生前37项CPU通过；唯一App实际raw=[1,4]、effective=[1,-1]，r0领取t1并提交一个carrier target，r1合法NO_CLAIM。在native step3，旧source-check读取r1不存在的plan发生TypeError；完整D12/collector/reward receipt/update均0，W1未生成。不能声称当前共享真实学习事务完成。
+
+缺陷已作局部修复，最终7项CPU通过，包含实际runtime owner/source/dispatch路径跨过初始NO_CLAIM并完成一个D12；修复后未原生复验。实际W0在新CPU进程严格加载，两条真实DVM observation概率误差0。原生前缀独立verified=true/complete=false，资源进程退出PASS、无force/残留；physical_stop=STOP_UNCONFIRMED、simulation_stop_status=FAIL及App.close返回UNKNOWN原样保留。App预算已耗尽，不启动第二App，不进入C；待GPT审查及用户决定新B授权。未暂存/提交，原.gitignore和下方全部历史正文保留。
+
+---
+
+# 2026-11-14 Post-CR12学习衔接盘点与下一阶段设计（待审阅）
+
+[源码、历史证据、接口差距与最小学习闭环方案](202611/20261114/LIFECYCLE_MRTA_POST_CR12_EXECUTION_LEARNING_INTEGRATION_PLAN.md)：当前main@0349eea5；Phase B关闭、固定CR12 L3真实更新及最新移动共享nearest 4/4分别保留。共享路径已有145/143维I1/I2、mask、resolver/Claim；provider仅nearest/random、reward=None，缺异步collector、共享profile/update hook和策略导出加载。当前staggered合同为1715个D12/逻辑H171.5秒，不能照搬旧H3的1175/117.5。
+
+建议先相关CPU连接验证，再1个fresh原生App完成一条轨迹、一次reviewed更新和W0/W1 actor快照加载核对；W0/W1/nearest三条独立原生评估为随后可选有限比较，论文统计另用同语义低成本后端。均为待审方案，不是运行授权；本轮只读源码/报告/小JSON并新增设计与导航，未改生产、运行测试/App/训练或Git写操作。已有.gitignore与下方历史正文保留；设计交付后停止。
+
+---
+
+> 2026-11-14用户明确要求logs/scan_assignment整目录不再同步：在main@837e8e82b2bef61ce6c6fdd8278d06c016a02a26上移除该目录剩余21项Git跟踪（含15个.py和6个笔记），删除原.gitignore内所有该目录例外，改为整目录忽略。目录内跟踪数已为0，本机21文件内容hash完全保留；仅索引删除已暂存，忽略规则和交接更新待用户检查暂存，未commit/push或改写历史。清单/校验位于logs/scan_assignment/20261114_git_untrack_entire_scan_assignment。已确认旧supervise_cr12_learning_collection/update/mobile_base_scan及部分历史测试依赖其中脚本；本机仍存在，新checkout不携带，未来复用时需提供这些本地依赖或另行迁移，不声称源码已独立可复现。本轮不运行实验、不迁移源码，下方旧保留跟踪决定为当时历史。
+
+> 2026-11-14按用户新授权取消实验记录跟踪：从当前main@0da87602108659eafa8fcc9c4c5569e7e97a706f的干净索引出发，仅对114个已忽略的AgentRead实验数据/运行记录执行`git rm --cached`。114个本机文件均存在且内容hash不变，全部继续被忽略；暂存区恰好为这114项删除。32个其他已忽略但跟踪的源码/复现脚本/补丁/设计文档/编辑器配置保持跟踪，未机械删除全部ignored路径。清单与校验：`logs/scan_assignment/20261114_git_untrack_experiment_records/selection.json`、`verification.json`。原报告与历史结论保留，关联的这批实验数据今后仅本机保留（旧Git提交仍可取），新checkout不能假定携带；未commit/push、未改写历史、未运行实验。本条交接更新保持未暂存，由用户一起检查提交；下条为上轮仅改忽略规则时的历史状态。
+
 > 2026-11-14 Git忽略规则补充：根`.gitignore`保留既有STEP及logs/results/outputs等规则，新增TEMP、TensorBoard、checkpoints及AgentRead下`*_artifacts`/ZIP、checkpoint、windows_runtime_backend_validation、mrta_stage_evidence、JSONL的产物忽略。定向文件名/目录检查发现早期产物还有本机`.git/info/exclude`规则，本轮未修改该文件；新增仓库规则使对应目录策略可随仓库保存。15项忽略与8项源码/配置/测试/报告/人工笔记可见性检查通过；无文件删除、暂存或取消跟踪。当前146个已跟踪文件匹配忽略规则（含119个AgentRead小型历史证据、15个logs脚本及12个其他文件），仍保持跟踪，不宣称它们已停止同步。未运行实验/App，研究状态如下保持。
 
 # 2026-11-14 新Trust合同原生4/4完成：Staggered完整Demo已交付

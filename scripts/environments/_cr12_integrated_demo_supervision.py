@@ -22,6 +22,24 @@ def required_cpu_inputs(frozen):
     return values
 
 def validate_frozen(frozen,*,index=None):
+    if frozen.get('profile',{}).get('shared_learned_eval') is not None:
+        from _cr12_shared_frozen_policy import SOURCES,TESTS,snapshot_identity
+        if not SOURCES|TESTS <= set(frozen.get('direct_input_sha256',{})):
+            raise ValueError('Frozen W1 source binding missing')
+        if frozen['profile']['shared_learned_eval'] != snapshot_identity():
+            raise ValueError('Frozen W1 snapshot identity changed')
+        installed=frozen.get('installed_model_source_sha256')
+        if not installed:raise ValueError('Frozen W1 requires installed Actor source identities')
+        for name,digest in installed.items():
+            if prior.sha(name)!=digest:raise ValueError('Installed Actor source changed: '+name)
+    if frozen.get('profile',{}).get('shared_learning') is not None:
+        from _cr12_shared_learning_profile import SOURCES,TESTS
+        if not SOURCES|TESTS <= set(frozen.get('direct_input_sha256',{})):
+            raise ValueError('Shared learning source binding missing')
+        installed=frozen.get('installed_model_source_sha256')
+        if not installed:raise ValueError('Shared learning requires actual installed HARL source identities')
+        for name,digest in installed.items():
+            if prior.sha(name)!=digest:raise ValueError('Installed learner source changed: '+name)
     if not REQUIRED<=set(frozen.get('direct_input_sha256',{})):raise ValueError('Demo direct source/config binding missing')
     if frozen.get('observation_selection')=='staggered-multidirection-demo' and not STAGGERED_INPUTS<=set(frozen.get('direct_input_sha256',{})):
         raise ValueError('Staggered layout source/config binding missing')

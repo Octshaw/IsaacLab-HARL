@@ -96,4 +96,17 @@ def contract_from_frozen(frozen):
     identity=frozen.get('profile',{}).get('scenario')
     if identity is None:return base
     # Absence of revision restores the legacy mathematical policy, not today's default.
-    return MotionPolicyContract(base,scenario_from_identity(identity))
+    result=MotionPolicyContract(base,scenario_from_identity(identity))
+    if frozen.get("profile",{}).get("shared_learning") is not None:
+        if frozen.get('profile',{}).get('shared_learned_eval') is not None:
+            raise ValueError('Training and frozen evaluation are exclusive')
+        from _cr12_shared_learning_profile import SharedLearningExecutionContract
+        result=SharedLearningExecutionContract(result)
+        if result.learning != frozen["profile"]["shared_learning"]:
+            raise ValueError("Shared learning manifest differs from the current exact scene")
+    if frozen.get('profile',{}).get('shared_learned_eval') is not None:
+        from _cr12_shared_frozen_policy import FrozenW1ExecutionContract
+        result=FrozenW1ExecutionContract(result)
+        if result.frozen_policy != frozen['profile']['shared_learned_eval']:
+            raise ValueError('Frozen W1 source differs from the bound evaluation input')
+    return result

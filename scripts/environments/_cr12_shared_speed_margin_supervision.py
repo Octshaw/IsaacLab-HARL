@@ -119,7 +119,16 @@ def validate_frozen(frozen, *, index=None, contract=contract):
     closeout=validate_closeout_identity(frozen)
     fixed5s=frozen.get('wait_policy')=='fixed_5s_active_scope_v1'
     first_reason=FIXED5S_FIRST_REASON if fixed5s else CLOSEOUT_FIRST_REASON if closeout else FIRST_REASON
-    require(frozen.get('profile', {}).get('method') == 'nearest', 'Only nearest is authorized')
+    if frozen.get('profile', {}).get('shared_learned_eval') is not None:
+        from _cr12_shared_frozen_policy import FrozenW1ExecutionContract
+        require(type(contract) is FrozenW1ExecutionContract and exact(frozen['profile'],contract.profile_manifest())
+            and frozen['profile'].get('shared_learning') is None,'Only the explicitly bound frozen W1 evaluation is admitted')
+    elif frozen.get('profile', {}).get('shared_learning') is not None:
+        from _cr12_shared_learning_profile import SharedLearningExecutionContract
+        require(type(contract) is SharedLearningExecutionContract and exact(frozen['profile'],contract.profile_manifest()),
+            'Only the explicitly bound shared HAPPO profile is admitted')
+    else:
+        require(frozen.get('profile', {}).get('method') == 'nearest', 'Only nearest is authorized')
     require(type(frozen.get('attempt_index')) is int and frozen['attempt_index'] == 1
             and (index is None or index == 1), 'This group has one owned attempt; no recovery slot')
     reason = frozen.get('recovery_reason') or {}
@@ -162,6 +171,9 @@ def completion_checks(entry, outer, attempt, *, shared, contract=contract):
 
 def outcome(entry, outer):
     value = prior.outcome(entry, outer)
+    if outer.get('profile',{}).get('shared_learned_eval') is not None:
+        value.update(policy_source='frozen_W1',inference_mode='deterministic',training_updates=0,
+            learning='FROZEN_INFERENCE_ONLY_NO_TRAINING')
     value.update(engineering_recovery_eligible=False, constructor_recovery_eligible=False,
                  milestone_stop_required=True, owned_attempt_slots_remaining=0,
                  planning_policy_id=contract.PLANNING_POLICY.policy_id)

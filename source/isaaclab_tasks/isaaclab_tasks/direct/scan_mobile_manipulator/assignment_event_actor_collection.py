@@ -530,6 +530,7 @@ def collect_event_policy_proposals_v2(
     actors: Sequence[object],
     rnn_states: torch.Tensor,
     masks: torch.Tensor,
+    deterministic: bool = False,
 ) -> EventPolicyProposalEnvelope:
     """Call each actor only on its DVM subset and scatter exact fixed tensors."""
 
@@ -650,7 +651,7 @@ def collect_event_policy_proposals_v2(
                 rnn_states[env_indices, agent_id].contiguous(),
                 masks[env_indices, agent_id].contiguous(),
                 available_subset,
-                deterministic=False,
+                deterministic=deterministic,
             )
             sampled_ids, sampled_logprobs, sampled_rnn = _validate_actor_result(
                 result=result,
@@ -706,7 +707,7 @@ def collect_event_policy_proposals_v2(
         "actor_call_rule": "only decision_valid_mask true rows; zero-valid actor skipped",
         "per_agent_share_param": False,
         "gather_scatter_index": "canonical env index within each fixed agent",
-        "deterministic_actor_mode": False,
+        "deterministic_actor_mode": deterministic,
         "original_action_and_behavior_logprob_preserved": True,
         "historical_obs_and_available_actions_source": "exact bound decision bundle",
         "forced_logprob_sentinel": FORCED_ROW_LOGPROB_SENTINEL,

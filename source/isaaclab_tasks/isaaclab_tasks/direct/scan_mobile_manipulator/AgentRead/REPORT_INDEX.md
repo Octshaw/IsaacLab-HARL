@@ -1,3 +1,45 @@
+## CR12 Shared HAPPO A+B+C阶段收口（2026-11-15，S1完成）
+
+- [自足里程碑报告、W0/W1轻量归档及精确提交清单](202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md)：原始模型副本逐字节一致、独立CPU严格加载PASS；B 4/4学习闭环和C 3/4/关闭FAIL分层保留。46项建议由用户手动提交，现有.gitignore修改及ignored原数据排除；无Git写操作，S2/S3未执行。
+
+---
+
+## CR12 Shared HAPPO C冻结W1原生部署（2026-11-15，3/4 Horizon前缀）
+
+- [真实B W1严格加载、确定性部署、1420条DVM及独立审阅](202611/20261115/CR12_SHARED_HAPPO_FROZEN_W1_NATIVE_DEPLOYMENT_REPORT.md)：唯一App、零训练、完整Actor权重不变；3个任务完成，r1合法NO_CLAIM持续至1715 D12 Horizon。独立verified=true/complete=false，正常ACK=0；关闭预留点force、无残留但resource关闭未通过。部署链证据与任务表现/关闭分离，保留原B成功及全部历史，待审查。
+
+---
+
+## CR12共享HAPPO CPU生命周期与B原生学习闭环（2026-11-15）
+
+- [连续forced Continue、4任务/878槽、一次reviewed更新及W0/W1严格加载](202611/20261115/CR12_SHARED_HAPPO_CPU_LIFECYCLE_AND_B_NATIVE_REPORT.md)：6项CPU通过，唯一App完成4/4；878个D12全部提交collector，exact-prefix/terminal/ACK成立，Actor/Critic/ValueNorm真实更新与S10/progression完成。独立CPU加载PASS；关闭和raw复核单独分层，未进入C，待审查。
+
+---
+
+## CR12共享HAPPO延后首次Route修订与B原生（2026-11-15，学习失败前缀）
+
+- [Fresh/Delayed准入分离、原生延后领取、forced-only collector修复及W0核对](202611/20261115/CR12_SHARED_HAPPO_DELAYED_FIRST_ROUTE_AND_B_NATIVE_REPORT.md)：step14真实r1→t3首次route成立，原fresh [2,4]保留；原生step38出现collector result类型错误，3 D12/2 collector/0 update，无W1。退出后局部修复CPU通过；原始及修复后离线归约分开保存。单App额度已耗尽，C未启动。
+
+---
+
+## CR12共享HAPPO B恢复（2026-11-14，原生启动前合同阻断）
+
+- [NO_CLAIM后重新领取回归与首次route准入问题](202611/20261114/CR12_SHARED_HAPPO_LEARNING_B_NATIVE_RECOVERY_REPORT.md)：一条新增 CPU 测试揭示 step14 的合法延后 Claim 已建 binding，但原 admission 的全局 [2,4] 窗口拒绝首次 route；1 D12/reward/collector 的 synthetic 前缀成立，功能测试仍 FAIL。按用户合同设计停止条件未启动新 App，额度未消耗，无新原生 W0/W1/update，不进入 C。旧 A+B 结果原样保留。
+
+---
+
+## CR12共享HAPPO学习集成A+B（2026-11-14，原生失败前缀）
+
+- [异步学习接口、唯一原生尝试、NO_CLAIM修复与W0独立加载](202611/20261114/CR12_SHARED_HAPPO_LEARNING_AB_IMPLEMENTATION_REPORT.md)：原生前37项CPU；实际raw=[1,4]经resolver/Claim执行，在首个D12内因初始无route的source-check缺陷停止。collector/update=0，W0严格reload通过，W1不存在；局部修复后7项CPU通过但未原生复验。单App预算耗尽，C不建议开始；原始失败与运行源码版本保留，关闭状态分层记录。
+
+---
+
+## Lifecycle MRTA学习衔接与论文实验设计（2026-11-14）
+
+- [Post-CR12源码盘点、接口差距与下一阶段方案](202611/20261114/LIFECYCLE_MRTA_POST_CR12_EXECUTION_LEARNING_INTEGRATION_PLAN.md)：区分旧proxy/Phase B/固定CR12 L3与当前移动共享执行；核对145/143维观测、DVM、raw/effective、reward/collector/update及checkpoint边界。建议当前staggered一条原生轨迹＋一次更新＋actor快照，三组原生效果评估后置可选；论文多seed/规模/扰动分层设计。仅设计待GPT/用户审阅，未实施或运行，旧H3参数/预算不自动继承。
+
+---
+
 ## CR12新Trust合同原生完整Demo（2026-11-14）
 
 - [新合同唯一App：4/4、四图、IDLE与Camera-goal-only完整视频](202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md)：新policy实际进入控制，r1原IDLE保持28.7秒，r0完成t0；4次交付/双退役、ACK1，独立verified=true/complete=true/errors=[]。STOPPED/私有cleanup实际返回、资源自然退出PASS；App close返回缺项及固定PHYSICAL_STOP标签分别保留。约93.72秒视频可播放，未改生产或Git写操作，停止待审阅。下方旧3/4与CPU-only文字为形成时历史。

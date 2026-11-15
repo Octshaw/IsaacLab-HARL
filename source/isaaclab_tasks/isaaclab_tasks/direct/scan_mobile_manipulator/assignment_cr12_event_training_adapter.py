@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import re
 
 from .assignment_cr12_learning_contract import Cr12LearningContractError
+from .assignment_cr12_learning_profile import Cr12SharedLearningProfileV1, SHARED_LEARNING_PROFILE_VERSION
 from .assignment_cr12_rollout_seal import Cr12PrefixSealCertificateV1
 from .assignment_event_training_evidence import B2RSourceDigestV1, canonical_digest_v1
 from .assignment_event_training_real_isaac_adapter import (
@@ -114,8 +115,12 @@ class Cr12ReviewedUpdateBindingV1:
             "progression_record_completed_update", "guard_mark_update_complete")
             for suffix in ("_calls", "_returns")}
         self._evidence = self._derive_evidence()
+        shared = type(certificate.profile) is Cr12SharedLearningProfileV1
+        self.profile_name = SHARED_LEARNING_PROFILE_VERSION if shared else PROFILE_NAME
+        self.backend_name = "MultiRobotLifecycleBridge" if shared else "CR12IntegrationHost"
+        self.classification = "CR12_SHARED_HAPPO_REVIEWED_UPDATE_PASS" if shared else CLASSIFICATION
         self.binding_digest = canonical_digest_v1(dict(
-            backend="CR12IntegrationHost", profile=PROFILE_NAME,
+            backend=self.backend_name, profile=self.profile_name,
             run_instance_id=certificate.boundary.run_instance_id, update_id=update_id,
             repository_head=repository_head, repo=self.repo_source_hashes,
             installed=self.installed_harl_source_hashes, order_seed=order_seed,
@@ -179,9 +184,13 @@ class Cr12ReviewedUpdateBindingV1:
     def preflight(self):
         _require(self._state == "READY", "training_once", "This binding no longer owns update preparation")
         cert, profile = self.certificate, self.certificate.profile
-        _require((profile.episode_count, profile.collector_capacity, profile.process_transition_limit,
-                  profile.episode_transition_limit, profile.control_decimation) == (8, 2048, 2048, 420, 12)
-                 and cert.completed_episodes == 8, "training_profile", "Only the explicit complete L3 K8/T2048 batch is admitted")
+        if type(profile) is Cr12SharedLearningProfileV1:
+            _require(profile.episode_count == cert.completed_episodes == 1,
+                     "training_profile", "Only the single completed shared episode is admitted")
+        else:
+            _require((profile.episode_count, profile.collector_capacity, profile.process_transition_limit,
+                      profile.episode_transition_limit, profile.control_decimation) == (8, 2048, 2048, 420, 12)
+                     and cert.completed_episodes == 8, "training_profile", "Only the explicit complete L3 K8/T2048 batch is admitted")
         _require(cert.source_route.prefix_ownership_state == "SEALED_TRANSFERRED"
                  and cert.target_route.prefix_ownership_state == "SEALED_READY",
                  "training_owner", "Only a fresh exact target can prepare this update")
@@ -203,11 +212,11 @@ class Cr12ReviewedUpdateBindingV1:
             installed_harl_source_hashes=self.installed_harl_source_hashes,
             route=cert.target_route, actors=self.actors, critic=self.critic,
             live_value_normalizer=self.live_value_normalizer, algo_args=self.algo_args,
-            environment_identity="CR12IntegrationHost:" + cert.boundary.run_instance_id,
-            profile_name=PROFILE_NAME, real_environment_resets=cert.counter_evidence.admitted_resets,
+            environment_identity=self.backend_name + ":" + cert.boundary.run_instance_id,
+            profile_name=self.profile_name, real_environment_resets=cert.counter_evidence.admitted_resets,
             real_rollout_steps=cert.counter_evidence.business_transitions,
             **self._evidence, update_id=self.update_id, order_seed=self.order_seed,
-            classification=CLASSIFICATION, prefix_update_permit=permit,
+            classification=self.classification, prefix_update_permit=permit,
             pre_mutation_observer=self._before_mutation,
             factor_segment_observer=self.factor_segment_observer,
             critic_progress_observer=self.critic_progress_observer,

@@ -380,6 +380,7 @@ class EventDormantLearnedPolicyRouteV2:
         self._initialized = False
         self._poisoned = False
         self._physical_step_started = False
+        self._pending_collection = None
         self._current_bundle: EventPolicyDecisionBundle | None = None
         self._actor_storages: tuple[EventPolicyActorSlotStorageV2, ...] = ()
         self._actor_rnn_states: torch.Tensor | None = None
@@ -641,8 +642,11 @@ class EventDormantLearnedPolicyRouteV2:
         if tuple(next_active.shape) != (self.critic_buffer.n_rollout_threads, 1):
             _fail("next active mask shape mismatch", failure_code="active_mask_shape", stage="transition_precommit", expected=(self.critic_buffer.n_rollout_threads, 1), actual=tuple(next_active.shape))
 
-    def collect_step(self) -> EventDormantLearnedStepReceiptV2:
-        """Collect one exact transition and commit its actor/critic slots."""
+    def begin_collect_step(self):
+        """Sample once and retain exact I2, expectation and values across async physics."""
+
+        if self._pending_collection is not None:
+            _fail("one transition is already pending", failure_code="pending_collection", stage="collect_begin")
 
         self._require_live(stage="collect_step")
         if self._prefix_transfer_enabled and len(self._prefix_entries) >= self.episode_length:
@@ -691,12 +695,32 @@ class EventDormantLearnedPolicyRouteV2:
             decision = _validate_adapter_binding(bundle=bundle, decision=decision)
             self._observe("I42_proposal_adapter", decision)
             self._physical_step_started = True
-            facade_result = self._step_i42_proposals(
-                envelope.runner_actions,
-                decision=decision,
-                layout="env_agent_action",
-                action_builder=self._action_builder,
-            )
+            self._pending_collection = (slot, bundle, expectation, values, next_critic_rnn, envelope, decision)
+            return envelope, decision
+        except Exception:
+            if self._physical_step_started:
+                self._poisoned = True
+            raise
+
+    def collect_step(self) -> EventDormantLearnedStepReceiptV2:
+        """Original synchronous route, composed from the same begin/complete pair."""
+        envelope, decision = self.begin_collect_step()
+        try:
+            result = self._step_i42_proposals(envelope.runner_actions, decision=decision,
+                layout="env_agent_action", action_builder=self._action_builder)
+            return self.complete_collect_step(result)
+        except Exception:
+            self._poisoned = True
+            raise
+
+    def complete_collect_step(self, facade_result) -> EventDormantLearnedStepReceiptV2:
+        """Commit exactly the admitted pending transition after canonical publication."""
+        self._require_live(stage="collect_complete")
+        if self._pending_collection is None:
+            _fail("no sampled transition is pending", failure_code="pending_collection", stage="collect_complete")
+        slot, bundle, expectation, values, next_critic_rnn, envelope, decision = self._pending_collection
+        E = bundle.evidence_identity.num_envs
+        try:
             facade_result = _validate_resolution_routing(bundle=bundle, envelope=envelope, result=facade_result)
             self._observe("runtime_proposal_effective_step", facade_result)
             next_bundle = _validate_bundle(self._current_decision_supplier(), stage="next_current_bundle")
@@ -735,6 +759,7 @@ class EventDormantLearnedPolicyRouteV2:
             self._actor_masks[slot + 1].copy_(staged_actor_masks)
             self._current_bundle = next_bundle
             self._physical_step_started = False
+            self._pending_collection = None
             self._observe("actor_slot_insert", slot)
             receipt = EventDormantLearnedStepReceiptV2(slot, bundle, envelope, facade_result, next_bundle, harl_step)
             if self._prefix_transfer_enabled:

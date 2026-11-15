@@ -474,11 +474,19 @@ def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=
                 resources['entry_update_active']=True
                 try:continued=advance_original_outer_update(app,runtime,recorder.result['playing_outer_updates'],stop=stop)
                 finally:resources['entry_update_active']=False
+                complete_learning=getattr(runtime,'complete_pending_learning',None)
+                if complete_learning is not None:
+                    complete_learning(entry_update_active=resources['entry_update_active'])
                 if not continued:break
             else:app.update()
             if getattr(contract,'HOLD_CAMERA',False) and not getattr(contract,'MULTI_ROBOT_BASELINE',False):
                 runtime.after_outer_update(recorder.result['playing_outer_updates'])
     finally:
+        learning=getattr(runtime,'learning',None)
+        if learning is not None:
+            if runtime.first_failure is not None and learning.state.get('status') != 'FAILED_PREFIX_PRESERVED':
+                learning.fail(RuntimeError(str(runtime.first_failure)))
+            else:learning.end_collection();learning.persist()
         if getattr(runtime,'failed_closeout_enabled',False):
             # No device teardown in the PLAY-loop finally. The original main
             # close_reference establishes its actual STOPPED/callback context.

@@ -71,7 +71,9 @@ class BusinessCameraSink:
             from _cr12_camera_mount import resolve_scenario_mount
             from _cr12_transport_envelope import DEFAULT_URDF
             self.camera_installation=resolve_scenario_mount(DEFAULT_URDF,scenario)
-        self.provider = ProposalProvider(method, solver_seed)
+        self.method = method
+        self.provider = None if method in ('happo','frozen_W1') else ProposalProvider(method, solver_seed)
+        self.frozen_actors = None
         self.feasible = fixed.FEASIBLE if scenario is None else [[t in scenario.legal_tasks(r) for t in range(4)] for r in (0,1)]
         self.completed_by_robot = [set(),set()]
         self.request_counts=[0,0]
@@ -256,21 +258,69 @@ class BusinessCameraSink:
                 legal[0, robot, :4] = available[0, robot]; legal[0, robot, 4] = True
                 decision[0, robot, 0] = bool(available[0, robot].any())
         require(np.array_equal(legal, row['legal_mask']) and np.array_equal(decision, row['decision_valid']), 'I1/I2 legal/forced rows differ')
-        nearest = (self.provider.solve(dict(num_envs=1, num_agents=2, num_viewpoints=4,
-            available_mask=torch.tensor(available), cost_matrix=torch.tensor(cost))).tolist() if decision.any() else [[-1,-1]])
-        require(nearest == row.get('solver_proposal',row.get('nearest')), 'original solver proposal differs')
-        if self.scenario is not None:
-            require(all(row.get(k)==v for k,v in self.provider.identity().items()), 'method/provider/seed differs')
-        decoded = [[self.active[r]['task_id'] if r in self.active else nearest[0][r] for r in (0, 1)]]
-        require(decoded == row['decoded'] and [[4 if t < 0 else t for t in decoded[0]]] == row['raw'], 'busy/NO_CLAIM routing differs')
-        expected_new = {r for r in (0, 1) if r not in self.active and decoded[0][r] >= 0}
+        if self.method in ('happo','frozen_W1'):
+            raw = np.asarray(row['raw'])
+            logprob = np.asarray(row['behavior_logprob'])
+            require(raw.shape == (1, 2) and np.equal(raw, raw.astype(int)).all()
+                and ((raw >= 0) & (raw < 5)).all(), 'learned raw action schema')
+            require(logprob.shape == (1, 2, 1) and np.isfinite(logprob[decision]).all(), 'learned behavior logprob')
+            if self.method == 'happo':
+                require(row.get('method') == 'happo' and row.get('provider') == 'canonical_event_actor_collection'
+                    and row.get('actor_selection') == 'stochastic' and row.get('policy_seed') == 20261114,
+                    'learned proposal provenance differs')
+            else:
+                from _cr12_shared_frozen_policy import VERSION, SOURCE, snapshot_identity
+                from _cr12_shared_actor_snapshot import load_snapshot, actor_outputs, state_digest
+                require(row.get('method') == row.get('policy_source') == 'frozen_W1'
+                    and row.get('provider') == VERSION and row.get('inference_mode') == row.get('actor_selection') == 'deterministic'
+                    and row.get('training_updates') == 0,'frozen W1 provenance differs')
+                if self.frozen_actors is None:
+                    self.frozen_actors, self.frozen_manifest = load_snapshot(SOURCE,'W1',inference_only=True)
+                    self.frozen_identity = snapshot_identity()
+                info=row['frozen_inference']
+                require(info['actor_state_sha256']==self.frozen_manifest['actor_state_sha256']
+                    and info['snapshot_file_sha256']==self.frozen_identity['file_sha256']
+                    and info['snapshot_manifest_sha256']==self.frozen_identity['manifest_sha256']
+                    and info['no_grad'] and info['rng_unchanged'],'frozen W1 identity/forward mode differs')
+                obs=torch.tensor(row['actor_observation'],dtype=torch.float32)
+                require(info['observation_sha256']==state_digest({'actor_observations':obs}),'frozen observation digest differs')
+                probes=[dict(slot=row['block_index']-1,actor_id=r,observation=row['actor_observation'][0][r],available=legal[0,r].tolist())
+                    for r in (0,1) if decision[0,r,0]]
+                for output in actor_outputs(self.frozen_actors,probes):
+                    r=output['actor_id']; action=int(raw[0,r]); probabilities=output['probabilities']
+                    require(action==output['deterministic_action'] and np.allclose(probabilities,info['probabilities'][r],atol=1e-7,rtol=0)
+                        and abs(math.exp(logprob[0,r,0])-probabilities[action])<=1e-7,'frozen W1 masked inference differs')
+                require(all(decision[0,r,0] or (info['probabilities'][r] is None and logprob[0,r,0]==0) for r in (0,1)),
+                    'forced row represented as frozen Actor inference')
+            require(all(legal[0, r, int(raw[0, r])] for r in (0, 1)), 'learned action violates historical mask')
+            decoded = [[-1 if int(a) == 4 else int(a) for a in raw[0]]]
+            require(decoded == row['decoded'], 'raw/decoded proposal differs')
+            effective = [[self.active[r]['task_id'] if r in self.active else -1 for r in (0, 1)]]
+            expected_new = set()
+            # Original resolver: finite geometric cost, then robot id, per task.
+            for task in range(4):
+                contenders = [r for r in (0, 1) if decision[0, r, 0] and decoded[0][r] == task]
+                if contenders:
+                    winner = min(contenders, key=lambda r: (float(cost[0, r, task]), r))
+                    expected_new.add(winner); effective[0][winner] = task
+            require(row['effective'] == effective, 'learned resolver winner/effective differs')
+        else:
+            nearest = (self.provider.solve(dict(num_envs=1, num_agents=2, num_viewpoints=4,
+                available_mask=torch.tensor(available), cost_matrix=torch.tensor(cost))).tolist() if decision.any() else [[-1,-1]])
+            require(nearest == row.get('solver_proposal',row.get('nearest')), 'original solver proposal differs')
+            if self.scenario is not None:
+                require(all(row.get(k)==v for k,v in self.provider.identity().items()), 'method/provider/seed differs')
+            decoded = [[self.active[r]['task_id'] if r in self.active else nearest[0][r] for r in (0, 1)]]
+            require(decoded == row['decoded'] and [[4 if t < 0 else t for t in decoded[0]]] == row['raw'], 'busy/NO_CLAIM routing differs')
+            expected_new = {r for r in (0, 1) if r not in self.active and decoded[0][r] >= 0}
         require(set(self.new) == expected_new, 'claim/binding batch differs from legal proposal')
         for robot in expected_new:
             require(self.new[robot]['task_id'] == decoded[0][robot], 'resolver effective task differs')
             require(row['proofs'][str(robot)]['proof_object_id'] == self.proofs[robot]['proof_object_id'], 'OPEN proof differs')
-        require(row['effective'] == decoded, 'original batch-deduplicated proposal/resolver effective assignment differs')
+        if self.method not in ('happo','frozen_W1'):
+            require(row['effective'] == decoded, 'original batch-deduplicated proposal/resolver effective assignment differs')
         resolution = row['resolution']
-        if decision.any():
+        if decision.any() or (self.method in ('happo','frozen_W1') and resolution is not None):
             expected_winners = [[r in expected_new for r in (0, 1)]]
             require(resolution is not None and resolution['winner_mask'] == expected_winners, 'resolver winner mask differs')
         else: require(resolution is None, 'forced-only row invented resolution')

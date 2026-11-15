@@ -1,0 +1,346 @@
+{
+  "archive_created_local": "2026-11-15T20:01:52.956071+08:00",
+  "scope": "S1 byte-copy archive and CPU strict loading; no new training/native run or S2 analysis",
+  "repository_head": "0349eea53cea95607656f578d41695e702785fe5",
+  "branch": "main",
+  "working_tree_identity": "Uncommitted A+B+C source; current byte hashes below, HEAD alone is not this implementation",
+  "files": {
+    "W0_actors.pt": {
+      "source": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/W0_actors.pt",
+      "bytes": 853574,
+      "sha256": "ac2942e147e90c9911047022edd98e6e1644a37251dfaa792a9ee090f763cc75",
+      "byte_identical_to_original": true
+    },
+    "W0_manifest.json": {
+      "source": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/W0_manifest.json",
+      "bytes": 141935,
+      "sha256": "bd191e7ba2cb4e901eb2031bcfbc03b83c37d8eeffee52777c646b76dd488c1a",
+      "byte_identical_to_original": true
+    },
+    "W1_actors.pt": {
+      "source": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/W1_actors.pt",
+      "bytes": 853574,
+      "sha256": "ed96c80714e941d79f182b36bced7b46802eaa44c18cbf269e4e3f4185e8f8ba",
+      "byte_identical_to_original": true
+    },
+    "W1_manifest.json": {
+      "source": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/W1_manifest.json",
+      "bytes": 142176,
+      "sha256": "c2887f6c63f8f2a941e2278bd675be65e75b89b2c015ab0c37d2a81543687061",
+      "byte_identical_to_original": true
+    }
+  },
+  "actor_order": [
+    "cr12_0",
+    "cr12_1"
+  ],
+  "task_order": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "dimensions": {
+    "E": 1,
+    "M": 2,
+    "N": 4,
+    "actor_observation": 145,
+    "critic_observation": 143,
+    "action": 5
+  },
+  "action_schema": {
+    "kind": "Discrete(5)",
+    "task_actions": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "NO_CLAIM": 4,
+    "mask": "Canonical I1/I2; only decision_valid_mask rows call Actor"
+  },
+  "snapshots": {
+    "W0": {
+      "snapshot": "W0",
+      "source_kind": "cr12_runtime",
+      "run_id": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261115_cr12_fixed5s_handoff_forced_continue_happo_01\\attempt_01",
+      "update_state": "BEFORE_COLLECTION",
+      "binding_digest": null,
+      "progression": null,
+      "actor_state_sha256": [
+        "a6f9da34fcc76adf8144cab7a3a304facca40176d727a976c8f182e0b7c16f72",
+        "7b47f17b1bd1e1ad5ae240d72eff4be92b32fcb42c274adebdbf564ef2376d57"
+      ],
+      "actor_only": true,
+      "optimizer_included": false
+    },
+    "W1": {
+      "snapshot": "W1",
+      "source_kind": "cr12_runtime",
+      "run_id": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261115_cr12_fixed5s_handoff_forced_continue_happo_01\\attempt_01",
+      "update_state": "S10_COMPLETE",
+      "binding_digest": "381cdd93c6a22400e500649cf0bc0a60cc2e2fea802a5de0c2fba54040fb1532",
+      "progression": {
+        "completed_update_index": 1,
+        "total_update_count": 1,
+        "next_update_index": 2,
+        "linear_lr_schedule_position": 2
+      },
+      "actor_state_sha256": [
+        "ef5f93b15ccebbd9e0e737838c4acf10fea5c6c040a247d308231452995453f8",
+        "1e1d51a8c73bed7ac678fe1d58ba889a5043189052243eb843a9d26d77c66848"
+      ],
+      "actor_only": true,
+      "optimizer_included": false
+    }
+  },
+  "B_learning_transaction": {
+    "status": "W1_EXPORTED",
+    "source_kind": "cr12_runtime",
+    "update_count": 1,
+    "effective_length": 878,
+    "committed_slots": 878,
+    "actual_dvm_rows": 7,
+    "counts": {
+      "reset_admitted": 1,
+      "I1_I2_current": 1,
+      "slot0_initialized": 1,
+      "current_binding_validated": 878,
+      "learner_expectation": 878,
+      "I3a_actor_collection": 878,
+      "I42_proposal_adapter": 878,
+      "runtime_proposal_effective_step": 878,
+      "next_I1_I2_current": 878,
+      "I5a_terminal_infos": 878,
+      "I5a_critic_buffer_insert": 878,
+      "actor_slot_insert": 878,
+      "ordinary_final_next_value": 1,
+      "I5b_compute_event_returns": 1,
+      "event_advantages": 1,
+      "rollout_slot0_rebuilt": 1
+    },
+    "execution_counts": {
+      "real_permit_acquire_calls": 1,
+      "real_permit_acquire_returns": 1,
+      "reviewed_transaction_calls": 1,
+      "reviewed_transaction_returns": 1,
+      "progression_record_completed_update_calls": 1,
+      "progression_record_completed_update_returns": 1,
+      "guard_mark_update_complete_calls": 1,
+      "guard_mark_update_complete_returns": 1
+    },
+    "progression_before": {
+      "completed_update_index": 0,
+      "total_update_count": 1,
+      "next_update_index": 1,
+      "linear_lr_schedule_position": 1
+    },
+    "progression_after": {
+      "completed_update_index": 1,
+      "total_update_count": 1,
+      "next_update_index": 2,
+      "linear_lr_schedule_position": 2
+    },
+    "binding_state": "COMPLETE",
+    "reward_sum": 3.6488000000000222,
+    "post_update_exact_execution_counts": [
+      [
+        "successful_real_full_learner_transactions",
+        1
+      ],
+      [
+        "s10_entries",
+        1
+      ],
+      [
+        "actor_backward_by_actor",
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        "actor_optimizer_step_by_actor",
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        "critic_backward",
+        1
+      ],
+      [
+        "critic_optimizer_step",
+        1
+      ],
+      [
+        "live_valuenorm_update",
+        1
+      ],
+      [
+        "training_mode_entries",
+        1
+      ],
+      [
+        "rollout_mode_restorations",
+        1
+      ],
+      [
+        "critic_rollovers",
+        1
+      ],
+      [
+        "terminal_ledger_resets",
+        1
+      ],
+      [
+        "actor_storage_rollovers",
+        2
+      ]
+    ]
+  },
+  "B_independent_cpu_reload": {
+    "status": "PASS",
+    "pid": 39192,
+    "evidence": "fresh independent CPU process",
+    "actual_dvm_count": 7,
+    "snapshots": {
+      "W0": {
+        "strict_load": true,
+        "full_weights_equal": true,
+        "layernorm_preserved": true,
+        "eval_mode": true,
+        "max_probability_error": 0.0,
+        "deterministic_actions_equal": true,
+        "actor_state_sha256": [
+          "a6f9da34fcc76adf8144cab7a3a304facca40176d727a976c8f182e0b7c16f72",
+          "7b47f17b1bd1e1ad5ae240d72eff4be92b32fcb42c274adebdbf564ef2376d57"
+        ]
+      },
+      "W1": {
+        "strict_load": true,
+        "full_weights_equal": true,
+        "layernorm_preserved": true,
+        "eval_mode": true,
+        "max_probability_error": 0.0,
+        "deterministic_actions_equal": true,
+        "actor_state_sha256": [
+          "ef5f93b15ccebbd9e0e737838c4acf10fea5c6c040a247d308231452995453f8",
+          "1e1d51a8c73bed7ac678fe1d58ba889a5043189052243eb843a9d26d77c66848"
+        ]
+      }
+    },
+    "source_kind": "cr12_runtime",
+    "historical_behavior_probability_equal": true,
+    "W0_vs_W1": {
+      "max_probability_change": 0.04655510187149048,
+      "deterministic_action_changes": 2
+    }
+  },
+  "C": {
+    "run_group": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01",
+    "source": "Original accepted B W1; same copied W1 file and full Actor digests",
+    "policy_source": "frozen_W1",
+    "inference_mode": "deterministic",
+    "training_updates": 0,
+    "completions": 3,
+    "total_tasks": 4,
+    "D12": 1715,
+    "terminal_ACK": 0,
+    "truncated": true,
+    "reviewer_verified": true,
+    "reviewer_complete": false,
+    "resource_closeout_pass": false,
+    "physical_stop": "STOP_UNCONFIRMED",
+    "app_close_returned": "NOT_OBSERVED",
+    "note": "Historical result references; no C rerun in S1"
+  },
+  "referenced_evidence": {
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/learning_result.json": {
+      "bytes": 203130,
+      "sha256": "09a3bca516db83f9052f45053d9f3e4b9958e2c9a3ef1c69f2c494e8779c2d6f"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning/independent_cpu_reload_result.json": {
+      "bytes": 1176,
+      "sha256": "b018efd9319ffde872466a79192ce78b2abf5d258c1da9a94c14fef834ee4220"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/repro/preflight_input.json": {
+      "bytes": 162611,
+      "sha256": "3c2fdf33937b3c7ab6905ab9bdc8a50731536e9c9b9e216baefbb233d57586fa"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/supervisor_result.json": {
+      "bytes": 15712907,
+      "sha256": "b71ceb25e48ca7389dcd9b7b28fb0204d222c77c3d544910e3abfa999c24276b"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/review_result.json": {
+      "bytes": 748,
+      "sha256": "fdff9575eb71fec3d48979ef08f7fea4bacbb2ec6c60ae74b7e858463e632527"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/frozen_policy/deployment_result.json": {
+      "bytes": 8307,
+      "sha256": "d99a31b4e3d740143b2fdac439e9e0b3e146102d7191b9b7be5cb0293ea66e09"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/m2_independent_review.json": {
+      "bytes": 4778381,
+      "sha256": "fa25e994995a83a660b58c010b3ff138f80e663e1f5872e6784beb6cb456052e"
+    },
+    "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/m2_independent_review.json": {
+      "bytes": 7774333,
+      "sha256": "0cd44d302082d5a04a6c5a68e9e2816620d8f134d0634b66dbf1a04f19bad7d2"
+    }
+  },
+  "formal_python_sha256": {
+    "scripts/environments/_cr12_demo_spec.py": "09c2ada862aaa5ad3d79a5570ea7d325dfd15f20af207bfc94372ae3bd6d26d6",
+    "scripts/environments/_cr12_event_learning_backend.py": "e88f93e7d9cf1f55d6d34de11ad9c6b517371979135afd85e46929b36562d127",
+    "scripts/environments/_cr12_integrated_demo_supervision.py": "be4b73ebe7d4e693d0d092cef573e08c8bff118ee31f04c1ff771882ce0ecff2",
+    "scripts/environments/_cr12_multi_robot_bridge.py": "855d59efc9d7a18e5321b37e82a48ece027dadac03687c74162140286822509b",
+    "scripts/environments/_cr12_multi_robot_business_review.py": "9b26adfb76314257a97d258384d70da6f18896d43be26eec329fd21ab1d960d6",
+    "scripts/environments/_cr12_multi_robot_numeric_review.py": "a30e00eefeb6aef97f18bbf75b8accc1cf81151f62f1a3ea528dd3115c81eec5",
+    "scripts/environments/_cr12_multi_robot_review.py": "a2e3f61de64527d753c3743d52276d32a4322e726f5243aea32ccdfbc2241dcc",
+    "scripts/environments/_cr12_multi_robot_runtime.py": "1780b82688525db0898bda296c8b132f7beb4a626cecf437c4748d07bbf93b61",
+    "scripts/environments/_cr12_shared_evaluation_stream.py": "a4ad597a14c2965a3afbd1813834f961cbb96eb68a01f3092bb9c865765b8484",
+    "scripts/environments/_cr12_shared_speed_margin_supervision.py": "a43a549c683faa2023531b39bb34e1dd11e2750d1ea1d2503b1e9454f1815aa0",
+    "scripts/environments/_cr12_task_station_planar_contract.py": "eff95deec91c7a87c3f343fbbca687d479589c39c427e707a2df0f5b22582365",
+    "scripts/environments/run_cr12_carrier_transfer.py": "c37654d063820b75214b732b8bc7e11d62540653850fe115fa8069db10ed3595",
+    "scripts/environments/run_cr12_integrated_demo.py": "8e74ea7f5b62d1211ef89a412000b90460767529e344d51f87d7de7dbdcadbc6",
+    "scripts/environments/run_cr12_shared_speed_margin.py": "6dc6c7c52bd61c8b7e65f15e19af186022ea00b5564f8c92bc8be0f81e036e40",
+    "scripts/environments/supervise_cr12_carrier_poisson_reference.py": "a31b3a0bddaadfb6603d52bdce8c99b5514d75eeee9eccc2e6da7735b526eb4d",
+    "scripts/environments/supervise_cr12_shared_speed_margin.py": "225c9bb45c71c8d5ae85ea0b18c0686eabd43b280ec8b268547f7e08540999d8",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_event_training_adapter.py": "cadb56da8ecc344cf5341aa5563553398a294e42484ffedb59255423c08d5835",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_learning_profile.py": "964da0d462fd8b87121ac9b93c36255ca94ae95bc4b366161b3c962b6ecceb44",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_rollout_seal.py": "72ca3b8c8de98f263feeca7f7b04c1b8b24e26a61ab5322170e2a6a4a0866b90",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_event_actor_collection.py": "2fbcd7726f22ebe91dac35033eb1a5b4fbab4c2ce219bab45c087b136d1a7192",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_event_learned_route.py": "611ceedb5004152e7a31af5ba8d156b1b2316356dd234889f3056052943118f3",
+    "scripts/environments/_cr12_shared_actor_snapshot.py": "a079d93213425c43dcd7b590321cb01a5a808321c09f849784db582aa9efe4dd",
+    "scripts/environments/_cr12_shared_frozen_policy.py": "240e8da7a173da45681c7bea34cbdb2ee083364bebf4fc6760881e1654eb9f93",
+    "scripts/environments/_cr12_shared_learning.py": "38f24d49daf19abad076245a4936c90843b3b21b7e9dc7927aa8f82173376a96",
+    "scripts/environments/_cr12_shared_learning_profile.py": "4bc6a4471c71e2e32545e2717dddc31cd003724030cb45270b91af3c8e0b24cb",
+    "scripts/environments/prepare_cr12_shared_learning.py": "c263421e6e76105a28182e0cf79dda73eb9d5ad0500596e942940c0e1c2fd391",
+    "source/isaaclab_tasks/test/test_cr12_delayed_first_route.py": "9c75bd9868f1fc64fe2f3dd6972e06828b24df46399860aa61862f0ccc955995",
+    "source/isaaclab_tasks/test/test_cr12_shared_frozen_policy.py": "0c04ace0bb196a96dbb7136ce8d3c828d29d41486248bef482ca89e1e6da0093",
+    "source/isaaclab_tasks/test/test_cr12_shared_learning.py": "ac885ca75d6dabf866776b9e27a48750debbf70d2d6b8438c169890f4e989c9d"
+  },
+  "historical_report_sha256": {
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_SHARED_HAPPO_LEARNING_AB_IMPLEMENTATION_REPORT.md": "d30029ea6301a104e39355a4072c6346ed9e314f470c9d89b56608bfd3197932",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_SHARED_HAPPO_LEARNING_B_NATIVE_RECOVERY_REPORT.md": "3412ec49e1a0a208b0a16f651d07377757b70e1305a21566442c3e8f2e8b29ce",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/LIFECYCLE_MRTA_POST_CR12_EXECUTION_LEARNING_INTEGRATION_PLAN.md": "41ca9478f0cbb5f35edb99d243fce3f9055c0c1e6048d6a1c38617b82f06c2fa",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_CPU_LIFECYCLE_AND_B_NATIVE_REPORT.md": "f4e99f727207cbf07edd53ecdf2e593e0de8c51e0dbfbab4be92d6ce39d10c19",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_DELAYED_FIRST_ROUTE_AND_B_NATIVE_REPORT.md": "d35c805a776a185a053be806bdb29d5c4b7f4a74107bc8e77722a54870857357",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_FROZEN_W1_NATIVE_DEPLOYMENT_REPORT.md": "ab04194d3fd795a977f4666e4d69e4fc1a2c7a5bea3894a315d7ef95b9ece2eb"
+  },
+  "C_current_direct_input_check": {
+    "count": 233,
+    "mismatches": [],
+    "scope": "Current 233 small frozen direct inputs; no raw decode/hash"
+  },
+  "portability": {
+    "existing_loader": "scripts/environments/_cr12_shared_actor_snapshot.py:load_snapshot(directory,label,inference_only=True)",
+    "actor_only": true,
+    "full_training_resume": false,
+    "original_manifest_absolute_paths": "Preserved provenance, not rewritten; loader uses directory argument",
+    "native_entry_relocatable": false,
+    "native_entry_caveat": "FrozenW1Provider SOURCE still points to ignored original B directory; preparation also needs historical JSON/installed dependencies",
+    "git": "Archive is outside ignores; existing *.pt Git LFS rule applies, no LFS configuration or upload performed"
+  }
+}

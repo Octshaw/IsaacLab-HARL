@@ -52,11 +52,14 @@ class AdministrativeHorizonReached(RuntimeError):
 class MultiRobotLifecycleBridge:
     def __init__(self, *, run_instance_id, problem_provider, camera_team,
                  on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
-                 scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None):
+                 scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None, learning=None,
+                 frozen_policy=None):
         if not callable(problem_provider) or not callable(on_new_binding):
             raise TypeError('Actual problem provider and binding consumer are required')
         if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
             raise ValueError('Current URDF geometric reach bound required')
+        self.run_instance_id, self.learning = run_instance_id, learning
+        self.frozen_policy = frozen_policy
         self.problem_provider, self.camera_team = problem_provider, camera_team
         self.on_new_binding, self.emit = on_new_binding, emit
         self.camera_config, self.arm_reach_m = camera_config, float(arm_reach_m)
@@ -87,7 +90,11 @@ class MultiRobotLifecycleBridge:
             ordered_agent_names=('cr12_0', 'cr12_1'), ordered_task_ids=(0, 1, 2, 3),
             scene_env_spacing=4., sim_dt_seconds=1/120, control_decimation=12,
             episode_time_limit_seconds=self.business_interval_limit*self.logical_business_dt)
-        self.solver = NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed)
+        if (learning is not None) != (proposal_method == 'happo'):
+            raise ValueError('Learned proposals require the explicit shared session')
+        if (frozen_policy is not None) != (proposal_method == 'frozen_W1') or (learning is not None and frozen_policy is not None):
+            raise ValueError('Frozen W1 evaluation and training/baseline modes are exclusive')
+        self.solver = None if learning is not None or frozen_policy is not None else (NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed))
         self._lock = threading.RLock()
         self._samples = self._pending = self._admission = self._last_publication = None
         self._origin = self._last_step = self._last_time = self._block_start = None
@@ -102,6 +109,7 @@ class MultiRobotLifecycleBridge:
         self.counts = dict(blocks_completed=0, business_intervals=0, finalize_count=0,
             claim_batches=0, bind_count=0, baseline_calls=0, completion_count=0, receipt_count=0,
             camera_retire_count=0, adapter_retire_count=0, logical_rebuild_count=0, terminal_ack_count=0)
+        if learning is not None: learning.attach(self)
 
     def _emit(self, event, **payload):
         if self.emit is not None: self.emit(event, **plain(payload))
@@ -182,6 +190,16 @@ class MultiRobotLifecycleBridge:
                 self._emit('m2_binding', robot_id=robot, binding=binding.summary(), proof=proof.summary())
         return tuple(binding for binding, _ in choices)
 
+    def capture_learning_bundle(self):
+        problem = self.assignment_problem()
+        physical = PE.capture_event_policy_physical_problem_evidence_v2(assignment_problem=problem,
+            episode_progress_steps=_i([0 if self.counts['logical_rebuild_count'] else len(self.blocks)]),
+            scale_contract=self.scale, physical_problem_source='copied current two-robot native boundary')
+        evidence = PE.capture_current_event_policy_evidence_snapshot_v2(current_publication=self.current(),
+            current_open_window_view=self.domain.interstep_fence_read_port.read(), physical_evidence=physical,
+            scale_contract=self.scale)
+        return PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+
     def begin_block(self, samples_by_robot, preclaim_facts_by_robot=None):
         if self._pending is not None or self.finished or self.failure:
             raise RuntimeError('No legal new OPEN block')
@@ -192,33 +210,46 @@ class MultiRobotLifecycleBridge:
             raise RuntimeError('OPEN must reuse the current completed boundary')
         self._samples = samples
         if not self.initialized:
-            self.facade.reset()
+            if self.learning is None: self.facade.reset()
+            else: self.learning.initialize()
             self.initialized = True
             self._last_step, self._last_time = step, time_s
         try:
             problem = self.assignment_problem()
-            physical = PE.capture_event_policy_physical_problem_evidence_v2(assignment_problem=problem,
-                episode_progress_steps=_i([len(self.blocks)]), scale_contract=self.scale,
-                physical_problem_source='copied current two-robot native boundary')
-            publication = self.current()
-            fence = self.domain.interstep_fence_read_port.read()
-            evidence = PE.capture_current_event_policy_evidence_snapshot_v2(current_publication=publication,
-                current_open_window_view=fence, physical_evidence=physical, scale_contract=self.scale)
-            bundle = PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+            bundle = self.capture_learning_bundle() if self.learning is None else self.learning.route.current_decision_bundle
+            evidence = bundle.evidence_snapshot
             rows = bundle.decision_valid_mask[..., 0]
             available = bundle.available_actions_bool[..., :4] & rows.unsqueeze(-1)
-            proposal = self.solver.solve(dict(problem, available_mask=available)) if bool(rows.any()) else _i([[-1, -1]])
-            self.counts['baseline_calls'] += int(bool(rows.any()))
-            raw = torch.where(rows, torch.where(proposal < 0, 4, proposal), bundle.forced_action_id[..., 0])
-            decoded = torch.where(raw == 4, -1, raw)
-            decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
-                cost_matrix=problem['cost_matrix'], available_mask=available)
+            envelope = None
+            frozen_logprob = policy_state = None
+            if self.learning is not None:
+                envelope, decision = self.learning.journal.begin_collect_step()
+                raw = envelope.action_ids[..., 0]
+                decoded = torch.where(raw == 4, -1, raw)
+                proposal = torch.where(rows, decoded, -1)
+            elif self.frozen_policy is not None:
+                state = self.current().lifecycle_state
+                policy_state = {k: plain(getattr(state, k)) for k in ('task_state','robot_state','ownership')}
+                raw, frozen_logprob = self.frozen_policy.select(bundle)
+                decoded = torch.where(raw == 4, -1, raw)
+                proposal = torch.where(rows, decoded, -1)
+                decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
+                    cost_matrix=problem['cost_matrix'], available_mask=available)
+            else:
+                proposal = self.solver.solve(dict(problem, available_mask=available)) if bool(rows.any()) else _i([[-1, -1]])
+                self.counts['baseline_calls'] += int(bool(rows.any()))
+                raw = torch.where(rows, torch.where(proposal < 0, 4, proposal), bundle.forced_action_id[..., 0])
+                decoded = torch.where(raw == 4, -1, raw)
+                decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
+                    cost_matrix=problem['cost_matrix'], available_mask=available)
             if (decision.proposal_source_publication_identity is not evidence.identity.p2_publication_identity
                     or decision.proposal_source_window_identity is not evidence.identity.open_window_identity):
-                raise RuntimeError('Nearest and resolver no longer share one OPEN/P2')
+                raise RuntimeError('Proposal and resolver no longer share one OPEN/P2')
             resolution = None
             self._proofs = {}
-            if bool(rows.any()):
+            # Learned forced-only slots still need the canonical proposal result.
+            # The original resolver's K=0 path preserves P2 and creates no Claim.
+            if bool(rows.any()) or self.learning is not None or self.frozen_policy is not None:
                 resolution = self.facade.resolve_proposals(raw_action_ids=raw, decoded_proposal=decoded, decision=decision)
                 for robot in (0, 1):
                     if bool(resolution.conflict_winner_mask[0, robot]):
@@ -241,6 +272,7 @@ class MultiRobotLifecycleBridge:
             self.validation.validate_physical_step_entry_for_active_call()
             self._admission = self._pending.runtime_pending.admission
             self._block_start, self._intervals = step, []
+            if self.learning is not None and self._origin is not None: self.learning.begin_reward(step)
             self._closed_robot_writes.clear()
             row = dict(block_index=len(self.blocks)+1, source_step=step, source_time=time_s,
                 problem=plain(problem), decision_valid=plain(bundle.decision_valid_mask),
@@ -260,8 +292,22 @@ class MultiRobotLifecycleBridge:
                 row.update(scenario=self.scenario.identity(), solver_proposal=plain(proposal),
                     raw_action_ids=plain(raw), decoded_proposal=plain(decoded),
                     forced_action_ids=plain(bundle.forced_action_id),
-                    **self.solver.identity(),
-                    solver_measurement=copy.deepcopy(self.solver.last_call) if bool(rows.any()) else None)
+                    **(self.frozen_policy.identity() if self.frozen_policy is not None else self.solver.identity() if self.learning is None else dict(method='happo', solver_seed=None,
+                        provider='canonical_event_actor_collection', policy_seed=20261114)),
+                    solver_measurement=copy.deepcopy(self.solver.last_call) if self.solver is not None and bool(rows.any()) else None)
+                if envelope is not None:
+                    row.update(behavior_logprob=plain(envelope.action_logprobs),
+                        actor_observation=plain(bundle.evidence_snapshot.actor_obs), actor_selection='stochastic')
+                if self.frozen_policy is not None:
+                    identity = evidence.identity
+                    row.update(behavior_logprob=plain(frozen_logprob), actor_observation=plain(evidence.actor_obs),
+                        actor_selection='deterministic', policy_state=policy_state,
+                        policy_observation_identity=dict(p2_publication_identity=id(identity.p2_publication_identity),
+                            open_window_identity=id(identity.open_window_identity),
+                            episode_generations=plain(identity.episode_generations),
+                            transition_generations=plain(identity.transition_generations)),
+                        frozen_inference=copy.deepcopy(self.frozen_policy.last_call))
+                    self.frozen_policy.record(row)
             self.decisions.append(row)
             self._emit('m2_block_begin', **row)
             return row
@@ -277,6 +323,7 @@ class MultiRobotLifecycleBridge:
         self._origin = (int(step), float(time_s))
         self._last_step = self._block_start = int(step)
         self._last_time = float(time_s)
+        if self.learning is not None: self.learning.begin_reward(int(step))
         self._emit('m2_business_origin', physics_step=step, physics_time=time_s, Ak_identity=id(self._admission))
 
     def _require_active(self):
@@ -401,6 +448,7 @@ class MultiRobotLifecycleBridge:
             self.validation.validate_physical_finalization_for_active_call()
             outcome = self.port.finalize_execution_transition(report)
             self.last_outcome = self._active_outcome = outcome
+        reward = None if self.learning is None else self.learning.complete_reward(outcome, step)
         self.counts['finalize_count'] += 1
         self.counts['completion_count'] += int(outcome.completion_signals.sum())
         if prepared:
@@ -448,14 +496,17 @@ class MultiRobotLifecycleBridge:
             self._emit('m2_logical_rebuild', physics_added=0)
         # The synchronous facade only requires terminal tensors. There is no
         # learner reward here and no fabricated zero reward used as evidence.
-        result = (self.observation(), None, {f'cr12_{r}': outcome.terminated for r in (0, 1)},
-            {f'cr12_{r}': outcome.truncated for r in (0, 1)}, {'reward_semantics': 'not_applicable_baseline_execution'})
+        rewards = None if reward is None else {f'cr12_{r}': reward.rewards[:, r, 0] for r in (0, 1)}
+        result = (self.observation(), rewards, {f'cr12_{r}': outcome.terminated for r in (0, 1)},
+            {f'cr12_{r}': outcome.truncated for r in (0, 1)},
+            {'reward_semantics': 'not_applicable_baseline_execution' if reward is None else 'DeltaC - 0.004 * DeltaTau_seconds'})
         self.last_result = self.facade.finish_pending_step(self._pending, environment_result=result)
         self._pending = self._admission = None
         if terminal:
             self.counts['terminal_ack_count'] = len(self.last_result.terminal_historical_payload)
             self.finished = True
             self._emit('m2_terminal_ack', count=self.counts['terminal_ack_count'], physics_added=0)
+        if self.learning is not None: self.learning.complete(self.last_result)
         return row
 
     def fail(self, error):
@@ -473,6 +524,7 @@ class MultiRobotLifecycleBridge:
                 physics_step=self.adapter.pending_result(r).physics_step,
                 custody_retained=self.adapter.pending_result(r).custody is not None) for r in (0, 1)])
         if isinstance(error, RecordedTeamFailure): self.failure['runtime_failure'] = error.record
+        if self.learning is not None: self.learning.fail(error)
         self.writes_closed = True
         pending, self._pending = self._pending, None
         if pending is not None:

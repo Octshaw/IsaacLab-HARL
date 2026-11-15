@@ -57,6 +57,11 @@ def build_fresh_learning_models(*, profile, scale_contract, device, purpose='for
         if target != torch.device('cuda:0'):
             raise ValueError('Formal L2 collection requires the admitted cuda:0 runtime')
         seed = FORMAL_SEED
+    elif purpose == 'shared_native' and target == torch.device('cpu'):
+        from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_cr12_learning_profile import Cr12SharedLearningProfileV1, SHARED_SEED
+        if type(profile) is not Cr12SharedLearningProfileV1:
+            raise ValueError('CPU native learning requires the explicit shared profile')
+        seed = SHARED_SEED
     elif purpose == 'cpu_test' and target == torch.device('cpu'):
         seed = 12345
     else:

@@ -224,6 +224,8 @@ class NumericSourceSink:
         self.preplay=copy.deepcopy(preplay);self.authored_checks=[0,0]
         self.finished=False;self.verified=False;self.complete=False
         self.sources=[None,None];self.previous=[None,None];self.source_ref=None
+        self.source_receipts=[None,None];self.previous_receipts=[None,None]
+        self.delayed_admissions=[None,None]
         self.spatial=[SpatialNumericChecks(c['model']) for c in context['robots']]
         self.routes=[None,None];self.route_base=[None,None];self.stop_base=[None,None]
         self.diagnostic_tasks=[None,None]
@@ -336,8 +338,25 @@ class NumericSourceSink:
                     'Passive targets differ from current prePLAY authored source')
                 self.authored_checks[r]+=1
             self.targets[r]=copy.deepcopy(e);return
+        if event=='task_station_planar_admission' and row.get('admission_kind')==planar.SHARED_FIRST_ROUTE_ADMISSION:
+            sample=self._source(r,row['clock'])
+            require(self.baseline is not None and same(row['team_origin'],self.baseline)
+                and not self.route_history[r] and self.controls[r] is None,
+                'Delayed admission lacks original team origin or replaces an existing route')
+            plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=self.diagnostic_tasks[r],
+                first_route=True,scenario=self.scenario,planning_policy=self.scenario.planning_policy)
+            checked=planar.shared_first_route_admission_metrics(self.previous[r],sample,
+                previous_receipt=self.previous_receipts[r],current_receipt=self.source_receipts[r],
+                plan=plan,team_origin=self.baseline)
+            require(checked['passed'] and same(checked,e),'Independent delayed first-route admission differs')
+            self.delayed_admissions[r]=dict(clock=list(row['clock']),task=self.diagnostic_tasks[r]);return
         if event=='m2_route_begin':
             sample=self._source(r,row['clock'])
+            if row.get('admission_kind') is not None:
+                require(row['admission_kind']==planar.SHARED_FIRST_ROUTE_ADMISSION and row['first_route']
+                    and same(row['team_origin'],self.baseline)
+                    and same(self.delayed_admissions[r],dict(clock=list(row['clock']),task=row['task_id'])),
+                    'Route lacks matching independently recomputed delayed admission')
             plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=row['task_id'],first_route=row['first_route'],scenario=self.scenario,
                 **({} if self.scenario is None else dict(planning_policy=self.scenario.planning_policy)))
             require(same(plan,row['plan']),'Independent compiled route differs')
@@ -374,6 +393,8 @@ class NumericSourceSink:
             pending['returned']=True;self.carrier_counts[r]['returns']+=1;self.route_history[r][-1]['returns']+=1;return
         if event=='m2_slot_source':
             sample=self._source(r,row['clock']);route_row=row.get('route_row')
+            self.previous_receipts[r]=self.source_receipts[r]
+            self.source_receipts[r]=copy.deepcopy(row['source_receipt'])
             if route_row is not None:
                 require(route_row==self.route_rows[r]+1,'Route-local response skipped/repeated')
                 if route_row<=self.routes[r]['target_count']:

@@ -326,7 +326,8 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
         if preflight_wait_policy['wait_policy'] is not None and closeout_contract!='failed_closeout_v1':
             raise ValueError('Fixed-5s preflight lacks the explicit failed-closeout contract')
     physics=PhysicalOwnerSink(contract=contract);native=NativeAndNumericSink(scenario=scenario,contract=contract)
-    business=BusinessCameraSink(require_complete=False,scenario=scenario)
+    business=BusinessCameraSink(require_complete=False,scenario=scenario,
+        method=getattr(contract,'METHOD','nearest'),solver_seed=getattr(contract,'SOLVER_SEED',None))
     if closeout_contract=='failed_closeout_v1' and expected_administrative_budget is None:
         raise ValueError('Failed-closeout review requires the actual command/entry administrative budget binding')
     handoff=HandoffReviewSink(required=require_handoff,closeout_contract=closeout_contract,
