@@ -1,3 +1,35 @@
+## S3有界容量独立HAPPO协议v0.3与C0差异设计（2026-11-16，当前规模目标）
+
+- [单Checkpoint跨实际规模、Padding/Validity、固定NO_CLAIM、独立Actor Factor与资源成本](202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md)：明确取代旧“每实际规模独立模型”目标，旧协议/C0保留历史身份。容量10/300与validity方案尚待研究决定；原Lifecycle与完整CR12采样语义继承。仅修订和设计完成，未实施或运行，等待GPT审查。
+
+---
+
+## S3-C0固定规模配置与CR12原生任务输入契约（2026-11-16）
+
+- [统一配置、ordered身份、Frame/Pair输入、M资源映射及最小实施依赖](202611/20261116/LIFECYCLE_MRTA_S3_C0_FIXED_SCALE_AND_NATIVE_TASK_CONTRACT_DESIGN.md)：复用现有schema/scenario/canonical binding；区分模型兼容身份与训练/评估实例来源。两份N50均为候选，正式数据和三机布局尚待研究决定。仅设计完成，未实施/运行，等待GPT审查。
+
+---
+
+## S3-B2研究规模补充与M3/N50原生适配审计（2026-11-16）
+
+- [v0.2.1范围补充：正式起始M3/N50及更大固定规模](202611/20261116/LIFECYCLE_MRTA_S3_RESEARCH_SCALE_SCOPE_AMENDMENT_V021.md)：继承九项协议，不覆盖原v0.2；不要求跨规模单checkpoint泛化，不新增架构或门控。
+- [源码规模矩阵、1523/1520/51静态维度、Phase B成功证据补正及S3-C最小依赖路线](202611/20261116/LIFECYCLE_MRTA_S3_M3N50_NATIVE_SCALE_READINESS_AUDIT.md)：区分generic能力与双机CR12限制，原生N50任务输入缺失，不能只改配置；已有完整优化恢复应复用。只读审计完成，无实现/训练/仿真，等待GPT审查。
+
+---
+
+## S3 Training & Evaluation Protocol v0.2与只读差异审计（2026-11-16）
+
+- [正式研究协议v0.2：九项语义与OPEN_DECISIONS](202611/20261116/LIFECYCLE_MRTA_S3_TRAINING_AND_EVALUATION_PROTOCOL_V02.md)：主要语义获准用于审计，参数与实现符合性未宣称全部确认。
+- [实现差异审计：实际调用链、九项矩阵、P0–P3及最小设计顺序](202611/20261116/LIFECYCLE_MRTA_S3_PROTOCOL_V02_IMPLEMENTATION_GAP_AUDIT.md)：Horizon学习数据、固定K/多Episode、failed-pair/不可恢复、完整checkpoint及headless存在差异；既有GAE/DVM/优化保存能力分层保留。仅文档与只读审计，等待GPT审查，无实施或训练。
+
+---
+
+## CR12 Frozen W1持续NO_CLAIM离线诊断（2026-11-15，S2完成）
+
+- [1420条W1精确复现、W0同状态反事实、1334条二候选margin及训练信号边界](202611/20261115/CR12_SHARED_HAPPO_W1_NO_CLAIM_OFFLINE_DIAGNOSIS_REPORT.md)：W0/W1二候选排序均偏NO_CLAIM，更新扩大优势；较早三候选排序有变化。现有时间特征实际变化，单次3/4条Actor样本无法支持性能或Reward根因结论。CPU离线完成，无训练/原生/策略修改，待独立研究审查。
+
+---
+
 ## CR12 Shared HAPPO A+B+C阶段收口（2026-11-15，S1完成）
 
 - [自足里程碑报告、W0/W1轻量归档及精确提交清单](202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md)：原始模型副本逐字节一致、独立CPU严格加载PASS；B 4/4学习闭环和C 3/4/关闭FAIL分层保留。46项建议由用户手动提交，现有.gitignore修改及ignored原数据排除；无Git写操作，S2/S3未执行。

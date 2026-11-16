@@ -1,3 +1,45 @@
+# 2026-11-16 S3-C0-R：有界容量独立HAPPO协议v0.3与差异设计完成
+
+[修订报告、Padding/动作/Factor设计与成本审计](202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md)取代此前“每个实际M/N独立训练模型”的正式目标：改为固定最大容量内，同一组独立HAPPO Actors及集中Critic、同一个Checkpoint支持不同actual M/N；原v0.2/v0.2.1/C0保留为历史版本。10/300仅候选，validity输入方案未冻结；M3/N50仍为首个正式native目标。
+
+建议在policy/collector边界Padding，Authority与CR12仍只管理真实实体；固定policy NO_CLAIM=N_max，经可追溯codec进入actual Resolver。原非DVM factor=1及零样本skip可复用，collector域耦合、空Adam及统一身份仍需适配。当前真实[256,256] MLP静态核算候选基础参数56,682,597，若追加R/V则57,562,377；不是性能实测。
+
+仅新增本文及最小导航，无代码/config/模型改动，无训练/Isaac/Git写操作。S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_V03_DOCUMENTED / S3_C0_BOUNDED_CAPACITY_DELTA_DESIGN_COMPLETE / AWAITING_GPT_REVIEW；不表示BOUNDED_POLICY_IMPLEMENTED、UNIFIED_CHECKPOINT_VALIDATED、M3_N50_NATIVE_READY或FORMAL_TRAINING_READY。已到文档设计终点，等待GPT审查，不自动进入R1–R4实施。
+
+---
+
+# 2026-11-16 S3-C0：固定规模与原生任务契约设计完成
+
+[核心设计报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_FIXED_SCALE_AND_NATIVE_TASK_CONTRACT_DESIGN.md)给出单一resolved配置视图，复用v2 scale/schema、CSV loader、scenario查询和canonical binding；固定M/N派生空间与Actor顺序，M3/N50为1523/1520/51。明确scanner/末端/Camera已有转换、静态Pair与Episode failed-pair分离、M资源映射及checkpoint模型兼容/实例来源分工。
+
+正式N50数据、对应场景与三机器人布局/Pairs/站位待研究决定，未擅选数据集或创建第三台。原始四份S3依据及S2未提交工作保留；仅新增设计报告并前插导航，无生产代码/config/模型/场景修改，无CPU训练、Isaac或Git写操作。S3_C0_FIXED_SCALE_AND_NATIVE_TASK_CONTRACT_DESIGN_COMPLETE / AWAITING_GPT_REVIEW；不表示C0_IMPLEMENTED、M3_N50_NATIVE_READY或FORMAL_TRAINING_READY。完成文档检查后停止，等待GPT审查，不自动进入实施。
+
+---
+
+# 2026-11-16 S3-B2：M3/N50研究规模补充与只读适配审计完成
+
+[规模补充v0.2.1](202611/20261116/LIFECYCLE_MRTA_S3_RESEARCH_SCALE_SCOPE_AMENDMENT_V021.md)明确M2/N4仅为集成验证，正式研究起始为E1/M3/N50；[专项审计与S3-C依赖路线](202611/20261116/LIFECYCLE_MRTA_S3_M3N50_NATIVE_SCALE_READINESS_AUDIT.md)已形成。两份N50 CSV属于已有synthetic/proxy输入，完整CR12原生N50任务包缺失；场景/native/Camera/Shared适配仍固定双机。当前v2 schema静态核算Actor1523/Critic1520/Action51，通用Event/Reviewed HAPPO可复用，不等于M3/N50原生ready。
+
+已补入Phase B最终真实跨进程完整优化恢复与续更新、G1–G10 PASS，区分E2/M3/N12既有环境与Shared CR12新要求。建议固定规模/数据/schema接口先于连续driver设计，再结合Horizon/K/reset、原生M3、checkpoint、真实pair失败与headless评估。仅新增两文档与导航；原v0.2及旧审计/hash、S2、历史模型/报告保留，无代码/运行/Git写操作。S3_SCALE_SCOPE_AMENDMENT_V021_DOCUMENTED / S3_M3N50_READ_ONLY_SCALE_AUDIT_COMPLETE / S3_C_MINIMAL_IMPLEMENTATION_PLAN_PROPOSED / AWAITING_GPT_REVIEW。停止等待审查。
+
+---
+
+# 2026-11-16 S3-A/B：Protocol v0.2与只读实现差异审计完成
+
+[九项训练与评估协议](202611/20261116/LIFECYCLE_MRTA_S3_TRAINING_AND_EVALUATION_PROTOCOL_V02.md)已先保存，再完成[源码调用链与分层差异审计](202611/20261116/LIFECYCLE_MRTA_S3_PROTOCOL_V02_IMPLEMENTATION_GAP_AUDIT.md)。当前shared仍是成功Episode前缀的一次更新；Horizon末Reward已产生但collector前退出，固定K/连续多Episode尚未接入。event GAE、零DVM skip及Phase B优化checkpoint有可复用基础；动态pair failure、完整RNG/进度恢复、headless与正式统计仍有明确差异。
+
+S3_PROTOCOL_V02_DOCUMENTED / S3_READ_ONLY_IMPLEMENTATION_GAP_AUDIT_COMPLETE / AWAITING_GPT_REVIEW。HEAD 5673f6cbcf5239cf16212b97885dec3b6b763bf8，S2未提交工作保留；仅新增两文档及前插导航，未改代码、模型或历史报告，未训练/仿真/运行更新/写Git。停止等待GPT独立审查，不自动进入实现。
+
+---
+
+# 2026-11-15 Shared HAPPO S2：W1持续NO_CLAIM离线诊断完成
+
+[主报告、阶段统计、图表及CPU复核入口](202611/20261115/CR12_SHARED_HAPPO_W1_NO_CLAIM_OFFLINE_DIAGNOSIS_REPORT.md)：S1已由用户提交，当前HEAD 5673f6cbcf5239cf16212b97885dec3b6b763bf8；本轮起点工作树干净。全部1420条C真实DVM由原W1离线复现，保存概率/logprob最大差0。1334条仅t3/NO_CLAIM合法的状态，W0/W1均选择NO_CLAIM；W1将概率从约50.00%–50.09%提高到51.59%–52.48%，扩大已有正margin。较早三候选段另有83条r1 t0→4，r0一条4→t0；不能作为两模型原生性能对照。
+
+145维包含实际变化的progress；最后100行其余144维逐位恒定，概率小幅变化仍未换排序。B只有3/4条有效Actor样本；逐行return/advantage/factor未保存，明确NOT_AVAILABLE。新增一个正式CPU分析入口、主报告及ignored紧凑结果/双面板图；原B/C/S1输入只读，未训练/仿真/改生产策略/读取大raw，未Git暂存/提交。S2完成，待GPT研究审查；S3建议仅记录。
+
+---
+
 # 2026-11-15 Shared HAPPO A+B+C：S1归档完成，等待用户手动提交
 
 [阶段收口报告与46项精确提交清单](202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md)：B的4/4、878槽和一次reviewed更新成立；C冻结部署链成立但仅3/4/Horizon截断，资源关闭FAIL及物理停止UNKNOWN保留。四个W0/W1原文件已逐字节复制到正常artifacts目录，独立CPU严格加载PASS；Actor-only不可完整续训，既有.pt LFS规则未改。
