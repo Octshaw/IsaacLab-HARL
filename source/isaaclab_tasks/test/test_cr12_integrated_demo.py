@@ -73,7 +73,7 @@ class IntegratedDemoTests(unittest.TestCase):
         sample=copy.deepcopy(ACTUAL_PARKING);controller=pc.CommandIntegrator(np.zeros(6),profile=motion_for(PROFILE))
         fake=SimpleNamespace(_current_boundary=lambda *a,**k:None,phase='TRANSPORT_JOINT_HOLD',pending=None,command=None,
             feedback_count=10,segment_start_command_id=0,transport_target_count=10,last_feedback=dict(clock=sample['clock']),
-            commits=10,profile=PROFILE,goal=goal,model=model,controller=controller,_emit=lambda *a,**k:None,phase_context=lambda:{})
+            commits=10,profile=PROFILE,goal=goal,model=model,controller=controller,scenario=None,request=None,_emit=lambda *a,**k:None,phase_context=lambda:{})
         MultiRobotArmSession.retarget_positioning(fake,sample,context={},source_ref={})
         initial=TaskJointArcReference(sample,goal,model)
         np.testing.assert_array_equal(fake.segment.q1,initial.q1)

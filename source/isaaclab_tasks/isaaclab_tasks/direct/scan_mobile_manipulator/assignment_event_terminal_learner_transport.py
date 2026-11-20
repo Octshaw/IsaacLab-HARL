@@ -539,8 +539,21 @@ def attach_event_terminal_infos_to_harl_step_v2(
         facade_result.current_publication.episode_generation,
         field_name="current_episode_generation",
     )
+    stopped = bool(facade_result.current_publication.truncated.all())
+    if stopped:
+        current = facade_result.current_publication
+        history = facade_result.terminal_historical_payload
+        if (bool(current.terminated.any()) or len(history) != E or current.result is None
+                or any(row.termination_reason != int(TerminationReason.TIME_LIMIT)
+                       or row.episode_generation != expectation.episode_generations[row.env_id]
+                       or row.transition_generation != expectation.expected_transition_generations[row.env_id]
+                       or row.facts_consume_token != int(current.result.facts_consume_token[row.env_id])
+                       or row.authority_receipt_id != int(current.result.authority_receipt_id[row.env_id])
+                       for row in history)):
+            _fail("stopped terminal history differs from current authority", failure_code="stopped_terminal_binding",
+                  stage="six_tuple_transport")
     expected_current_episode = tuple(
-        episode + int(bool(dones[env_id, 0].item()))
+        episode + int(bool(dones[env_id, 0].item()) and not stopped)
         for env_id, episode in enumerate(expectation.episode_generations)
     )
     if current_episode != expected_current_episode:

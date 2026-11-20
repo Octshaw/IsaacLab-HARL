@@ -87,6 +87,10 @@ class ArmPositioningSession:
         require(type(old_controller).__name__ == 'ActualOnlyController', 'Transfer requires original ActualOnly instance')
         self.controller = pc.CommandIntegrator(old_controller.initial_q, limits=old_controller.limits,
             dt=old_controller.dt, profile=old_controller.profile)
+        from _cr12_reselected_control import enabled
+        if enabled(scenario):
+            self.controller._previous=old_controller.previous.copy()
+            self.controller.generation=old_controller.generation
         require(self.controller is not old_controller and numeric_state(self.controller) == numeric_state(old_controller),
                 'Controller transfer must preserve initial/previous/trust/generation/limits/DT exactly')
         self.expected_controller = controller_state(self.controller)
@@ -102,9 +106,9 @@ class ArmPositioningSession:
         self.context_identity = copy.deepcopy(context['identity'])
         self.view_identity = copy.deepcopy(context['view_identity'])
         self.initial_scanner = pc.scanner_from_ee(sample['body_poses']['link_6'])
-        from _cr12_demo_reference import make_reference
-        self.segment = make_reference(self.profile,sample,self.goal,self.model)
-        self.monitor = pc.PoseMonitor(profile=self.controller.profile)
+        from _cr12_demo_reference import make_reference,make_monitor
+        self.segment = make_reference(self.profile,sample,self.goal,self.model,scenario=scenario,request=self.request,controller=self.controller)
+        self.monitor = make_monitor(self.segment,self.controller)
         self.phase = 'ARM_POSITIONING'
         self.failure = None
         self.positioned = False

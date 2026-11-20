@@ -5,6 +5,7 @@ SimulationView, physics loop or controller and never submits control targets.
 """
 from __future__ import annotations
 import copy
+import itertools
 from dataclasses import dataclass
 import numpy as np
 from _cr12_asset_math import BODY_NAMES
@@ -25,13 +26,15 @@ class SceneSyncReceipt:
 
 class TeamNative:
     def __init__(self,context,sim_view,carrier_views,*,clock,guard,record,
-                 stage_identity,play_identity,setter_hooks=(None,None),
+                 stage_identity,play_identity,setter_hooks=None,
                  adapter_factory=MountedNumpyAdapter,adapter_kwargs=None,scenario=None):
-        if len(context.get('robots',()))!=2 or len(carrier_views)!=2 or len(setter_hooks)!=2:
+        self.robot_ids=tuple(range(2 if scenario is None else scenario.robot_count))
+        setter_hooks=(None,)*len(self.robot_ids) if setter_hooks is None else setter_hooks
+        if len(context.get('robots',()))!=len(self.robot_ids) or len(carrier_views)!=len(self.robot_ids) or len(setter_hooks)!=len(self.robot_ids):
             raise ValueError('Exactly two mounted native contexts required')
         if not all(callable(f) for f in (clock,guard,record,stage_identity,play_identity,adapter_factory)):
             raise TypeError('Explicit common owner, clock and identity ports required')
-        if carrier_views[0] is carrier_views[1]:raise ValueError('Carrier child views must be independent')
+        if len({id(v) for v in carrier_views})!=len(self.robot_ids):raise ValueError('Carrier child views must be independent')
         if scenario is not None:
             from _cr12_shared_task_scenario import require_scenario
             require_scenario(scenario)
@@ -48,12 +51,15 @@ class TeamNative:
         self.last_boundary=None;self.last_failure=None
         self.adapters=[]
         for r,c in enumerate(context['robots']):
-            p,peer=paths(r),paths(1-r)
+            p=paths(r,scenario=scenario)
+            peers=[paths(j,scenario=scenario) for j in self.robot_ids if j!=r]
             if c['info']['body_paths']['agv']!=p['articulation'] or c['carrier_path']!=p['carrier']:
                 raise ValueError('Robot context points at the wrong exact child namespace')
             extras=dict((adapter_kwargs[r] if isinstance(adapter_kwargs,(tuple,list)) else adapter_kwargs) or {})
+            if len(self.robot_ids)==3:
+                extras.update(team_robot_count=3,static_obstacle_paths=(context['workpiece']['collision_path'],))
             extras.update(candidate_profile=self.profile,robot_id=r,synchronize=lambda r=r:self.consume_sync(r),
-                defer_initial_capture=True,peer_body_paths=tuple(peer['robot']+'/'+n for n in BODY_NAMES)+(peer['carrier'],))
+                defer_initial_capture=True,peer_body_paths=tuple(path for peer in peers for path in (*(peer['robot']+'/'+n for n in BODY_NAMES),peer['carrier'])))
             self.adapters.append(adapter_factory(sim_view,carrier_views[r],info=c['info'],model=c['model'],
                 expected_bodies=c['expected']['bodies'],usd_bodies=c['info']['bodies'],
                 configuration=c['configuration'],selected_pd=c['selected_pd'],ground_path=c['ground_path'],
@@ -70,7 +76,7 @@ class TeamNative:
         if self.initialized:raise ValueError('Team native may initialize only once')
         self._initial_identity=self._identity()
         for adapter in self.adapters:adapter.initialize()
-        if self.adapters[0].articulation is self.adapters[1].articulation:
+        if len({id(a.articulation) for a in self.adapters})!=len(self.robot_ids):
             raise ValueError('Robot articulation child views alias')
         if self._identity()!=self._initial_identity:raise ValueError('Native initialization crossed scene/clock')
         self.initialized=True
@@ -81,7 +87,7 @@ class TeamNative:
         return evidence
 
     def consume_sync(self,robot_id):
-        if type(robot_id) is not int or robot_id not in (0,1):raise ValueError('Invalid sync robot share')
+        if type(robot_id) is not int or robot_id not in self.robot_ids:raise ValueError('Invalid sync robot share')
         receipt=self._receipt
         if receipt is None or robot_id in self._consumed:raise ValueError('Missing or already-consumed robot sync share')
         current=self._identity()
@@ -131,14 +137,14 @@ class TeamNative:
                     articulation_view_id=id(adapter.articulation),local_instance_row=0)
                 if adapter.first_sample is None:adapter.first_sample=sample
                 samples.append(sample);contacts.append(adapter.read_contacts())
-            if self._consumed!={0,1} or self._identity()!=before:
+            if self._consumed!=set(self.robot_ids) or self._identity()!=before:
                 raise ValueError('Team capture did not consume both exact shares at one boundary')
             for field in ('q','dq','jacobian','root_pose','com_local'):
-                if np.shares_memory(samples[0][field],samples[1][field]):
+                if any(np.shares_memory(a[field],b[field]) for a,b in itertools.combinations(samples,2)):
                     raise ValueError('Copied sample arrays alias across robots: '+field)
             self.boundaries+=1
             self.last_boundary=dict(clock=list(before['clock']),sync_sequence=self.scene_updates,
-                robot_source_rows=2,consumed_robot_ids=[0,1])
+                robot_source_rows=len(self.robot_ids),consumed_robot_ids=list(self.robot_ids))
             self.record(dict(event='multi_robot_boundary_capture',**self.last_boundary))
             return dict(samples=tuple(samples),contacts=tuple(contacts),
                 sync_receipt=copy.deepcopy(self._receipt.__dict__),clock=list(before['clock']))
@@ -155,7 +161,7 @@ class TeamNative:
 
     def summary(self):
         return dict(schema='cr12_multi_robot_native_v1',initialized=self.initialized,
-            scene_updates=self.scene_updates,source_boundaries=self.boundaries,robot_source_rows=2*self.boundaries,
+            scene_updates=self.scene_updates,source_boundaries=self.boundaries,robot_source_rows=len(self.robot_ids)*self.boundaries,
             last_boundary=copy.deepcopy(self.last_boundary),first_failure=copy.deepcopy(self.last_failure),
             adapters=[a.summary() for a in self.adapters],simulation_views_created=0,physics_steps=0,
             **({} if self.scenario is None else dict(scenario=self.scenario.identity(),source_limit=self.source_limit)))

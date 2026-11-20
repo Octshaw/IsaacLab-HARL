@@ -92,7 +92,7 @@ class EventDormantLearnedStepReceiptV2:
     decision_bundle: EventPolicyDecisionBundle = field(repr=False)
     proposal_envelope: EventPolicyProposalEnvelope = field(repr=False)
     facade_result: EventFacadeProposalStepResult = field(repr=False)
-    next_decision_bundle: EventPolicyDecisionBundle = field(repr=False)
+    next_decision_bundle: EventPolicyDecisionBundle | None = field(repr=False)
     harl_step_result: tuple[object, object, object, torch.Tensor, object, object] = field(
         repr=False
     )
@@ -637,7 +637,7 @@ class EventDormantLearnedPolicyRouteV2:
             if storage.next_action_slot != slot or storage.decision_bundle_refs[slot] is not self.current_decision_bundle:
                 _fail("actor storage slot is not bound to current I2", failure_code="actor_storage_alignment", stage="transition_precommit", expected=(slot, id(self.current_decision_bundle)), actual=(storage.next_action_slot, id(storage.decision_bundle_refs[slot])))
             envelope.validate_decision_bundle(storage.decision_bundle_refs[slot])
-            if next_bundle.evidence_identity.num_envs != storage.E or next_bundle.evidence_identity.M != storage.M or next_bundle.evidence_identity.N != storage.N or next_bundle.evidence_snapshot.actor_obs.shape[-1] != storage.obs_dim:
+            if next_bundle is not None and (next_bundle.evidence_identity.num_envs != storage.E or next_bundle.evidence_identity.M != storage.M or next_bundle.evidence_identity.N != storage.N or next_bundle.evidence_snapshot.actor_obs.shape[-1] != storage.obs_dim):
                 _fail("next I2 differs from actor storage fixed domain", failure_code="actor_storage_domain", stage="transition_precommit", expected=(storage.E, storage.M, storage.N, storage.obs_dim), actual=(next_bundle.evidence_identity.num_envs, next_bundle.evidence_identity.M, next_bundle.evidence_identity.N, next_bundle.evidence_snapshot.actor_obs.shape[-1]))
         if tuple(next_active.shape) != (self.critic_buffer.n_rollout_threads, 1):
             _fail("next active mask shape mismatch", failure_code="active_mask_shape", stage="transition_precommit", expected=(self.critic_buffer.n_rollout_threads, 1), actual=tuple(next_active.shape))
@@ -649,6 +649,8 @@ class EventDormantLearnedPolicyRouteV2:
             _fail("one transition is already pending", failure_code="pending_collection", stage="collect_begin")
 
         self._require_live(stage="collect_step")
+        if self._initialized and self._current_bundle is None:
+            _fail("terminal collection is closed without reset", failure_code="terminal_collection_closed", stage="collect_step")
         if self._prefix_transfer_enabled and len(self._prefix_entries) >= self.episode_length:
             _fail("prefix capacity is already complete", failure_code="rollout_complete", stage="collect_step")
         if not self._initialized:
@@ -723,15 +725,30 @@ class EventDormantLearnedPolicyRouteV2:
         try:
             facade_result = _validate_resolution_routing(bundle=bundle, envelope=envelope, result=facade_result)
             self._observe("runtime_proposal_effective_step", facade_result)
-            next_bundle = _validate_bundle(self._current_decision_supplier(), stage="next_current_bundle")
             current = facade_result.current_publication
-            next_identity = next_bundle.evidence_identity
-            actual_episode = tuple(int(item) for item in current.episode_generation.detach().cpu().tolist())
-            actual_transition = tuple(int(item) for item in current.transition_generation.detach().cpu().tolist())
-            if next_identity.p2_publication_identity is not current.publication_identity or next_identity.episode_generations != actual_episode or next_identity.transition_generations != actual_transition:
-                _fail("next I1/I2 is not the returned current P2", failure_code="next_current_binding", stage="next_current_bundle", expected=(id(current.publication_identity), actual_episode, actual_transition), actual=(id(next_identity.p2_publication_identity), next_identity.episode_generations, next_identity.transition_generations))
-            self._observe("next_I1_I2_current", next_bundle)
-            base_step = _build_harl_step_result_v2(facade_result=facade_result, next_bundle=next_bundle)
+            stopped = bool(current.truncated.all())
+            if stopped:
+                # A stopped native horizon has no post-reset policy decision.
+                # Use the real terminal sidecar for the Critic tail; neutral
+                # Actor tails have no bundle, mask or sample eligibility.
+                next_bundle = None
+                base_step = _build_harl_step_result_v2(facade_result=facade_result, next_bundle=bundle)
+                sidecars = facade_result.terminal_historical_payload
+                if len(sidecars) != E or any(x.optional_sidecar is None for x in sidecars):
+                    _fail("stopped horizon requires pre-reset sidecars", failure_code="terminal_tail_source", stage="collect_complete")
+                critic_tail = torch.stack([x.optional_sidecar.bootstrap_critic_obs for x in sidecars])
+                base_step = ({name: torch.zeros_like(value) for name, value in base_step[0].items()},
+                    critic_tail.unsqueeze(1).expand(-1, len(self.actors), -1).contiguous(),
+                    base_step[2], base_step[3], base_step[4], torch.zeros_like(base_step[5]))
+            else:
+                next_bundle = _validate_bundle(self._current_decision_supplier(), stage="next_current_bundle")
+                next_identity = next_bundle.evidence_identity
+                actual_episode = tuple(int(item) for item in current.episode_generation.detach().cpu().tolist())
+                actual_transition = tuple(int(item) for item in current.transition_generation.detach().cpu().tolist())
+                if next_identity.p2_publication_identity is not current.publication_identity or next_identity.episode_generations != actual_episode or next_identity.transition_generations != actual_transition:
+                    _fail("next I1/I2 is not the returned current P2", failure_code="next_current_binding", stage="next_current_bundle", expected=(id(current.publication_identity), actual_episode, actual_transition), actual=(id(next_identity.p2_publication_identity), next_identity.episode_generations, next_identity.transition_generations))
+                self._observe("next_I1_I2_current", next_bundle)
+                base_step = _build_harl_step_result_v2(facade_result=facade_result, next_bundle=next_bundle)
             harl_step = attach_event_terminal_infos_to_harl_step_v2(harl_step_result=base_step, facade_result=facade_result, expectation=expectation)
             if self._harl_step_validator is not None:
                 self._harl_step_validator(harl_step)
@@ -741,7 +758,7 @@ class EventDormantLearnedPolicyRouteV2:
             staged_actor_rnn = envelope.next_rnn_states
             staged_actor_rnn[done_env] = 0.0
             staged_actor_masks = (~done_env).to(torch.float32).view(E, 1, 1).expand(E, len(self.actors), 1).contiguous()
-            next_active = torch.ones((E, 1), dtype=torch.float32, device=dones.device)
+            next_active = torch.full((E, 1), 0.0 if stopped else 1.0, dtype=torch.float32, device=dones.device)
             self._prevalidate_actor_commit(slot=slot, envelope=envelope, next_bundle=next_bundle, next_active=next_active)
             event_batch = self.collector.consume_before_optimizer_update(
                 transition_slot=slot,

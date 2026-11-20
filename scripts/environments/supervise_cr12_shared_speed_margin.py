@@ -13,7 +13,7 @@ def configure(run_group=None,*,closeout_contract=None,wait_policy=None,normal_wa
 
 def main(argv=None):
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument('--scenario',choices=('baseline','integrated-demo','central-camera-check','staggered-multidirection-demo'),default='baseline')
+    parser.add_argument('--scenario',choices=('baseline','integrated-demo','central-camera-check','staggered-multidirection-demo','layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'),default='baseline')
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument('--shared-learning',action='store_true')
     modes.add_argument('--shared-learned-eval',action='store_true')

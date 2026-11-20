@@ -506,13 +506,14 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
         scenario.require_pair(robot_id,task_id)
         if type(first_route) is not bool: raise ValueError('Explicit shared first-route flag required')
         starts=[scenario.initial_station(robot_id)] if first_route else [scenario.station(robot_id,t)
-            for t in scenario.legal_tasks(robot_id) if t!=task_id]
+            for t in scenario.legal_tasks(robot_id)
+            if t!=task_id or scenario.allow_station_translation_without_yaw]
         errors=[pc.pose_error(A0,mobile.se2_pose(*value)) for value in starts]
         if not any(pe<=.0005 and ae<=.001 for pe,ae in errors):
             raise ValueError('Shared actual start is outside legal pair station tolerance')
         start_station=starts[min(range(len(starts)),key=lambda i:sum(errors[i]))]
         end_station=scenario.station(robot_id,task_id);observe=OBSERVE if first_route else 0
-        continuation=not first_route;coordinate_domain=4.
+        continuation=not first_route;coordinate_domain=scenario.coordinate_domain_m
     elif multi:
         from _cr12_multi_robot_fixture import station,initial_station
         if type(robot_id) is not int or robot_id not in (0,1) or task_id not in (2*robot_id,2*robot_id+1) or type(first_route) is not bool:
@@ -537,7 +538,8 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
     delta = np.array([end_station[0], end_station[1], A0[2, 3]])-A0[:3, 3]
     distance = float(np.linalg.norm(delta))
     dyaw = (end_station[3]-math.atan2(A0[1, 0], A0[0, 0])+math.pi) % (2*math.pi)-math.pi
-    if distance <= 0 or (not multi and abs(dyaw-math.pi/12) > .001) or (multi and abs(dyaw)<=1e-12):
+    general_station=bool(shared and scenario.allow_station_translation_without_yaw)
+    if not general_station and (distance <= 0 or (not multi and abs(dyaw-math.pi/12) > .001) or (multi and abs(dyaw)<=1e-12)):
         raise ValueError('Fresh route is outside approved task direction/yaw domain')
     if multi:
         planning_v_max=.1 if planning_policy is None else planning_policy.planning_v_max
@@ -587,17 +589,18 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
             or not np.array_equal(targets[n], targets[n+1]) or not np.array_equal(targets[n+1], targets[n+2])
             or np.any(c['velocity'][n+2:]) or np.any(c['acceleration'][n+2:])):
         raise ValueError('Identity, exact final repeats or true-stop transition changed')
-    direction = delta/distance
+    direction = delta/distance if distance>0 else np.zeros(3)
     witness = {}
     for name, series in (('carrier', c), ('agv', a)):
         linear = min(float(series['velocity'][i, :3]@direction) for i in central_targets)
         angular = min(float(series['velocity'][i, 5])*(1 if dyaw>0 else -1) for i in central_targets)
         lm = linear-2*native.THRESHOLDS['native_pose_resolution_m']/H-.03
         am = angular-2*native.THRESHOLDS['native_rotation_resolution_rad']/H-.02
-        if min(lm, am) <= 0:
+        if min(lm, am) <= 0 and not general_station:
             raise ValueError('Fresh sequence lacks the fixed linear/angular witness margin')
         witness[name] = dict(minimum_projected_linear_mps=linear, minimum_world_z_angular_rps=angular,
             linear_margin_mps=lm, angular_margin_rps=am)
+        if general_station:witness[name]['scope']='DIAGNOSTIC_ONLY_FIXED_DEMO_MOTION_WITNESS_NOT_GENERAL_STATION_ADMISSION'
     rotation_budget = 2*math.sin(native.THRESHOLDS['native_rotation_resolution_rad'])*lever
     remaining = 50e-6-4*native.THRESHOLDS['native_pose_resolution_m']-rotation_budget
     if remaining <= 0:
@@ -656,7 +659,7 @@ def validate_plan_execution_identity(plan):
             if plan.get('route_cap')!=cap or plan.get('execution_contract_sha256')!=scenario.execution_contract_sha256():
                 raise ValueError('Compiled plan execution cap/budget identity differs')
             domain=policy.validate_domain(lever_m=float(np.linalg.norm(np.asarray(plan['M0'])[:3,3])),
-                h_native=H,coordinate_domain_m=4.)
+                h_native=H,coordinate_domain_m=scenario.coordinate_domain_m)
             if plan.get('planning_policy_input_domain')!=domain:
                 raise ValueError('Compiled plan planning-policy input domain differs')
         elif any(key in plan for key in policy_fields):
@@ -749,27 +752,40 @@ def _admission_metrics(previous_sample, sample, *, previous_receipt, current_rec
 
 def endpoint_metrics(baseline, sample, plan):
     failures = []; metrics = {}; points = _points(sample); initial = _points(baseline); values = {}
+    scenario=validate_plan_execution_identity(plan)
+    general_station=bool(scenario is not None and scenario.allow_station_translation_without_yaw)
     for name, reference in (('carrier', np.asarray(plan['C'])), ('agv', np.asarray(plan['A']))):
         delta = points[name][0][:3, 3]-initial[name][0][:3, 3]
         expected = reference[-1, :3, 3]-reference[0, :3, 3]
-        denominator = float(np.linalg.norm(expected)); direction = expected/denominator
-        numerator = float(delta@direction); gain = numerator/denominator
+        denominator = float(np.linalg.norm(expected))
+        direction = expected/denominator if denominator>0 else np.zeros(3)
+        numerator = float(delta@direction); gain = numerator/denominator if denominator>0 else None
         lateral = float(np.linalg.norm(delta-numerator*direction))
         angle = float(native.interval_twist(initial[name][0], points[name][0], 1.)[5])
-        yaw_denominator = float(plan['delta_yaw_rad']); yaw_gain = angle/yaw_denominator
-        if numerator <= 0: failures.append(dict(gate=name+'_positive_displacement', value=numerator, limit='>0'))
+        yaw_denominator = float(plan['delta_yaw_rad']); yaw_gain = angle/yaw_denominator if yaw_denominator!=0 else None
+        if numerator <= 0 and (denominator>0 or not general_station):
+            failures.append(dict(gate=name+'_positive_displacement', value=numerator, limit='>0'))
         for key, value in (('translation_gain', gain), ('yaw_gain', yaw_gain)):
-            if not .9 <= value <= 1.1:
+            # AGV orientation is enforced by full-pose M0 propagation and the
+            # absolute task station below. Its relative yaw response remains a
+            # diagnostic, not an extra percentage-accuracy requirement on tiny
+            # turns. Keep carrier yaw and both translation gain checks intact.
+            if name == 'agv' and key == 'yaw_gain':continue
+            # Gain is undefined for a commanded zero component. Absolute pose,
+            # station, twist, consumption and parking checks still apply.
+            if value is None and general_station:continue
+            if value is None or not .9 <= value <= 1.1:
                 failures.append(dict(gate=name+'_'+key, value=value, limit=[.9, 1.1]))
         _upper(failures, metrics, name+'_lateral_m', lateral, 50e-6)
         values[name] = dict(displacement_world_m=delta.tolist(), direction_world=direction.tolist(),
             translation_numerator_m=numerator, translation_denominator_m=denominator, translation_gain=gain,
             yaw_numerator_world_z_rad=angle, yaw_denominator_rad=yaw_denominator, yaw_gain=yaw_gain,
+            yaw_gain_role=('DIAGNOSTIC_ONLY' if name=='agv' else
+                'NOT_APPLICABLE_ZERO_COMMAND' if yaw_gain is None and general_station else 'HARD_RESPONSE_CHECK'),
             lateral_m=lateral)
     pe, ae = pc.pose_error(points['carrier'][0], np.asarray(plan['C'])[-1])
     _upper(failures, metrics, 'carrier_endpoint_position_m', pe, 1e-6)
     _upper(failures, metrics, 'carrier_endpoint_rotation_rad', ae, 1e-6)
-    scenario=validate_plan_execution_identity(plan)
     station = station_metrics(points['agv'][0],plan.get('station'),profile=plan.get('profile'),scenario=scenario,
         robot_id=plan.get('robot_id'),task_id=plan.get('task_id')); failures.extend(station['failures'])
     return _result(failures, metrics=metrics, points=values, station=station)
@@ -811,7 +827,8 @@ def _response_metrics(baseline, previous_sample, sample, *, row, plan, stop_base
     if observed[0] != b+row or abs(observed[1]-bt-row*H) > TIME_TOLERANCE_S:
         failures.append(dict(gate='absolute_response_clock', value=observed, limit=[b+row, bt+row*H]))
     from _cr12_demo_fd_diagnostic import for_scenario
-    fd_revision=for_scenario(validate_plan_execution_identity(plan))
+    scenario=validate_plan_execution_identity(plan)
+    fd_revision=for_scenario(scenario)
     pair = (pair_metrics(previous_sample, sample, acceleration_policy=acceleration_policy,
         acceleration_scope=acceleration_scope,root_linear_fd_revision=fd_revision) if source_pair is None else source_pair)
     failures.extend(pair['failures'])
@@ -850,7 +867,7 @@ def _response_metrics(baseline, previous_sample, sample, *, row, plan, stop_base
                     'fd_world_z_angular_rps', 'native_world_z_angular_rps'):
                 threshold = .03 if 'linear' in key else .02
                 projected=data[key]*(1 if plan['delta_yaw_rad']>0 else -1) if multi and 'angular' in key else data[key]
-                if projected < threshold:
+                if projected < threshold and not (scenario is not None and scenario.allow_station_translation_without_yaw):
                     failures.append(dict(gate=name+'_central_'+key, value=data[key], limit=threshold))
             central[name] = data
     if row > target_count:

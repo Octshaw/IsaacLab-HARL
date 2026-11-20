@@ -21,14 +21,19 @@ from _cr12_acceleration_diagnostic_contract import MULTI_ROBOT_PROFILE
 
 class ArmPositioningNumpyAdapter(TaskStationPlanarNumpyAdapter):
     def __init__(self, *args, sample_limit=None, compact_evidence=True, profile=PROFILE,
-                 candidate_profile=None, **kwargs):
+                 candidate_profile=None, execution_scenario=None, **kwargs):
         if candidate_profile is not None:
             if profile != PROFILE and profile != candidate_profile:
                 raise ValueError('Arm candidate profile arguments disagree')
             profile = candidate_profile
+        self.execution_scenario=execution_scenario
+        if execution_scenario is not None:
+            from _cr12_shared_task_scenario import require_scenario
+            require_scenario(execution_scenario,profile=profile)
         if profile in SHARED_MULTI_ROBOT_PROFILES:
             from _cr12_shared_task_scenario import execution_contract_for_profile
-            expected_limit=execution_contract_for_profile(profile)['source_limit']
+            expected_limit=(execution_contract_for_profile(profile) if execution_scenario is None
+                else execution_scenario.execution_contract())['source_limit']
         else:expected_limit = 5680 if profile==MULTI_ROBOT_PROFILE else 5548 if profile == TWO_TASK_PROFILE else 2836 if profile == LIFECYCLE_PROFILE else 2828 if profile == HOLD_PROFILE else 1987
         sample_limit = expected_limit if sample_limit is None else sample_limit
         if sample_limit != expected_limit or compact_evidence is not True or profile not in (PROFILE,HOLD_PROFILE,LIFECYCLE_PROFILE,TWO_TASK_PROFILE,*MULTI_ROBOT_PROFILES):
@@ -55,10 +60,13 @@ class ArmPositioningNumpyAdapter(TaskStationPlanarNumpyAdapter):
         # invocation must neither consume its allowance nor call the device.
         if (self.candidate_profile in SHARED_MULTI_ROBOT_PROFILES and scope == 'articulation'
                 and api in ('get_dof_position_targets','get_dof_velocity_targets')):
-            if type(self.robot_id) is not int or self.robot_id not in (0,1):
+            m=2 if self.execution_scenario is None else self.execution_scenario.robot_count
+            if type(self.robot_id) is not int or self.robot_id not in range(m):
                 self._reject('Shared target getter budget requires the original robot identity')
             from _cr12_shared_task_scenario import execution_contract_for_profile
-            limit = execution_contract_for_profile(self.candidate_profile)['target_getter_limits'][self.robot_id]
+            budget=(execution_contract_for_profile(self.candidate_profile) if self.execution_scenario is None
+                else self.execution_scenario.execution_contract())
+            limit = budget['target_getter_limits'][self.robot_id]
             if self.calls.get(scope+'.'+api,0) >= limit:
                 self._reject('Shared per-kind target getter budget exhausted')
         return super()._call(scope,api,operation,array=array)

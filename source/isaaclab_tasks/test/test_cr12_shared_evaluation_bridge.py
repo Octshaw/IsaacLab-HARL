@@ -113,16 +113,18 @@ class SharedEvaluationBridgeTests(unittest.TestCase):
         f=self.fixture();f.begin();original=[f.bridge.adapter.binding_for(r) for r in (0,1)]
         for _ in range(1057):f.intervals();f.finish();f.begin()
         f.intervals()
-        with self.assertRaises(AdministrativeHorizonReached):f.finish()
+        f.finish()
         outcome=f.bridge.last_outcome
         self.assertEqual(f.bridge.counts['business_intervals'],12696)
         self.assertEqual(outcome.terminated.tolist(),[False]);self.assertEqual(outcome.truncated.tolist(),[True])
         self.assertFalse(bool(outcome.result.completed_tasks.any()));self.assertFalse(bool(outcome.result.released_tasks.any()))
-        self.assertEqual(f.bridge.counts['terminal_ack_count'],0)
+        self.assertEqual(f.bridge.counts['terminal_ack_count'],1)
         self.assertEqual(f.bridge.counts['logical_rebuild_count'],0)
         for r in (0,1):self.assertIs(f.bridge.adapter.binding_for(r),original[r])
         self.assertTrue(f.bridge.writes_closed)
         self.assertIsNotNone(f.bridge.administrative_horizon)
+        self.assertIsNone(f.bridge.failure)
+        self.assertTrue(f.bridge.finished)
         with self.assertRaises(RuntimeError):f.begin()
         self.evidence=dict(scope='CPU_ORIGINAL_TIME_LIMIT_NO_FAKE_C_RELEASE_OR_ACK',counts=f.bridge.counts,
             administrative_horizon=f.bridge.administrative_horizon)

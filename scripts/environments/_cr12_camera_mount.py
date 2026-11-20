@@ -113,6 +113,10 @@ def resolve_scenario_mount(derived_urdf, scenario=None):
     return config
 
 
+from _cr12_frozen_scenario_reuse import observe_mount
+
+
+@observe_mount
 def resolve_virtual_mount(derived_urdf):
     """Read only scanner visual vertices; apply scale and T_ES exactly once."""
     from _cr12_visual_source import _rotation

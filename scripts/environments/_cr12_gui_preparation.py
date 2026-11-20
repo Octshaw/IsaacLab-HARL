@@ -72,7 +72,7 @@ def module_sources():
 def check_current(group, selection="baseline"):
     """Small current checks, not the old qualification suite or a native run."""
     import _cr12_shared_speed_margin_supervision as review
-    if selection in ("integrated-demo","central-camera-check","staggered-multidirection-demo"):
+    if selection in ("integrated-demo","central-camera-check","staggered-multidirection-demo","layout-b-m3n50-probe","layout-b-m3n50-first-requests","layout-b-m3n50-reselected-first-requests","layout-b-m3n50-controlled-first-requests","layout-b-m3n50-controlled-short120","layout-b-m3n50-controlled-long27000","layout-b-m3n50-controlled-goal-complete","layout-b-m3n50-tracking-diagnostic-4320"):
         import _cr12_integrated_demo_supervision as review
     import _cr12_shared_speed_margin_profile
     import _cr12_multi_robot_scene
@@ -84,7 +84,7 @@ def check_current(group, selection="baseline"):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_cr12_gui_observation')
     if selection in ('baseline','integrated-demo','staggered-multidirection-demo'):
         suite.addTests(unittest.defaultTestLoader.loadTestsFromName('test_cr12_initial_anchor_policy'))
-    if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
+    if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo','layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
         suite.addTests(unittest.defaultTestLoader.loadTestsFromName('test_cr12_integrated_demo'))
         suite.addTests(unittest.defaultTestLoader.loadTestsFromName('test_cr12_demo_fd_diagnostic'))
     if selection=='central-camera-check':
@@ -104,7 +104,7 @@ def check_current(group, selection="baseline"):
     success=result.wasSuccessful() and before==after and not forbidden
     report=dict(status='PASS' if success else 'FAIL', tests=result.testsRun,
         failures=[str(t)+'\n'+s for t,s in result.failures], errors=[str(t)+'\n'+s for t,s in result.errors],
-        scope=('INTEGRATED_DEMO_PRODUCTION_REFERENCE_19_PREFIXES_DLS_MONITOR_CONFIG_MEDIA_CPU_NOT_NATIVE' if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo') else 'GUI_PREPARATION_STOP_DISPLAY_FAKE_PORTS_AND_SOURCE_BINDING_NOT_NATIVE'),
+        scope=('INTEGRATED_DEMO_PRODUCTION_REFERENCE_19_PREFIXES_DLS_MONITOR_CONFIG_MEDIA_CPU_NOT_NATIVE' if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo','layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320') else 'GUI_PREPARATION_STOP_DISPLAY_FAKE_PORTS_AND_SOURCE_BINDING_NOT_NATIVE'),
         source_sha256_before=before, source_sha256=after, source_hashes_unchanged=before==after,
         registered_input_paths=sorted(relative(p) for p in registered),
         registered_binding_scope='CURRENT_BYTES_AST_NOT_ALL_REGISTERED_TESTS_EXECUTED',
@@ -123,7 +123,7 @@ def build(group, report, selection="baseline"):
     from _cr12_demo_spec import current_contract
     profile=current_contract(selection)
     import _cr12_shared_speed_margin_supervision as review
-    if selection in ("integrated-demo","central-camera-check","staggered-multidirection-demo"):
+    if selection in ("integrated-demo","central-camera-check","staggered-multidirection-demo","layout-b-m3n50-probe","layout-b-m3n50-first-requests","layout-b-m3n50-reselected-first-requests","layout-b-m3n50-controlled-first-requests","layout-b-m3n50-controlled-short120","layout-b-m3n50-controlled-long27000","layout-b-m3n50-controlled-goal-complete","layout-b-m3n50-tracking-diagnostic-4320"):
         import _cr12_integrated_demo_supervision as review
     import _cr12_multi_robot_scene as scene
     from _cr12_failure_closeout_contract import CONTRACT, FIXED_WAIT_POLICY, failed_closeout_manifest
@@ -146,6 +146,13 @@ def build(group, report, selection="baseline"):
             |set(sources)|SOURCES|{TEST,relative(REFERENCE)})
     direct.update(relative(p) for p in module_sources())
     if selection=='staggered-multidirection-demo':direct.update(review.STAGGERED_INPUTS)
+    if selection=='layout-b-m3n50-reselected-first-requests':
+        from _cr12_layout_b_profile import RESELECTED_CONFIG
+        direct.update((RESELECTED_CONFIG,'scripts/environments/_cr12_carrier_box_refinement.py',
+            'scripts/environments/_cr12_authored_collision_refinement.py','source/isaaclab_tasks/test/test_cr12_layout_b_reselection.py'))
+    if selection in ('layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+        from _cr12_layout_b_profile import CONTROLLED_CONFIG,CONTROLLED_SOURCES,CONTROLLED_TEST,SOURCES as layout_sources,TEST as layout_test
+        direct.update(CONTROLLED_SOURCES|layout_sources|{CONTROLLED_CONFIG,CONTROLLED_TEST,layout_test})
     direct.update(name for name in old['direct_input_sha256']
                   if name.startswith('scripts/environments/') and name.endswith('.py'))
     auth=group/'invocation.json'

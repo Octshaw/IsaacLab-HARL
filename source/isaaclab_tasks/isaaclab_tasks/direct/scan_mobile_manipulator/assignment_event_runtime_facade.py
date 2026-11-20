@@ -202,6 +202,7 @@ def _finalize_terminal_handoff_after_step(
     *,
     runtime: EventProfileSynchronousRuntimeCoordinator,
     receipt: _EventProfileNoClaimStepReceipt,
+    terminal_without_reset: bool = False,
 ) -> tuple[EventTerminalHistoricalRow, ...]:
     """Copy all terminal history, then atomically end runtime slot lifetime."""
 
@@ -245,6 +246,7 @@ def _finalize_terminal_handoff_after_step(
         captured_artifacts=captured,
         environment_result=receipt.environment_result,
         current_publication=current,
+        terminal_without_reset=terminal_without_reset,
     )
     exact_keys = tuple(row.key for row in historical)
     current_identity = current.publication_identity
@@ -741,7 +743,8 @@ class EventAssignmentRuntimeFacade:
             raise
         return self._finish_pending_receipt(pending, receipt)
 
-    def finish_pending_step(self, pending: _EventFacadePendingStep, *, environment_result: object):
+    def finish_pending_step(self, pending: _EventFacadePendingStep, *, environment_result: object,
+                            terminal_without_reset: bool = False):
         """Consume the original receipt/factory and terminal handoff after finalization."""
 
         self._require_pending(pending)
@@ -752,9 +755,10 @@ class EventAssignmentRuntimeFacade:
         except BaseException:
             object.__setattr__(self, "_pending_step", None)
             raise
-        return self._finish_pending_receipt(pending, receipt)
+        return self._finish_pending_receipt(pending, receipt, terminal_without_reset=terminal_without_reset)
 
-    def _finish_pending_receipt(self, pending: _EventFacadePendingStep, receipt: _EventProfileNoClaimStepReceipt):
+    def _finish_pending_receipt(self, pending: _EventFacadePendingStep, receipt: _EventProfileNoClaimStepReceipt,
+                                *, terminal_without_reset: bool = False):
         self._require_pending(pending)
         object.__setattr__(self, "_pending_step", None)
         source = pending.source_publication
@@ -774,6 +778,7 @@ class EventAssignmentRuntimeFacade:
         terminal_history = _finalize_terminal_handoff_after_step(
             runtime=self._runtime,
             receipt=receipt,
+            terminal_without_reset=terminal_without_reset,
         )
         if pending.resolution is None:
             return EventFacadeStepResult._create(

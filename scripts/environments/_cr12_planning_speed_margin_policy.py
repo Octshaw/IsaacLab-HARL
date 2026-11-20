@@ -96,13 +96,49 @@ POLICY = PlanningSpeedMarginPolicy()
 
 
 def require_policy(policy, profile):
-    if profile not in PROFILES or type(policy) is not PlanningSpeedMarginPolicy:
+    if profile not in PROFILES or type(policy) not in (PlanningSpeedMarginPolicy,LayoutBPlanningPolicy):
         raise ValueError('Explicit speed-margin profile and immutable planning policy required together')
     policy.__post_init__()
     return policy
 
 
 def policy_from_identity(identity):
+    if identity==LAYOUT_B_POLICY.identity():return LAYOUT_B_POLICY
     if identity!=POLICY.identity():
         raise ValueError('Planning policy identity/hash/profile differs')
     return POLICY
+
+
+@dataclass(frozen=True)
+class LayoutBPlanningPolicy(PlanningSpeedMarginPolicy):
+    """Same native limits; float32 position error bound extended from 4 to 8 m."""
+    policy_id: str = 'layout_b_8m_quantization_margin_v1'
+    e_q: float = E_Q + math.sqrt(3)*2**-24*4.
+    planning_v_max: float = (0.1+5e-6)-NATIVE_FD_LINEAR_BOUND-2*(E_OBS+E_Q+math.sqrt(3)*2**-24*4.)/H_NATIVE
+
+    def __post_init__(self):
+        expected=dict(PlanningSpeedMarginPolicy().__dict__,policy_id='layout_b_8m_quantization_margin_v1',
+            e_q=E_Q+math.sqrt(3)*2**-24*4.,
+            planning_v_max=(0.1+5e-6)-NATIVE_FD_LINEAR_BOUND-2*(E_OBS+E_Q+math.sqrt(3)*2**-24*4.)/H_NATIVE)
+        if self.__dict__!=expected:raise ValueError('Layout-B quantization policy differs')
+
+    def manifest(self):
+        self.__post_init__()
+        value=dict(_payload(),policy_id=self.policy_id,derivation_version=self.policy_id,
+            coordinate_domain_m=8.,e_q=self.e_q,planning_v_max=self.planning_v_max,
+            route_caps_source='LayoutBScenario station-span resource calculation; inherited M2 caps not applicable')
+        value.pop('first_route_cap');value.pop('continuation_route_cap')
+        value['quantized_agv_interval_upper_mps']=self.planning_v_max+2*self.e_q/H_NATIVE
+        return dict(value,policy_sha256=_hash(value))
+
+    def identity(self):
+        return dict(policy_id=self.policy_id,policy_sha256=self.manifest()['policy_sha256'],profile=PROFILE)
+
+    def validate_domain(self, *, lever_m,h_native,coordinate_domain_m):
+        self.__post_init__()
+        if not math.isfinite(float(lever_m)) or not 0<=float(lever_m)<=L_MAX or h_native!=H_NATIVE or coordinate_domain_m!=8.:
+            raise ValueError('Layout-B planning quantization/lever input domain differs')
+        return dict(passed=True,frozen_M0_translation_norm_m=float(lever_m),frozen_M0_translation_limit_m=L_MAX,
+            h_native=H_NATIVE,coordinate_domain_m=8.,qualification='INPUT_DOMAIN_ONLY; native guards unchanged')
+
+LAYOUT_B_POLICY=LayoutBPlanningPolicy()

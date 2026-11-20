@@ -127,6 +127,10 @@ def validate_frozen(frozen, *, index=None, contract=contract):
         from _cr12_shared_learning_profile import SharedLearningExecutionContract
         require(type(contract) is SharedLearningExecutionContract and exact(frozen['profile'],contract.profile_manifest()),
             'Only the explicitly bound shared HAPPO profile is admitted')
+    elif frozen.get('profile',{}).get('probe_only') is not None:
+        from _cr12_layout_b_profile import LayoutBExecutionContract
+        require(type(contract) is LayoutBExecutionContract and exact(frozen['profile'],contract.profile_manifest()),
+            'Only the exact non-training Layout-B probe is admitted')
     else:
         require(frozen.get('profile', {}).get('method') == 'nearest', 'Only nearest is authorized')
     require(type(frozen.get('attempt_index')) is int and frozen['attempt_index'] == 1

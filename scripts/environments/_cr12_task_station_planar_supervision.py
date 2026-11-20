@@ -595,7 +595,9 @@ def _protocol_checks(entry, rows, samples, decisions, receipts, result, *, reque
         PLANAR_MOTION_START_ADMISSION='PASS' if b is not None else 'NOT_ESTABLISHED',
         CARRIER_TARGET_CONSUMPTION=failure_status(('consumption',), consumed == contract.TARGET_COUNT),
         AGV_TRANSLATION_PROPAGATION=failure_status(('propagation_m','translation_gain','lateral'), motion is not None),
-        AGV_YAW_PROPAGATION=failure_status(('propagation_rad','yaw_gain'), motion is not None),
+        # AGV yaw gain is diagnostic; the executed full-orientation checks own
+        # this layer. A carrier response gain is not an AGV station check.
+        AGV_YAW_PROPAGATION=failure_status(('frozen_M0_propagation_rad','actual_agv_fixed_station_rotation_rad'), motion is not None),
         FIXED_LINEAR_VELOCITY_WITNESS='PASS' if central_linear else 'FAIL' if any(
             'central_' in g and 'linear' in g for g in failed_gates) else 'NOT_ESTABLISHED',
         FIXED_ANGULAR_VELOCITY_WITNESS='PASS' if central_angular else 'FAIL' if any(

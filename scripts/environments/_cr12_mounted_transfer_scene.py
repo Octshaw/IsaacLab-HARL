@@ -159,7 +159,7 @@ def author_mounted_world(stage):
     _attr(plane.GetPrim(),'physxCollision:restOffset',Sdf.ValueTypeNames.Float,0.)
 
 
-def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,.053), plural_instance=False):
+def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,.053), initial_yaw=0., plural_instance=False, collision_refinement_config=None):
     """One explicit namespace; requires the already-authored shared world."""
     from pxr import Gf,Sdf,UsdGeom,UsdPhysics
     if not stage.GetPrimAtPath(SCENE).IsValid() or stage.GetPrimAtPath(robot_root).IsValid():
@@ -168,7 +168,19 @@ def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,
     selected,config=selected_configuration();expected=am.validate_derived(DEFAULT_URDF)
     robot=UsdGeom.Xform.Define(stage,robot_root);robot.GetPrim().GetReferences().AddReference(str(ASSET))
     robot.ClearXformOpOrder();robot.AddTranslateOp().Set(Gf.Vec3d(*initial_position))
+    if initial_yaw:
+        robot.AddOrientOp(precision=UsdGeom.XformOp.PrecisionDouble).Set(Gf.Quatd(math.cos(initial_yaw/2),Gf.Vec3d(0,0,math.sin(initial_yaw/2))))
     info=_inspect(stage,robot_root)
+    # The requested pose belongs to the AGV link, not the asset root. Resolve
+    # its composed offset before authoring the carrier or fixed-joint frames.
+    from _cr12_mobile_base import se2_pose
+    desired_agv=se2_pose(*initial_position,initial_yaw)
+    authored_root=_matrix(robot.GetPrim())
+    root_to_agv=np.linalg.inv(authored_root)@_matrix(stage.GetPrimAtPath(info['body_paths']['agv']))
+    resolved_root=desired_agv@np.linalg.inv(root_to_agv)
+    if not np.allclose(resolved_root,authored_root,atol=1e-12,rtol=0):
+        robot.ClearXformOpOrder()
+        robot.AddTransformOp().Set(Gf.Matrix4d(*resolved_root.T.reshape(-1).tolist()))
     # Same cfg and contact-report opinions as the accepted carrier scene. No
     # root/joint state setters and no asset Save are involved.
     for path in info['body_paths'].values():
@@ -187,7 +199,8 @@ def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,
         drive.CreateDampingAttr().Set(selected['damping'][i]*math.pi/180.);drive.CreateMaxForceAttr().Set(selected['effort_limits'][i])
         prim.AddAppliedSchema('PhysxJointAPI')
         _attr(prim,'physxJoint:maxJointVelocity',Sdf.ValueTypeNames.Float,selected['velocity_limit']*180./math.pi)
-    root_pose=pc.pose_from_wxyz(initial_position,(1,0,0,0))
+    # Read the composed AGV origin, rather than applying the root coordinates to a COM/carrier.
+    root_pose=_matrix(stage.GetPrimAtPath(info['body_paths']['agv']))
     info,original_overlay=old.author_carrier_topology(stage,info,root_pose)
     carrier=stage.GetPrimAtPath(carrier_path)
     UsdPhysics.RigidBodyAPI(carrier).CreateSimulationOwnerRel().SetTargets([SCENE])
@@ -200,15 +213,22 @@ def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,
     _attr(shape.GetPrim(),'physxCollision:restOffset',Sdf.ValueTypeNames.Float,0.)
     info['mounted_transfer_manifest']=geometry_manifest()
     info['plural_instance']=bool(plural_instance)
+    if collision_refinement_config is not None:
+        info['collision_refinement_config']=copy.deepcopy(collision_refinement_config)
     model=pc.KinematicModel.from_derived_urdf(DEFAULT_URDF)
     geometry=geometry_snapshot(stage,info);validation=validate_mounted_geometry(geometry)
     if validation['status']!='PASS':raise ValueError('Mounted geometry not admitted: '+str(validation))
     frames={name:np.linalg.inv(_matrix(stage.GetPrimAtPath(info['body_paths']['agv' if name in ('elevate','base_link') else 'link_6'])))
         @_matrix(stage.GetPrimAtPath(path)) for name,path in info['frame_paths'].items()}
-    return dict(info=info,expected=expected,model=model,configuration=config,selected_pd=selected,
+    context=dict(info=info,expected=expected,model=model,configuration=config,selected_pd=selected,
         geometry=geometry,geometry_admission=validation,frames=frames,ground_path=GROUND,carrier_path=carrier_path,
+        initial_frame_mapping=dict(desired_agv_world=desired_agv.tolist(),root_world=_matrix(robot.GetPrim()).tolist(),
+            root_to_agv=root_to_agv.tolist(),actual_agv_world=root_pose.tolist()),
         envelope_geometry=load_cr12_geometry(),original_overlay=original_overlay,source_sha256={str(ASSET):_sha(ASSET),str(CONFIG):_sha(CONFIG),
             str(PRIOR/'result.json'):_sha(PRIOR/'result.json'),str(PRIOR/'preflight.json'):_sha(PRIOR/'preflight.json')})
+    from _cr12_authored_collision_refinement import restore_context
+    restore_context(context)
+    return context
 
 
 
@@ -232,10 +252,12 @@ def geometry_snapshot(stage,info):
             relationships={r.GetName():list(map(str,r.GetTargets())) for r in prim.GetRelationships()},
             pose_w=_matrix(prim).tolist() if prim.IsA(UsdGeom.Xformable) else None)
     # Re-read actual mesh points; stored pre-author info cannot substitute them.
-    colliders=[]
+    colliders=[];snapshots=[]
+    refinement_config=info.get('collision_refinement_config')
     for item in info['colliders']:
         prim=stage.GetPrimAtPath(item['path']);mesh=UsdGeom.Mesh(prim)
-        points=np.asarray(mesh.GetPointsAttr().Get(),dtype=float)
+        mesh_points=np.asarray(mesh.GetPointsAttr().Get())
+        points=np.asarray(mesh_points,dtype=float)
         local=np.linalg.inv(_matrix(stage.GetPrimAtPath(bodypaths[item['body']])))@_matrix(prim)
         points=points@local[:3,:3].T+local[:3,3]
         colliders.append(dict(path=item['path'],body=item['body'],local_bbox_min=points.min(0).tolist(),
@@ -244,8 +266,14 @@ def geometry_snapshot(stage,info):
             collision_enabled=UsdPhysics.CollisionAPI(prim).GetCollisionEnabledAttr().Get(),
             approximation=UsdPhysics.MeshCollisionAPI(prim).GetApproximationAttr().Get(),
             contact_offset=prim.GetAttribute('physxCollision:contactOffset').Get(),rest_offset=prim.GetAttribute('physxCollision:restOffset').Get()))
+        if refinement_config is not None:
+            from _cr12_authored_collision_refinement import CollisionSnapshot
+            snapshots.append(CollisionSnapshot.from_mesh_points(item,mesh_points,local,
+                body_path=bodypaths[item['body']],scene_path=SCENE,
+                approximation=colliders[-1]['approximation'],provenance='ACTUAL_COMPOSED_USD_BEFORE_PLAY',
+                profile=refinement_config['profile']))
     paths=[carrier_path,shape_path,mount_path,GROUND,SCENE,*bodypaths.values(),*info['joint_paths'].values(),*info['frame_paths'].values()]
-    return dict(schema='cr12_mounted_transfer_composed_v1',source='actual_composed_USD_before_PLAY_not_native',
+    result=dict(schema='cr12_mounted_transfer_composed_v1',source='actual_composed_USD_before_PLAY_not_native',
         meters_per_unit=float(UsdGeom.GetStageMetersPerUnit(stage)),up_axis=str(UsdGeom.GetStageUpAxis(stage)),
         time_codes_per_second=stage.GetTimeCodesPerSecond(),instance_paths=dict(carrier=carrier_path,mount=mount_path,shape=shape_path),body_paths=bodypaths,joint_paths=info['joint_paths'],
         frame_paths=info['frame_paths'],colliders=colliders,
@@ -258,6 +286,13 @@ def geometry_snapshot(stage,info):
         physics_scenes=[str(p.GetPath()) for p in prims if p.IsA(UsdPhysics.Scene)],
         filtered_pairs={str(p.GetPath()):list(map(str,UsdPhysics.FilteredPairsAPI(p).GetFilteredPairsRel().GetTargets()))
             for p in prims if p.HasAPI(UsdPhysics.FilteredPairsAPI)},objects={path:record(path) for path in paths})
+    if refinement_config is not None:
+        from _cr12_authored_collision_refinement import pack_snapshots
+        result['collision_refinement']=pack_snapshots(snapshots,refinement_config)
+        if refinement_config.get('carrier_geometry_mode')=='carrier_authored_cube_obb_v1':
+            from _cr12_carrier_box_refinement import snapshot
+            result['carrier_box_refinement']=snapshot(result)
+    return result
 
 
 def _pose(value):
@@ -293,7 +328,13 @@ def check_native_geometry(raw,body_poses_w,carrier_pose_w):
         gaps=np.maximum(rlo-hi,lo-rhi);axis=int(gaps.argmax());gap=float(gaps[axis])
         pair_proofs.append(dict(path=item['path'],separation_axis='xyz'[axis],geometric_axis_gap_m=gap,
             clearance_after_contact_offsets_m=gap-2*OFFSET))
-        if gap<=2*OFFSET:problems.append('carrier_shape_overlap_or_contact_reserve:'+item['path'])
+        if gap<=2*OFFSET:
+            if 'carrier_box_refinement' in raw:
+                from _cr12_carrier_box_refinement import refine
+                proof=refine(raw,item,poses[item['body']],carrier,dict(pair_proofs[-1]))
+                pair_proofs[-1]['refinement']=proof
+                if proof['separated']:continue
+            problems.append('carrier_shape_overlap_or_contact_reserve:'+item['path'])
     return dict(status='PASS' if not problems else 'NOT_ESTABLISHED',problems=problems,
         source='supplied_current_body_poses_and_composed_mesh_enclosures_not_native_getters_here',
         shape_world_aabb=[lo.tolist(),hi.tolist()],shape_B_aabb=[blo.tolist(),bhi.tolist()],
@@ -413,8 +454,22 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
         carrier=_pose(native_sample['carrier']['pose'])
         evidence['carrier_geometry']=check_native_geometry(context['geometry'],poses,carrier)
         if evidence['carrier_geometry']['status']!='PASS':problems.extend(evidence['carrier_geometry']['problems'])
+        fine_records=[]
+        if (profile==DEMO_PROFILE and 'collision_refinement' in context['geometry']
+                and '_collision_refiner' not in context):
+            from _cr12_authored_collision_refinement import restore_context
+            restore_context(context)
+        refiner=context.get('_collision_refiner') if profile==DEMO_PROFILE else None
+        # Old contexts keep exactly the old result shape. No snapshot is needed
+        # for an independently successful original AABB/OBB fast path.
+        if profile==DEMO_PROFILE and 'collision_refinement' in context['geometry']:
+            evidence['collision_refinement']=dict(version=context['geometry']['collision_refinement'].get('config',{}).get('version'),
+                identity=context['geometry']['collision_refinement'].get('identity'),records=fine_records)
         evidence['original_collision']=dict(status='PASS',minimum_arm_z_world_m=float(
-            _check_geometry(context['info']['colliders'],poses,OFFSET,refine=profile==DEMO_PROFILE)),contact_proven=False)
+            _check_geometry(context['info']['colliders'],poses,OFFSET,refine=profile==DEMO_PROFILE,
+                vertex_refiner=refiner,refinement_records=fine_records)),contact_proven=False)
+        if fine_records:
+            evidence['original_collision']['status']='OBB_UNRESOLVED_REFINED'
         # The frozen envelope frame is the agv body itself. Root and link
         # getters remain independently checked above; their admitted numerical
         # discrepancy must not translate fixed agv geometry in its own frame.

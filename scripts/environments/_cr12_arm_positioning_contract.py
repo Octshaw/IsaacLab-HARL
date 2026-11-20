@@ -78,9 +78,13 @@ def _multi_robot_receipt_metrics(sample,receipt):
         command=receipt['last_committed_command_id'];generation=receipt['controller_generation']
         if profile in SHARED_MULTI_ROBOT_PROFILES:
             robot=receipt.get('robot_id')
-            if type(robot) is not int or robot not in (0,1):raise ValueError('Shared active receipt robot differs')
-            from _cr12_shared_task_scenario import execution_contract_for_profile
-            maximum=execution_contract_for_profile(profile)['joint_limits'][robot]
+            from _cr12_shared_task_scenario import execution_contract_for_profile,scenario_from_identity
+            scenario=None if receipt.get('actual_scene') is None else scenario_from_identity(receipt['actual_scene'])
+            if scenario is not None and scenario.profile!=profile:raise ValueError('Shared active receipt scene/profile differs')
+            if type(robot) is not int or robot not in range(2 if scenario is None else scenario.robot_count):
+                raise ValueError('Shared active receipt robot differs')
+            budget=execution_contract_for_profile(profile) if scenario is None else scenario.execution_contract()
+            maximum=budget['joint_limits'][robot]
         else:maximum=4653
         if type(command) is not int or not 1<=command<=maximum or generation!=command:
             raise ValueError('M2 last command/generation differs')

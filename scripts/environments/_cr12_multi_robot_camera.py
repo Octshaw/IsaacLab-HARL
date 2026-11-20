@@ -16,7 +16,8 @@ from _cr12_single_view_capture import SingleViewRequest
 
 class MultiRobotCameraTeam:
     def __init__(self, owners, *, emit=None, scenario=None):
-        if set(owners) != {0, 1} or owners[0] is owners[1]:
+        self.robot_ids=tuple(range(2 if scenario is None else scenario.robot_count))
+        if set(owners) != set(self.robot_ids) or len({id(o) for o in owners.values()})!=len(self.robot_ids):
             raise ValueError('Two distinct robot-owned Camera backends required')
         if any(not isinstance(owner, OwnedCameraCapture) for owner in owners.values()):
             raise TypeError('Actual OwnedCameraCapture instances required')
@@ -27,8 +28,8 @@ class MultiRobotCameraTeam:
             raise ValueError('Camera owners must bind the same explicit scenario and their own robot')
         self.requests, self.ids, self.proofs = {}, {}, {}
         self.deliveries, self.custodies, self.archives = {}, {}, []
-        self.off_outer_attempts = {0:0,1:0}
-        self.off_opportunity_consumptions = {0:0,1:0}
+        self.off_outer_attempts = {r:0 for r in self.robot_ids}
+        self.off_opportunity_consumptions = {r:0 for r in self.robot_ids}
         self._guard_active = False
         self.isolation = (verify_camera_isolation(tuple(self.owners.values()))
             if all(owner._initialized for owner in self.owners.values()) else None)
@@ -37,7 +38,7 @@ class MultiRobotCameraTeam:
     def prepare(cls, camera_paths, *, context_providers, runtimes=None, emit=None, scenario=None):
         owners = {}
         try:
-            for robot in (0, 1):
+            for robot in range(2 if scenario is None else scenario.robot_count):
                 limit=2 if scenario is None else scenario.request_limit(robot)
                 owners[robot] = OwnedCameraCapture.prepare(camera_paths[robot], (640, 480),
                     context_provider=context_providers[robot],
@@ -94,7 +95,7 @@ class MultiRobotCameraTeam:
     def initialize_off(self, physics_sim_view=None, *, now=None, per_camera_seconds=None):
         self._outside()
         results = {}
-        for robot in (0, 1):
+        for robot in self.robot_ids:
             started = None if now is None else now()
             results[robot] = self.owners[robot].initialize_off(physics_sim_view)
             elapsed = None if started is None else now()-started

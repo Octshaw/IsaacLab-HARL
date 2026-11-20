@@ -20,7 +20,10 @@ def require(value, message):
 
 class HandoffReviewSink:
     def __init__(self, *, required=False, closeout_contract=None, expected_administrative_budget=None,
-            expected_wait_policy=None):
+            expected_wait_policy=None,scenario=None,contract=None):
+        self.scenario=scenario
+        self.contract=contract
+        self.robot_ids=range(2 if scenario is None else scenario.robot_count)
         self.required=required;self.enabled=False;self.errors=[];self.verified=False
         self.pre=self.post=0;self.native=None;self.identity=None;self.sequence=0
         self.outer=0;self.active=False;self.returned=False;self.permitted=True
@@ -36,6 +39,12 @@ class HandoffReviewSink:
         self.closeout_deadlines=None;self.closeout_end=None;self.snapshot_scope=None
         self.partial_snapshot=False;self.cleanup_events=[];self.wait_elapsed=[]
         self.expected_administrative_budget=copy.deepcopy(expected_administrative_budget)
+        if contract is not None and (expected_administrative_budget or {}).get('administrative_budget'):
+            from _cr12_failure_closeout_contract import validate_administrative_budget
+            administrative=validate_administrative_budget(expected_administrative_budget['administrative_budget'])
+            require(administrative['owned_limit_s']==contract.LIMITS['owned_tree_s']
+                and administrative['cumulative_limit_s']==contract.LIMITS['cumulative_tree_s'],
+                'Owned/cumulative allocation differs from the frozen execution contract')
         if expected_wait_policy is not None and (not isinstance(expected_wait_policy,dict)
                 or set(expected_wait_policy)!={'wait_policy','normal_watchdog_s'}):
             raise ValueError('External wait policy must be the exact two-field identity')
@@ -44,6 +53,7 @@ class HandoffReviewSink:
         self.observed_wait_configuration=None
         self.failure_at_s=None;self.active_bindings={}
         self.current_interval_phase=None
+        self.probe_goal=None;self.probe_collector_commits=0
         self.wait_outcomes={};self.ready_over_one_count=0;self.ready_over_one_by_phase={}
         self.ready_over_one_examples=deque(maxlen=48)
 
@@ -111,7 +121,7 @@ class HandoffReviewSink:
         matched=(source is not None and source['source_step']==row['target_pre']==row['clock']['post_count']
             and type(source['source_time']) in (int,float)
             and abs(source['source_time']-row['clock']['completed_time_s'])<=1e-9)
-        phases=source['phases'] if matched else {'0':'UNKNOWN','1':'UNKNOWN'}
+        phases=source['phases'] if matched else {str(r):'UNKNOWN' for r in self.robot_ids}
         key=';'.join(str(robot)+'='+str(phase) for robot,phase in sorted(phases.items()))
         if key not in self.ready_over_one_by_phase and len(self.ready_over_one_by_phase)>=64:
             key='OTHER_PHASE_COMBINATIONS_AFTER_64_GROUPS'
@@ -139,17 +149,27 @@ class HandoffReviewSink:
         # Explicit external profile, never infer an administrative limit from raw rows.
         external=(self.expected_administrative_budget or {}).get('administrative_budget',{})
         from _cr12_demo_spec import PROFILE, selected_contract
-        if external.get('candidate')==PROFILE:
-            contract=selected_contract(PROFILE)
+        if self.contract is not None or external.get('candidate')==PROFILE:
+            contract=self.contract if self.contract is not None else selected_contract(PROFILE)
             limits['PLAY']=contract.LIMITS['playing_s']
-            task_limits=contract.load_scenario().execution_contract()['task_execution_seconds']
+            task_limits=contract.TASK_EXECUTION_SECONDS
         else:
             task_limits=None
         seen=set();cameras=set();tasks=set()
         for term in terms:
             scope=term['scope'];require(scope in limits,'Unknown active wait scope')
             key=(scope,term.get('robot_id'));require(key not in seen,'Duplicate scope identity');seen.add(key)
-            duration=(task_limits[term['robot_id']] if scope=='ACTIVE_TASK' and task_limits is not None else limits[scope])
+            duration=limits[scope]
+            if scope=='ACTIVE_TASK' and task_limits is not None:
+                robot=term['robot_id'];camera=self.camera_bindings.get(robot,{})
+                binding=self.active_bindings.get(robot,{})
+                ordinal=term.get('request_ordinal')
+                require(type(ordinal) is int and 1<=ordinal<=len(task_limits)
+                    and camera.get('request_ordinal')==ordinal-1
+                    and all(camera.get(k)==binding.get(k) for k in
+                        ('robot_id','task_id','claim_token','goal_id','attempt_id','capture_id','episode_generation')),
+                    'Active task ordinal differs from current Camera/request binding')
+                duration=task_limits[ordinal-1]
             self._same_time(term['deadline_s'],self._finite(term['started_at_s'])+duration)
             self._same_time(term['remaining_s'],max(0.,term['deadline_s']-sample))
             if scope=='NORMAL_ENGINEERING_WATCHDOG':self._same_time(term['remaining_s'],watchdog)
@@ -248,7 +268,7 @@ class HandoffReviewSink:
         if event=='m2_interval_phase':
             self.current_interval_phase=dict(source_step=row['source_step'],source_time=row['source_time'],
                 phases={str(robot):row['robots'].get(str(robot),row['robots'].get(robot,{})).get('phase','UNKNOWN')
-                    for robot in (0,1)},
+                    for robot in self.robot_ids},
                 reference=copy.deepcopy(ref))
         if event=='m2_evaluation_configuration':
             if (self.expected_wait_policy['wait_policy'] is not None
@@ -284,7 +304,7 @@ class HandoffReviewSink:
                 'm2_receipt','m2_camera_retired','m2_adapter_retired'):
             require(self.service is not None,'Authority/Camera/control handoff outside current main service')
         if event=='m2_outer_enter':
-            require(not self.failed and not self.terminal and not self.sealed,'Outer update after stop/failure/terminal')
+            require(not self.failed and not self.terminal and not self.sealed and self.probe_goal is None,'Outer update after stop/failure/terminal')
             require(not self.active and self.permitted,'Next update entered before current-boundary permission')
             require(row['outer_id']==self.outer+1,'Missing, duplicated or reordered outer epoch')
             if not self.enabled:require(self.pre==self.post==0,'Handoff schema begins after native work')
@@ -394,7 +414,7 @@ class HandoffReviewSink:
             self.skipped=True;self.service_done=True
         elif event=='m2_next_update_permitted':
             self._epoch(row);require(self.returned and self.service_done and not self.waiting
-                and not self.failed and not self.terminal,'Next-update permission precedes required service')
+                and not self.failed and not self.terminal and self.probe_goal is None,'Next-update permission precedes required service')
             self._stamp(row['clock'])
             if self.closeout_contract=='failed_closeout_v1':require(self.budget_outer==self.outer,
                 'Current next-update permission lacks active-scope budget evidence')
@@ -416,6 +436,9 @@ class HandoffReviewSink:
                     and row['clock']=='UNKNOWN_RUNTIME_LOCK_OCCUPIED','Unknown closed clock without explicit partial failure')
                 self.partial_snapshot=True
             if row['reason']=='TERMINAL':require(self.terminal and self.terminal_acks==1,'Terminal block lacks real terminal D12/ACK')
+            elif row['reason']=='PROBE_GOAL_COMPLETE':
+                require(self.probe_goal is not None and self.sealed and not self.failed,
+                    'Probe goal block lacks full D12 goal and normal seal')
             else:
                 require(row['reason']=='STOP_OR_FAILURE','Unknown closed continuation reason')
                 self.close_pending=not (self.failed or self.sealed)
@@ -444,8 +467,21 @@ class HandoffReviewSink:
                 and [v['physics_step'] for v in row['intervals']]==list(range(self.post-11,self.post+1)),
                 'Finalize substituted/skipped actual intervals')
             self.finalized+=1;self.Ak=None;self.terminal=bool(row['terminal'])
-        elif event=='m2_terminal_ack':
+        elif event=='m2_terminal_ack' or (event=='m2_horizon_terminal_ack' and getattr(self.scenario,'probe_only',False)):
             require(self.terminal and row['count']==1,'Terminal ACK lacks terminal original finalize');self.terminal_acks+=1
+        elif event=='layout_b_probe_collector_commit':
+            require(row['slot']==self.probe_collector_commits and self.finalized==self.probe_collector_commits+1,
+                'Probe collector lacks unique preceding complete D12')
+            self.probe_collector_commits+=1
+        elif event=='m2_probe_goal_complete':
+            require(getattr(self.scenario,'probe_completion',None) is not None
+                and row['version']==self.scenario.probe_completion and self.probe_goal is None
+                and not self.failed and not self.terminal and self.terminal_acks==0
+                and self.Ak is None and self.collected==12 and not self.active_bindings
+                and row['source_step']==self.post and row['block_index']==self.finalized
+                and row['collector_committed']==self.probe_collector_commits==self.finalized,
+                'Probe goal lacks original full D12, retirements and collector boundary')
+            self.probe_goal=copy.deepcopy(row)
         elif event in ('failure','first_failure','probe_failure','m2_failure','sequential_deferred_failure'):
             self.failed=True
             failure=row.get('primary') or row.get('failure') or {}
@@ -488,7 +524,9 @@ class HandoffReviewSink:
     def summary(self):
         return dict(name='m2_current_boundary_handoff',schema='cr12_m2_current_boundary_handoff_review_v1',
             required=self.required,observed=self.enabled,verified=self.verified,errors=self.errors,
-            complete=bool(self.enabled and self.verified and self.terminal and self.terminal_acks==1 and not self.failed),
+            complete=bool(self.enabled and self.verified and not self.failed and
+                ((self.terminal and self.terminal_acks==1) or (self.probe_goal is not None and self.sealed and self.blocked))),
+            probe_goal_complete=self.probe_goal is not None,
             outers=self.outer,physics_pre=self.pre,physics_post=self.post,intervals=self.intervals,
             finalized=self.finalized,event_counts=self.counts,boundary_tail=list(self.tail),
             closeout_contract=self.closeout_contract,active_scope_budgets=self.counts.get('m2_handoff_budget',0),

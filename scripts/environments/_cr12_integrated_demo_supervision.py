@@ -17,11 +17,38 @@ STAGGERED_INPUTS={'scripts/environments/_cr12_staggered_demo.py',
 
 def required_cpu_inputs(frozen):
     values=prior.required_cpu_inputs(frozen)
+    if frozen.get('observation_selection')=='layout-b-m3n50-tracking-diagnostic-4320':
+        from _cr12_tracking_diagnostic import SOURCE,TEST
+        values |= {SOURCE,TEST}
+    if frozen.get('observation_selection') in ('layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+        from _cr12_layout_b_profile import SOURCES,TEST
+        values |= SOURCES|{TEST}
+        if frozen['observation_selection'] in ('layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+            from _cr12_layout_b_profile import CONTROLLED_SOURCES,CONTROLLED_TEST
+            values |= CONTROLLED_SOURCES|{CONTROLLED_TEST}
+        if frozen['observation_selection']=='layout-b-m3n50-reselected-first-requests':
+            values |= {'scripts/environments/_cr12_carrier_box_refinement.py','scripts/environments/_cr12_authored_collision_refinement.py',
+                'source/isaaclab_tasks/test/test_cr12_layout_b_reselection.py'}
     if frozen.get('observation_selection')=='staggered-multidirection-demo':
         values |= {p for p in STAGGERED_INPUTS if p.endswith('.py')}
     return values
 
 def validate_frozen(frozen,*,index=None):
+    if frozen.get('observation_selection') in ('layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+        from _cr12_layout_b_profile import SOURCES,TEST,CONFIG,FIRST_REQUEST_CONFIG,RESELECTED_CONFIG
+        if frozen['observation_selection']=='layout-b-m3n50-first-requests':CONFIG=FIRST_REQUEST_CONFIG
+        elif frozen['observation_selection']=='layout-b-m3n50-reselected-first-requests':
+            CONFIG=RESELECTED_CONFIG
+            SOURCES=set(SOURCES)|{'scripts/environments/_cr12_carrier_box_refinement.py','scripts/environments/_cr12_authored_collision_refinement.py'}
+        if frozen['observation_selection'] in ('layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+            from _cr12_layout_b_profile import CONTROLLED_CONFIG,CONTROLLED_SOURCES,CONTROLLED_TEST
+            CONFIG=CONTROLLED_CONFIG;SOURCES=set(SOURCES)|CONTROLLED_SOURCES|{CONTROLLED_TEST}
+        if not SOURCES|{TEST,CONFIG} <= set(frozen.get('direct_input_sha256',{})):
+            raise ValueError('Layout-B direct source/config binding missing')
+        installed=frozen.get('installed_model_source_sha256')
+        if not installed:raise ValueError('Layout-B bounded forward requires installed model source identities')
+        for name,digest in installed.items():
+            if prior.sha(name)!=digest:raise ValueError('Installed probe model source changed: '+name)
     if frozen.get('profile',{}).get('shared_learned_eval') is not None:
         from _cr12_shared_frozen_policy import SOURCES,TESTS,snapshot_identity
         if not SOURCES|TESTS <= set(frozen.get('direct_input_sha256',{})):

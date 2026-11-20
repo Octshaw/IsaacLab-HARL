@@ -72,14 +72,22 @@ def comparison_limits(thresholds=None):
 def phase_for_row(row, profile=PROFILE, *, phase_context=None):
     _require(profile in PROFILES, 'Unknown diagnostic profile')
     if profile in (MULTI_ROBOT_PROFILE,*SHARED_PROFILES):
+        robots=range(2)
         if profile in SHARED_PROFILES:
             from _cr12_shared_task_scenario import execution_contract_for_profile
             maximum=execution_contract_for_profile(profile)['business_interval_limit']
         else:maximum=5676
+        if isinstance(phase_context,dict) and phase_context.get('actual_scene') is not None:
+            from _cr12_shared_task_scenario import scenario_from_identity
+            scenario=scenario_from_identity(phase_context['actual_scene'])
+            _require(scenario.profile==profile, 'Diagnostic actual scene/profile mismatch')
+            robots=range(scenario.robot_count)
+            maximum=scenario.execution_contract()['business_interval_limit']
         _require(type(row) is int and 1<=row<=maximum and isinstance(phase_context,dict),
             'M2 diagnostic requires its actual global business row and slot context')
         phase=phase_context.get('execution_phase')
-        _require(phase in MULTI_ROBOT_PHASES and phase_context.get('robot_id') in (0,1),
+        _require(phase in MULTI_ROBOT_PHASES and type(phase_context.get('robot_id')) is int
+            and phase_context['robot_id'] in robots,
             'M2 diagnostic robot/phase missing')
         return phase
     maximum = 5544 if profile == TWO_TASK_PROFILE else 2832 if profile == LIFECYCLE_PROFILE else 2824 if profile == HOLD_PROFILE else (1983 if profile == ARM_PROFILE else 1023)
@@ -254,6 +262,8 @@ def evaluate_acceleration(previous, sample, *, policy=STOP_ON_MODEL_BUDGET, scop
                  admission_ref=None,baseline_clock=None)
     if scope is not None:
         binding={key:copy.deepcopy(scope[key]) for key in binding}
+        if scope.get('actual_scene') is not None:
+            binding['actual_scene']=copy.deepcopy(scope['actual_scene'])
         if scope['profile'] in (MULTI_ROBOT_PROFILE,*SHARED_PROFILES):
             binding.update({key:copy.deepcopy(scope.get(key)) for key in ('robot_id','task_id','request_index',
                 'execution_phase','segment_kind','segment_start_command_id','segment_start_clock','command_id')})

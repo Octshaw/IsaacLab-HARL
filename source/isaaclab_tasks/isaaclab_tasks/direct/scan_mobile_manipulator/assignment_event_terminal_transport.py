@@ -405,6 +405,7 @@ def _copy_and_validate_terminal_history(
     captured_artifacts: tuple[_TerminalHandoffArtifact, ...],
     environment_result: object,
     current_publication: _EventRuntimeCurrentPublication,
+    terminal_without_reset: bool = False,
 ) -> tuple[EventTerminalHistoricalRow, ...]:
     """Copy and fully validate one synchronous terminal batch before ACK-A."""
 
@@ -493,7 +494,7 @@ def _copy_and_validate_terminal_history(
     current_reason = current_publication.lifecycle_state.termination_reason
     current_terminated = current_publication.terminated
     current_truncated = current_publication.truncated
-    if current_publication.result is not None:
+    if current_publication.result is not None and not terminal_without_reset:
         raise EventTerminalTransportError(
             "terminal handoff current P2 must be the post-autoreset publication",
             failure_code="terminal_current_history_overlap",
@@ -581,6 +582,18 @@ def _copy_and_validate_terminal_history(
             False,
             False,
         )
+        if terminal_without_reset:
+            # Explicit stopped TIME_LIMIT handoff: preserve the authoritative
+            # terminal P2 and live bindings, without inventing an autoreset P2.
+            expected_current = (key.episode_generation, key.transition_generation,
+                                int(TerminationReason.TIME_LIMIT), False, True)
+            result = current_publication.result
+            if (result is None or current_publication.store_version != artifact.published_view.store_version
+                    or int(result.facts_consume_token[row]) != artifact.facts_consume_token
+                    or int(result.authority_receipt_id[row]) != artifact.authority_receipt_id):
+                raise EventTerminalTransportError(
+                    "stopped terminal P2 differs from the captured authority result",
+                    failure_code="terminal_stopped_publication", stage="terminal_history_validate")
         if current_binding != expected_current:
             raise EventTerminalTransportError(
                 "terminal history and current reset P2 lifetimes are not separated",

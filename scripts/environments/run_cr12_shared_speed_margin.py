@@ -28,7 +28,7 @@ def main(argv=None,selection='baseline',shared_learning=False,shared_learned_eva
     if shared_learning:
         from _cr12_shared_learning_profile import SharedLearningExecutionContract
         selected=SharedLearningExecutionContract(selected)
-    if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
+    if selection in ('integrated-demo','central-camera-check','staggered-multidirection-demo','layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
         from _cr12_integrated_demo_supervision import validate_frozen
     else:
         from _cr12_shared_speed_margin_supervision import validate_frozen

@@ -28,16 +28,28 @@ def author_mounted_scene(stage, *, scenario=None):
         from _cr12_shared_task_scenario import require_scenario
         require_scenario(scenario)
     mounted.author_mounted_world(stage)
-    robots = [mounted.author_mounted_instance(stage, robot_root=fixture.paths(r)['robot'],
-        initial_position=fixture.initial_station(r,scenario=scenario)[:3], plural_instance=True) for r in range(2)]
+    m=2 if scenario is None else scenario.robot_count
+    from _cr12_authored_collision_refinement import configuration,LAYOUT_B_IDS
+    fine_config=(configuration(scenario.profile,scenario.scenario_id)
+        if scenario is not None and scenario.scenario_id in LAYOUT_B_IDS else None)
+    robots = [mounted.author_mounted_instance(stage, robot_root=fixture.paths(r,scenario=scenario)['robot'],
+        initial_position=fixture.initial_station(r,scenario=scenario)[:3],
+        initial_yaw=fixture.initial_station(r,scenario=scenario)[3],plural_instance=True,
+        collision_refinement_config=fine_config) for r in range(m)]
     context = dict(schema='cr12_multi_robot_scene_v1', robots=robots, stage_object_id=hex(id(stage)),
         scene_path=SCENE_PATH, ground_path=mounted.GROUND,
-        world_author_count=1, robot_author_count=2)
+        world_author_count=1, robot_author_count=m)
     if scenario is not None:
         context['scenario']=scenario.identity()
         for robot in robots: robot['scenario']=scenario.identity()
-    from _cr12_demo_surfaces import author as author_demo_surfaces
-    context['demo_surfaces']=author_demo_surfaces(stage,scenario)
+    if getattr(scenario,'probe_only',False):
+        from _cr12_layout_b_workpiece import author
+        context['workpiece']=author(stage,scenario)
+        for robot in robots:robot['workpiece']=context['workpiece']
+        context['demo_surfaces']=[]
+    else:
+        from _cr12_demo_surfaces import author as author_demo_surfaces
+        context['demo_surfaces']=author_demo_surfaces(stage,scenario)
     context['topology'] = inspect_team_topology(stage, context)
     return context
 
@@ -54,8 +66,10 @@ def inspect_team_topology(stage, context):
         filtered_pairs={str(p.GetPath()):list(map(str,UsdPhysics.FilteredPairsAPI(p).GetFilteredPairsRel().GetTargets()))
             for p in prims if p.HasAPI(UsdPhysics.FilteredPairsAPI)})
     wanted=dict(rigid_bodies=[],joints=[],collisions=[mounted.GROUND],articulations=[])
+    m=len(context['robots'])
+    if context.get('workpiece'):wanted['collisions'].append(context['workpiece']['collision_path'])
     for r,ctx in enumerate(context['robots']):
-        p=fixture.paths(r);info=ctx['info']
+        p=fixture.paths(r,robot_count=m);info=ctx['info']
         if info['body_paths']['agv']!=p['articulation'] or ctx['carrier_path']!=p['carrier']:
             raise ValueError('Actual Stage robot namespace mapping differs')
         wanted['rigid_bodies'].extend([*info['body_paths'].values(),p['carrier']])
@@ -67,12 +81,12 @@ def inspect_team_topology(stage, context):
             raise ValueError('Actual shared Stage topology differs: '+key)
     if observed['physics_scenes']!=[SCENE_PATH] or any(observed['filtered_pairs'].values()):
         raise ValueError('One physics scene and no added collision filtering required')
-    return dict(observed,status='PASS',rigid_body_count=16,joint_count=14,collider_count=23,
-        original_mesh_count=20,carrier_shape_count=2,ground_shape_count=1,
+    return dict(observed,status='PASS',rigid_body_count=8*m,joint_count=7*m,collider_count=len(wanted['collisions']),
+        original_mesh_count=10*m,carrier_shape_count=m,ground_shape_count=1,
         source='actual_composed_Stage_not_native_mapping')
 
 def configuration_snapshot(stage,settings,physx,extensions,contract,*,context=None):
-    if not isinstance(context,dict) or len(context.get('robots',()))!=2:
+    if not isinstance(context,dict) or len(context.get('robots',())) not in (2,3):
         raise ValueError('Explicit two-instance scene context required')
     rows=[mounted.configuration_snapshot(stage,settings,physx,extensions,contract,context=c)
         for c in context['robots']]
@@ -80,7 +94,7 @@ def configuration_snapshot(stage,settings,physx,extensions,contract,*,context=No
     problems=[f'robot{r}:{p}' for r,row in enumerate(rows) for p in row['admission_problems']]
     return dict(schema='cr12_multi_robot_scene_readback_v1', observed=rows[0]['observed'],
         admission_problems=problems,
-        evidence=dict(robots=rows,topology=topology,demo_surfaces=context.get("demo_surfaces",[]),
+        evidence=dict(robots=rows,topology=topology,demo_surfaces=context.get("demo_surfaces",[]),workpiece=context.get('workpiece'),
             geometry=rows[0]['evidence']['geometry'],
             geometry_admission=dict(status='PASS' if not problems and topology['status']=='PASS' else 'NOT_ESTABLISHED',
                 problems=problems,scope='both per-instance actual composed readbacks and full shared Stage topology')))
@@ -89,14 +103,19 @@ def geometry_contract(*,scenario=None):
     if scenario is not None:
         from _cr12_shared_task_scenario import require_scenario
         require_scenario(scenario)
+    m=2 if scenario is None else scenario.robot_count
+    pairs=m*(m-1)//2
+    from _cr12_authored_collision_refinement import configuration,LAYOUT_B_IDS
+    refinement=({} if scenario is None or scenario.scenario_id not in LAYOUT_B_IDS else
+        dict(collision_refinement=configuration(scenario.profile,scenario.scenario_id)))
     return dict(schema='cr12_multi_robot_mounted_geometry_v1',world_count=1,physics_scene_count=1,
-        robots=[dict(robot_id=r,**fixture.paths(r)) for r in range(2)],
-        rigid_body_count=16,joint_count=14,collider_count=23,original_mesh_count=20,
-        carrier_shape_count=2,ground_shape_count=1,original_mesh_cross_pairs=100,
-        carrier_cross_pairs=21,native_directed_peer_filters=128,contact_offset_each_m=mounted.OFFSET,
+        robots=[dict(robot_id=r,**fixture.paths(r,scenario=scenario)) for r in range(m)],
+        rigid_body_count=8*m,joint_count=7*m,collider_count=11*m+1+int(getattr(scenario,'probe_only',False)),original_mesh_count=10*m,
+        carrier_shape_count=m,ground_shape_count=1,original_mesh_cross_pairs=100*pairs,
+        carrier_cross_pairs=21*pairs,native_directed_peer_filters=64*m*(m-1),contact_offset_each_m=mounted.OFFSET,
         carrier_mass_kg=1.,carrier_com_local=[0.,0.,0.],carrier_diagonal_inertia=[.01]*3,
         mount_excluded=True,added_collision_filters=[],native_mapping_recheck_required=True,
-        **({} if scenario is None else dict(scenario=scenario.identity())))
+        **refinement,**({} if scenario is None else dict(scenario=scenario.identity())))
 
 def apply_sleep_off(stage,context,*,timing):
     from _cr12_sleep_off_override import apply_sleep_off as apply
@@ -109,7 +128,7 @@ def apply_sleep_off(stage,context,*,timing):
 def verify_sleep_off(stage,context,*,timing,phase='BEFORE_FIRST_PLAY'):
     from _cr12_sleep_off_override import verify_sleep_off as verify
     records=context.get('sleep_off_records',())
-    if len(records)!=2:raise ValueError('Two pre-PLAY sleep-off records required')
+    if len(records)!=len(context['robots']):raise ValueError('All pre-PLAY sleep-off records required')
     return [verify(stage,c['info'],records[r],phase=phase,timing=timing) for r,c in enumerate(context['robots'])]
 
 def validate_slot_geometry(context,sample,*,phase):
@@ -117,8 +136,13 @@ def validate_slot_geometry(context,sample,*,phase):
         profile=context.get('scenario',{}).get('profile',fixture.PROFILE))
 
 def cross_geometry(context,samples):
-    if len(samples)!=2 or len(context['robots'])!=2:raise ValueError('Two candidate slots required')
-    scenes=[dict(c,prim_path=fixture.paths(r)['robot']) for r,c in enumerate(context['robots'])]
+    m=len(context['robots'])
+    if len(samples)!=m or m not in (2,3):raise ValueError('Bounded team candidate slots required')
+    if m==3:
+        checks=[dict(robot_pair=[i,j],**cross_geometry(dict(robots=[context['robots'][i],context['robots'][j]]),[samples[i],samples[j]]))
+            for i,j in itertools.combinations(range(m),2)]
+        return dict(robot_pairs=checks,logical_shape_pairs=363,contact_proven=False)
+    scenes=[dict(c,prim_path=c['info']['body_paths']['agv'].rsplit('/',1)[0]) for c in context['robots']]
     result=check_cross_geometry(scenes[0],samples[0]['body_poses'],scenes[1],samples[1]['body_poses'])
     boxes=[]
     for c,s in zip(context['robots'],samples):
@@ -143,12 +167,13 @@ def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,
     The mount relation comes from each supplied actual carrier/AGV pair. A
     proposed carrier origin is never treated as an AGV station origin.
     """
-    if len(samples)!=2 or tuple(samples[0]['clock'])!=tuple(samples[1]['clock']):
+    m=len(context['robots'])
+    if len(samples)!=m or m not in (2,3) or any(tuple(s['clock'])!=tuple(samples[0]['clock']) for s in samples):
         raise ValueError('Joint geometry requires one common completed clock')
-    if len(phases)!=2:raise ValueError('Each slot requires its own session phase')
-    q_commands=(None,None) if q_commands is None else q_commands
-    carrier_poses=(None,None) if carrier_poses is None else carrier_poses
-    if len(q_commands)!=2 or len(carrier_poses)!=2:raise ValueError('Two joint/carrier candidate rows required')
+    if len(phases)!=m:raise ValueError('Each slot requires its own session phase')
+    q_commands=(None,)*m if q_commands is None else q_commands
+    carrier_poses=(None,)*m if carrier_poses is None else carrier_poses
+    if len(q_commands)!=m or len(carrier_poses)!=m:raise ValueError('One joint/carrier candidate row per robot required')
     variants=[];local_results=[]
     for r,(ctx,s) in enumerate(zip(context['robots'],samples)):
         q0=pc._array(s['q'],(6,),'actual q');q1=q0 if q_commands[r] is None else pc._array(q_commands[r],(6,),'candidate q')
@@ -169,8 +194,8 @@ def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,
         if any(x['status']!='PASS' for x in checks):
             raise ValueError('Robot local candidate geometry failed: '+str(dict(robot_id=r,checks=checks)))
         variants.append(rows);local_results.append(checks)
-    cross=[dict(left=i,right=j,**cross_geometry(context,(variants[0][i],variants[1][j])))
-        for i,j in itertools.product(range(3),repeat=2)]
+    cross=[dict(robot_pair=[r,s],left=i,right=j,**cross_geometry(dict(robots=[context['robots'][r],context['robots'][s]]),(variants[r][i],variants[s][j])))
+        for r,s in itertools.combinations(range(m),2) for i,j in itertools.product(range(3),repeat=2)]
     return dict(status='PASS',clock=list(samples[0]['clock']),phases=list(phases),local=local_results,
-        cross=cross,configurations_checked=9,shape_pairs_each=121,
+        cross=cross,configurations_checked=9*(m*(m-1)//2),shape_pairs_each=121,
         evidence_kind='ACTUAL_AND_NOMINAL_FK_MID_ENDPOINT_MIXED_NOT_CONTINUOUS_SWEPT',physics_operations=0)

@@ -46,10 +46,47 @@ def motion_for(profile, *, scenario=None):
         return pc.select_motion_profile(pc.DEMO_NO_ANCHOR if profile==PROFILE else pc.MOBILE_NO_ANCHOR)
     return pc.select_motion_profile(MOTION if profile==PROFILE else 'formal')
 
-def positioning_limit(profile): return POSITIONING_STEPS if profile==PROFILE else 960
-def request_limit(profile,tail=False): return (1812 if tail else 1801)+(EXTRA_PER_REQUEST if profile==PROFILE else 0)
+def positioning_limit(profile,*,segment=None):
+    from _cr12_reselected_control import ActualStartReference
+    return segment.total_steps if isinstance(segment,ActualStartReference) else POSITIONING_STEPS if profile==PROFILE else 960
+def request_limit(profile,tail=False,*,segment=None):
+    from _cr12_reselected_control import ActualStartReference,request_limit as controlled_limit
+    return controlled_limit(segment,tail) if isinstance(segment,ActualStartReference) else (1812 if tail else 1801)+(EXTRA_PER_REQUEST if profile==PROFILE else 0)
 
 def selected_contract(selection='baseline'):
+    if selection=='layout-b-m3n50-tracking-diagnostic-4320':
+        from _cr12_layout_b_profile import LayoutBExecutionContract
+        from _cr12_layout_b_scenario import load_scenario,CONTROLLED_PATH,PROBE_COMPLETION_VERSION
+        from _cr12_reselected_control import LONG_WALL_VERSION
+        from _cr12_tracking_diagnostic import WINDOW
+        return LayoutBExecutionContract(load_scenario(CONTROLLED_PATH,wall_contract=LONG_WALL_VERSION,
+            probe_completion=PROBE_COMPLETION_VERSION,observation_window=WINDOW))
+    if selection=='layout-b-m3n50-controlled-goal-complete':
+        from _cr12_layout_b_profile import LayoutBExecutionContract
+        from _cr12_layout_b_scenario import load_scenario,CONTROLLED_PATH,PROBE_COMPLETION_VERSION
+        from _cr12_reselected_control import LONG_WALL_VERSION
+        return LayoutBExecutionContract(load_scenario(CONTROLLED_PATH,wall_contract=LONG_WALL_VERSION,
+            probe_completion=PROBE_COMPLETION_VERSION))
+    if selection=='layout-b-m3n50-controlled-long27000':
+        from _cr12_layout_b_profile import LayoutBExecutionContract
+        from _cr12_layout_b_scenario import load_scenario,CONTROLLED_PATH
+        from _cr12_reselected_control import LONG_WALL_VERSION
+        return LayoutBExecutionContract(load_scenario(CONTROLLED_PATH,wall_contract=LONG_WALL_VERSION))
+    if selection in ('layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000'):
+        from _cr12_layout_b_profile import LayoutBExecutionContract
+        if selection=='layout-b-m3n50-controlled-short120':
+            from _cr12_layout_b_scenario import load_scenario,CONTROLLED_PATH
+            return LayoutBExecutionContract(load_scenario(CONTROLLED_PATH,observation_window='controlled_transport_120_v1'))
+        if selection=='layout-b-m3n50-controlled-first-requests':
+            from _cr12_layout_b_scenario import load_scenario,CONTROLLED_PATH
+            return LayoutBExecutionContract(load_scenario(CONTROLLED_PATH))
+        if selection=='layout-b-m3n50-reselected-first-requests':
+            from _cr12_layout_b_scenario import load_scenario,RESELECTED_PATH
+            return LayoutBExecutionContract(load_scenario(RESELECTED_PATH))
+        if selection=='layout-b-m3n50-first-requests':
+            from _cr12_layout_b_scenario import load_scenario,FIRST_REQUEST_PATH
+            return LayoutBExecutionContract(load_scenario(FIRST_REQUEST_PATH))
+        return LayoutBExecutionContract()
     if selection=='staggered-multidirection-demo':
         from _cr12_staggered_demo import contract
         return contract()
@@ -95,6 +132,10 @@ def contract_from_frozen(frozen):
     base=selected_contract(selected_from_frozen(frozen))
     identity=frozen.get('profile',{}).get('scenario')
     if identity is None:return base
+    if getattr(base.load_scenario(),'probe_only',False):
+        if (identity!=base.load_scenario().identity() or frozen.get('profile')!=base.profile_manifest()):
+            raise ValueError('Layout-B exact probe identity differs')
+        return base
     # Absence of revision restores the legacy mathematical policy, not today's default.
     result=MotionPolicyContract(base,scenario_from_identity(identity))
     if frozen.get("profile",{}).get("shared_learning") is not None:

@@ -274,5 +274,142 @@ class TaskStationContractTests(unittest.TestCase):
             c.parking_metrics(self.sample(1023), row=1024, baseline_clock=self.baseline['clock'])
 
 
+class EndpointYawDutyTests(unittest.TestCase):
+    """Synthetic endpoint requirements, never evidence of a Native completion."""
+    def layout_route(self, delta):
+        from _cr12_layout_b_scenario import load_scenario
+        scenario = load_scenario()
+        start = list(scenario.initial_station(0)); start[3] -= delta
+        packet = c._packet(c.mobile.se2_pose(*start)).astype(np.float32).astype(float)
+        actual = c._xyzw(packet)
+        plan = c.compile_trajectory(packet, actual, profile=scenario.profile,
+            robot_id=0, task_id=0, first_route=True, scenario=scenario,
+            planning_policy=scenario.planning_policy)
+        return plan, scenario
+
+    @staticmethod
+    def sample(plan, row):
+        index = max(0, min(row-1, plan['target_count']-1))
+        carrier = np.asarray(plan['B0_pose'] if row == 0 else plan['C'][index]).copy()
+        agv = np.asarray(plan['A0_pose'] if row == 0 else plan['A'][index]).copy()
+        return dict(clock=[2+row, (2+row)*c.H], source='independent_native_getters',
+            identity={'test': 'SYNTHETIC_ARTICULATION'}, root_pose=agv.copy(),
+            root_link_velocity_w=np.zeros(6), body_poses={'agv': agv},
+            body_link_velocity_w=np.zeros((1, 6)),
+            carrier=dict(pose=carrier, pose_xyzw=c._packet(carrier),
+                link_velocity_w=np.zeros(6), identity={'test': 'SYNTHETIC_CARRIER'}))
+
+    def response(self, plan, current, previous=None):
+        row = plan['target_count']
+        return c.response_metrics(self.sample(plan, 0),
+            self.sample(plan, row-1) if previous is None else previous,
+            current, row=row, plan=plan)
+
+    def test_exact_zero_and_signed_near_zero_keep_actual_diagnostic(self):
+        for delta in (0., 1e-8, -1e-8):
+            with self.subTest(delta=delta):
+                plan, _ = self.layout_route(delta)
+                base = self.sample(plan, 0); end = self.sample(plan, plan['target_count'])
+                result = c.endpoint_metrics(base, end, plan)
+                self.assertTrue(result['passed'], result['failures'])
+                point = result['points']['agv']
+                self.assertEqual(point['yaw_gain_role'], 'DIAGNOSTIC_ONLY')
+                if delta == 0:
+                    self.assertEqual(plan['delta_yaw_rad'], 0.)
+                    self.assertIsNone(point['yaw_gain'])
+                    self.assertEqual(result['points']['carrier']['yaw_gain_role'], 'NOT_APPLICABLE_ZERO_COMMAND')
+                else:
+                    self.assertEqual(np.sign(plan['delta_yaw_rad']), np.sign(delta))
+                    self.assertEqual(point['yaw_gain'], point['yaw_numerator_world_z_rad']/point['yaw_denominator_rad'])
+                self.assertTrue(self.response(plan, end)['passed'])
+
+    def test_subtolerance_yaw_is_not_a_percentage_accuracy_requirement(self):
+        for delta in (1e-4, -1e-4):
+            plan, _ = self.layout_route(delta); row = plan['target_count']
+            current = self.sample(plan, row); previous = self.sample(plan, row-1)
+            for sample in (current, previous):
+                sample['body_poses']['agv'][:3, :3] = plan['A'][0][:3, :3]
+                sample['root_pose'] = sample['body_poses']['agv'].copy()
+            result = c.endpoint_metrics(self.sample(plan, 0), current, plan)
+            self.assertTrue(result['passed'], result['failures'])
+            self.assertLess(abs(result['points']['agv']['yaw_gain']), 1e-8)
+            # This intentional counterexample distinguishes relative calibration
+            # from the retained absolute station and frozen-M0 requirements.
+            response = self.response(plan, current, previous)
+            self.assertTrue(response['passed'], response['failures'])
+
+    def test_meaningful_missing_reversed_half_yaw_and_roll_pitch_reject(self):
+        TaskStationContractTests.setUpClass()
+        fixture = TaskStationContractTests(); plan = fixture.plan
+        for kind in ('missing', 'reversed', 'half', 'roll', 'pitch'):
+            with self.subTest(kind=kind):
+                current = fixture.sample(903); previous = fixture.sample(902)
+                for sample in (current, previous):
+                    pose = sample['body_poses']['agv']
+                    if kind in ('roll', 'pitch'):
+                        axis = [1, 0, 0] if kind == 'roll' else [0, 1, 0]
+                        pose[:3, :3] = c.pc.rotation_axis_angle(axis, .002)@pose[:3, :3]
+                    else:
+                        ratio = {'missing': 0., 'reversed': -1., 'half': .5}[kind]
+                        pose[:3, :3] = c.pc.rotation_axis_angle([0, 0, 1], ratio*plan['delta_yaw_rad'])@plan['A'][0][:3, :3]
+                    sample['root_pose'] = pose.copy()
+                endpoint = c.endpoint_metrics(fixture.baseline, current, plan)
+                self.assertIn('actual_agv_fixed_station_rotation_rad', [x['gate'] for x in endpoint['failures']])
+                response = fixture.run_response(903, sample=current, previous=previous)
+                self.assertIn('frozen_M0_propagation_rad', [x['gate'] for x in response['failures']])
+
+    def test_wrap_uses_existing_shortest_full_rotation(self):
+        for sign in (-1., 1.):
+            start = c.mobile.se2_pose(0., 0., 0., sign*np.deg2rad(179.))
+            end = c.mobile.se2_pose(0., 0., 0., -sign*np.deg2rad(179.))
+            self.assertAlmostEqual(c.native.interval_twist(start, end, 1.)[5], sign*np.deg2rad(2.), places=13)
+            self.assertAlmostEqual(c.pc.pose_error(end, start)[1], np.deg2rad(2.), places=13)
+        # Real compiled Layout-B routes approach the same pi target from both
+        # representations; no new angle normalization implementation is used.
+        for delta in (-1e-4, 1e-4):
+            plan, _ = self.layout_route(delta)
+            self.assertAlmostEqual(plan['delta_yaw_rad'], delta, places=10)
+            self.assertTrue(c.endpoint_metrics(self.sample(plan, 0), self.sample(plan, plan['target_count']), plan)['passed'])
+
+    def test_retained_carrier_yaw_translation_position_and_lateral(self):
+        TaskStationContractTests.setUpClass(); fixture = TaskStationContractTests()
+        for kind, gate in (('carrier_yaw', 'carrier_yaw_gain'),
+                ('carrier_translation', 'carrier_translation_gain'),
+                ('agv_translation', 'agv_translation_gain'),
+                ('position', 'actual_agv_fixed_station_position_m'), ('lateral', 'agv_lateral_m')):
+            with self.subTest(kind=kind):
+                current = fixture.sample(903)
+                if kind == 'carrier_yaw':
+                    current['carrier']['pose'][:3, :3] = fixture.plan['C'][0][:3, :3]
+                elif kind.endswith('translation'):
+                    point = current['carrier']['pose'] if kind.startswith('carrier') else current['body_poses']['agv']
+                    initial = fixture.plan['C'][0] if kind.startswith('carrier') else fixture.plan['A'][0]
+                    point[:3, 3] = initial[:3, 3]+.5*(point[:3, 3]-initial[:3, 3])
+                else:
+                    current['body_poses']['agv'][0 if kind == 'position' else 1, 3] += .002
+                checked = c.endpoint_metrics(fixture.baseline, current, fixture.plan)
+                self.assertIn(gate, [x['gate'] for x in checked['failures']])
+
+    def test_source_identity_clock_and_nonfinite_still_reject(self):
+        plan, scenario = self.layout_route(0.); row = plan['target_count']
+        from _cr12_multi_robot_control import validate_slot_source
+        for kind in ('identity', 'carrier_identity', 'clock', 'nan_pose', 'inf_pose', 'nan_twist', 'inf_twist'):
+            with self.subTest(kind=kind):
+                current = self.sample(plan, row)
+                if kind == 'identity': current['identity']['test'] = 'WRONG'
+                elif kind == 'carrier_identity': current['carrier']['identity']['test'] = 'WRONG'
+                elif kind == 'clock': current['clock'][0] += 1
+                elif 'pose' in kind: current['body_poses']['agv'][0, 3] = np.nan if kind.startswith('nan') else np.inf
+                else: current['body_link_velocity_w'][0, 0] = np.nan if kind.startswith('nan') else np.inf
+                def check():
+                    return validate_slot_source(current, self.sample(plan, row-1), robot_id=0,
+                        phase='MOVE', plan=plan, route_baseline=self.sample(plan, 0), route_row=row, scenario=scenario)
+                if kind.startswith(('nan', 'inf')):
+                    expected = c.pc.PoseCheckError if 'pose' in kind else ValueError
+                    with self.assertRaises(expected): check()
+                else:
+                    self.assertFalse(check()['passed'])
+
+
 if __name__ == '__main__':
     unittest.main()

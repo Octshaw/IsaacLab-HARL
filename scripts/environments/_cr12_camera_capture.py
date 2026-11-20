@@ -253,6 +253,7 @@ class OwnedCameraCapture:
                 and not (mobile_single_request or mobile_two)):
             raise ValueError('Completion evidence guard requires explicit mobile single request mode')
         quotas = (1,) if mobile_single_request else ((2, 3, 4, 16) if integration_mode else (1, 2))
+        if mobile_scenario is not None and mobile_scenario.probe_only:quotas=(expected_limit,)
         if type(max_requests) is not int or max_requests not in quotas:
             raise ValueError("Legacy supports one/two requests; explicit integration supports two/three/four/sixteen")
         if any(not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', name)
@@ -1344,20 +1345,20 @@ class OwnedCameraCapture:
 def verify_camera_isolation(captures):
     """Require disjoint device resources; source frame/time need not be disjoint."""
     captures = tuple(captures)
-    if len(captures) != 2 or captures[0] is captures[1]:
+    if len(captures) not in (2,3) or len({id(c) for c in captures})!=len(captures):
         raise CameraCaptureError('camera_device_identity', 'Exactly two independent captures are required')
     identities = [item.device_identity() for item in captures]
     keys = ('camera_id', 'product_id', 'hydra_texture_id', 'observer_id', 'rgb_annotator_id',
             'reference_time_annotator_id', 'render_product_path', 'camera_prim_path')
     for key in keys:
-        if any(item[key] is None for item in identities) or identities[0][key] == identities[1][key]:
+        if any(item[key] is None for item in identities) or len({item[key] for item in identities})!=len(captures):
             raise CameraCaptureError('camera_device_identity', 'Camera resources alias or are uninitialized', field=key)
     for owner in captures:
         owner._verify_product_binding()
     paths = [item.product_path for item in captures]
-    if paths[0].startswith(paths[1]) or paths[1].startswith(paths[0]):
+    if any(a.startswith(b) or b.startswith(a) for i,a in enumerate(paths) for b in paths[i+1:]):
         raise CameraCaptureError('camera_device_identity', 'Owned product namespace prefixes overlap')
-    if captures[0].camera._current_frame is captures[1].camera._current_frame:
+    if len({id(c.camera._current_frame) for c in captures})!=len(captures):
         raise CameraCaptureError('camera_device_identity', 'Camera frame dictionaries alias')
     return {'pass': True, 'identities': identities, 'distinct_fields': list(keys),
             'frame_dictionaries_distinct': True, 'source_frame_uniqueness_scope': 'per product'}

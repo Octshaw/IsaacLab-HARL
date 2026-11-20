@@ -13,7 +13,8 @@ from _cr12_acceleration_diagnostic_contract import MULTI_ROBOT_PROFILE
 from _cr12_multi_robot_fixture import validate_request
 
 from _cr12_demo_spec import positioning_limit,request_limit
-from _cr12_demo_reference import make_reference
+from _cr12_demo_reference import make_reference,make_monitor
+from _cr12_reselected_control import ActualStartReference,propose as controlled_propose
 MAX_COMMANDS=4653
 
 
@@ -46,7 +47,7 @@ def validate_slot_source(sample,previous,*,robot_id,phase,plan=None,route_baseli
     import _cr12_identifiable_translation_contract as original
     import _cr12_task_station_planar_contract as planar
     import _cr12_acceleration_diagnostic_contract as acceleration
-    require(robot_id in (0,1) and phase in acceleration.MULTI_ROBOT_PHASES,'M2 source robot/phase invalid')
+    require(robot_id in range(2 if scenario is None else scenario.robot_count) and phase in acceleration.MULTI_ROBOT_PHASES,'M2 source robot/phase invalid')
     pose=original.source_pose_metrics(sample,mount_error=mount_error)
     failures=copy.deepcopy(pose['failures'])
     pair=None
@@ -136,7 +137,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         require(n<=self.command_limit,'M2 per-controller command budget exhausted')
         if self.last_committed is not None:
             require(sample['clock'][0]>self.last_committed['clock'][0], 'M2 cannot write twice at one global boundary')
-        if self.phase=='ARM_POSITIONING':require(local_n<=positioning_limit(self.profile),'Positioning feedback budget exhausted')
+        if self.phase=='ARM_POSITIONING':require(local_n<=positioning_limit(self.profile,segment=self.segment),'Positioning feedback budget exhausted')
         elif self.phase=='TRANSPORT_JOINT_HOLD':
             require(1<=local_n<=self.transport_target_count,'Transport joint hold exceeds actual route')
         elif self.phase=='HOLD_CAPTURE':require(n<=self.positioned_at+601,'Capture endpoint exhausted')
@@ -151,7 +152,7 @@ class MultiRobotArmSession(ArmPositioningSession):
                 'Current robot/reference/view/Ak maintenance scope required')
         else:require(False,'M2 phase cannot submit')
         if self.phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
-            limit=request_limit(self.profile,self.phase=='COMPLETION_BLOCK_HOLD')
+            limit=request_limit(self.profile,self.phase=='COMPLETION_BLOCK_HOLD',segment=self.segment)
             require(n-self.request_arm_start_command_id<=limit,'Request ordinary/terminal-tail budget exhausted')
         if self.command is not None:
             self.validate_command(self.command,sample,context);return self.command
@@ -161,8 +162,11 @@ class MultiRobotArmSession(ArmPositioningSession):
                 reference_locked_at=self.segment_start_clock,kind=self.phase)
         else:
             reference=self.segment.reference(local_n*pc.DT)
-            q_ik,dls=numpy_dls_actual(sample,reference,self.model)
-        proposal=self.controller.propose(sample['q'],sample['dq'],q_ik)
+            if isinstance(self.segment,ActualStartReference):
+                proposal,q_ik,dls=controlled_propose(self.controller,sample,self.segment,local_n)
+            else:q_ik,dls=numpy_dls_actual(sample,reference,self.model)
+        if self.phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE') or not isinstance(self.segment,ActualStartReference):
+            proposal=self.controller.propose(sample['q'],sample['dq'],q_ik)
         evidence=plain(dict(command_id=n,clock=sample['clock'],context=context,source_ref=source_ref,
             source_digest=digest(sample),controller_id=hex(id(self.controller)),generation=self.controller.generation,
             reference_time_s=local_n*pc.DT,reference=reference,q_ik=q_ik,dls=dls,q_cmd=proposal.q,
@@ -229,7 +233,7 @@ class MultiRobotArmSession(ArmPositioningSession):
             and self.completion_feedback_command_id is None,'M2 completion requires live OFF and fixed endpoint')
         n=self.feedback_count
         require(type(final_command_id) is int and n+int(self.pending is not None)<=final_command_id<=min(n+12,self.command_limit,
-            self.request_arm_start_command_id+request_limit(self.profile,True)),'M2 tail exceeds nearest D12 allocation')
+            self.request_arm_start_command_id+request_limit(self.profile,True,segment=self.segment)),'M2 tail exceeds nearest D12 allocation')
         self.completion_hold_started_at=n;self.completion_feedback_command_id=final_command_id
         self.phase='COMPLETION_BLOCK_HOLD' if final_command_id>n else 'STOPPED'
         self._emit('completion_scope',clock=self.last_feedback['clock'],phase_context=self.phase_context())
@@ -298,7 +302,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.segment_kind='ARM';self.segment_start_command_id=self.commits;self.segment_start_clock=list(sample['clock'])
         self.request_arm_start_command_id=self.commits
         self.initial_scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        self.segment=make_reference(self.profile,sample,self.goal,self.model);self.monitor=pc.PoseMonitor(profile=self.controller.profile);self.phase='ARM_POSITIONING'
+        self.segment=make_reference(self.profile,sample,self.goal,self.model,scenario=self.scenario,request=self.request,controller=self.controller);self.monitor=make_monitor(self.segment,self.controller);self.phase='ARM_POSITIONING'
         self._emit('task_retarget',clock=sample['clock'],source_ref=source_ref,initial_scanner=self.initial_scanner,
             fixed_world_goal=self.goal,controller=controller_state(self.controller),phase_context=self.phase_context())
         return self.phase_context()

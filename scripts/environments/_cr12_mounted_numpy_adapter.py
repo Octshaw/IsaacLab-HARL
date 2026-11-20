@@ -130,7 +130,7 @@ class MountedNumpyAdapter:
                  configuration, selected_pd, ground_path, clock, guard, record,
                  carrier_path='/World/CR12Carrier', setter_hook=None,
                  synchronize=None, defer_initial_capture=False, peer_body_paths=(),
-                 robot_id=None, candidate_profile=None):
+                 robot_id=None, candidate_profile=None, team_robot_count=2, static_obstacle_paths=()):
         if not all(callable(x) for x in (clock, guard, record)) or (setter_hook is not None and not callable(setter_hook)):
             raise TypeError('Native clock, sequential guard, durable record and optional setter hook must be callable')
         self.sim, self.raw_carrier = sim_view, carrier_view
@@ -146,19 +146,21 @@ class MountedNumpyAdapter:
         self.shared_synchronize = synchronize
         self.defer_initial_capture = bool(defer_initial_capture)
         self.peer_body_paths = tuple(peer_body_paths)
+        self.static_obstacle_paths=tuple(static_obstacle_paths)
+        if team_robot_count not in (2,3):raise ValueError('Only existing M2 or Layout-B M3 supported')
         self.robot_id, self.candidate_profile = robot_id, candidate_profile
         from _cr12_shared_task_scenario import PROFILES as SHARED_PROFILES
         if synchronize is not None and (candidate_profile not in ('cr12_task_station_lifecycle_m2n4_baseline_v1',*SHARED_PROFILES)
-                or type(robot_id) is not int or robot_id not in (0,1) or len(self.peer_body_paths)!=8):
+                or type(robot_id) is not int or robot_id not in range(team_robot_count) or len(self.peer_body_paths)!=8*(team_robot_count-1)):
             raise ValueError('Common receipt mode requires explicit M2 identity and all peer contacts')
         if self.peer_body_paths:
             from _cr12_multi_robot_fixture import PROFILE, paths
-            if candidate_profile not in (PROFILE,*SHARED_PROFILES) or type(robot_id) is not int or robot_id not in (0,1):
+            if candidate_profile not in (PROFILE,*SHARED_PROFILES) or type(robot_id) is not int or robot_id not in range(team_robot_count):
                 raise ValueError('Peer contacts require the explicit M2 robot/profile')
-            peer = paths(1-robot_id)
-            expected = tuple(peer['robot']+'/'+n for n in BODY_NAMES)+(peer['carrier'],)
-            if (self.peer_body_paths != expected or carrier_path != paths(robot_id)['carrier']
-                    or info['body_paths']['agv'] != paths(robot_id)['articulation']):
+            peers=[paths(r,robot_count=team_robot_count) for r in range(team_robot_count) if r!=robot_id]
+            expected=tuple(path for peer in peers for path in (*(peer['robot']+'/'+n for n in BODY_NAMES),peer['carrier']))
+            if (self.peer_body_paths != expected or carrier_path != paths(robot_id,robot_count=team_robot_count)['carrier']
+                    or info['body_paths']['agv'] != paths(robot_id,robot_count=team_robot_count)['articulation']):
                 raise ValueError('Exact own and peer body/carrier paths required')
         self.articulation = self.provider = self.robot = self.carrier = None
         self.initialized = False
@@ -606,9 +608,10 @@ class MountedNumpyAdapter:
             if name != 'agv': targets.append(self.ground_path)
             targets.append(self.carrier_path)
             targets.extend(self.peer_body_paths)
+            targets.extend(self.static_obstacle_paths)
             self._create_contact(name, self.info['body_paths'][name], targets)
         self._create_contact('carrier', self.carrier_path,
-            [self.info['body_paths'][name] for name in BODY_NAMES] + [self.ground_path] + list(self.peer_body_paths))
+            [self.info['body_paths'][name] for name in BODY_NAMES] + [self.ground_path] + list(self.peer_body_paths)+list(self.static_obstacle_paths))
 
     def _create_contact(self, name, path, targets):
         if len(set(targets)) != len(targets) or path in targets:

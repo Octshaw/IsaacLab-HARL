@@ -1,3 +1,229 @@
+# CR12高构型响应对齐与诊断记录（2026-11-20，N31）
+
+[N31主报告](202611/20261120/LIFECYCLE_MRTA_S3_C2_N31_HIGH_CONFIGURATION_RESPONSE_ALIGNMENT_AND_SIDECAR_REPAIR_REPORT.md)：N21/N30共同11点，joint_3输入接近而多轴输入/响应仍有差异；FD−dq多轴增长，原因未唯一确定。高构型Sidecar单行plain修复及13项CPU通过，Native未复验；N30失败历史保留。仅提出后续joint_3零velocity-input单变量实验，未授权执行。
+
+<!-- N31_INDEX_ENTRY_END -->
+# CR12高构型撤速响应（2026-11-20，N30）
+
+[N30主报告](202611/20261120/LIFECYCLE_MRTA_S3_C2_N30_HIGH_CONFIGURATION_NATIVE_RETEST_AFTER_JOURNAL_REPAIR_REPORT.md)：N29 Journal修复经唯一Native验证；原903运输/120观察/2925定位完成，高构型撤速66步后原0.035候选条件停止，保持未执行。B类；review verified=true/complete=false。复现joint_3 FD−dq约−0.13278；模型负载非实际饱和证据。sidecar序列化缺陷另列；停止等待GPT审阅，不进入C3。
+
+<!-- N30_INDEX_ENTRY_END -->
+## S3-C2-N29 单机Journal整数回执合同（2026-11-20，CPU修复通过，待审阅）
+
+- [N29主报告：两处消费者修复、真实writer集成与有限后续回归](202611/20261120/LIFECYCLE_MRTA_S3_C2_N29_SINGLE_JOURNAL_RECEIPT_CONTRACT_REPAIR_REPORT.md)：19项定向测试通过，source/admission/首target及写盘失败传播有真实writer证据；控制/通用Journal不改，N28失败历史保留。有限合成撤速保持不是Native验证，App/Physics/Git写0，停止等待审阅，不启动N30。
+
+<!-- N29_CURRENT_ENTRY_END -->
+## S3-C2-N28 单CR12高构型撤速保持（2026-11-20，唯一Native首错结束，待审阅）
+
+- [N28主报告：单机journal接口错误、CPU漏检、首样本及正常资源收尾](202611/20261120/LIFECYCLE_MRTA_S3_C2_N28_HIGH_CONFIGURATION_CR12_DECELERATION_AND_HOLD_NATIVE_REPORT.md)：App1/2Physics/25.187s，未运输、未接管，分类E。真实writer CPU复现，冻结入口保留未修复；不能得出驱动响应/FD−dq/饱和结论。独立review完整性false，进程exit0/0、supervisor失败exit1，无强杀残留。下一步只建议接口修复，不重跑、不进入C3。
+
+<!-- N28_CURRENT_ENTRY_END -->
+## S3-C2-N27 真实构型重力负载（2026-11-20，离线完成，待审阅）
+
+- [N27正式报告](202611/20261120/LIFECYCLE_MRTA_S3_C2_N27_CONFIGURATION_DEPENDENT_GRAVITY_TORQUE_ANALYSIS_REPORT.md)：真实质量/COM链、r0/r1与N25/N26六轴重力项、势能梯度复核；r1方向相容且负载接近／略超30Nm，实际饱和与严重FD−dq根因仍UNKNOWN。6项CPU通过，App/Physics/Git写0。
+
+<!-- N27_CURRENT_ENTRY_END -->
+## S3-C2-N26 单CR12零重力单变量对照（2026-11-20，唯一Native完成，待审阅）
+
+- [N26主报告：重力偏置支持证据、六轴配对、残余跨步差异与正常监督收尾](202611/20261120/LIFECYCLE_MRTA_S3_C2_N26_ZERO_GRAVITY_SINGLE_CR12_CONTROLLED_COMPARISON_REPORT.md)：722Physics、78.016s，A/C偏置从毫弧度缩小至10⁻⁸/10⁻⁷rad；目标/驱动/solver保持，supervisor实际exit0。N21严重根因仍UNKNOWN，正式控制不改，App1、训练/Git写0。
+
+<!-- N26_CURRENT_ENTRY_END -->
+## S3-C2-N25 单CR12双目标驱动隔离实验（2026-11-20，唯一Native结束，待审阅）
+
+- [N25主报告：722步、持续正侧偏差、较小跨步差异与关闭事实](202611/20261120/LIFECYCLE_MRTA_S3_C2_N25_SINGLE_CR12_NATIVE_DRIVE_RESPONSE_PROBE_REPORT.md)：120/480/120完成，最大超前0.007342rad，实际饱和UNKNOWN；Native全自然退出，监督器尾部字段异常离线修正并保留，不补跑。App1、训练/Git写0，正式控制不改。
+
+<!-- N25_CURRENT_ENTRY_END -->
+## S3-C2-N24 双目标驱动语义与超前离线分析（2026-11-20，完成、待独立审阅）
+
+- [N24主报告：完整单位链、已生效目标、两项误差与最小隔离实验](202611/20261120/LIFECYCLE_MRTA_S3_C2_N24_DUAL_TARGET_DRIVE_SEMANTICS_AND_OVERSHOOT_OFFLINE_ANALYSIS_REPORT.md)：angular force／双目标一致，10项CPU通过；无已证配置错误，−100.963 Nm为代理而非实际饱和。物理根因UNKNOWN，下一步单CR12有限短试验仅设计，App/Physics/Git写0。
+
+<!-- N24_CURRENT_ENTRY_END -->
+## S3-C2-N23 原生同步接口与被动观测准备（2026-11-20，审查完成、未接PRE）
+
+- [N23主报告：真实同步链、getter缓存／副作用边界、H1/H2判别力及条件式方案](202611/20261120/LIFECYCLE_MRTA_S3_C2_N23_NATIVE_SYNC_INTERFACE_AUDIT_AND_PASSIVE_OBSERVATION_PREPARATION_REPORT.md)：8项定向CPU通过；Native后端前读无扰动依据仍不足，生产接线0，新selection注册0。保留N22修复及原控制；不建议直接启动该因果观测，App/Physics/Git写0，待独立审阅。
+
+<!-- N23_CURRENT_ENTRY_END -->
+## S3-C2-N22 诊断可靠性与关节状态一致性（2026-11-20，CPU完成，待独立审阅）
+
+- [N22主报告：关闭／owner修复及真实q、连杆姿态、dq、独立角速度和跨步核对](202611/20261120/LIFECYCLE_MRTA_S3_C2_N22_JOINT_STATE_CONSISTENCY_AND_DIAGNOSTIC_REPAIR_REPORT.md)：10项CPU通过；运动的两类边界表达分别一致，跨步差异和物理根因仍UNKNOWN，控制未改。旧N21证据保留；App/Physics/Git写0，不自动补测。
+
+<!-- N22_CURRENT_ENTRY_END -->
+## S3-C2-N21 原生目标读回与joint_3定点观测（2026-11-20，诊断完成、缺口保留）
+
+- [N21主报告：API语义、H4320唯一Native、目标/状态/受力与独立审阅](202611/20261120/LIFECYCLE_MRTA_S3_C2_N21_JOINT_TARGET_READBACK_AND_NATIVE_DYNAMICS_OBSERVATION_REPORT.md)：Physics4018原拒绝复现，target读回一致、物理根因未定；正式verified=true/complete=false，N20 wall审阅修复生效。诊断尾部8条缺失及owner误标如实保留；App1已耗尽，控制及Git写0，不自动补测或进入C3。
+
+<!-- N21_CURRENT_ENTRY_END -->
+## S3-C2-N20 控制离线归因、reviewer与有限Probe正常封存（2026-11-20，CPU完成，待审阅）
+
+- [N20主报告：真实joint_3有符号分解、冻结预算/ordinal修复及完整D12正常封存](202611/20261120/LIFECYCLE_MRTA_S3_C2_N20_JOINT_TRACKING_REVIEWER_AND_PROBE_CLOSEOUT_REPORT.md)：22项CPU通过；物理成因仍未定位、控制未改。三条N19真实预算行局部复核通过；新版本三请求完成与N50 Episode分离。原N19 false/false与334+8保留；App及Git写0，不自动进入Native或C3。
+
+<!-- N20_CURRENT_ENTRY_END -->
+## S3-C2-N19 长程墙钟合同与三首请求复验（2026-11-20，未闭环，待审阅）
+
+- [N19主报告：实际wall接线、长K分配、Physics4018首错与独立审阅](202611/20261120/LIFECYCLE_MRTA_S3_C2_N19_LONG_RUN_WALL_BUDGET_AND_FIRST_REQUEST_NATIVE_RETEST_REPORT.md)：12项CPU通过但handoff reviewer旧PLAY漏接，正式verified/complete均false；334槽，完成0；r1/t29候选2994累积命令差越过原0.035rad条件，非wall耗尽。关闭缺口和有限Probe提前结束缺口分列；唯一App已用，不自动修复或重跑。
+
+<!-- N19_CURRENT_ENTRY_END -->
+## S3-C2-N18 冻结场景复用及短Native耗时验证（2026-11-19，完成，待审阅）
+
+- [N18主报告：静态复用边界、11项CPU核对、唯一H120/K10 Native与同窗口比较](202611/20261119/LIFECYCLE_MRTA_S3_C2_N18_FROZEN_SCENARIO_REUSE_AND_SHORT_NATIVE_TIMING_REPORT.md)：10个完整D12/Reward/Collector，独立review verified/complete均true（短Probe范围），三请求仍未完成。Native1087查询/1086命中/1构造；普通119边界2.709→0.702秒，披露K变化及Actor分配观测覆盖缺口。Camera/source释放通过，App.close返回及PhysicalStop独立缺口保留；App1已用、训练/Git写0，停止等待审阅。
+
+<!-- N18_CURRENT_ENTRY_END -->
+## S3-C2-N17 Native主要耗时与墙钟预算离线诊断（2026-11-19，完成，待审阅）
+
+- [N17主报告：全阶段时序、冻结场景重复构造候选与7298秒派生链](202611/20261119/LIFECYCLE_MRTA_S3_C2_N17_NATIVE_TIMING_AND_WALL_BUDGET_DIAGNOSIS_REPORT.md)：84.278%完整前缀墙钟在source后、业务interval记录前的组合区间；两机定位+r2运输平均3.261秒/边界。CPU证据支持优先最小复用冻结scene/mount，未取得Native函数份额；N15保留旧wall，未随新H派生。一次只读提取，无App/生产/训练/Git写，无服务器迁移依据；N16原结论保留，停止待审阅。
+
+<!-- N17_CURRENT_ENTRY_END -->
+## S3-C2-N16 Controlled First Requests 单次Native复验（2026-11-19，闭环未完成，待审阅）
+
+- [N16主报告：原N15控制实际前缀、墙钟首错、201个D12与关闭/独立审阅](202611/20261119/LIFECYCLE_MRTA_S3_C2_N16_CONTROLLED_FIRST_REQUESTS_NATIVE_RETEST_REPORT.md)：唯一App到Physics2416；r0/r1定位、r2运输，真实完成0；D12/Reward/Collector201/201/201，更新0。原review verified=True/complete=False；exit0无残留不代表Camera释放或物理停止。生产/Git写0，保留历史，停止等待GPT审阅。
+
+<!-- N16_CURRENT_ENTRY_END -->
+## S3-C2-N15 三首请求控制、站位与预算统一接入（2026-11-19，CPU完成，待审阅）
+
+- [N15主报告：正式控制/站位/预算、r2/task2有限候选、三机共同时间轴及离线准备](202611/20261119/LIFECYCLE_MRTA_S3_C2_N15_CONTROL_STATION_BUDGET_INTEGRATION_REPORT.md)：t0/t29/t2 共38533步正式CPU递推通过，191个对齐团队采样、13项相关测试、24次N9同输入比较通过；显式新版本H=24708/K=2059，旧版本和历史保留。存在授权生产修改；App/Native新增/训练/Git写0，不代表Native采集、C2完成或C3授权。
+
+<!-- N15_CURRENT_ENTRY_END -->
+## S3-C2-N14 carrier 定点处理与首请求重新选配（2026-11-19，CPU完成，待审阅）
+
+- [N14 主报告：真实 Cube 几何、step3167 最小修正、r1/t29 完整 CPU 候选与显式 Probe](202611/20261119/LIFECYCLE_MRTA_S3_C2_N14_CARRIER_REVIEW_AND_FIRST_REQUEST_RESELECTION_REPORT.md)：新一次性任务集合为 t0/t29/t2，保留 t1 未决。r0/r1 全部 9155/9167 个 CPU 状态通过单机检查，有限场景采样及身份消费者验证通过；控制/站位/预算尚未生产接入，r2 和 Native 仍未验证。App/Native新增/训练/Git写操作0，不代表三首请求原生闭环或 C2 完成。
+
+<!-- N14_CURRENT_ENTRY_END -->
+## S3-C2-N13 共享几何生产接线与前段可行域（2026-11-19，CPU验证完成，待审阅）
+
+- [N13 主报告：authored快照/生产方向来源/共享消费者、9155行重放及r1上游域分析](202611/20261119/LIFECYCLE_MRTA_S3_C2_N13_GEOMETRY_INTEGRATION_AND_R1_ARM_DOMAIN_REPORT.md)：4个现有生产文件修改、1个正式模块新增；self细化与11个交叉反例验证完成，完整链仍保留step3167 carrier拒绝。r1前段270点无整体支持，未生成完整候选；无App/Native/训练/Git写操作，不代表M3 Native Ready或C2完成。
+
+<!-- N13_CURRENT_ENTRY_END -->
+## S3-C2-N12 几何细化接入准备与低目标可行性（2026-11-19，CPU完成，待审阅）
+
+- [N12 主报告：统一细化接口、实际消费者调用链、r1高度下界与两项侧向候选、图片归档核查](202611/20261119/LIFECYCLE_MRTA_S3_C2_N12_GEOMETRY_REFINEMENT_AND_R1_FEASIBILITY_REPORT.md)：r0完整9155行旧轨迹及正反例对照通过，仍为source层隔离证据；r1两项新候选仍有源干涉，未运行长递推。N11图片按现行规则已合规，无需迁移；未改生产、未启动Native、未训练或执行Git写操作。
+
+<!-- N12_CURRENT_ENTRY_END -->
+## S3-C2-N11 终点碰撞证据与有限构型修正（2026-11-19，r0细化待审阅，r1源干涉未解）
+
+- [N11 主报告及局部图：源碰撞网格/凸包、三项候选、实际CPU全段几何](202611/20261119/LIFECYCLE_MRTA_S3_C2_N11_ENDPOINT_GEOMETRY_AND_LIMITED_REPAIR_REPORT.md)：r0反向构型终点通过、9155步控制递推通过；原OBB仍拒绝4325个实际边界，源凸包在原margin下支持全离散段分离，需最小生产细化审阅。r1两项修正保留源三角面交叉阻断；未部署/Native/训练/Git写操作，停止等待GPT审阅。
+
+<!-- N11_CURRENT_ENTRY_END -->
+## S3-C2-N10 精确关节域与两项终点可执行性（2026-11-19，控制CPU通过，整体几何未通过）
+
+- [N10 主报告：原站位受限方向、局部站位、完整递推与自碰撞阻断](202611/20261119/LIFECYCLE_MRTA_S3_C2_N10_ENDPOINT_FEASIBILITY_AND_JOINT_DOMAIN_REPORT.md)：精确float32规划域统一；原站位未找到合格终点；候选平移约0.299/0.113m，各完成9167步控制/位姿CPU验证，但原自碰撞包围体检查失败，整体方案仍未成立。无生产/Native/训练/Git写操作，停止等待GPT审阅。
+
+<!-- N10_CURRENT_ENTRY_END -->
+## S3-C2-N9 参考、命令与终点一致性（2026-11-19，CPU原型完成，整段未成立）
+
+- [N9 主报告：精确峰值、有限终点候选、命令方案与完整段失败证据](202611/20261119/LIFECYCLE_MRTA_S3_C2_N9_REFERENCE_COMMAND_ENDPOINT_CPU_DESIGN_REPORT.md)：原20秒参考峰速约0.284673rad/s；首选名义增量＋上一参考DLS，71.2秒诊断参考仍受未解决终点与量化关节余量阻断。两机递推8508步，桥接/保持未执行；无生产/Native/训练/Git写操作，停止等待GPT审阅。
+
+<!-- N9_CURRENT_ENTRY_END -->
+## S3-C2-N8 机械臂定位DIVERGENCE离线归因（2026-11-19，诊断完成）
+
+- [N8 主报告：真实参考/DLS/命令架构、46组定点复算与最小建议](202611/20261119/LIFECYCLE_MRTA_S3_C2_N8_ARM_POSITIONING_DIVERGENCE_OFFLINE_DIAGNOSIS_REPORT.md)：主要证据指向参考与下发命令的持续滞后；r1末笔命令FK误差38.390 mm、原生31.813 mm，actual-q FK与原生仅差0.001 mm。终点IK残差独立未决；未改生产或判据，App/更新/Git写操作均0。N7历史不改，等待GPT审阅。
+
+<!-- N8_CURRENT_ENTRY_END -->
+## S3-C2-N7 N6修正后的三首请求Native复验（2026-11-19，定位首错停止）
+
+- [N7 主报告：运输端点、120步观察、定位首错、116槽与分层关闭](202611/20261119/LIFECYCLE_MRTA_S3_C2_N7_LAYOUT_B_FIRST_REQUEST_NATIVE_RETEST_REPORT.md)：App1/1，r0/r1越过原端点并进入定位，Physics1397 r1 DIVERGENCE；r2尚在运输，三首请求0/3、N50完成0/50、更新0。原审阅整体false，原始完整性与业务子审阅通过；进程资源口径通过但原生关闭未成立。历史保留、无Git写操作，停止等待GPT审阅。
+
+<!-- N7_CURRENT_ENTRY_END -->
+## S3-C2-N6 AGV yaw gain必要性与最小修正（2026-11-18，CPU完成）
+
+- [N6 主报告：职责判断、同源前后复算、反例与历史保护](202611/20261118/LIFECYCLE_MRTA_S3_C2_N6_AGV_YAW_GAIN_NECESSITY_AND_MINIMAL_FIX_REPORT.md)：移除额外AGV yaw比例硬阻断，保留原完整姿态/站位及其他独立检查；7组CPU 55/55通过。N5原生结果不变，App=0/更新=0/Git写操作=0；Camera release独立未决，等待GPT审阅。
+
+<!-- N6_CURRENT_ENTRY_END -->
+## S3-C2-N5 Layout-B 三机器人首请求 Native（2026-11-18，端点首错停止）
+
+- [N5 正式报告、三请求证据、预算/CPU/75槽及关闭范围](202611/20261118/LIFECYCLE_MRTA_S3_C2_N5_LAYOUT_B_FIRST_REQUEST_EXECUTION_CLOSURE_REPORT.md)：CPU63/63；App1/1，Physics905，完整D12/Reward/Collector75，Capture/Complete0。r0运输端点agv_yaw_gain首错；极小非零yaw分母与原绝对站位检查通过的证据已保留，不改判据、不重跑。独立verified=true/complete=false，三请求闭环未成立；进程退出资源口径通过，Camera release未执行、原生RESOURCE_CLOSEOUT未成立、Physical Stop未确认。等待GPT审阅，无C3/Git写操作。
+
+---
+<!-- N5_CURRENT_ENTRY_END -->
+## S3-C2-N4 Layout-B H24 Native 复验（2026-11-18，单次 Probe 通过）
+
+- [N4 机器可读证据与逐槽来源](../../../../../../logs/scan_assignment/20261118_cr12_fixed5s_handoff_s3_c2_n4_layout_b/repro/n4_evidence.json)：CPU49/49；App1/1；Physics26=初始化2+业务24，D12/Reward/Collector各2，TIME_LIMIT/Horizon ACK1，reset/update0。三机 ROUTE 原生前缀与资源关闭通过；Capture/Complete/任务 Release0，App.close返回未观察，Physical Stop仍未确认。仅维护旧 Horizon 测试和简短导航，N2/N3历史保留，无新长报告、无Git写操作；等待GPT审阅，不进入C3。
+
+---
+
+## S3-C2-N3 Runtime Diagnostic / Bounded Probe Review（2026-11-18，CPU 适配完成）
+
+- [Actual M3 身份、原 Runtime r2 MOVE 调用链、capacity/actual/effective 审阅与 N2 失败前缀只读复审](202611/20261118/LIFECYCLE_MRTA_S3_C2_N3_RUNTIME_DIAGNOSTIC_REVIEW_ADAPTATION_REPORT.md)：两项定向 CPU PASS；核心 86 项通过，补充旧 speed-margin 的一项 C1 前 Horizon 预期失败保留。N2 原报告/原始文件不改，D12/Reward/Collector0 与关闭未确认不升级为 PASS；App0、无 C3/训练更新/Git 写操作，等待 GPT 审阅。
+
+---
+
+## S3-C2-N2 Layout-B原生复验（2026-11-18，初始化通过 / D12前停止）
+
+- [单次App、三机/Camera真实初始化、r2诊断首错及独立review缺口](202611/20261118/LIFECYCLE_MRTA_S3_C2_N2_LAYOUT_B_NATIVE_RETEST_REPORT.md)：App构造成功；Physics3、D12/Reward/Collector0。旧诊断只接受r0/r1，review不识别bounded_probe；生产未改、App1/1已停。自然退出不等于资源清理PASS，原Supervisor错误保留，等待独立审阅。
+
+---
+
+## S3-C2-D1 App构造离线诊断（2026-11-18，根因未定）
+
+- [C1/C2成功与失败启动对照、120×0来源边界及下次最小建议](202611/20261118/LIFECYCLE_MRTA_S3_C2_D3D12_APP_CONSTRUCTOR_DIAGNOSIS_REPORT.md)：相同pre-App配置/参数下，C2 appwindow先创建120×0，后出现swapchain/UI异常；没有足够证据确定零高度根因。6类纯CPU/静态核对通过，生产修改0、App0；不重试、不改原结果，待审阅。
+
+---
+
+## S3-C2 Layout-B原生集成（2026-11-18，CPU通过 / 单次App构造失败）
+
+- [生产接线、三态Pair保护、CPU验证与Native原始失败](202611/20261118/LIFECYCLE_MRTA_S3_C2_LAYOUT_B_NATIVE_INTEGRATION_REPORT.md)：方案B三机/50任务和PROBE_ONLY已实施，25项最终CPU及USD组合通过；唯一App在D3D12窗口初始化中崩溃，未建立三机/Camera/D12 Native证据。保留原Supervisor和STOP_UNCONFIRMED；无第二次App、C3或提交，待独立审阅。
+
+---
+
+## S3-C2三机器人布局与站位设计（2026-11-18收尾，设计待审阅）
+
+- [A/B实际坐标、50项站位、两套150 Pair及路线风险](202611/20261116/LIFECYCLE_MRTA_S3_C2_M3N50_THREE_ROBOT_LAYOUT_STATION_DESIGN_REVIEW.md)：推荐B几何设计，49个候选Pair / 48任务，101个未判定；A存在新工件下起点AABB重叠风险。仅离线几何，未实施、App=0、未进入C3；原运输域/同朝向/预算不兼容仍待决定。
+
+---
+
+## S3-C2成像语义与反向目标（2026-11-16，CPU几何通过）
+
+- [同一主报告§14–§18：原Scanner语义、既有Camera挂载与代表点恢复](202611/20261116/LIFECYCLE_MRTA_S3_C2_M3N50_NATIVE_SCENE_EXECUTION_INTEGRATION_REPORT.md)：原始/期望成像/执行目标分离；8项CPU通过，5个代表点恢复误差≤4.44e-16（矩阵元素）；既存M2挂载读回已核对。输入world→Native注册和布局/Pair仍待定，App=0，无完整C2 Native PASS。
+
+---
+
+## S3-C2续办：N50来源、统一输入与三槽执行（2026-11-16，CPU通过 / Native映射待定）
+
+- [同一主报告§9–§13：源数据重现与接口实现](202611/20261116/LIFECYCLE_MRTA_S3_C2_M3N50_NATIVE_SCENE_EXECUTION_INTEGRATION_REPORT.md)：两份CSV逐行重现，component OBJ放置来源已核对；版本化6DoF/独立注册/执行映射及M3N50 adapter的53项CPU通过。Camera/scanner语义、实际场景布局和Pair站位待确认，App=0；无完整C2 Native合同PASS，不进入C3。
+
+---
+
+## S3-C2 M3/N50 原生规模接线（2026-11-16，部分实现 / 输入映射阻断）
+
+- [场景差异、N50映射缺口与Reward局部适配报告](202611/20261116/LIFECYCLE_MRTA_S3_C2_M3N50_NATIVE_SCENE_EXECUTION_INTEGRATION_REPORT.md)：四组新CPU及35项M2/C1回归通过；未完成第三机器人、Camera与Native Collector，App 0/1。S3_C2_PARTIAL_REWARD_CPU_PASS / NATIVE_TASK_MAPPING_BLOCKED / AWAITING_GPT_REVIEW；无完整C2 PASS，未进入C3。
+
+---
+
+## S3-C1 Horizon 末槽与采集边界（2026-11-16，CPU / Native 定向通过）
+
+- [Horizon 完整提交、pre-reset 来源与单次原生验证报告](202611/20261116/LIFECYCLE_MRTA_S3_C1_NATIVE_HORIZON_LAST_SLOT_IMPLEMENTATION_REPORT.md)：六组新检查和27项回归通过；唯一 H24 Native 的两个 D12 完整进入 Collector，TIME_LIMIT不伪造C/R，原资源清理和自然退出通过。原外层exit1/PREFIX_ONLY与物理停止UNKNOWN保留。S3_C1_HORIZON_LAST_SLOT_CPU_PASS / S3_C1_HORIZON_LAST_SLOT_NATIVE_PASS / AWAITING_GPT_REVIEW；停止，未进入C2/C3。
+
+---
+
+## S3-C0-R3-C 完整 Checkpoint 与跨进程续训（2026-11-16，CPU 验证完成）
+
+- [完整优化状态、合法空 Adam、RNG 与 Fresh Process continuation 报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_R3C_BOUNDED_FULL_CHECKPOINT_CONTINUATION_REPORT.md)：新六组及46项回归通过；原 Phase B 同代扩展与 rollback，A-save/B-load 全状态一致，B 继续真实 HAPPO 更新。S3_C0_R3C_BOUNDED_FULL_CHECKPOINT_CPU_PASS / FRESH_PROCESS_CONTINUATION_CPU_PASS / AWAITING_GPT_REVIEW；native/连续 driver/Horizon 未验证或修复，已停止。
+
+---
+
+## S3-C0-R3-B 容量 Returns 与 Reviewed HAPPO（2026-11-16，CPU 优化验证完成）
+
+- [容量终态Value、原GAE、typed plans与真实优化实现报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_R3B_BOUNDED_RETURNS_REVIEWED_HAPPO_IMPLEMENTATION_REPORT.md)：新十组、R1/R2/R3-A及七项原训练回归通过；真实Actor/Critic/ValueNorm、Factor、Progression和失败poison验证。仅CPU PASS，R3-C checkpoint及native Horizon/连续driver未实施；S3_C0_R3B_BOUNDED_RETURNS_HAPPO_CPU_PASS / AWAITING_GPT_REVIEW。
+
+---
+
+## S3-C0-R3-A 容量历史存储与 Terminal 来源（2026-11-16，CPU 验证完成）
+
+- [共同 D12 索引、Actor 样本资格、NaN隔离与 Canonical 历史实现报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_R3A_BOUNDED_COLLECTOR_HISTORY_IMPLEMENTATION_REPORT.md)：新十组、R1十项、R2十二项及六项原存储/GAE回归通过；K4缓冲区跨实际规模，保留双raw/effective、reward与pre-reset DTO。容量timeout value/训练事务待R3-B，checkpoint待R3-C，native未验证。S3_C0_R3A_BOUNDED_COLLECTOR_HISTORY_CPU_PASS / AWAITING_GPT_REVIEW。
+
+---
+
+## S3-C0-R2 固定容量模型与双坐标动作（2026-11-16，CPU 验证完成）
+
+- [独立 HAPPO/集中 Critic、I2 mask、NO_CLAIM receipt 与 Resolver 实现报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_R2_BOUNDED_MODEL_ACTION_CODEC_IMPLEMENTATION_REPORT.md)：R2 十二项、R1 十项及原 Resolver 四项回归通过；10/300 实际参数57,562,377，同模型支持两种 actual 规模的 CPU 推理。原 Authority/facade effective 关联仅在纯 CPU fixture 验证；原生、优化及统一 checkpoint 未验证。S3_C0_R2_BOUNDED_MODEL_ACTION_CODEC_CPU_PASS / AWAITING_GPT_REVIEW。
+
+---
+
+## S3-C0-R1 容量表示与显式 Validity（2026-11-16，CPU 验证完成）
+
+- [Capacity/Actual 身份、逐块 Padding、Sentinel 与 T1–T10 实现报告](202611/20261116/LIFECYCLE_MRTA_S3_C0_R1_CAPACITY_IDENTITY_VALIDITY_IMPLEMENTATION_REPORT.md)：方案 B 已确认并实现；十项新 CPU 测试与四项原 v2 回归通过。10/300 仍仅候选；原 canonical 输入保留，未接 R2/R3、未运行原生或训练。S3_C0_R1_CAPACITY_IDENTITY_VALIDITY_CPU_PASS / AWAITING_GPT_REVIEW。
+
+---
+
 ## S3有界容量独立HAPPO协议v0.3与C0差异设计（2026-11-16，当前规模目标）
 
 - [单Checkpoint跨实际规模、Padding/Validity、固定NO_CLAIM、独立Actor Factor与资源成本](202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md)：明确取代旧“每实际规模独立模型”目标，旧协议/C0保留历史身份。容量10/300与validity方案尚待研究决定；原Lifecycle与完整CR12采样语义继承。仅修订和设计完成，未实施或运行，等待GPT审查。

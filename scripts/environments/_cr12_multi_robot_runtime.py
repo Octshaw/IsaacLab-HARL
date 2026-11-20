@@ -30,6 +30,7 @@ from _cr12_multi_robot_control import make_prediction_guard,validate_slot_source
 from _cr12_arm_positioning_adapter import ArmPositioningNumpyAdapter
 from _cr12_single_view_capture import CaptureRequestError,check_arrived_hold
 import _cr12_failure_closeout_contract as closeout
+from _cr12_frozen_scenario_reuse import runtime_scope
 
 
 def plain(value):
@@ -98,7 +99,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self.profile.require_case(execution_case);require(run_role==execution_case,'M2 role differs')
         self.output_dir=Path(output_dir);self.attempt_id=self.output_dir.name
         self.run_instance_id=(self.output_dir.parent.name+"_"+self.attempt_id) if self.scenario is not None else str(self.output_dir)
-        self.slots=[Slot(0),Slot(1)];self.team=None;self.context=None;self.camera_team=None
+        self.robot_ids=tuple(range(2 if self.scenario is None else self.scenario.robot_count))
+        self.slots=[Slot(r) for r in self.robot_ids];self.team=None;self.context=None;self.camera_team=None
         self.learning=None;self._learning_update_pending=False;self.frozen_policy=None
         self.bridge=None;self.preplay=None;self.camera_config=None;self.camera_installations=None
         self.camera_initialized=False;self.camera_initial_started=None;self.camera_init_returns=0
@@ -113,6 +115,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self._waiting_main=False;self._business_started=False;self._complete=False
         self.common_candidates=0;self.artifacts=[];self.main_failures=[]
         self._copied_failure_evidence={}
+        self.tracking_diagnostic=None
         self.failed_closeout_enabled=False;self.closeout_contract=None
         self.wait_policy=None;self.normal_watchdog_s=1.
         self._failure_latch_lock=None;self.failure_at_s=None
@@ -601,7 +604,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             self._seq_lock.release();self._flush_stop()
 
     def set_preplay_evidence(self,context,snapshots):
-        require(not self._armed and self.preplay is None and len(snapshots)==2,'PrePLAY evidence once only')
+        require(not self._armed and self.preplay is None and len(snapshots)==len(self.slots),'PrePLAY evidence once only')
         self.context=context;self.preplay=copy.deepcopy(snapshots)
         self.event('m2_preplay_composed',evidence=self.preplay,topology=context['topology'],
             scenario=None if self.scenario is None else self.scenario.identity())
@@ -609,11 +612,11 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     def _initialize_team(self,demo):
         require(self.context is demo.context and self.preplay is not None,'Current Stage/prePLAY evidence missing')
         from _cr12_demo_spec import motion_for
-        extras=[dict(source_snapshot=self.preplay[r],capture_context=lambda r=r:self._capture_context(r),
-            motion_profile=motion_for(self.profile.CANDIDATE,scenario=self.scenario)) for r in (0,1)]
+        extras=[dict(source_snapshot=self.preplay[r],capture_context=lambda r=r:self._capture_context(r),execution_scenario=self.scenario,
+            motion_profile=motion_for(self.profile.CANDIDATE,scenario=self.scenario)) for r in self.robot_ids]
         self.team=TeamNative(self.context,self.sim_view,demo._carriers,clock=self.native_clock,guard=self._guard,
             record=self.emit,stage_identity=lambda:copy.deepcopy(self.identity),play_identity=lambda:self.clock()['play_generation'],
-            setter_hooks=tuple(lambda target,indices,r=r:self._carrier_submit(r,target,indices) for r in (0,1)),
+            setter_hooks=tuple(lambda target,indices,r=r:self._carrier_submit(r,target,indices) for r in self.robot_ids),
             adapter_factory=ArmPositioningNumpyAdapter,adapter_kwargs=extras,scenario=self.scenario)
         for r,s in enumerate(self.slots):s.adapter=self.team.adapters[r]
         self.event('m2_native_context',scenario=None if self.scenario is None else self.scenario.identity(),robots=[dict(info=s.adapter.info if hasattr(s.adapter,'info') else self.context['robots'][r]['info'],
@@ -636,6 +639,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         phase=s.session.phase if s.session is not None else ('PARK' if s.route_completed>=s.plan['metrics']['submissions'] else 'MOVE')
         context={} if s.session is None else s.session.phase_context()
         context.update(execution_phase=phase,robot_id=s.robot,task_id=None if s.binding is None else s.binding.task_id)
+        if getattr(self.scenario,'probe_only',False):context['actual_scene']=self.scenario.identity()
         return dict(context,policy_version=acceleration.VERSION,profile=self.profile.CANDIDATE,attempt_id=str(self.output_dir),
             row=s.sample['clock'][0]-self._initial_post,phase=phase,baseline_clock=list(self.business_origin),
             admission_ref=copy.deepcopy(s.first_admission),expected_articulation_identity=s.sample['identity'],
@@ -692,6 +696,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 last_committed_command_id=session.commits,controller_generation=session.controller.generation,
                 acceleration=dict(profile=self.profile.CANDIDATE,policy_version=acceleration.VERSION,
                     policy=acceleration.RECORD_MODEL_BUDGET_EVENT,interval_ref=copy.deepcopy(s.acceleration_ref)))
+            if getattr(self.scenario,'probe_only',False):s.receipt['actual_scene']=self.scenario.identity()
             checked=__import__('_cr12_arm_positioning_contract').active_source_receipt_metrics(sample,s.receipt)
             require(checked['passed'],str(checked),'ACTIVE_SOURCE_RECEIPT_FAILED')
         s.source_valid=True
@@ -702,7 +707,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 task=s.source_evidence['task_id'],phase=s.source_evidence['phase'],source=s.source_ref)
 
     def _common_geometry(self,commands=None,carriers=None):
-        commands=[None,None] if commands is None else commands;carriers=[None,None] if carriers is None else carriers
+        commands=[None]*len(self.slots) if commands is None else commands;carriers=[None]*len(self.slots) if carriers is None else carriers
         phases=[s.session.phase if s.session else 'PASSIVE' for s in self.slots]
         result=scene.validate_team_candidates(self.context,[s.sample for s in self.slots],
             q_commands=commands,carrier_poses=carriers,phases=phases)
@@ -728,6 +733,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             s.source_valid=False;s.commands_this_boundary=False
         self._current=dict(clock=self.clock());self._phase=self.clock()['phase']
         for r,s in enumerate(self.slots):self._source_checks(s,packet['contacts'][r])
+        if self.tracking_diagnostic is not None:
+            for s in self.slots:self.tracking_diagnostic.observe('SOURCE_AFTER_ORIGINAL_TARGET_READS_BEFORE_FEEDBACK',self,s,packet=packet)
         self._common_geometry()
         for s in self.slots:self._complete_source_receipt(s)
         if not self.initialization_boundary_reached:
@@ -861,6 +868,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             source_ref=s.source_ref,request=s.request,
             actual_q=plain(s.sample['q']),actual_base=plain(s.sample['body_poses']['agv']),
             task_reference=s.session.segment.record() if hasattr(s.session.segment,'record') else None)
+        if self.tracking_diagnostic is not None:self.tracking_diagnostic.observe('ACTUAL_ARM_TAKEOVER',self,s)
 
     def _dispatch(self):
         self._guard()
@@ -875,7 +883,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             self.bridge.set_business_origin(*self.business_origin);self._business_started=True
         for s in self.slots:
             if s.phase=='CLAIMED':self._begin_route(s)
-        proposals=[None,None];carriers=[None,None];contexts={}
+        proposals=[None]*len(self.slots);carriers=[None]*len(self.slots);contexts={}
         for s in self.slots:
             r=s.robot
             require(not s.commands_this_boundary,'Team dispatch cannot write a slot twice at one boundary')
@@ -887,11 +895,13 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 contexts[r]=self._capture_context(r)
                 proposals[r]=s.adapter.prepare_arm(s.sample,context=contexts[r],source_ref=s.source_ref,
                     predicted_guard=s.prediction)
+                if self.tracking_diagnostic is not None:self.tracking_diagnostic.observe('PREPARED_NOT_COMMITTED',self,s,command=proposals[r])
         self._common_geometry([None if p is None else p['proposal'].q for p in proposals],carriers)
         for s in self.slots:
             r=s.robot
             if proposals[r] is not None:
                 s.last_transaction=s.adapter.submit_prepared_arm(proposals[r],s.sample,context=contexts[r],source_ref=s.source_ref)
+                if self.tracking_diagnostic is not None:self.tracking_diagnostic.observe('POST_COMMIT_AFTER_ORIGINAL_TARGET_READBACK',self,s,transaction=s.last_transaction)
             if carriers[r] is not None:
                 target=np.array([s.plan['targets_xyzw'][s.route_submitted]],dtype=np.float32)
                 indices=np.array([0],dtype=np.uint32);target.setflags(write=False);indices.setflags(write=False)
@@ -973,8 +983,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         require(self.camera_team is None and threading.get_ident()==self._main_thread,'Camera prepare once on main thread')
         self.camera_config=resolve_scenario_mount(DEFAULT_URDF,self.scenario)
         self.camera_installations=[create_camera_only(stage,c['info'],self.camera_config) for c in self.context['robots']]
-        self.camera_team=MultiRobotCameraTeam.prepare({r:self.camera_installations[r]['camera_prim'] for r in (0,1)},
-            context_providers={r:lambda r=r:copy.deepcopy(self.slots[r].camera_context or {'status':'NO_CURRENT_SOURCE'}) for r in (0,1)},
+        self.camera_team=MultiRobotCameraTeam.prepare({r:self.camera_installations[r]['camera_prim'] for r in self.robot_ids},
+            context_providers={r:lambda r=r:copy.deepcopy(self.slots[r].camera_context or {'status':'NO_CURRENT_SOURCE'}) for r in self.robot_ids},
             emit=self.event,scenario=self.scenario)
         self.event('m2_camera_prepared',installations=self.camera_installations,configuration=self.camera_config.record())
 
@@ -1061,6 +1071,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             require(self._now()-s.completion_tail_started<=10.,'Completion tail wall budget exhausted',
                 'BUDGET_OR_CLOSEOUT_FAILURE')
 
+    @runtime_scope
     def run_legacy(self,demo,dt,original_dispatch):
         # The original owner remains the only callback dispatcher. This signal
         # merely lets a returned outer update wait for its durable release.
@@ -1112,6 +1123,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             completion_signal=released,owner_absent=self._seq_owner is None,lock_locked=self._seq_lock.locked(),
             legacy_busy=self._legacy_busy)
 
+    @runtime_scope
     def after_outer_update(self,outer):
         if outer==self._main_service_done_outer:return
         require(type(outer) is int and outer>=self._last_outer,'Original outer return must not go backwards')
@@ -1129,11 +1141,12 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             self._main_service_started_outer=outer
             now=self._now()
             if not self.camera_initialized:
+                camera_team_seconds=30.*len(self.robot_ids)
                 if self.camera_initial_started is None:self.camera_initial_started=now
                 self.camera_init_returns+=1
-                require(self.camera_init_returns<=240 and now-self.camera_initial_started<60,'Camera init budget exhausted')
+                require(self.camera_init_returns<=240 and now-self.camera_initial_started<camera_team_seconds,'Camera init budget exhausted')
                 started=now;off=self.camera_team.initialize_off(self.sim_view,now=self._now,per_camera_seconds=30.)
-                require(self._now()-started<60 and self._idle_stamp()==stamp,'Camera initialization crossed source/time boundary')
+                require(self._now()-started<camera_team_seconds and self._idle_stamp()==stamp,'Camera initialization crossed source/time boundary')
                 self.camera_initialized=True;self.event('m2_camera_initialized_off',evidence=off,isolation=self.camera_team.isolation)
                 from _cr12_multi_robot_bridge import MultiRobotLifecycleBridge
                 model=self.context['robots'][0]['model']
@@ -1155,7 +1168,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     if self.wait_policy is not None:execution_identity.update(
                         wait_policy=self.wait_policy,normal_watchdog_s=self.normal_watchdog_s)
                     self.event("m2_evaluation_configuration",configuration=dict(scenario=self.scenario.identity(),
-                        method=self.profile.METHOD,provider_version=(self.frozen_policy.identity()['provider'] if self.frozen_policy is not None else PROVIDER_VERSION if self.learning is None else 'canonical_event_actor_collection'),solver_seed=self.profile.SOLVER_SEED,
+                        method=self.profile.METHOD,provider_version=('layout_b_bounded_probe_v1' if self.bridge.probe_collection is not None else self.frozen_policy.identity()['provider'] if self.frozen_policy is not None else PROVIDER_VERSION if self.learning is None else 'canonical_event_actor_collection'),solver_seed=self.profile.SOLVER_SEED,
                         instance_seed=self.profile.INSTANCE_SEED,physics_dt=self.profile.H,logical_business_dt=1./120.,
                         business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT,evaluation_horizon_s=self.profile.EVALUATION_HORIZON_S,
                         run_instance_id=self.run_instance_id,episode_generation=0,
@@ -1206,6 +1219,18 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     s.completion_tail_started=None
                     s.binding=None;s.phase='REQUEST_COMPLETE'
                 self.event('m2_evidence_checkpoint',raw_evidence_ref=copy.deepcopy(self._raw_prefix),block_index=row['block_index'])
+                if self.bridge.administrative_horizon is not None:
+                    # Completed TIME_LIMIT collection, not task success/failure.
+                    # Existing App stop/cleanup owns device teardown; retained
+                    # lifecycle bindings are not released by this boundary.
+                    if self.learning is not None:
+                        self.learning.end_collection()
+                        self.learning.state.update(status='HORIZON_COLLECTED_NO_UPDATE',
+                            horizon=self.bridge.administrative_horizon)
+                        self.learning.persist()
+                    self.event('m2_horizon_collection_closed', **self.bridge.administrative_horizon)
+                    self.seal()
+                    return
                 if self.bridge.finished:
                     require(all(s.session.pending is None and s.session.command is None for s in self.slots),'Final peer still has pending command')
                     if self.scenario is not None:
@@ -1326,6 +1351,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
 
     def summary(self):
         value=SequentialLegacyRuntime.summary(self)
+        if self.tracking_diagnostic is not None:value['tracking_diagnostic']=self.tracking_diagnostic.summary()
+        if getattr(self,'scenario_reuse',None) is not None:value['frozen_scenario_reuse']=self.scenario_reuse.summary()
         value['root_linear_fd_diagnostics']=self.root_linear_fd_summary.result()
         from _cr12_demo_fd_diagnostic import angular_enabled
         if angular_enabled(self.root_linear_fd_revision):
@@ -1392,7 +1419,7 @@ def make_source_class(async_base,runtime=None,*,manager_provider=None):
             runtime.event('m2_sleep_off_authored',evidence=records)
         def on_tensor_start(self,tensor_api):
             self.sim=tensor_api.create_simulation_view('numpy');self.sim.set_subspace_roots('/')
-            self._carriers=tuple(self.sim.create_rigid_body_view(fixture.paths(r)['carrier']) for r in (0,1))
+            self._carriers=tuple(self.sim.create_rigid_body_view(fixture.paths(r,scenario=runtime.scenario)['carrier']) for r in runtime.robot_ids)
             self._movingRB=self._carriers[0]
         def on_physics_step(self,dt):
             raise RuntimeError('Only the unified M2 dispatcher may submit candidates')
@@ -1429,6 +1456,13 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
     def runtime_type(**kwargs):
         runtime=MultiRobotRuntime(**kwargs,output_dir=args.output_dir,evidence_prefix=resources['journal'].snapshot_prefix,
             stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract)
+        if getattr(runtime.scenario,'probe_only',False):
+            from _cr12_frozen_scenario_reuse import FrozenScenarioReuse
+            from _cr12_shared_task_scenario import scenario_from_identity
+            runtime.scenario_reuse=FrozenScenarioReuse.from_frozen(frozen,run_id=runtime.run_instance_id,role='NATIVE')
+            with runtime.scenario_reuse.activate():
+                runtime.scenario=scenario_from_identity(runtime.scenario.identity())
+            runtime.event('m2_static_scenario_reuse_initialized',evidence=runtime.scenario_reuse.summary())
         if getattr(candidate_contract,'SHARED_LEARNING',False):
             from _cr12_shared_learning import SharedLearningSession
             authority=dict(repository_head=frozen['repository_head'],
@@ -1441,6 +1475,8 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
             from _cr12_shared_frozen_policy import FrozenW1Provider
             runtime.frozen_policy=FrozenW1Provider(contract=candidate_contract,output_dir=args.output_dir)
         retained.append(runtime)
+        from _cr12_tracking_diagnostic import enabled,TrackingDiagnostic
+        if enabled(runtime.scenario):runtime.tracking_diagnostic=TrackingDiagnostic(Path(args.output_dir)/'joint_tracking_diagnostic.jsonl',runtime.run_instance_id)
         runtime.source_version=dict(direct_input_sha256=copy.deepcopy(frozen.get('direct_input_sha256',{})),
             request_sha256=frozen.get('request_sha256'),attempt_index=frozen.get('attempt_index'))
         return runtime
@@ -1452,6 +1488,19 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
             preplay_hook=preplay_hook if observation is None else observation.preplay(preplay_hook),**extra)
     finally:
         for runtime in retained:
+            if runtime.tracking_diagnostic is not None:
+                diagnostic=runtime.tracking_diagnostic
+                diagnostic.close(runtime)
+                # The runtime snapshot predates this finally. Persist the actual
+                # diagnostic file result separately; it is no SDK stop verdict.
+                try:
+                    recorder.result['tracking_diagnostic_closeout']=diagnostic.summary()
+                    recorder.save()
+                except Exception as error:
+                    diagnostic._error('close_summary_persistence',error)
+                    # The entry's later result save can retain this diagnostic
+                    # failure even when this optional save did not return.
+                    recorder.result['tracking_diagnostic_closeout']=diagnostic.summary()
             if runtime.frozen_policy is not None:
                 runtime.frozen_policy.finish(complete=runtime._complete and runtime.first_failure is None,
                     failure=runtime.first_failure)

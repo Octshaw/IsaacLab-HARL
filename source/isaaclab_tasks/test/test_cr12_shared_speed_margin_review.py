@@ -104,17 +104,42 @@ class SpeedMarginEvaluationTests(unittest.TestCase):
         self.evidence=dict(scope='ORIGINAL_BUSINESS_1175_D12_SYNTHETIC_BOUNDARIES',counts=f.bridge.counts)
 
     def test_incomplete_exact_v2_horizon_does_not_fake_release_or_ACK(self):
+        # Incomplete TASKS, but 1175 complete D12 blocks: C1 commits TIME_LIMIT.
+        from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_lifecycle_transition_contract import TerminationReason
         f=self.fixture();f.begin();bindings=[f.bridge.adapter.binding_for(r) for r in (0,1)]
         for _ in range(1174):f.intervals();f.finish();f.begin()
         f.intervals()
-        with self.assertRaises(AdministrativeHorizonReached):f.finish()
+        self.assertTrue(f.bridge.block_ready)
+        before=f.bridge.current().lifecycle_state
+        ownership=before.ownership.clone();episode=bindings[0].episode_generation
+        last=f.finish()
         self.assertEqual(f.bridge.counts['business_intervals'],14100)
+        self.assertEqual(f.bridge.counts['blocks_completed'],1175)
+        self.assertEqual(last['end_step']-last['start_step'],12)
+        self.assertEqual(len(last['intervals']),12)
         self.assertEqual(f.bridge.last_outcome.terminated.tolist(),[False])
         self.assertEqual(f.bridge.last_outcome.truncated.tolist(),[True])
-        self.assertEqual(f.bridge.counts['terminal_ack_count'],0)
+        self.assertEqual(f.bridge.counts['terminal_ack_count'],1)
+        self.assertEqual(f.bridge.counts['logical_rebuild_count'],0)
         self.assertFalse(bool(f.bridge.last_outcome.result.completed_tasks.any()))
         self.assertFalse(bool(f.bridge.last_outcome.result.released_tasks.any()))
         for r in (0,1):self.assertIs(f.bridge.adapter.binding_for(r),bindings[r])
+        terminal,=f.bridge.last_result.terminal_historical_payload
+        self.assertEqual(terminal.termination_reason,int(TerminationReason.TIME_LIMIT))
+        self.assertEqual(terminal.episode_generation,episode)
+        self.assertEqual(terminal.transition_generation,int(f.bridge.last_outcome.result.transition_generation.item()))
+        self.assertEqual(terminal.authority_receipt_id,int(f.bridge.last_outcome.result.authority_receipt_id.item()))
+        self.assertEqual(terminal.facts_consume_token,int(f.bridge.last_outcome.result.facts_consume_token.item()))
+        self.assertEqual(terminal.updated_ownership.tolist(),ownership[0].tolist())
+        sidecar=terminal.optional_sidecar
+        self.assertIsNotNone(sidecar)
+        self.assertFalse(sidecar.physical_provenance['post_reset_reconstruction'])
+        self.assertEqual(sidecar.physical_provenance['physical_source']['physical_problem_source'],
+            'copied current two-robot D12 native boundary')
+        self.assertTrue(f.bridge.finished);self.assertTrue(f.bridge.writes_closed)
+        self.assertIsNone(f.bridge.failure)
+        self.assertIsNone(f.bridge.administrative_horizon['collector_committed']) # This fixture has no learner.
+        with self.assertRaises(RuntimeError):f.begin()
         self.evidence=dict(scope='ORIGINAL_AUTHORITY_V2_HORIZON_NOT_NATIVE',counts=f.bridge.counts)
 
     def test_fresh_actual_entry_review_import_without_test_namespace(self):

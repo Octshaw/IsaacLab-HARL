@@ -230,7 +230,9 @@ class CurrentBoundaryHandoff:
         r=self.runtime
         if stop is not None and stop.is_set() and not r._target_closed:
             r.abort('External stop during current-boundary handoff',category='M2_HANDOFF_STOP_REQUESTED',where='m2_external_stop')
-        return self.close('TERMINAL' if r._complete else 'STOP_OR_FAILURE')
+        goal=getattr(r.bridge,'probe_goal_completion',None) if r.bridge is not None else None
+        return self.close('PROBE_GOAL_COMPLETE' if r._complete and goal is not None
+            else 'TERMINAL' if r._complete else 'STOP_OR_FAILURE')
 
     def business(self):
         r=self.runtime;b=r.bridge

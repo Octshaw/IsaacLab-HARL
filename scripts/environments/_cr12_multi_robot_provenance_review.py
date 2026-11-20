@@ -33,16 +33,21 @@ def config_value(value,key):return value[key] if isinstance(value,Mapping) else 
 
 
 class NativeProvenanceSink:
-    def __init__(self,context=None,*,source_limit=5680,target_getter_limits=(10337,10337),target_getter_total=41348):
-        self.context=context;self.children={};self.getters=[{},{}];self.parameter_checks=set()
+    def __init__(self,context=None,*,source_limit=5680,target_getter_limits=(10337,10337),target_getter_total=41348,scenario=None):
+        self.scenario=scenario
+        if self.scenario is None and context is not None and context.get('scenario') is not None:
+            from _cr12_shared_task_scenario import scenario_from_identity
+            self.scenario=scenario_from_identity(context['scenario'])
+        self.M=2 if self.scenario is None else self.scenario.robot_count;self.robots=range(self.M)
+        self.context=context;self.children={};self.getters=[{} for _ in self.robots];self.parameter_checks=set()
         self.source_limit=source_limit
         self.target_getter_limits=tuple(target_getter_limits);self.target_getter_total=target_getter_total
-        self.getter_api_counts=[Counter(),Counter()]
-        self.target_getter_counts=[dict(position=0,velocity=0),dict(position=0,velocity=0)]
+        self.getter_api_counts=[Counter() for _ in self.robots]
+        self.target_getter_counts=[dict(position=0,velocity=0) for _ in self.robots]
         self.initial=None;self.filters=None;self.active=None;self.shares={};self.capture=None
         self.boundaries=0;self.last_clock=None;self.owner_id=None;self.failure=None
         self.last_sequence=0;self.native_failures=[];self.verified=False;self.complete=False
-        self.getter_count=[0,0];self.contact_views=set()
+        self.getter_count=[0]*self.M;self.contact_views=set()
 
     def consume(self,row,ref):
         if self.failure is not None:return False
@@ -60,9 +65,9 @@ class NativeProvenanceSink:
         if event=='m2_native_context':
             require(self.initial is None and not self.children,'numeric context arrived after native initialization')
             if self.context is None:self.context=dict(robots=copy.deepcopy(row['robots']))
-            require(len(self.context['robots'])==2,'two numeric contexts required')
+            require(len(self.context['robots'])==self.M,'two numeric contexts required')
         elif event=='mounted_native_getter':
-            require(r in (0,1),'native getter lacks robot identity')
+            require(r in self.robots,'native getter lacks robot identity')
             require(same(row['before_clock'],row['after_clock']),'getter crossed completed boundary')
             packet=row['packet'];meta=packet['descriptor'];value=np.asarray(packet['values'],dtype=float)
             require(meta['type']=='numpy.ndarray' and meta['device']=='cpu' and meta['dtype']=='float32'
@@ -73,23 +78,22 @@ class NativeProvenanceSink:
             self.getter_api_counts[r][row['scope']+'.'+row['api']]+=1
             self._count_target_getter(r,row)
         elif event=='mounted_adapter_identity':
-            require(r in (0,1) and r not in self.children and self.context is not None,'repeated/foreign child initialization')
+            require(r in self.robots and r not in self.children and self.context is not None,'repeated/foreign child initialization')
             child=row['identity'];arti=child['articulation'];info=self.context['robots'][r]['info']
             require(child['frontend']=='FrontendNumpy' and child['backend_ordinal']==-1 and child['valid'] is True
-                and child['carrier_count']==child['carrier_max_shapes']==1 and child['carrier_paths']==[paths(r)['carrier']]
+                and child['carrier_count']==child['carrier_max_shapes']==1 and child['carrier_paths']==[paths(r,scenario=self.scenario)['carrier']]
                 and child['carrier_frontend_is_sim_frontend'] is True,'carrier/common frontend identity differs')
             require(arti['count']==1 and arti['homogeneous'] is True and arti['fixed_base'] is False
                 and arti['max_links']==arti['link_count']==7 and arti['max_dofs']==arti['dof_count']==6
                 and arti['max_shapes']==10 and arti['frontend_is_sim_frontend'] is True
-                and arti['prim_paths']==[paths(r)['articulation']]
+                and arti['prim_paths']==[paths(r,scenario=self.scenario)['articulation']]
                 and set(arti['body_names'])==set(BODY_NAMES) and set(arti['joint_names'])==set(JOINT_NAMES)
                 and set(arti['link_paths'])==set(info['body_paths'].values())
                 and set(arti['dof_paths'])==set(info['joint_paths'].values())
                 and all(info['body_paths'][name]==path for name,path in zip(arti['body_names'],arti['link_paths']))
                 and all(info['joint_paths'][name]==path for name,path in zip(arti['joint_names'],arti['dof_paths'])),
                 'original 7/6/10 child layout differs')
-            if self.children:
-                peer=self.children[1-r]
+            for peer in self.children.values():
                 require(child['simulation_view_id']==peer['simulation_view_id']
                     and child['carrier_view_id']!=peer['carrier_view_id']
                     and arti['native_view_id']!=peer['articulation']['native_view_id'],'children alias or use separate simulations')
@@ -98,17 +102,17 @@ class NativeProvenanceSink:
             require(r in self.children and r not in self.parameter_checks,'parameter admission lacks unique own child')
             self._parameters(r,row);self.parameter_checks.add(r)
         elif event=='multi_robot_native_initialized':
-            require(self.initial is None and set(self.children)==self.parameter_checks=={0,1},'team initialized before both parameter readbacks')
-            require(row['scene_updates']==row['initial_captures']==0 and same(row['children'],[self.children[r] for r in (0,1)]),
+            require(self.initial is None and set(self.children)==self.parameter_checks==set(self.robots),'team initialized before both parameter readbacks')
+            require(row['scene_updates']==row['initial_captures']==0 and same(row['children'],[self.children[r] for r in self.robots]),
                 'team initialization substituted child identity or performed hidden capture')
             initial=row['identity'];require(initial['play']==1,'team native initialized outside first PLAY')
             require(all(hex(initial['sim_id'])==c['simulation_view_id'] for c in self.children.values()),'team/child SimulationView identity differs')
             self._carrier_parameters(initial['clock'])
-            filters=row['contact_filters'];require(len(filters)==2,'two contact mappings required')
-            for robot in (0,1):
+            filters=row['contact_filters'];require(len(filters)==self.M,'two contact mappings required')
+            for robot in self.robots:
                 require(set(filters[robot])==set(BODY_NAMES)|{'carrier'},'contact body count differs')
                 for name,item in filters[robot].items():self._contact_identity(robot,name,item)
-            require(len(self.contact_views)==16,'16 distinct exact contact views required')
+            require(len(self.contact_views)==8*self.M,'16 distinct exact contact views required')
             self.initial=copy.deepcopy(initial);self.filters=copy.deepcopy(filters)
         elif event=='multi_robot_scene_sync_attempt':
             require(self.initial is not None and self.active is None,'scene sync repeated or precedes initialization')
@@ -122,7 +126,7 @@ class NativeProvenanceSink:
             else:require(same(clock,self.initial['clock']),'first source sync moved past its native initialization boundary')
             self.active=copy.deepcopy(row);self.shares={};self.capture=None
         elif event=='multi_robot_sync_share_consumed':
-            require(self.active is not None and r in (0,1) and r not in self.shares,'sync share absent/reused/foreign')
+            require(self.active is not None and r in self.robots and r not in self.shares,'sync share absent/reused/foreign')
             child=self.children[r]
             require(row['sync_sequence']==self.active['sequence'] and same(row['clock'],self.active['identity']['clock'])
                 and row['simulation_view_id']==self.initial['sim_id']
@@ -130,19 +134,19 @@ class NativeProvenanceSink:
                 and hex(row['carrier_view_id'])==child['carrier_view_id'],'share addressed to a different clock/child')
             self.shares[r]=copy.deepcopy(row)
         elif event=='multi_robot_boundary_capture':
-            require(self.active is not None and set(self.shares)=={0,1} and self.capture is None,'capture lacks exactly two consumed shares')
+            require(self.active is not None and set(self.shares)==set(self.robots) and self.capture is None,'capture lacks exactly two consumed shares')
             require(row['sync_sequence']==self.active['sequence'] and same(row['clock'],self.active['identity']['clock'])
-                and row['robot_source_rows']==2 and row['consumed_robot_ids']==[0,1],'capture summary differs from consumed shares')
+                and row['robot_source_rows']==self.M and row['consumed_robot_ids']==list(self.robots),'capture summary differs from consumed shares')
             self.capture=copy.deepcopy(row)
         elif event=='m2_source_boundary':
-            require(self.capture is not None and len(row['samples'])==len(row['contacts'])==2,'actual source lacks completed common capture')
+            require(self.capture is not None and len(row['samples'])==len(row['contacts'])==self.M,'actual source lacks completed common capture')
             clock=row['clock'];receipt=row['sync_receipt'];identity=self.active['identity']
             require(same(clock,identity['clock']) and receipt['sequence']==self.active['sequence'] and same(receipt['clock'],clock)
                 and receipt['simulation_view_id']==identity['sim_id'] and same(receipt['stage_identity'],identity['stage'])
                 and receipt['play_identity']==identity['play'],'source receipt differs from the actual sync')
             if self.owner_id is None:self.owner_id=receipt['owner_id']
             require(type(self.owner_id) is int and self.owner_id>0 and receipt['owner_id']==self.owner_id,'scene sync owner changed')
-            for robot in (0,1):
+            for robot in self.robots:
                 sample=row['samples'][robot];sync=sample['common_sync'];share=self.shares[robot]
                 require(same(sample['clock'],clock) and sync['robot_id']==robot and sync['sequence']==receipt['sequence']
                     and sync['local_instance_row']==0 and same(sync['clock'],clock)
@@ -155,7 +159,7 @@ class NativeProvenanceSink:
             self.last_clock=list(clock);self.boundaries+=1;self.active=self.capture=None;self.shares={}
         elif event in ('mounted_native_exception','multi_robot_boundary_failure'):
             self.native_failures.append(dict(event=event,robot_id=r,type=row.get('type'),message=row.get('message')))
-            if event=='mounted_native_exception' and r in (0,1):self._count_target_getter(r,row)
+            if event=='mounted_native_exception' and r in self.robots:self._count_target_getter(r,row)
 
     def _count_target_getter(self,r,row):
         if row.get('scope')!='articulation':return
@@ -203,7 +207,7 @@ class NativeProvenanceSink:
             and e['body_order']==list(BODY_NAMES) and e['joint_order']==list(JOINT_NAMES),'parameter admission does not match raw getters')
 
     def _carrier_parameters(self,clock):
-        for r in (0,1):
+        for r in self.robots:
             mass=self._get(r,'carrier','get_masses',(1,1),clock)[0,0]
             com=self._get(r,'carrier','get_coms',(1,7),clock)[0]
             inertia=self._get(r,'carrier','get_inertias',(1,9),clock)[0].reshape(3,3)
@@ -211,8 +215,13 @@ class NativeProvenanceSink:
                 and np.allclose(inertia,np.eye(3)*.01,atol=1e-6,rtol=0),'carrier original mass/COM/inertia differs')
 
     def _contact_identity(self,r,name,item):
-        own=paths(r);peer=paths(1-r);info=self.context['robots'][r]['info'];bodies=info['body_paths']
-        peer_paths=[peer['robot']+'/'+n for n in BODY_NAMES]+[peer['carrier']]
+        own=paths(r,scenario=self.scenario);info=self.context['robots'][r]['info'];bodies=info['body_paths']
+        peer_paths=[]
+        for other in self.robots:
+            if other==r:continue
+            peer=paths(other,scenario=self.scenario)
+            peer_paths.extend([peer['robot']+'/'+n for n in BODY_NAMES]+[peer['carrier']])
+        peer_paths.extend(self.context['robots'][r].get('static_obstacle_paths',()))
         if name=='carrier':sensor=own['carrier'];filters=[*bodies.values(),self.context['robots'][r]['ground_path'],*peer_paths]
         else:
             sensor=bodies[name];index=BODY_NAMES.index(name)

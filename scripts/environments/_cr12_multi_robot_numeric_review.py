@@ -18,7 +18,8 @@ from _cr12_asset_math import BODY_NAMES
 from _cr12_multi_robot_control import validate_slot_source,MAX_COMMANDS
 from _cr12_arm_positioning_session import numeric_state,plain,digest
 from _cr12_pose_continuation import FrozenPoseSegment
-from _cr12_demo_reference import make_reference
+from _cr12_demo_reference import make_reference,make_monitor
+from _cr12_reselected_control import ActualStartReference,propose as controlled_propose,enabled as controlled_enabled
 from _cr12_demo_spec import positioning_limit,request_limit,motion_for
 from _cr12_task_station_planar_handoff import numpy_dls_actual
 from _cr12_single_view_capture import check_arrived_hold
@@ -67,7 +68,8 @@ class RouteMotionDiagnostics:
     runtime-executed checks. Native provenance remains the other sink's job.
     """
     def __init__(self,scenario):
-        self.scenario=scenario;self.previous=[None,None];self.active=[None,None]
+        self.M=scenario.robot_count;self.robots=range(self.M)
+        self.scenario=scenario;self.previous=[None]*self.M;self.active=[None]*self.M
         self.routes=[];self.errors=0;self.first_error=None
 
     def consume(self,row,ref):
@@ -110,7 +112,7 @@ class RouteMotionDiagnostics:
                 current=self._source(sample);old=self.previous[robot];active=self.active[robot]
                 if active is not None:self._observe(active,old,current,ref)
                 self.previous[robot]=current
-        elif r in (0,1) and self.active[r] is not None:
+        elif r in self.robots and self.active[r] is not None:
             active=self.active[r];report=active['report']
             if event=='m2_carrier_target_before':
                 report['submitted']+=1
@@ -203,7 +205,7 @@ class RouteMotionDiagnostics:
 
 class NumericSourceSink:
     def __init__(self,context,*,preplay=None,scenario=None):
-        require(isinstance(context,dict) and len(context.get('robots',()))==2,'Two actual authored numeric contexts required')
+        require(isinstance(context,dict), 'Actual authored numeric context required')
         if scenario is not None:
             from _cr12_shared_task_scenario import require_scenario
             require_scenario(scenario)
@@ -211,31 +213,34 @@ class NumericSourceSink:
         elif context.get('scenario') is not None:
             from _cr12_shared_task_scenario import scenario_from_identity
             scenario=scenario_from_identity(context['scenario'])
+        self.M=2 if scenario is None else scenario.robot_count;self.N=4 if scenario is None else scenario.task_count
+        self.robots=range(self.M)
+        require(len(context.get('robots',()))==self.M, 'Actual numeric context count differs')
         self.scenario=scenario;self.profile=PROFILE if scenario is None else scenario.profile
         from _cr12_demo_fd_diagnostic import Summary,for_scenario
         self.root_linear_fd_revision=for_scenario(scenario)
         self.root_linear_fd_summary=Summary(self.root_linear_fd_revision)
         self.root_fd_statistics_verified=None
-        self.request_limits=(2,2) if scenario is None else tuple(scenario.request_limit(r) for r in (0,1))
+        self.request_limits=(2,2) if scenario is None else tuple(scenario.request_limit(r) for r in self.robots)
         self.execution=None if scenario is None else scenario.execution_contract()
         self.command_limits=(MAX_COMMANDS,MAX_COMMANDS) if scenario is None else tuple(self.execution['joint_limits'])
         self.carrier_limits=(1945,1945) if scenario is None else tuple(self.execution['carrier_limits'])
         self.context=context;self.baseline=None;self.last_sequence=0;self.source_count=0
-        self.preplay=copy.deepcopy(preplay);self.authored_checks=[0,0]
+        self.preplay=copy.deepcopy(preplay);self.authored_checks=[0]*self.M
         self.finished=False;self.verified=False;self.complete=False
-        self.sources=[None,None];self.previous=[None,None];self.source_ref=None
-        self.source_receipts=[None,None];self.previous_receipts=[None,None]
-        self.delayed_admissions=[None,None]
+        self.sources=[None]*self.M;self.previous=[None]*self.M;self.source_ref=None
+        self.source_receipts=[None]*self.M;self.previous_receipts=[None]*self.M
+        self.delayed_admissions=[None]*self.M
         self.spatial=[SpatialNumericChecks(c['model']) for c in context['robots']]
-        self.routes=[None,None];self.route_base=[None,None];self.stop_base=[None,None]
-        self.diagnostic_tasks=[None,None]
-        self.controls=[None,None];self.first_proposals=[None,None];self.targets=[None,None]
-        self.getters=[{},{}];self.native_returns=[{},{}];self.slot_checks=[0,0];self.route_rows=[0,0]
-        self.common_geometry=0;self.acceleration_events=[0,0];self.failure=None;self.last_common_clock=None;self.last_common_q=None
-        self.last_common_carriers=None;self.route_history=[[],[]];self.carrier_pending=[None,None]
-        self.carrier_counts=[dict(attempts=0,returns=0,consumed=0) for _ in range(2)]
+        self.routes=[None]*self.M;self.route_base=[None]*self.M;self.stop_base=[None]*self.M
+        self.diagnostic_tasks=[None]*self.M
+        self.controls=[None]*self.M;self.first_proposals=[None]*self.M;self.targets=[None]*self.M
+        self.getters=[{} for _ in self.robots];self.native_returns=[{} for _ in self.robots];self.slot_checks=[0]*self.M;self.route_rows=[0]*self.M
+        self.common_geometry=0;self.acceleration_events=[0]*self.M;self.failure=None;self.last_common_clock=None;self.last_common_q=None
+        self.last_common_carriers=None;self.route_history=[[] for _ in self.robots];self.carrier_pending=[None]*self.M
+        self.carrier_counts=[dict(attempts=0,returns=0,consumed=0) for _ in self.robots]
         self.counts=[dict(proposals=0,commits=0,feedback=0,position_attempts=0,velocity_attempts=0,
-            position_returns=0,velocity_returns=0,position_readbacks=0,velocity_readbacks=0) for _ in range(2)]
+            position_returns=0,velocity_returns=0,position_readbacks=0,velocity_readbacks=0) for _ in self.robots]
 
     def consume(self,row,ref):
         """Return False and retain first discrepancy; never erase a prefix."""
@@ -279,12 +284,12 @@ class NumericSourceSink:
                 'Business baseline must come from actual b=2..4')
             self.baseline=list(value);return
         if event=='m2_source_boundary':
-            require(len(row['samples'])==len(row['contacts'])==2,'Common source requires two native/contact rows')
+            require(len(row['samples'])==len(row['contacts'])==self.M,'Common source requires two native/contact rows')
             if self.sources[0] is not None:
                 require(row['clock'][0]==self.sources[0]['clock'][0]+1,'Source boundary skipped/repeated')
             receipt=row['sync_receipt'];clock=row['clock']
             require(same(receipt['clock'],clock),'Shared sync receipt clock differs')
-            for robot in range(2):
+            for robot in self.robots:
                 sample=source_copy(row['samples'][robot])
                 require(same(sample['clock'],clock) and same(sample['carrier']['clock'],clock)
                     and sample['source']=='independent_native_getters','Common clock/native source differs')
@@ -301,7 +306,7 @@ class NumericSourceSink:
             self.source_count+=1
             if self.scenario is not None: require(self.source_count<=self.execution['source_limit'],'Shared source budget exceeded')
             self.source_ref=copy.deepcopy(ref);return
-        if r not in (0,1):
+        if r not in self.robots:
             if event=='m2_common_geometry':
                 require(same(row['clock'],self.sources[0]['clock']),'Common geometry source clock differs')
                 checked=scene.validate_team_candidates(self.context,self.sources,row.get('q_commands'),
@@ -455,12 +460,15 @@ class NumericSourceSink:
             require(old['profile']==motion_for(self.profile,scenario=self.scenario).name,'Fixed motion profile differs from admitted scenario')
             c=pc.CommandIntegrator(old['initial_q'],limits=old['limits'],
                 dt=old['dt'],profile=pc.select_motion_profile(old['profile']))
+            if controlled_enabled(self.scenario):
+                c._previous=np.asarray(old['previous'],np.float32).copy();c.generation=old['generation']
             self._state(old,c,old['object_id']);self._state(new,c,new['object_id'])
             require(old['object_id']!=new['object_id'] and same(goal,e['fixed_world_goal']), 'Transfer goal/one-way identity differs')
             scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
             require(same(scanner,e['initial_scanner']),'Transfer used nonactual initial Scanner')
+            segment=make_reference(self.profile,sample,goal,self.context['robots'][r]['model'],scenario=self.scenario,request=e['request'],controller=c)
             self.controls[r]=dict(controller=c,identity=new['object_id'],old_identity=old['object_id'],
-                request=copy.deepcopy(e['request']),goal=goal,segment=make_reference(self.profile,sample,goal,self.context['robots'][r]['model']),monitor=pc.PoseMonitor(profile=c.profile),
+                request=copy.deepcopy(e['request']),goal=goal,segment=segment,monitor=make_monitor(segment,c),
                 segment_start=0,segment_clock=list(sample['clock']),phase='ARM_POSITIONING',reference=None,
                 positioned=None,off=None,tail=None,command=None,pending=None,last=None,last_feedback=None,
                 context=copy.deepcopy(e['context']),intent=None,attempts=[],returns=[],readbacks={},last_actual=None,
@@ -536,7 +544,7 @@ class NumericSourceSink:
         if event=='arm_positioning_completion_scope':
             require(state['phase']=='HOLD_OFF' and state['tail'] is None,'Completion tail precedes OFF or is replaced')
             end=e['phase_context']['completion_feedback_command_id'];n=count['feedback']
-            require(n+int(state['pending'] is not None)<=end<=min(n+12,self.command_limits[r],state['arm_start']+request_limit(self.profile,True)),'Completion tail budget differs')
+            require(n+int(state['pending'] is not None)<=end<=min(n+12,self.command_limits[r],state['arm_start']+request_limit(self.profile,True,segment=state['segment'])),'Completion tail budget differs')
             state['tail']=end;state['phase']='STOPPED' if end==n else 'COMPLETION_BLOCK_HOLD';return
         if event=='arm_positioning_request_complete':
             require(state['phase']=='STOPPED' and state['pending'] is None and count['feedback']==state['tail'],'Request completed before final own feedback')
@@ -562,7 +570,8 @@ class NumericSourceSink:
             sample=self._source(r,row['clock']);require(state['phase']=='TRANSPORT_JOINT_HOLD' and state['pending'] is None
                 and c.generation-state['segment_start']==state['transport_targets'],'Retarget skipped own route feedback')
             scanner=pc.scanner_from_ee(sample['body_poses']['link_6']);require(same(scanner,row['initial_scanner']) and same(state['goal'],row['fixed_world_goal']),'Retarget substitutes commanded pose')
-            state.update(segment=make_reference(self.profile,sample,state['goal'],self.context['robots'][r]['model']),monitor=pc.PoseMonitor(profile=c.profile),phase='ARM_POSITIONING',
+            segment=make_reference(self.profile,sample,state['goal'],self.context['robots'][r]['model'],scenario=self.scenario,request=state['request'],controller=c)
+            state.update(segment=segment,monitor=make_monitor(segment,c),phase='ARM_POSITIONING',
                 segment_start=c.generation,segment_clock=list(row['clock']),arm_start=c.generation,reference=None);return
 
     def _proposal(self,r,e):
@@ -575,21 +584,24 @@ class NumericSourceSink:
             and ctx['execution_phase']==phase and ctx['robot_id']==r and ctx['task_id']==state['request']['task_id']
             and ctx['segment_start_command_id']==state['segment_start'] and same(ctx['segment_start_clock'],state['segment_clock']),
             'Proposal source/controller/global/request/segment clock differs')
-        if phase=='ARM_POSITIONING':require(local<=positioning_limit(self.profile),'Positioning budget exceeded')
+        if phase=='ARM_POSITIONING':require(local<=positioning_limit(self.profile,segment=state['segment']),'Positioning budget exceeded')
         elif phase=='TRANSPORT_JOINT_HOLD':require(local<=state['transport_targets'],'Transport budget exceeded')
         elif phase=='HOLD_CAPTURE':require(n<=state['positioned']+601,'Capture budget exceeded')
         elif phase=='HOLD_OFF':require(n<=state['off']+241,'OFF budget exceeded')
         elif phase=='COMPLETION_BLOCK_HOLD':require(n<=state['tail'],'Fixed tail exceeded')
         elif phase!='IDLE_MAINTENANCE':require(False,'Closed phase proposed')
         if phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
-            require(n-state['arm_start']<=request_limit(self.profile,phase=='COMPLETION_BLOCK_HOLD'),'Request budget exceeded')
+            require(n-state['arm_start']<=request_limit(self.profile,phase=='COMPLETION_BLOCK_HOLD',segment=state['segment']),'Request budget exceeded')
         if phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
             reference=None;qik=state['reference'].copy();dls=dict(mode='FIXED_JOINT_REFERENCE',world_goal_tracking=False,
                 q_hold=qik,reference_locked_at=state['segment_clock'],kind=phase)
         else:
             reference=state['segment'].reference(local*pc.DT)
-            qik,dls=numpy_dls_actual(sample,reference,self.context['robots'][r]['model'])
-        p=c.propose(sample['q'],sample['dq'],qik)
+            if isinstance(state['segment'],ActualStartReference):
+                p,qik,dls=controlled_propose(c,sample,state['segment'],local)
+            else:qik,dls=numpy_dls_actual(sample,reference,self.context['robots'][r]['model'])
+        if phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE') or not isinstance(state['segment'],ActualStartReference):
+            p=c.propose(sample['q'],sample['dq'],qik)
         for key,value in dict(reference=reference,q_ik=qik,dls=dls,q_cmd=p.q,dq_cmd=p.dq,raw_delta=p.raw_delta,reference_time_s=local*pc.DT).items():
             require(same(value,e[key]),'Independent DLS/integrator proposal differs: '+key)
         state['command']=p;state['last_actual']=copy.deepcopy(sample);self.counts[r]['proposals']+=1
@@ -643,8 +655,13 @@ class NumericSourceSink:
     def _contacts(self,row,clock,r):
         require(same(row['clock'],clock) and row['native_dt_s']==NATIVE_DT
             and set(row['bodies'])==set(BODY_NAMES)|{'carrier'},'Contact sample clock/body domain differs')
-        own=paths(r);peer=paths(1-r);body_paths={n:own['robot']+'/'+n for n in BODY_NAMES}
-        peer_paths={peer['robot']+'/'+n for n in BODY_NAMES}|{peer['carrier']}
+        own=paths(r,scenario=self.scenario);body_paths={n:own['robot']+'/'+n for n in BODY_NAMES}
+        peer_paths=set()
+        for other in self.robots:
+            if other==r:continue
+            peer=paths(other,scenario=self.scenario)
+            peer_paths.update({peer['robot']+'/'+n for n in BODY_NAMES}|{peer['carrier']})
+        peer_paths.update(self.context['robots'][r].get('static_obstacle_paths',()))
         for name,item in row['bodies'].items():
             identity=item['identity'];sensor=own['carrier'] if name=='carrier' else body_paths[name]
             if name=='carrier':expected={self.context['robots'][r]['ground_path'],*body_paths.values(),*peer_paths}
@@ -723,11 +740,14 @@ class NumericSourceSink:
     def finish(self):
         self.finished=True;self.verified=self.failure is None
         coverage=(all(len(history)==2 for history in self.route_history) if self.scenario is None else
-            sorted(row['task_id'] for history in self.route_history for row in history)==list(range(4)))
+            sorted(row['task_id'] for history in self.route_history for row in history)==list(range(self.N)))
+        if self.scenario is not None and self.scenario.scenario_id in ('cr12_layout_b_m3n50_first_requests_v1','cr12_layout_b_m3n50_reselected_first_requests_v1','cr12_layout_b_m3n50_controlled_first_requests_v1'):
+            # This selection qualifies its three requests, never N50 SUCCESS.
+            coverage=sorted((r,row['task_id']) for r,history in enumerate(self.route_history) for row in history)==sorted(map(tuple,self.scenario._document['probe_requests']))
         self.complete=bool(self.verified and self.baseline is not None and all(self.authored_checks) and coverage
             and all(s is not None and s['request_index']==len(self.route_history[r])-1 and s['phase'] in ('REQUEST_COMPLETE','IDLE_MAINTENANCE')
                 and s['pending'] is None for r,s in enumerate(self.controls))
             and all(history and len(history)<=self.request_limits[r] and all(row['complete'] for row in history)
                 for r,history in enumerate(self.route_history))
-            and all(self.route_rows[r]==self.routes[r]['metrics']['measurements'] for r in (0,1)))
+            and all(self.route_rows[r]==self.routes[r]['metrics']['measurements'] for r in self.robots))
         return self.summary()

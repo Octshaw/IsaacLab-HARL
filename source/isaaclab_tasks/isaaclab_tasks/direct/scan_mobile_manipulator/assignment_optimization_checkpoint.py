@@ -39,6 +39,8 @@ except ImportError:  # Direct file-based CPU qualification.
 
 
 OPTIMIZATION_CHECKPOINT_SCHEMA = "lifecycle_mrta_optimization_checkpoint_v1"
+OPTIMIZATION_CHECKPOINT_SCHEMA_V2 = "lifecycle_mrta_optimization_checkpoint_v2"
+OPTIMIZATION_CONTINUATION_STATE_V1 = "optimization_continuation_state_v1"
 OPTIMIZATION_CHECKPOINT_POINTER_SCHEMA = "lifecycle_mrta_optimization_checkpoint_pointer_v1"
 OPTIMIZATION_CHECKPOINT_PURPOSE = "optimization_continuation"
 GENERATION_PATTERN = re.compile(r"^generation_(\d{8})$")
@@ -281,6 +283,7 @@ class ValidatedOptimizationCheckpoint:
     value_normalizer_state: Mapping[str, Any] | None
     progression: OptimizationProgressionState
     semantic_config: Mapping[str, Any]
+    continuation_state: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -404,11 +407,12 @@ def _validate_module_state(state: Mapping[str, Any], target: torch.nn.Module | N
             )
 
 
-def _validate_adam_state(state: Mapping[str, Any], target: torch.optim.Optimizer | None, *, label: str) -> None:
+def _validate_adam_state(state: Mapping[str, Any], target: torch.optim.Optimizer | None, *, label: str,
+                         expected_steps: int | None = None) -> None:
     _require_exact_keys(label, state, {"state", "param_groups"})
     optimizer_state = state["state"]
     groups = state["param_groups"]
-    if not isinstance(optimizer_state, Mapping) or not optimizer_state:
+    if not isinstance(optimizer_state, Mapping) or (expected_steps is None and not optimizer_state):
         raise OptimizationCheckpointValidationError(f"{label}.state must be populated")
     if not isinstance(groups, list) or not groups:
         raise OptimizationCheckpointValidationError(f"{label}.param_groups must be nonempty")
@@ -416,6 +420,10 @@ def _validate_adam_state(state: Mapping[str, Any], target: torch.optim.Optimizer
     for index, group in enumerate(groups):
         if not isinstance(group, Mapping) or not isinstance(group.get("params"), list) or not group["params"]:
             raise OptimizationCheckpointValidationError(f"{label}.param_groups[{index}] is malformed")
+    if expected_steps is not None:
+        ids = [key for group in groups for key in group["params"]]
+        if len(ids) != len(set(ids)) or set(optimizer_state) != (set(ids) if expected_steps else set()):
+            raise OptimizationCheckpointValidationError(f"{label} Adam coverage disagrees with actual step history")
     for parameter_id, entry in optimizer_state.items():
         if not isinstance(entry, Mapping):
             raise OptimizationCheckpointValidationError(f"{label}.state[{parameter_id!r}] must be a mapping")
@@ -424,6 +432,17 @@ def _validate_adam_state(state: Mapping[str, Any], target: torch.optim.Optimizer
             raise OptimizationCheckpointValidationError(
                 f"{label}.state[{parameter_id!r}] missing Adam fields {sorted(required_moments - set(entry))}"
             )
+        if expected_steps is not None:
+            step = entry["step"]
+            if isinstance(step, torch.Tensor):
+                if step.numel() != 1:
+                    raise OptimizationCheckpointValidationError(f"{label} Adam step must be scalar")
+                step = step.item()
+            if type(step) not in (int, float) or step != expected_steps:
+                raise OptimizationCheckpointValidationError(f"{label} Adam step disagrees with actual step history")
+            a, b = entry["exp_avg"], entry["exp_avg_sq"]
+            if not isinstance(a, torch.Tensor) or not isinstance(b, torch.Tensor) or a.shape != b.shape or a.dtype != b.dtype:
+                raise OptimizationCheckpointValidationError(f"{label} Adam moments disagree")
     if target is None:
         return
     if not isinstance(target, torch.optim.Adam):
@@ -436,6 +455,9 @@ def _validate_adam_state(state: Mapping[str, Any], target: torch.optim.Optimizer
     for index, (saved, current) in enumerate(zip(groups, target.param_groups, strict=True)):
         if len(saved["params"]) != len(current["params"]):
             raise OptimizationCheckpointValidationError(f"{label} parameter count mismatch in group {index}")
+        if expected_steps is not None:
+            if set(saved) != set(current) or any(saved[k] != current[k] for k in saved if k not in {"params", "lr"}):
+                raise OptimizationCheckpointValidationError(f"{label} optimizer parameter-group options mismatch")
         for parameter_id, parameter in zip(saved["params"], current["params"], strict=True):
             referenced_parameter_ids.add(parameter_id)
             entry = optimizer_state.get(parameter_id)
@@ -521,6 +543,7 @@ def save_optimization_checkpoint(
     progression: OptimizationProgressionState,
     semantic_config: Mapping[str, Any],
     failure_injector: Callable[[str], None] | None = None,
+    continuation_state: Mapping[str, Any] | None = None,
 ) -> OptimizationCheckpointSaveResult:
     """Write and atomically publish one immutable, complete generation."""
 
@@ -576,6 +599,8 @@ def save_optimization_checkpoint(
                 "value_normalizer",
                 "project_adapter",
             )
+        if continuation_state is not None:
+            add_torch("continuation/state.pt", continuation_state, "continuation_state", "optimization_runtime")
         progression_bytes = _canonical_json_bytes(progression_mapping)
         _write_bytes_fsync(temp_dir / "progression.json", progression_bytes)
         artifacts.append({"path": "progression.json", "sha256": _sha256_bytes(progression_bytes), "component": "progression", "identity": "update_schedule"})
@@ -585,7 +610,7 @@ def save_optimization_checkpoint(
         inject("after_component_writes")
 
         manifest = {
-            "schema": OPTIMIZATION_CHECKPOINT_SCHEMA,
+            "schema": OPTIMIZATION_CHECKPOINT_SCHEMA if continuation_state is None else OPTIMIZATION_CHECKPOINT_SCHEMA_V2,
             "purpose": OPTIMIZATION_CHECKPOINT_PURPOSE,
             "generation": generation,
             "status": "complete",
@@ -605,6 +630,8 @@ def save_optimization_checkpoint(
             "semantic_config_sha256": _sha256_bytes(config_bytes),
             "artifacts": artifacts,
         }
+        if continuation_state is not None:
+            manifest["state_coverage"]["continuation_state"] = True
         manifest_bytes = _canonical_json_bytes(manifest)
         manifest_path = temp_dir / "checkpoint_manifest.json"
         _write_bytes_fsync(manifest_path, manifest_bytes)
@@ -613,6 +640,9 @@ def save_optimization_checkpoint(
             temp_dir,
             expected_semantic_config=semantic_config,
             _allow_staging_directory=True,
+            **({"actor_modules": actor_modules, "actor_optimizers": actor_optimizers,
+                "critic_module": critic_module, "critic_optimizer": critic_optimizer,
+                "value_normalizer": value_normalizer} if continuation_state is not None else {}),
         )
         inject("after_readback_validation")
         os.replace(temp_dir, final_dir)
@@ -659,6 +689,7 @@ def validate_optimization_checkpoint(
     critic_optimizer: torch.optim.Optimizer | None = None,
     value_normalizer: Any | None = None,
     _allow_staging_directory: bool = False,
+    continuation_validator: Callable[..., None] | None = None,
 ) -> ValidatedOptimizationCheckpoint:
     """Fully validate and deserialize a generation without mutating targets."""
 
@@ -674,8 +705,9 @@ def validate_optimization_checkpoint(
         "semantic_config_sha256", "artifacts",
     }
     _require_exact_keys("checkpoint manifest", manifest, required_manifest)
-    if manifest["schema"] != OPTIMIZATION_CHECKPOINT_SCHEMA or manifest["purpose"] != OPTIMIZATION_CHECKPOINT_PURPOSE:
-        raise OptimizationCheckpointValidationError("checkpoint schema/purpose is not optimization continuation v1")
+    extended = manifest["schema"] == OPTIMIZATION_CHECKPOINT_SCHEMA_V2
+    if manifest["schema"] not in (OPTIMIZATION_CHECKPOINT_SCHEMA, OPTIMIZATION_CHECKPOINT_SCHEMA_V2) or manifest["purpose"] != OPTIMIZATION_CHECKPOINT_PURPOSE:
+        raise OptimizationCheckpointValidationError("checkpoint schema/purpose is not a supported optimization continuation version")
     match = GENERATION_PATTERN.fullmatch(generation_dir.name)
     staging_match = re.fullmatch(r"^\.generation_(\d{8})\.tmp\.[0-9a-f]+$", generation_dir.name)
     accepted_match = staging_match if _allow_staging_directory else match
@@ -689,6 +721,8 @@ def validate_optimization_checkpoint(
         "actor_weights", "actor_optimizers", "critic_weights", "critic_optimizer",
         "value_normalizer", "progression_schedule", "semantic_reconstruction_config",
     }
+    if extended:
+        coverage_required.add("continuation_state")
     _require_exact_keys("state coverage", manifest["state_coverage"], coverage_required)
     for field in coverage_required - {"value_normalizer"}:
         if manifest["state_coverage"][field] is not True:
@@ -725,6 +759,8 @@ def validate_optimization_checkpoint(
         )
 
     singleton_components = {"critic_weights", "critic_optimizer", "progression", "semantic_config"}
+    if extended:
+        singleton_components.add("continuation_state")
     allowed_components = singleton_components | {"actor_weights", "actor_optimizer", "value_normalizer"}
     unexpected_components = set(by_component) - allowed_components
     if unexpected_components:
@@ -748,6 +784,20 @@ def validate_optimization_checkpoint(
     if expected_semantic_config is not None and semantic_bytes != _canonical_json_bytes(expected_semantic_config):
         raise OptimizationCheckpointValidationError("semantic reconstruction configuration mismatch")
     progression = OptimizationProgressionState.from_mapping(by_component["progression"][0][1])
+    continuation_state = by_component["continuation_state"][0][1] if extended else None
+    if extended:
+        _require_exact_keys("continuation state", continuation_state,
+                            {"schema", "actor_step_counts", "critic_step_count", "payload"})
+        if continuation_state["schema"] != OPTIMIZATION_CONTINUATION_STATE_V1:
+            raise OptimizationCheckpointValidationError("unsupported continuation state schema")
+        counts = continuation_state["actor_step_counts"]
+        if not isinstance(counts, Mapping) or tuple(counts) != tuple(manifest["actor_order"]):
+            raise OptimizationCheckpointValidationError("continuation actor step identity/order mismatch")
+        if any(type(n) is not int or n < 0 for n in (*counts.values(), continuation_state["critic_step_count"])):
+            raise OptimizationCheckpointValidationError("invalid optimizer step history")
+        _validate_tensor_tree(continuation_state, path="continuation")
+    elif continuation_validator is not None:
+        raise OptimizationCheckpointValidationError("continuation target requires the versioned runtime component")
 
     target_actor_map = None if actor_modules is None else dict(actor_modules)
     target_actor_optimizer_map = None if actor_optimizers is None else dict(actor_optimizers)
@@ -766,13 +816,16 @@ def validate_optimization_checkpoint(
     for expected_name, (record, state) in zip(manifest["actor_order"], by_component["actor_optimizer"], strict=True):
         if record["identity"] != expected_name:
             raise OptimizationCheckpointValidationError("actor optimizer identity/order mismatch")
-        _validate_adam_state(state, None if target_actor_optimizer_map is None else target_actor_optimizer_map[expected_name], label=f"actor_optimizer[{expected_name}]")
+        _validate_adam_state(state, None if target_actor_optimizer_map is None else target_actor_optimizer_map[expected_name],
+                             label=f"actor_optimizer[{expected_name}]",
+                             expected_steps=None if not extended else continuation_state["actor_step_counts"][expected_name])
         actor_optimizer_states.append((expected_name, state))
 
     critic_state = by_component["critic_weights"][0][1]
     critic_optimizer_state = by_component["critic_optimizer"][0][1]
     _validate_module_state(critic_state, critic_module, label="critic")
-    _validate_adam_state(critic_optimizer_state, critic_optimizer, label="critic_optimizer")
+    _validate_adam_state(critic_optimizer_state, critic_optimizer, label="critic_optimizer",
+                         expected_steps=None if not extended else continuation_state["critic_step_count"])
     value_state = None
     if manifest["value_normalizer_enabled"]:
         value_state = by_component["value_normalizer"][0][1]
@@ -788,6 +841,10 @@ def validate_optimization_checkpoint(
     elif value_normalizer is not None:
         raise OptimizationCheckpointValidationError("checkpoint disables ValueNorm but target enables it")
 
+    if continuation_validator is not None:
+        continuation_validator(continuation_state, progression,
+            optimizer_states=tuple(actor_optimizer_states), critic_optimizer_state=critic_optimizer_state)
+
     return ValidatedOptimizationCheckpoint(
         generation=manifest["generation"],
         generation_directory=generation_dir,
@@ -799,6 +856,7 @@ def validate_optimization_checkpoint(
         value_normalizer_state=value_state,
         progression=progression,
         semantic_config=semantic_config,
+        continuation_state=continuation_state,
     )
 
 
@@ -814,6 +872,7 @@ def load_optimization_checkpoint(
     progression_tracker: OptimizationProgressionTracker,
     runtime_guard: OptimizationCheckpointRuntimeGuard | None = None,
     apply_failure_injector: Callable[[str], None] | None = None,
+    continuation_target: Any | None = None,
 ) -> OptimizationCheckpointLoadResult:
     """Validate before mutation, then apply atomically with full target rollback."""
 
@@ -828,7 +887,10 @@ def load_optimization_checkpoint(
             critic_module=critic_module,
             critic_optimizer=critic_optimizer,
             value_normalizer=value_normalizer,
+            continuation_validator=None if continuation_target is None else continuation_target.validate_checkpoint_state,
         )
+        if validated.continuation_state is not None and continuation_target is None:
+            raise OptimizationCheckpointValidationError("extended checkpoint requires its continuation target")
         actor_map = dict(actor_modules)
         actor_optimizer_map = dict(actor_optimizers)
         actor_backups = {name: _cpu_clone_tree(module.state_dict()) for name, module in actor_modules}
@@ -837,6 +899,7 @@ def load_optimization_checkpoint(
         critic_optimizer_backup = copy.deepcopy(critic_optimizer.state_dict())
         value_backup = None if value_normalizer is None else export_value_normalizer_checkpoint_state(value_normalizer)
         progression_backup = progression_tracker.state
+        continuation_backup = None if continuation_target is None else _cpu_clone_tree(continuation_target.state_dict())
         mutated = False
         try:
             mutated = True
@@ -853,6 +916,8 @@ def load_optimization_checkpoint(
             if value_normalizer is not None and validated.value_normalizer_state is not None:
                 restore_value_normalizer_checkpoint_state(value_normalizer, validated.value_normalizer_state)
             progression_tracker.replace(validated.progression)
+            if continuation_target is not None:
+                continuation_target.load_state_dict(validated.continuation_state)
             if apply_failure_injector:
                 apply_failure_injector("after_all_components")
             guard.mark_update_complete()
@@ -889,6 +954,11 @@ def load_optimization_checkpoint(
                     except Exception as rollback_exc:  # pragma: no cover
                         rollback_errors.append(f"ValueNorm: {rollback_exc}")
                 progression_tracker.replace(progression_backup)
+                if continuation_target is not None:
+                    try:
+                        continuation_target.load_state_dict(continuation_backup)
+                    except Exception as rollback_exc:  # pragma: no cover
+                        rollback_errors.append(f"continuation state: {rollback_exc}")
             if rollback_errors:
                 guard.mark_update_failed()
                 raise OptimizationCheckpointLoadError(
@@ -906,6 +976,8 @@ __all__ = [
     "OPTIMIZATION_CHECKPOINT_POINTER_SCHEMA",
     "OPTIMIZATION_CHECKPOINT_PURPOSE",
     "OPTIMIZATION_CHECKPOINT_SCHEMA",
+    "OPTIMIZATION_CHECKPOINT_SCHEMA_V2",
+    "OPTIMIZATION_CONTINUATION_STATE_V1",
     "OptimizationCheckpointBoundaryError",
     "OptimizationCheckpointBoundaryState",
     "OptimizationCheckpointError",

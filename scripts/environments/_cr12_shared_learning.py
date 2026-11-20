@@ -1,5 +1,6 @@
 """Thin asynchronous shared CR12 composition of the existing canonical learner."""
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict, is_dataclass
 import json
 from pathlib import Path
@@ -14,7 +15,7 @@ from _cr12_shared_actor_snapshot import actor_outputs, save_snapshot
 def plain(value):
     if isinstance(value, torch.Tensor): return value.detach().cpu().tolist()
     if is_dataclass(value): return plain(asdict(value))
-    if isinstance(value, dict): return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, Mapping): return {str(k): plain(v) for k, v in value.items()}
     if isinstance(value, (tuple, list)): return [plain(v) for v in value]
     if isinstance(value, Path): return str(value)
     if hasattr(value, 'value'): return value.value
@@ -128,6 +129,15 @@ class SharedLearningSession:
             behavior_logprob=receipt.proposal_envelope.action_logprobs,
             effective=receipt.facade_result.admitted_effective_assignment,
             terminal=bool(receipt.harl_step_result[3].all()))
+        if row['terminal']:
+            record = self.journal.entries[-1].event_batch.correlation.records[0]
+            row['terminal_source'] = dict(transition_key=record.correlation_key.value,
+                termination_reason=record.termination_reason, terminated=record.terminated, truncated=record.truncated,
+                authority_receipt_id=reward.authority_receipt_id, facts_consume_token=reward.facts_consume_token,
+                published_store_version=record.published_store_version,
+                pre_reset_critic_obs=record.bootstrap_critic_obs,
+                physical_provenance=dict(record.physical_provenance),
+                next_decision_present=receipt.next_decision_bundle is not None)
         with (self.output/'committed_slots.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(plain(row), allow_nan=False)+'\n')
         return receipt

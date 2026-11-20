@@ -67,6 +67,11 @@ def execution_contract_for_profile(profile):
 
 @dataclass(frozen=True)
 class SharedTaskScenario:
+    robot_count = 2
+    task_count = 4
+    probe_only = False
+    coordinate_domain_m = 4.
+    allow_station_translation_without_yaw = False
     raw: bytes = field(repr=False)
     execution_profile: str = PROFILE
     planning_policy: object = field(default=None,repr=False)
@@ -254,15 +259,27 @@ def load_scenario(path=CONFIG_PATH, *, profile=PROFILE, planning_policy=None,roo
 
 
 def require_scenario(scenario, *, profile=None):
-    if type(scenario) is not SharedTaskScenario: raise ValueError('Explicit approved immutable shared scenario required')
+    from _cr12_layout_b_scenario import LayoutBScenario
+    if type(scenario) not in (SharedTaskScenario,LayoutBScenario): raise ValueError('Explicit approved immutable shared scenario required')
     if profile is not None and scenario.profile!=profile:
         raise ValueError('Shared scenario and execution profile differ')
     return scenario
 
 
 def scenario_from_identity(identity):
+    from _cr12_frozen_scenario_reuse import active_context
+    context=active_context()
+    return _scenario_from_identity_uncached(identity) if context is None else context.resolve(identity,_scenario_from_identity_uncached)
+
+
+def _scenario_from_identity_uncached(identity):
     if not isinstance(identity,dict) or identity.get('profile') not in PROFILES:
         raise ValueError('Unknown shared scenario execution identity')
+    if identity.get('scenario_id') in ('cr12_layout_b_m3n50_probe_v1','cr12_layout_b_m3n50_first_requests_v1','cr12_layout_b_m3n50_reselected_first_requests_v1','cr12_layout_b_m3n50_controlled_first_requests_v1'):
+        from _cr12_layout_b_scenario import load_scenario as load_layout_b,SCENARIO_PATHS
+        scenario=load_layout_b(SCENARIO_PATHS[identity['scenario_id']],observation_window=identity.get('observation_window'),wall_contract=identity.get('wall_contract'),probe_completion=identity.get('probe_completion'))
+        if identity!=scenario.identity():raise ValueError('Layout-B probe identity differs')
+        return scenario
     profile=identity['profile']
     policy=policy_from_identity(identity.get('planning_policy')) if profile in (SPEED_MARGIN_PROFILE,demo.PROFILE) else None
     scenario=load_scenario(profile=profile,planning_policy=policy,

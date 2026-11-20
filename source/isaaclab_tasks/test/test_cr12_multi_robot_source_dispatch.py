@@ -18,9 +18,11 @@ from _cr12_multi_robot_fixture import paths
 
 class RuntimeFixture:
     """The runtime owns real serial scopes; only simulator/image IO are doubles."""
-    def __init__(self, *, runtime_class=MultiRobotRuntime):
+    def __init__(self, *, runtime_class=MultiRobotRuntime, candidate_contract=None):
+        scenario=None if candidate_contract is None else candidate_contract.load_scenario()
+        robots=range(2 if scenario is None else scenario.robot_count)
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
-        self.native=TeamFixture();self.context=self.native.context
+        self.native=TeamFixture(scenario=scenario);self.context=self.native.context
         self.context['topology']={'evidence':'SYNTHETIC_CPU_NOT_STAGE'}
         for c in self.context['robots']:c['frames']={}
         self.journal=TrackedDurableJournal(self.root/'probe_trace.jsonl',identity={'test':'M2_SYNTHETIC_RUNTIME'})
@@ -32,13 +34,14 @@ class RuntimeFixture:
         self.runtime=runtime_class(execution_case=CASE,run_role=CASE,output_dir=self.root,
             evidence_prefix=self.journal.snapshot_prefix,stop_intent=lambda *a,**k:None,lifecycle_mark=lambda *a,**k:None,
             journal=write,request_stop=self.stops.append,identity=identity,native_error_check=lambda:None,
+            **({} if candidate_contract is None else dict(candidate_contract=candidate_contract)),
             view_ready=lambda native,sim:{'evidence':'SYNTHETIC_VIEW'},identity_check=lambda:dict(identity,playing=True),
             endpoint_state_check=lambda **kw:{'evidence':'SYNTHETIC_ENDPOINT'},expected_phase='OUTSIDE_STEP')
         runtime=self.runtime;sim=self.native.sim
-        sim.create_rigid_body_view=lambda path:self.native.fixtures[[paths(r)['carrier'] for r in (0,1)].index(path)].carrier
+        sim.create_rigid_body_view=lambda path:self.native.fixtures[[paths(r,scenario=scenario)['carrier'] for r in robots].index(path)].carrier
         snapshots=[]
         for r,f in enumerate(self.native.fixtures):
-            snapshot=namespaced(source_fixture(),r)
+            snapshot=namespaced(source_fixture(),r,scenario)
             for joint in snapshot['joints']:
                 for prop in joint['properties'].values():prop['value']=0.
             snapshots.append(snapshot);f.art.shared_metatype.dof_types=[0]*6
@@ -51,7 +54,7 @@ class RuntimeFixture:
             def create(self,stage):return None
             def on_tensor_start(self,tensors):
                 self.sim=tensors.create_simulation_view('numpy')
-                self._carriers=tuple(self.sim.create_rigid_body_view(paths(r)['carrier']) for r in (0,1))
+                self._carriers=tuple(self.sim.create_rigid_body_view(paths(r,scenario=scenario)['carrier']) for r in robots)
                 self._movingRB=self._carriers[0]
             def _on_physics_step(self,dt):
                 if self.sim is None:self.on_tensor_start(SimpleNamespace(create_simulation_view=lambda frontend:sim))

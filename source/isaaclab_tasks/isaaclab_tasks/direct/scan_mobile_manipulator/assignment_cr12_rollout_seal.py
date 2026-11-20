@@ -379,9 +379,17 @@ class Cr12CommittedPrefixJournalV1:
             if self._entries:
                 _require(self._entries[-1].receipt.next_decision_bundle is receipt.decision_bundle,
                          "prefix_identity_chain", "Route-retained next/current bundle identity must be continuous")
-            self._validate_profile_bundle(receipt.next_decision_bundle)
+            if receipt.next_decision_bundle is not None:
+                self._validate_profile_bundle(receipt.next_decision_bundle)
+            else:
+                _require(bool(receipt.facade_result.current_publication.truncated.all()) and bool(history),
+                         "terminal_tail", "Absent next decision requires a committed stopped terminal")
             digest = _slot_digest(self.route, receipt, event_batch)
             self._entries.append(Cr12CommittedPrefixEntryV1(receipt, event_batch, reward, digest))
+            if receipt.next_decision_bundle is None:
+                # This C1 endpoint records history only. Resume/reset and a
+                # fixed-K training driver belong to the later integration.
+                self._state = "TERMINAL_COMMITTED"
             return receipt
         except Exception:
             self._state = "FAILED_CLOSED"

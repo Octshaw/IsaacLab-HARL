@@ -19,22 +19,23 @@ from _cr12_transport_envelope import load_cr12_geometry
 from _cr12_kinematic_carrier import CarrierMotionWriter
 from test_cr12_mounted_numpy_adapter import Fixture,Contact
 
-def namespaced(value,r):
-    if isinstance(value,str):return value.replace('/World/CR12',fixture.paths(r)['robot'])
-    if isinstance(value,dict):return {k:namespaced(v,r) for k,v in value.items()}
-    if isinstance(value,list):return [namespaced(v,r) for v in value]
-    if isinstance(value,tuple):return tuple(namespaced(v,r) for v in value)
+def namespaced(value,r,scenario=None):
+    if isinstance(value,str):return value.replace('/World/CR12',fixture.paths(r,scenario=scenario)['robot'])
+    if isinstance(value,dict):return {k:namespaced(v,r,scenario) for k,v in value.items()}
+    if isinstance(value,list):return [namespaced(v,r,scenario) for v in value]
+    if isinstance(value,tuple):return tuple(namespaced(v,r,scenario) for v in value)
     return value
 
 class CommonSim:
-    def __init__(self,fixtures):
+    def __init__(self,fixtures,scenario=None):
+        self.scenario=scenario
         self.fixtures=fixtures;self._frontend=fixtures[0].frontend
         self.device_ordinal=-1;self.is_valid=True;self.sync_calls=0;self.factories=[];self.on_sync=None
     def create_articulation_view(self,path):
         self.factories.append(('articulation',path))
-        return self.fixtures[[fixture.paths(r)['articulation'] for r in range(2)].index(path)].art
+        return self.fixtures[[fixture.paths(r,scenario=self.scenario)['articulation'] for r in range(len(self.fixtures))].index(path)].art
     def create_rigid_contact_view(self,path,filters):
-        r=0 if path.startswith(fixture.paths(0)['robot']) else 1
+        r=next(r for r in range(len(self.fixtures)) if path.startswith(fixture.paths(r,scenario=self.scenario)['robot']))
         self.factories.append(('contact',path,list(filters)))
         view=Contact(self.fixtures[r],path,filters);self.fixtures[r].contact_views.append(view)
         return view
@@ -44,30 +45,36 @@ class CommonSim:
         return None
 
 class TeamFixture:
-    def __init__(self,*,adapter_factory=None,adapter_kwargs=None):
-        self.fixtures=[Fixture(),Fixture()];self.tick=1;self.rows=[];self.stage='SYNTHETIC_STAGE';self.play=1
-        self.sim=CommonSim(self.fixtures);contexts=[];geometry=load_cr12_geometry()
+    def __init__(self,*,adapter_factory=None,adapter_kwargs=None,scenario=None):
+        self.fixtures=[Fixture() for _ in range(2 if scenario is None else scenario.robot_count)];self.tick=1;self.rows=[];self.stage='SYNTHETIC_STAGE';self.play=1
+        self.sim=CommonSim(self.fixtures,scenario);contexts=[];geometry=load_cr12_geometry()
         for r,f in enumerate(self.fixtures):
             f.frontend=self.sim._frontend;f.art._frontend=f.frontend;f.carrier._frontend=f.frontend
-            f.art.prim_paths=namespaced(f.art.prim_paths,r)
-            f.art.link_paths=namespaced(f.art.link_paths,r);f.art.dof_paths=namespaced(f.art.dof_paths,r)
-            f.carrier.prim_paths=[fixture.paths(r)['carrier']]
-            f.fx.info=namespaced(f.fx.info,r)
+            f.art.prim_paths=namespaced(f.art.prim_paths,r,scenario)
+            f.art.link_paths=namespaced(f.art.link_paths,r,scenario);f.art.dof_paths=namespaced(f.art.dof_paths,r,scenario)
+            f.carrier.prim_paths=[fixture.paths(r,scenario=scenario)['carrier']]
+            f.fx.info=namespaced(f.fx.info,r,scenario)
             f.fx.info['bodies']=copy.deepcopy(f.usd_bodies)
-            f.fx.info['colliders']=[dict(path=fixture.paths(r)['robot']+'/'+p.body+'/collisions/'+p.name,
+            f.fx.info['colliders']=[dict(path=fixture.paths(r,scenario=scenario)['robot']+'/'+p.body+'/collisions/'+p.name,
                 body=p.body,local_bbox_min=list(p.lower),local_bbox_max=list(p.upper)) for p in geometry.collision_parts]
-            f.fx.root[1,3]=2.*r;f.fx.carrier_pose=f.fx.root.copy()
+            if scenario is None:f.fx.root[1,3]=2.*r
+            else:f.fx.root=__import__('_cr12_mobile_base').se2_pose(*scenario.initial_station(r))
+            f.fx.carrier_pose=f.fx.root.copy()
             f.fx.state(f.fx.root,np.zeros(6));f.refresh_parameters()
             f.configuration.CONTACT_OFFSET=.002
             contexts.append(dict(info=f.fx.info,expected=dict(bodies=APPROVED_BODIES),model=f.fx.model,
                 configuration=f.configuration,selected_pd=f.adapter.selected_pd,ground_path='/World/Ground/CollisionPlane',
-                carrier_path=fixture.paths(r)['carrier'],geometry=dict(colliders=f.fx.info['colliders']),
+                carrier_path=fixture.paths(r,scenario=scenario)['carrier'],geometry=dict(colliders=f.fx.info['colliders']),
                 envelope_geometry=geometry))
         self.context=dict(robots=contexts)
+        if scenario is not None:
+            self.context['scenario']=scenario.identity()
+            if getattr(scenario,'probe_only',False):
+                self.context['workpiece']=dict(collision_path=scenario.fixture_manifest()['workpiece']['prim_path']+'/Mesh')
         options={} if adapter_factory is None else dict(adapter_factory=adapter_factory)
         self.team=TeamNative(self.context,self.sim,[f.carrier for f in self.fixtures],clock=self.clock,
             guard=lambda:None,record=self.rows.append,stage_identity=lambda:self.stage,
-            play_identity=lambda:self.play,adapter_kwargs=adapter_kwargs,**options)
+            play_identity=lambda:self.play,adapter_kwargs=adapter_kwargs,scenario=scenario,**options)
     def clock(self):return self.tick,self.tick*NATIVE_DT
     def initialize(self):self.team.initialize();return self.team.capture_boundary()
     def consume(self):return [a.provider.read() for a in self.team.adapters]

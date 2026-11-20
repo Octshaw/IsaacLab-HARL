@@ -37,8 +37,10 @@ def require_pair(robot, task, *, scenario=None):
     if not FEASIBLE[robot][task]:
         raise ValueError('Pair is outside the approved experiment partition')
 
-def paths(robot):
-    root = '/World/CR12_' + str(robot_id(robot))
+def paths(robot, *, scenario=None, robot_count=2):
+    count=robot_count if scenario is None else scenario.robot_count
+    if count not in (2,3) or type(robot) is not int or not 0<=robot<count:raise ValueError('Invalid bounded team robot identity')
+    root = '/World/CR12_' + str(robot)
     return dict(robot=root, articulation=root+'/agv', carrier=root+'Carrier',
         mount=root+'CarrierMount', shape=root+'Carrier/Collision',
         camera=root+'/link_6/SingleViewCamera', render_product_name=f'CR12_R{robot}_Capture')
@@ -121,11 +123,12 @@ def fixture_manifest(*, scenario=None):
 
 def assignment_problem(samples, *, scenario=None):
     """Physical fields from two copied same-boundary native packets; no FK actual."""
-    if len(samples) != 2 or tuple(samples[0]['clock']) != tuple(samples[1]['clock']):
+    m,n=(2,4) if scenario is None else (scenario.robot_count,scenario.task_count)
+    if len(samples) != m or any(tuple(s['clock']) != tuple(samples[0]['clock']) for s in samples):
         raise ValueError('Two same-boundary copied samples required')
     bases, scanners = [], []
     for r, sample in enumerate(samples):
-        expected = paths(r)
+        expected = paths(r,scenario=scenario)
         if (sample.get('source') != 'independent_native_getters'
                 or sample['identity']['root_paths'] != [expected['articulation']]
                 or sample['carrier']['identity']['prim_paths'] != [expected['carrier']]):
@@ -135,15 +138,16 @@ def assignment_problem(samples, *, scenario=None):
     if scenario is not None:
         from _cr12_shared_task_scenario import require_scenario
         require_scenario(scenario)
-    goals = [world_goal(t,scenario=scenario) for t in range(4)]
+    goals = [world_goal(t,scenario=scenario) for t in range(n)]
     xyz = np.asarray([s[:3,3] for s in scanners]); goal_xyz = np.asarray([s[:3,3] for s in goals])
     return dict(base_pos=np.asarray([[b[:3,3] for b in bases]]),
         base_yaw=np.asarray([[math.atan2(b[1,0], b[0,0]) for b in bases]]),
         scanner_pos=xyz[None].copy(), scanner_quat=np.asarray([[pc.pose_to_wxyz(s)[1] for s in scanners]]),
         viewpoint_pos=goal_xyz[None].copy(), viewpoint_quat=np.asarray([[pc.pose_to_wxyz(g)[1] for g in goals]]),
         feasible_mask=np.asarray([FEASIBLE if scenario is None else
-            [[scenario.legal_pair(r,t) for t in range(4)] for r in range(2)]], dtype=bool),
+            [[scenario.legal_pair(r,t) for t in range(n)] for r in range(m)]], dtype=bool),
         cost_matrix=np.linalg.norm(xyz[:,None,:]-goal_xyz[None,:,:], axis=-1)[None],
         cost_units='m', cost_source='copied actual Scanner WORLD Euclidean distance',
         source_clock=list(samples[0]['clock']),
-        **({} if scenario is None else dict(scenario=scenario.identity())))
+        **({} if scenario is None else dict(scenario=scenario.identity(),
+            feasible_mask_semantics=('PROBE_ONLY_REQUEST_AUTHORIZATION_NOT_CAPABILITY' if scenario.probe_only else 'approved_workcell_scope'))))

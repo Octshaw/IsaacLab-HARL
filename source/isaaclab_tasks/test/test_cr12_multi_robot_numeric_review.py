@@ -8,7 +8,7 @@ from test_cr12_arm_positioning_adapter import receipt
 from test_cr12_mounted_drive_capture import source_fixture
 from _cr12_arm_positioning_adapter import ArmPositioningNumpyAdapter
 from _cr12_multi_robot_numeric_review import NumericSourceSink
-from _cr12_multi_robot_control import make_prediction_guard
+from _cr12_multi_robot_control import make_prediction_guard,validate_slot_source
 from _cr12_multi_robot_fixture import PROFILE,station,make_request
 from _cr12_multi_robot_scene import validate_team_candidates
 from _cr12_task_station_planar_handoff import plain
@@ -58,9 +58,10 @@ def short_prefix(*,return_live=False):
     checked=validate_team_candidates(f.context,samples,q,phases=phases)
     record(dict(event='m2_common_geometry',clock=list(samples[0]['clock']),q_commands=q,carrier_poses=None,phases=phases,result=checked))
     for a,s,c in zip(f.team.adapters,samples,commands):a.submit_prepared_arm(c,s,context=a.capture_context(),source_ref=c['evidence']['source_ref'])
-    f.tick=4;samples=boundary()
+    previous=samples;f.tick=4;samples=boundary()
     for r,(a,s) in enumerate(zip(f.team.adapters,samples)):
-        record(dict(event='m2_slot_source',robot_id=r,clock=list(s['clock']),phase='ARM_POSITIONING'))
+        record(dict(event='m2_slot_source',robot_id=r,clock=list(s['clock']),phase='ARM_POSITIONING',source_receipt=receipt(s),
+            checks=validate_slot_source(s,previous[r],robot_id=r,phase='ARM_POSITIONING')))
         a.observe_arm(s,context=a.capture_context(),source_ref={'event':'m2_source_boundary','journal_sequence':len(rows)})
     return (f.context,rows,f,boundary,samples) if return_live else (f.context,rows)
 

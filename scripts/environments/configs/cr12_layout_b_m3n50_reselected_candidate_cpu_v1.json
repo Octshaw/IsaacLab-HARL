@@ -1,0 +1,283 @@
+{
+  "schema": "cr12_layout_b_reselected_cpu_candidates_v1",
+  "scenario_id": "cr12_layout_b_m3n50_reselected_first_requests_v1",
+  "probe_requests": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      29
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "production_binding_active": true,
+  "production_control_station_budget_integration": false,
+  "candidates": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "world_goal": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          4.09814038044
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          -0.3722580662
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.115062663
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "d525e44d3dfd839fd19b73130e1df1c1d42f6a5e7c5f5a400ca095cb0878f702",
+      "candidate_base": [
+        [
+          -0.9999999999999993,
+          -3.445893692587004e-08,
+          -7.450582839283685e-09,
+          5.006507128118864
+        ],
+        [
+          3.445893770350059e-08,
+          -0.9999999999999938,
+          -1.0437179907873185e-07,
+          -0.6408779007754863
+        ],
+        [
+          -7.450579242742398e-09,
+          -1.0437179933547095e-07,
+          0.9999999999999946,
+          0.05299949645996094
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "candidate_station_xyzyaw": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.05299949645996094,
+        3.1415926191308556
+      ],
+      "candidate_q": [
+        2.640895078576531,
+        -1.4895766733938471,
+        -1.5104235210573393,
+        6.741529296568082e-07,
+        3.000000150884802,
+        2.856892767070887
+      ],
+      "q0": [
+        4.7971167077776045e-05,
+        0.0008570068166591227,
+        0.002149950247257948,
+        -0.00026667272322811186,
+        0.002216887194663286,
+        -7.561321399407461e-05
+      ],
+      "controller_previous": [
+        -3.474622280918993e-05,
+        -1.4354523045767564e-05,
+        3.05749817925971e-05,
+        -5.3403942729346454e-05,
+        0.00020009900617878884,
+        0.0001644600706640631
+      ],
+      "reference_seconds": 71.29166666666667,
+      "positioning_seconds": 76.29166666666667,
+      "positioning_steps": 9155,
+      "production_active": false,
+      "source": "CPU_IDEAL_PLANT_AND_SOURCE_GEOMETRY_NOT_NATIVE"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 29,
+      "world_goal": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -4.01877725844
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.2120009484
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.442001036
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_goal_sha256": "bcbef0df976e858b49d94fbec72c04dd96ec014cc9d50d85e880bb8089e2f463",
+      "candidate_base": [
+        [
+          0.9999999999997682,
+          -2.677118102622556e-07,
+          6.260719545349179e-07,
+          -4.853123606282808
+        ],
+        [
+          2.6771135865014264e-07,
+          0.999999999999704,
+          7.213421596521449e-07,
+          -0.0620021737085206
+        ],
+        [
+          -6.260721476465479e-07,
+          -7.213419920454041e-07,
+          0.9999999999995438,
+          0.05300039052963257
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "candidate_station_xyzyaw": [
+        -4.853123606282808,
+        -0.0620021737085206,
+        0.05300039052963257,
+        2.677113586501983e-07
+      ],
+      "candidate_q": [
+        1.2164716167717415e-07,
+        1.034085750579834,
+        1.9659122228622437,
+        5.111502105137333e-06,
+        -2.9999985694885254,
+        -0.785393476486206
+      ],
+      "q0": [
+        4.819592140847817e-05,
+        0.0008568226476199925,
+        0.0021498955320566893,
+        -0.0002670827670954168,
+        0.002216793829575181,
+        -7.633068162249401e-05
+      ],
+      "controller_previous": [
+        -3.504705091472715e-05,
+        -1.4268116501625627e-05,
+        3.08088528981898e-05,
+        -5.3298805141821504e-05,
+        0.00020040330127812922,
+        0.0001642973511479795
+      ],
+      "reference_seconds": 71.39166666666667,
+      "positioning_seconds": 76.39166666666667,
+      "positioning_steps": 9167,
+      "production_active": false,
+      "source": "CPU_IDEAL_PLANT_AND_SOURCE_GEOMETRY_NOT_NATIVE"
+    }
+  ],
+  "r2": "TASK_2_ORIGINAL_ENDPOINT_NOT_VERIFIED",
+  "conditional_budget": {
+    "route_caps": [
+      939,
+      903,
+      5870
+    ],
+    "positioning_steps": [
+      9155,
+      9167,
+      3120
+    ],
+    "normal_request": [
+      9996,
+      10008,
+      3961
+    ],
+    "request_tail": [
+      10007,
+      10019,
+      3972
+    ],
+    "full_intervals": [
+      11066,
+      11042,
+      9962
+    ],
+    "conditional_H": 11076,
+    "D": 12,
+    "conditional_K": 923,
+    "source_limit": 11080,
+    "source_robot_rows": 33240,
+    "physics_limit": 11084,
+    "carrier_total": 7712,
+    "r2": "UNVERIFIED_3120_STEP_PLACEHOLDER",
+    "scope": "CONDITIONAL_ONLY_N9_CONTROL_AND_CANDIDATE_STATIONS_NOT_INTEGRATED",
+    "watchdog_velocity_camera_closeout": "UNCHANGED"
+  },
+  "existing_production_stations": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "station": [
+        4.723100629996995,
+        -0.5461165924427409,
+        0.053,
+        3.141592653589793
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 29,
+      "station": [
+        -4.6437375079969945,
+        -0.038142422157259215,
+        0.053,
+        0.0
+      ]
+    },
+    {
+      "robot_id": 2,
+      "task_id": 2,
+      "station": [
+        1.9113251852427413,
+        2.7696741389969946,
+        0.053,
+        -1.570796326794897
+      ]
+    }
+  ],
+  "required_next_integration": [
+    "N9 feedforward plus prior-reference DLS commands",
+    "candidate stations and joint endpoint selection",
+    "candidate positioning and derived request/Horizon budgets",
+    "r2 endpoint/control/geometry verification",
+    "future authorized actual authored/Native/Camera/closeout validation"
+  ]
+}

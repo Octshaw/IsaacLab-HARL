@@ -43,7 +43,13 @@ class TaskJointArcReference:
             ik_diagnostics=copy.deepcopy(self.ik_diagnostics),selected_seed_index=self.selected_seed_index,
             endpoint_acceptance='No extra model residual or solver-success gate; actual WORLD arrival remains authoritative')
 
-def make_reference(profile,sample,goal,model):
+def make_reference(profile,sample,goal,model,*,scenario=None,request=None,controller=None):
+    from _cr12_reselected_control import enabled,make_reference as actual_reference
+    if enabled(scenario):return actual_reference(scenario,request,sample,goal,model,controller)
     if profile==PROFILE:return TaskJointArcReference(sample,goal,model)
     from _cr12_pose_continuation import FrozenPoseSegment
     return FrozenPoseSegment(pc.scanner_from_ee(sample['body_poses']['link_6']),goal)
+
+def make_monitor(segment,controller):
+    from _cr12_reselected_control import ActualStartReference,monitor
+    return monitor(segment,controller) if isinstance(segment,ActualStartReference) else pc.PoseMonitor(profile=controller.profile)

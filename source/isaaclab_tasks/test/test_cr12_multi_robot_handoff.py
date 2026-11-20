@@ -22,11 +22,15 @@ from _cr12_mobile_native import interval_twist
 
 class HandoffFixture(RuntimeFixture):
     """Actual production service initializes the real Camera team and bridge."""
-    def __init__(self, *, runtime_class=None):
-        super().__init__(**({} if runtime_class is None else dict(runtime_class=runtime_class)))
-        self.business=business_q.TeamFixture(initialize_camera=False)
+    def __init__(self, *, runtime_class=None, candidate_contract=None, business_factory=None):
+        super().__init__(candidate_contract=candidate_contract,**({} if runtime_class is None else dict(runtime_class=runtime_class)))
+        self.business=(business_q.TeamFixture(initialize_camera=False) if business_factory is None else business_factory())
         self.runtime.camera_team=self.business.team
         self.runtime.camera_config=self.business.bridge.camera_config
+        if candidate_contract is not None:
+            from _cr12_camera_mount import resolve_scenario_mount
+            from _cr12_transport_envelope import DEFAULT_URDF
+            self.runtime.camera_config=resolve_scenario_mount(DEFAULT_URDF,self.runtime.scenario)
         self.business.team.emit=self.runtime.event
         self.observer=None;self.threads=[];self.worker_errors=[];self.apps=0
         original=self.runtime._journal

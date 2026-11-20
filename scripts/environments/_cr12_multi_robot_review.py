@@ -29,6 +29,8 @@ def require(value,message):
 class PhysicalOwnerSink:
     def __init__(self,*,contract=profile):
         self.contract=contract
+        self.scenario=contract.load_scenario() if hasattr(contract,'load_scenario') else None
+        self.M=2 if self.scenario is None else self.scenario.robot_count
         self.limits=contract.LIMITS
         self.pre=self.post=0;self.pre_time=self.post_time=0.;self.play=0
         self.owner=None;self.handoff=None;self.entries=self.exits=0
@@ -36,7 +38,7 @@ class PhysicalOwnerSink:
         self.last_source=None;self.last_geometry=None;self.sealed_at=None;self.probe=None
         self.stopped=False;self.stop_requested=False;self.failure=None;self.errors=[];self.verified=False
         self.scene_verified=False;self.configuration=None;self.active={};self.Ak=None;self.final=False
-        self.arm_intents={};self.carrier_pending={};self.carrier_counts=[0,0];self.arm_counts=[0,0]
+        self.arm_intents={};self.carrier_pending={};self.carrier_counts=[0]*self.M;self.arm_counts=[0]*self.M
         self.source_create=None;self.stage_identity=None;self.guard_view=None;self.tail_feedback=0
         self.forbidden=[];self.event_counts={};self.handoff_count=0;self.thread_ids=set();self.last_exit=None
         self.last_sequence=0;self.camera_release=None
@@ -94,15 +96,16 @@ class PhysicalOwnerSink:
             from _cr12_mounted_transfer_scene import validate_mounted_geometry
             config=row['configuration'];require(config['observed']==self.contract.scene_contract()
                 and config['admission_problems']==[],'Actual composed scene differs')
-            robots=config['evidence']['robots'];require(len(robots)==2,'Two actual composed instances required')
+            robots=config['evidence']['robots'];require(len(robots)==self.M,'Two actual composed instances required')
             for r,robot in enumerate(robots):
                 checked=validate_mounted_geometry(robot['evidence']['geometry'])
                 require(checked['status']=='PASS','Independent composed geometry admission failed')
                 require(robot['observed']==self.contract.scene_contract() and robot['admission_problems']==[],
                     'Per-instance scene readback differs')
             topology=config['evidence']['topology'];observed=topology.get('observed',topology)
-            require(len(observed['rigid_bodies'])==16 and len(observed['joints'])==14
-                and len(observed['collisions'])==23 and len(observed['articulations'])==2
+            require(len(observed['rigid_bodies'])==8*self.M and len(observed['joints'])==7*self.M
+                and len(observed['collisions'])==11*self.M+1+int(getattr(self.scenario,'probe_only',False))
+                and len(observed['articulations'])==self.M
                 and observed['physics_scenes']==[scene.SCENE_PATH] and not any(observed['filtered_pairs'].values()),
                 'Shared actual Stage topology/filtering differs')
             self.configuration=config;self.scene_verified=True
@@ -216,9 +219,9 @@ class PhysicalOwnerSink:
             scene_verified=self.scene_verified,source_boundaries=self.source_boundaries,entries=self.entries,exits=self.exits,
             handoffs=self.handoff_count,thread_count=len(self.thread_ids),stop_requested=self.stop_requested,stopped=self.stopped,
             zero_forbidden_writes=not self.forbidden,carrier_counts=self.carrier_counts,joint_commands=self.arm_counts,
-            camera_release=self.camera_release,
+            camera_release=self.camera_release,first_runtime_failure=self.failure,
             complete=bool(self.verified and self.final and self.scene_verified and self.stopped and self.stop_requested
-                and isinstance(self.camera_release,dict) and set(self.camera_release)=={'0','1'}
+                and isinstance(self.camera_release,dict) and set(self.camera_release)=={str(r) for r in range(self.M)}
                 and all(v.get('returned') is True for v in self.camera_release.values())
                 and self.creates==self.views==self.tensor_starts==1),event_counts=self.event_counts,
             boundary_tail=list(self.boundary_tail),boundary_tail_capacity=256,
@@ -249,9 +252,13 @@ class NativeAndNumericSink:
                     self.context['scenario']=copy.deepcopy(row['scenario'])
                     for robot in robots:
                         robot['scenario']=copy.deepcopy(row['scenario'])
+                        if getattr(self.scenario,'probe_only',False):
+                            robot['static_obstacle_paths']=(self.scenario.fixture_manifest()['workpiece']['prim_path']+'/Mesh',)
+                from _cr12_authored_collision_refinement import restore_context
+                for robot in robots:restore_context(robot)
                 self.numeric=NumericSourceSink(self.context,preplay=self.preplay,scenario=self.scenario)
                 from _cr12_multi_robot_provenance_review import NativeProvenanceSink
-                self.provenance=NativeProvenanceSink(self.context,source_limit=self.contract.SOURCE_LIMIT,
+                self.provenance=NativeProvenanceSink(self.context,scenario=self.scenario,source_limit=self.contract.SOURCE_LIMIT,
                     target_getter_limits=self.contract.LIMITS.get('joint_target_getters_each_kind_by_id',(10337,10337)),
                     target_getter_total=self.contract.LIMITS['joint_target_getters_total'])
             if self.numeric is not None:self.numeric.consume(row,ref)
@@ -271,7 +278,20 @@ class NativeAndNumericSink:
             **({} if self.motion is None else dict(route_motion_diagnostics=self.motion.summary())))
 
 
-def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=False,expected_administrative_budget=None,
+def review_attempt_raw(path,**kwargs):
+    from _cr12_frozen_scenario_reuse import FrozenScenarioReuse
+    preflight=Path(path).parent/'preflight.json'
+    try:frozen=json.loads(preflight.read_text(encoding='utf8')) if preflight.is_file() else {}
+    except (ValueError,UnicodeError):return _review_attempt_raw(path,**kwargs)
+    if frozen.get('profile',{}).get('scenario',{}).get('scope')!='PROBE_ONLY':
+        return _review_attempt_raw(path,**kwargs)
+    context=FrozenScenarioReuse.from_frozen(frozen,run_id=str(Path(path).parent),role='INDEPENDENT_REVIEWER')
+    with context.activate():result=_review_attempt_raw(path,**kwargs)
+    result['frozen_scenario_reuse']=context.summary()
+    return result
+
+
+def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=False,expected_administrative_budget=None,
         expected_wait_policy=None):
     scenario=None;contract=profile;evaluation=None;closeout_contract=None
     from _cr12_failure_closeout_contract import validate_wait_policy
@@ -318,7 +338,7 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
                     from _cr12_multi_robot_scene import scene_contract
                     return scene_contract(scenario=self.recorded)
             contract=RecordedScenarioContract(contract,scenario)
-        evaluation=SharedEvaluationSink(scenario,preflight_binding=binding)
+        evaluation=None if getattr(scenario,'probe_only',False) else SharedEvaluationSink(scenario,preflight_binding=binding)
     if record is not None:
         preflight_wait_policy=validate_wait_policy(record.get('wait_policy'),record.get('normal_watchdog_s'))
         if preflight_wait_policy!=selected_wait_policy:
@@ -331,7 +351,7 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
     if closeout_contract=='failed_closeout_v1' and expected_administrative_budget is None:
         raise ValueError('Failed-closeout review requires the actual command/entry administrative budget binding')
     handoff=HandoffReviewSink(required=require_handoff,closeout_contract=closeout_contract,
-        expected_administrative_budget=expected_administrative_budget,expected_wait_policy=expected_wait_policy)
+        expected_administrative_budget=expected_administrative_budget,expected_wait_policy=expected_wait_policy,scenario=scenario,contract=contract)
     sinks=(physics,native,business,handoff)+(() if evaluation is None else (evaluation,))
     transport=review_stream(path,identity=identity,sinks=sinks,expected_prefixes=expected_prefixes)
     p,n,b,h=transport['sinks'][:4];verified=transport['semantic_verified'] is True
@@ -344,6 +364,16 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
     complete=bool(verified and p['complete'] and n['complete'] and b['tasks']==[0,1,2,3]
         and b['retirements']==4 and b['terminal_acks']==1 and not b['failed_runtime']
         and (not (require_handoff or h['observed']) or h['complete']))
+    probe=getattr(scenario,'probe_only',False)
+    if probe:
+        # A bounded TIME_LIMIT closes the observed prefix, not all N task requests.
+        complete=bool(verified and p['complete'] and (n.get('provenance') or {}).get('complete')
+            and b['blocks']>0 and b['collector_commits']==b['blocks']
+            and b['camera_initialized']==scenario.robot_count and b['retirements']==len(b['tasks'])
+            and (b['probe_goal_complete'] if getattr(scenario,'probe_completion',None) is not None
+                else b['terminal_acks']+b['horizon_acks']==1) and not b['failed_runtime']
+            and p['first_runtime_failure'] is None
+            and (not (require_handoff or h['observed']) or h['complete']))
     errors=list(transport['errors'])
     if evaluation_save_error is not None:errors.append(evaluation_save_error)
     for s in (p,n,b,h):errors.extend(s.get('errors',[]))
@@ -351,11 +381,35 @@ def review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fals
     for s in (n.get('numeric'),n.get('provenance')):
         if s and s.get('first_failure'):errors.append(s['first_failure'])
     sequential=dict(passed=p['verified'],entries=p['entries'],exits=p['exits'],handoffs=p['handoffs'],errors=p['errors'])
+    layers=dict(RAW_PREFIX='PASS' if transport['integrity_verified'] else 'INCOMPLETE',
+        INDEPENDENT_SEMANTICS='PASS' if complete else 'PREFIX_ONLY' if verified else 'INCOMPLETE',PHYSICAL_STOP='STOP_UNCONFIRMED')
+    if probe:
+        clean=b['verified'] and verified
+        release=p['camera_release']
+        released=isinstance(release,dict) and set(release)=={str(r) for r in range(scenario.robot_count)} and all(v.get('returned') is True for v in release.values())
+        layers.update(SCENE='PASS' if p['scene_verified'] and (n.get('provenance') or {}).get('complete') else 'NOT_ESTABLISHED',
+            CAMERA_INITIALIZATION='PASS' if clean and b['camera_initialized']==scenario.robot_count else 'NOT_ESTABLISHED',
+            D12='PASS' if clean and b['blocks'] else 'NOT_OBSERVED' if b['blocks']==0 else 'FAILED',
+            REWARD_COLLECTOR='PASS' if clean and b['blocks'] and b['collector_commits']==b['blocks'] else 'NOT_OBSERVED' if b['blocks']==0 else 'FAILED',
+            TERMINAL='PASS' if clean and b['terminal_acks']+b['horizon_acks']==1 else 'NOT_OBSERVED',
+            RUNTIME='FAILED' if b['failed_runtime'] or p['first_runtime_failure'] is not None else 'NO_RECORDED_FAILURE',
+            CAMERA_RELEASE='PASS' if released else 'NOT_EXECUTED' if p['event_counts'].get('m2_camera_release_not_executed') else 'NOT_ESTABLISHED',
+            RESOURCE_CLOSEOUT='PASS' if p['complete'] else 'NOT_ESTABLISHED',
+            FORMAL_STATIC_FEASIBILITY='NOT_APPLICABLE_PROBE_ONLY')
+        if scenario.scenario_id in ('cr12_layout_b_m3n50_first_requests_v1','cr12_layout_b_m3n50_reselected_first_requests_v1','cr12_layout_b_m3n50_controlled_first_requests_v1'):
+            expected=[{t for rr,t in scenario._document['probe_requests'] if rr==r} for r in range(scenario.robot_count)]
+            requests_closed=(clean and n['complete'] and b['retirements']==3
+                and all(set(tasks)==want for tasks,want in zip(b['completed_tasks_by_robot'],expected)))
+            layers.update(FIRST_REQUEST_EXECUTION='PASS' if requests_closed else 'NOT_ESTABLISHED',
+                N50_EPISODE='SUCCESS' if len(b['tasks'])==scenario.task_count else 'INCOMPLETE')
+        if getattr(scenario,'probe_completion',None) is not None:
+            layers['FINITE_PROBE_GOAL']='PASS' if clean and b['probe_goal_complete'] else 'NOT_ESTABLISHED'
     return dict(schema='cr12_m2_all_event_independent_review_v1',verified=verified,complete=complete,
+        review_scope=('CONTROLLED_FIRST_REQUESTS_PROBE' if getattr(scenario,'probe_completion',None) is not None
+            else 'BOUNDED_PROBE_PREFIX') if probe else 'FULL_TASK_DEMO',
         scene_verified=bool(p['scene_verified'] and (n.get('provenance') or {}).get('complete')),
         zero_forbidden_writes=bool(p['verified'] and p['zero_forbidden_writes']),errors=errors,transport=transport,
         sequential_legacy=sequential,sequential_failure_prefix=dict(prefix_verified=p['verified'],last_source_boundary=p['source_boundaries']),
         native=n,business=b,physics=p,handoff=h,physical_decision_obtained=complete,
         evaluation=None if evaluation is None else evaluation.summary(),
-        layers=dict(RAW_PREFIX='PASS' if transport['integrity_verified'] else 'INCOMPLETE',
-            INDEPENDENT_SEMANTICS='PASS' if complete else 'PREFIX_ONLY' if verified else 'INCOMPLETE',PHYSICAL_STOP='STOP_UNCONFIRMED'))
+        layers=layers)

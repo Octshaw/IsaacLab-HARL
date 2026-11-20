@@ -41,15 +41,20 @@ def _integer(value, name, minimum=0):
     return value
 
 
-def validate_cr12_team_rewards_v1(rewards, *, device):
-    """Validate the collector's [E=1,M=2,1] input before its robot-zero read."""
+def validate_cr12_team_rewards_v1(rewards, *, device, num_robots=2):
+    """Validate one team reward broadcast to actual robots, not M reward slots.
+
+    The default preserves existing M2 callers. Other callers must supply the
+    retained actual domain's cardinality, never the policy capacity.
+    """
+    _integer(num_robots, "num_robots", 1)
     _require(type(rewards) is torch.Tensor, "reward_type", "A torch.Tensor is required")
-    _require(tuple(rewards.shape) == (1, 2, 1), "reward_shape", "Expected E1/M2 team reward")
+    _require(tuple(rewards.shape) == (1, num_robots, 1), "reward_shape", "Expected E1/actual-M team reward")
     _require(rewards.dtype == torch.float32 and rewards.device == torch.device(device),
              "reward_dtype_device", "Expected float32 on the retained domain device")
     _require(not rewards.requires_grad and bool(torch.isfinite(rewards).all()),
              "reward_finite", "Reward must be finite and detached")
-    _require(torch.equal(rewards[:, :1], rewards[:, 1:]), "team_reward", "All robots must receive exactly the same reward")
+    _require(torch.equal(rewards, rewards[:, :1].expand_as(rewards)), "team_reward", "All robots must receive exactly the same reward")
     return rewards.detach().clone().contiguous()
 
 
@@ -94,7 +99,8 @@ class Cr12TeamRewardReceiptV1:
     @property
     def rewards(self):
         return validate_cr12_team_rewards_v1(
-            torch.full((1, 2, 1), self.team_reward, dtype=torch.float32, device=self.device), device=self.device)
+            torch.full((1, self.result.num_robots, 1), self.team_reward, dtype=torch.float32, device=self.device),
+            device=self.device, num_robots=self.result.num_robots)
 
 
 class Cr12TeamRewardLedgerV1:
@@ -116,6 +122,9 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
                  "timebase", "This CR12 v1 contract is D12/dt1/120")
         _integer(max_transitions, "max_transitions", 1)
         self.run_instance_id, self.domain_identity = run_instance_id, current_read_port.domain_identity
+        # Construction can precede the first reset/publication. Bind scale from
+        # this retained domain's first admission, not its opaque identity token.
+        self.num_robots = self.num_tasks = None
         self._port, self._issuer = current_read_port, object()
         self.physics_dt_seconds, self.control_decimation = float(physics_dt_seconds), control_decimation
         self.max_transitions = max_transitions
@@ -144,8 +153,13 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
         _require(publication.publication_identity._domain_identity is self.domain_identity,
                  "domain_identity", "Publication belongs to another retained domain")
         state = publication.lifecycle_state
-        _require(tuple(state.task_state.shape) == (1, 4) and tuple(state.robot_state.shape) == (1, 2)
-                 and publication.env_id.tolist() == [0], "fixed_cardinality", "Expected ordered E1/M2/N4 with env_id=0")
+        _require(state.task_state.shape[0] == state.robot_state.shape[0] == 1
+                 and publication.env_id.tolist() == [0], "fixed_cardinality", "CR12 reward requires E1/env_id=0")
+        if self.num_robots is None:
+            self.num_robots, self.num_tasks = state.robot_state.shape[1], state.task_state.shape[1]
+        _require(tuple(state.task_state.shape) == (1, self.num_tasks)
+                 and tuple(state.robot_state.shape) == (1, self.num_robots)
+                 and publication.env_id.tolist() == [0], "fixed_cardinality", "Expected retained actual M/N with env_id=0")
 
     def begin_transition(self, *, admitted_publication, physics_step_before):
         _require(not self._poisoned and self._active is None, "ledger_state", "No active or aborted reward transition allowed")
@@ -193,7 +207,7 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
         _require(current.result is result and current.lifecycle_view is outcome.published_view,
                  "authority_source", "Consume the exact retained domain authority publication before rebuild")
         old = admission.admitted_publication
-        _require((result.num_envs, result.num_robots, result.num_tasks) == (1, 2, 4)
+        _require((result.num_envs, result.num_robots, result.num_tasks) == (1, self.num_robots, self.num_tasks)
                  and torch.equal(result.env_id, old.env_id)
                  and torch.equal(result.episode_generation, old.episode_generation)
                  and torch.equal(result.transition_generation, old.transition_generation+1),
@@ -206,7 +220,7 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
         completed = result.completed_tasks
         old_state = old.lifecycle_state
         signals = outcome.completion_signals
-        _require(tuple(signals.shape) == (1, 2, 4) and signals.dtype == torch.bool
+        _require(tuple(signals.shape) == (1, self.num_robots, self.num_tasks) and signals.dtype == torch.bool
                  and torch.equal(signals.any(dim=1), completed) and bool((signals.sum(dim=1) <= 1).all()),
                  "completion_facts", "Completion signals must exactly match the authority's new completed tasks")
         expected_events = {}
@@ -219,7 +233,7 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
         for task in completed[0].nonzero(as_tuple=False).flatten().tolist():
             owner = int(old_state.ownership[0, task])
             event = expected_events.get(task)
-            _require(0 <= owner < 2 and int(old_state.task_state[0, task]) in
+            _require(0 <= owner < self.num_robots and int(old_state.task_state[0, task]) in
                      (int(TaskLifecycleState.CLAIMED), int(TaskLifecycleState.NAVIGATING), int(TaskLifecycleState.ALIGNING))
                      and bool(signals[0, owner, task]) and int(result.updated_ownership[0, task]) == -1,
                      "completion_owner", "C must release the genuinely active admitted owner")
@@ -236,7 +250,7 @@ run; earlier receipts remain readable but cannot authorize a learning batch.
         receipt = Cr12TeamRewardReceiptV1(self.run_instance_id, self.domain_identity, env, episode, transition,
             token, receipt_id, tuple(owners), admission.physics_step_before, physics_step_after,
             seconds, reward, result.device, result, old, self._issuer)
-        validate_cr12_team_rewards_v1(receipt.rewards, device=result.device)
+        validate_cr12_team_rewards_v1(receipt.rewards, device=result.device, num_robots=self.num_robots)
         # No consumption or completion mutation until every row has validated.
         self._completed.update(fresh_keys)
         self._consumed.add(consume_key)

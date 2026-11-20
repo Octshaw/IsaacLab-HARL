@@ -1,0 +1,1725 @@
+{
+  "schema": "cr12_layout_b_scene_probe_v1",
+  "scenario_id": "cr12_layout_b_m3n50_controlled_first_requests_v1",
+  "scope": "PROBE_ONLY",
+  "E": 1,
+  "M": 3,
+  "N": 50,
+  "formal_static_feasibility": null,
+  "probe_requests": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      29
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "probe_business_intervals": 24708,
+  "unauthorized_pair_meaning": "not requested in this probe; not evidence of physical infeasibility",
+  "task_source": {
+    "path": "configs/viewpoints/component_mesh_jittered_n50.csv",
+    "sha256": "f18ee898395e872037e93ff80659e6d480dc89b92460aee8da42bcbb7e2351eb",
+    "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+    "reference_frame": "component-generation-world",
+    "scanner_frame": "virtual-scanner-look-at"
+  },
+  "registration": {
+    "schema": "cr12_imaging_frame_registration_v1",
+    "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+    "reference_frame": "component-generation-world",
+    "scanner_frame": "virtual-scanner-look-at",
+    "source_pose_semantics": "virtual_scanner_look_at_pose_in_source_world",
+    "target_semantics": "camera_world_axes_pose",
+    "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+    "native_world_frame": "Stage World",
+    "native_scanner_frame": "CR12-scanner",
+    "registration_source": "Authorized Layout-B historical OBJ placement and explicit T_WF=T_VC=I",
+    "T_WF": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_VC": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "robots": [
+    {
+      "robot_id": 0,
+      "initial_station": [
+        4.727599330996995,
+        -0.43497703531120246,
+        0.053,
+        3.141592653589793
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    },
+    {
+      "robot_id": 1,
+      "initial_station": [
+        -4.72893981915084,
+        -0.08516060375725922,
+        0.053,
+        0.0
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    },
+    {
+      "robot_id": 2,
+      "initial_station": [
+        -0.2633309557580921,
+        2.703824482663661,
+        0.053,
+        -1.570796326794897
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": 0,
+      "station_xyzyaw": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "d525e44d3dfd839fd19b73130e1df1c1d42f6a5e7c5f5a400ca095cb0878f702"
+    },
+    {
+      "task_id": 1,
+      "station_xyzyaw": [
+        -4.741850900996994,
+        0.09404016788274079,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "a5aea9ae01f07bba12796e2b9e144ca0cde1e6b6b6f23fc991d2d000eea7d006"
+    },
+    {
+      "task_id": 2,
+      "station_xyzyaw": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "235fa36b61e7b715cbc800f22a46ce12c93a11dd5393821bcc374e3e7e3729b7"
+    },
+    {
+      "task_id": 3,
+      "station_xyzyaw": [
+        -1.0902548900427405,
+        -2.7121229229969943,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "77f7a4997789554c231b515872d903e5fe9ff41fdcf02dabe0d320cce33b8d46"
+    },
+    {
+      "task_id": 4,
+      "station_xyzyaw": [
+        4.792805602996994,
+        -0.20416912113274088,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "6a0cd968e0ab1b18b74ac53517e764652371b1915d95864f96f15247cdf556f5"
+    },
+    {
+      "task_id": 5,
+      "station_xyzyaw": [
+        -4.839660706996995,
+        -0.2779357611572592,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "3d755af02a866af07c47545940314176597f1ae5de4d3e681f1d8f3c37b14e05"
+    },
+    {
+      "task_id": 6,
+      "station_xyzyaw": [
+        -1.5429182947572588,
+        2.6400613209969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "a996fc978e4be1091944615145cc12d013d18dc9f0ece6d255affa5e6b27884c"
+    },
+    {
+      "task_id": 7,
+      "station_xyzyaw": [
+        1.1587862117572596,
+        -2.6557590519969945,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "8133feab6958a4daf89c3ae408b628edde8fcff0784ca5bfc91817741151a062"
+    },
+    {
+      "task_id": 8,
+      "station_xyzyaw": [
+        4.825386006996994,
+        -0.5377283313427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "dbfa7ddc207568202ec344c3fca05f052e7a1ffd93604fdde5cce324fe6e130c"
+    },
+    {
+      "task_id": 9,
+      "station_xyzyaw": [
+        -4.723167411996994,
+        -0.1491861352572592,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "c5481d573d1f245dc5a04af917399b1a1dfedef75c1dde60c2da9675a75b2fa9"
+    },
+    {
+      "task_id": 10,
+      "station_xyzyaw": [
+        -0.8882594127572587,
+        2.6324093879969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "b944ca7c4aef0eb363b5ebcd1ea852d2b2ffd21c5bcaed7c1ad2ca0604e96850"
+    },
+    {
+      "task_id": 11,
+      "station_xyzyaw": [
+        -1.8929357712427404,
+        -2.6056751999969947,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "bb7309476caef5d1c0abf21501176ae0f3fda383e0597025da989e300473dcb2"
+    },
+    {
+      "task_id": 12,
+      "station_xyzyaw": [
+        4.632472512996994,
+        -0.4709639228427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "fe0b1f740ee3b13031580bec75da8804cef03aa978e58f8547eae9655879b3f7"
+    },
+    {
+      "task_id": 13,
+      "station_xyzyaw": [
+        -4.692906439996994,
+        -0.051374045657259226,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "79a44bdf56b840c3f48eb2273f0ef5a0a177189fe7d0b91341ef307a170845ca"
+    },
+    {
+      "task_id": 14,
+      "station_xyzyaw": [
+        -1.5058484617572587,
+        2.697198734996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "e94c4f6b928c6ffd7bd3aa1f97851320b928d91cabe02240b2cb7f017eb923bf"
+    },
+    {
+      "task_id": 15,
+      "station_xyzyaw": [
+        0.2023428681572596,
+        -2.6505682599969944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "946b4247cb0c8d8bb1e1b321848e61bfb5aa94ebdf41fe1145fe3c34812619c4"
+    },
+    {
+      "task_id": 16,
+      "station_xyzyaw": [
+        4.7493898179969944,
+        -0.4491930405427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "c5e234195d2347332c87899cdc7d3b3fd8d5af438a75982d83ef3c65d271d066"
+    },
+    {
+      "task_id": 17,
+      "station_xyzyaw": [
+        -4.742718450996994,
+        -0.13914549585725922,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "cb8f2769f65d352878bdcc68a1027613cd9edfd69e8eaf4475a2132cabfee0f8"
+    },
+    {
+      "task_id": 18,
+      "station_xyzyaw": [
+        -0.5603239559572588,
+        2.6837951389969943,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "90d73e9160f7f2970fc844e71654bf6c48c1bd5ba64bc02453849bf3a4674e71"
+    },
+    {
+      "task_id": 19,
+      "station_xyzyaw": [
+        0.4139870475572596,
+        -2.7890677219969944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "07855496963afbc88c0a0fd8247bfa8313c1f17218068fb5db2fda77af01bf3d"
+    },
+    {
+      "task_id": 20,
+      "station_xyzyaw": [
+        4.660610065996994,
+        -0.49426115804274084,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "51745a4ca1703090a434a327ae24adb97e5c23cc14aa11b056de7a15da6660d3"
+    },
+    {
+      "task_id": 21,
+      "station_xyzyaw": [
+        -4.663057522996994,
+        -0.0686548093572592,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "24e935d8afc5b67937473a6a4fc8c360ef816b1f2041e470f7e75c28a268d863"
+    },
+    {
+      "task_id": 22,
+      "station_xyzyaw": [
+        0.2545157209327412,
+        2.648855166996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "f7541f303496b33f615ea4908ed5a906c81bb0c558bc1948aa1a3138f63a6ca6"
+    },
+    {
+      "task_id": 23,
+      "station_xyzyaw": [
+        -0.5402454271427404,
+        -2.6137577839969945,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "307c78e6a9ed498be8843ecb59c990140f8f88e0a95b2ecb6e484989d3f945c3"
+    },
+    {
+      "task_id": 24,
+      "station_xyzyaw": [
+        4.782672622996994,
+        -0.4176531471427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "8872eae05b2848bbe90f1aa66d39fbc275a19306fee80d5d8bb932551f3a009a"
+    },
+    {
+      "task_id": 25,
+      "station_xyzyaw": [
+        -4.750103568996995,
+        0.07697195690274078,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "621a64bb33e409f141a1f81cdbb8fd46b2a6feef703108401fbade984bd9763b"
+    },
+    {
+      "task_id": 26,
+      "station_xyzyaw": [
+        0.9846500090427412,
+        2.7501983659969946,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "44e41caab710d5158271ca83f2ec214ff73dd882254c2ddeedbd55530dd24407"
+    },
+    {
+      "task_id": 27,
+      "station_xyzyaw": [
+        0.3681544242572596,
+        -2.8369307959969943,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "4d4e710bbe58ee418bbd9ba32fde9db20c6de1c90b38a49345b69eb2744bb10f"
+    },
+    {
+      "task_id": 28,
+      "station_xyzyaw": [
+        4.822093928996995,
+        -0.31546453084274084,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "3be9e0b8da5789a9edc8f42f6f895cf12f2c226f2ca04136ab97a35ede74a15d"
+    },
+    {
+      "task_id": 29,
+      "station_xyzyaw": [
+        -4.853123606282808,
+        -0.0620021737085206,
+        0.053,
+        0.0
+      ],
+      "station_source": "N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "bcbef0df976e858b49d94fbec72c04dd96ec014cc9d50d85e880bb8089e2f463"
+    },
+    {
+      "task_id": 30,
+      "station_xyzyaw": [
+        -0.8654053037572589,
+        2.7606037009969944,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "24bb439ea2f0ded0bb78ab481cf471f49d780c6858b60f55458f9f600d9c8629"
+    },
+    {
+      "task_id": 31,
+      "station_xyzyaw": [
+        0.9746342227572597,
+        -2.7868422669969943,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "c22618850f8c8fb6d31c40249f9d364819baafb333d4b53bfd58033f6e436b45"
+    },
+    {
+      "task_id": 32,
+      "station_xyzyaw": [
+        4.642205155996995,
+        -0.4759785658427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "a9f02ed402fe3b323c2e774f3ab86cf25760c075615bf4118fa5669ebf7718be"
+    },
+    {
+      "task_id": 33,
+      "station_xyzyaw": [
+        -4.712200367996994,
+        -0.03607568715725923,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "f136352b161250161bdf2dc2b71551b98281028bf2d3eeafd43180dec47be8c8"
+    },
+    {
+      "task_id": 34,
+      "station_xyzyaw": [
+        0.3191002222427412,
+        2.6387526269969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "b9b0ea6628c6195059b2b211d9609275ddd3a2ec2080cb36cc36ae94e3f356b3"
+    },
+    {
+      "task_id": 35,
+      "station_xyzyaw": [
+        0.6050958670572597,
+        -2.7791430429969948,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "f5222fb4716b16ef488de6ef5b2aa4df37db7ba1056a70f93ca68f3287ad48e3"
+    },
+    {
+      "task_id": 36,
+      "station_xyzyaw": [
+        4.752102519996995,
+        -0.3653403645427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "2faf421e0ed76f772eb8df870012579467b2fe0c7ab1df22a64b2b99b313f2ea"
+    },
+    {
+      "task_id": 37,
+      "station_xyzyaw": [
+        -4.694606075996994,
+        -0.18344240845725923,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "f69908c77dc7ca43732b765d7a5039d16ee8441c99229b985a2cc7a4b522268c"
+    },
+    {
+      "task_id": 38,
+      "station_xyzyaw": [
+        -1.5796195347572588,
+        2.7259288479969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "4832c1dde4edc48575d7477c98443a25801c248647a5929ff237bd92fd9bc6da"
+    },
+    {
+      "task_id": 39,
+      "station_xyzyaw": [
+        -1.8639932182427403,
+        -2.7936730189969943,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "9f2032c318dd8b452ed888972dbcfdbb728f3060862ba826b37826a37db3285c"
+    },
+    {
+      "task_id": 40,
+      "station_xyzyaw": [
+        4.6379573109969945,
+        -0.43300098084274086,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "ff51145185350dfdfba14b1bb209611d63fcc4f852d7b2fcffc8bed1584a54a2"
+    },
+    {
+      "task_id": 41,
+      "station_xyzyaw": [
+        -4.813159847996994,
+        -0.10144559285725924,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "0a32dc9b901bf523334d049ba40ffb4faad4a186f97f4e6edf0e2235c21f2993"
+    },
+    {
+      "task_id": 42,
+      "station_xyzyaw": [
+        0.9664396133427411,
+        2.7539863249969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "1b1f076562d97dcd807b676badc08fa71967978315c731f3efa0e36dd9d53a56"
+    },
+    {
+      "task_id": 43,
+      "station_xyzyaw": [
+        -0.13592688362274039,
+        -2.7152040999969946,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "c776061aa67d1e7806aba1b101123a2b0974bab614644ebcddc09e6be56881d6"
+    },
+    {
+      "task_id": 44,
+      "station_xyzyaw": [
+        4.774758421996994,
+        -0.5248607151427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "d452dd7e6823818eb859daa39035d7e9e92f163e6761200839b1da21e3e7f7b3"
+    },
+    {
+      "task_id": 45,
+      "station_xyzyaw": [
+        -4.747400601996994,
+        -0.03310460825725922,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "9037f89e8091a1089a0ff6e0b750ca196fe92b398635e6dc2b023fc8838fa8d9"
+    },
+    {
+      "task_id": 46,
+      "station_xyzyaw": [
+        -0.6536272561572589,
+        2.744430035996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "f935420c0d62ac2a0c8546c3f320527d518d55cd785c4aba0a6cfca16d072380"
+    },
+    {
+      "task_id": 47,
+      "station_xyzyaw": [
+        -0.9282289779427404,
+        -2.6101906889969944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "c87c072f21f87d35bf9914b4b2ac83f571293a83458442ae78ffbc4a6075bb02"
+    },
+    {
+      "task_id": 48,
+      "station_xyzyaw": [
+        4.6632367049969945,
+        -0.4199709883427409,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "ee14f9c151c5665d6803398d6bc5b412cdd673fbab8db2237079f45e1bd33458"
+    },
+    {
+      "task_id": 49,
+      "station_xyzyaw": [
+        -4.7116482439969944,
+        -0.19959300745725922,
+        0.053,
+        0.0
+      ],
+      "station_source": "M2 r0/t1 local EE Y; X increased from source tip/fixed bounds with existing 2mm geometry margins and 20mm design reserve; root +X = desired Camera +X; z=.053m",
+      "world_goal_sha256": "2277df9b3a6ee54632877ec2e649a7f644a322a2cb8664338d7ae8f01349110a"
+    }
+  ],
+  "pair_evidence": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 1,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 2,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 3,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 4,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 5,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 6,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 7,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 8,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 9,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 10,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 11,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 12,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 13,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 14,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 15,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 16,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 17,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 18,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 19,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 20,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 21,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 22,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 23,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 24,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 25,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 26,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 27,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 28,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 29,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 30,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 31,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 32,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 33,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 34,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 35,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 36,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 37,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 38,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 39,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 40,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 41,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 42,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 43,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 44,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 45,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 46,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 47,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 48,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 49,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 0,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 1,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 2,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 3,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 4,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 5,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 6,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 7,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 8,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 9,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 10,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 11,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 12,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 13,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 14,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 15,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 16,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 17,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 18,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 19,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 20,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 21,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 22,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 23,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 24,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 25,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 26,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 27,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 28,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 29,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 30,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 31,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 32,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 33,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 34,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 35,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 36,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 37,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 38,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 39,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 40,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 41,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 42,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 43,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 44,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 45,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 46,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 47,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 48,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 49,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 0,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 1,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 2,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 3,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 4,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 5,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 6,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 7,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 8,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 9,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 10,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 11,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 12,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 13,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 14,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 15,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 16,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 17,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 18,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 19,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 20,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 21,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 22,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 23,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 24,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 25,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 26,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 27,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 28,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 29,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 30,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 31,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 32,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 33,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 34,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 35,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 36,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 37,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 38,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 39,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 40,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 41,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 42,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 43,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 44,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 45,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 46,
+      "status": "SUPPORTED_CANDIDATE",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 47,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 48,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 49,
+      "status": "UNDETERMINED",
+      "scope": "initial_route_geometric_screen_not_intrinsic_capability"
+    }
+  ],
+  "workpiece": {
+    "path": "Model/aircraft_skin_with_frame.obj",
+    "sha256": "9e779f2cfddbb2e9a60691217d2abb7bb780ecb2f5661c666397c55bf6119dc7",
+    "prim_path": "/World/Workpieces/AircraftSkinWithFrame",
+    "scale": [
+      0.001,
+      0.001,
+      0.001
+    ],
+    "rotation_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "translation": [
+      -1.709499729155,
+      -0.830778200625,
+      -3.08981591797
+    ],
+    "expected_world_bounds": [
+      [
+        -1.800000026705,
+        -0.842999997615,
+        0.0
+      ],
+      [
+        1.8000000267049998,
+        0.842999997615,
+        2.3649663085899997
+      ]
+    ],
+    "collision": "static_triangle_mesh",
+    "contact_offset_m": 0.002,
+    "rest_offset_m": 0.0
+  },
+  "provenance": {
+    "layout_design_report": "AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_C2_M3N50_THREE_ROBOT_LAYOUT_STATION_DESIGN_REVIEW.md",
+    "analysis_sha256": "66cd35d90035ea7fa8311b01a6b3020b3db22b79085ac541f98309670ca6ca2f"
+  },
+  "revision_scope": {
+    "source": "N15_CONTROL_STATION_BUDGET_PRODUCTION_INTEGRATION_CPU_ONLY",
+    "old_task_1": "PRESERVED_UNDETERMINED",
+    "deployment_state": "ACTUAL_START_CONTROL_AND_STATIONS_ACTIVE_NOT_NATIVE_VALIDATED",
+    "initial_layout": "UNCHANGED",
+    "taskset_order_and_world_goals": "UNCHANGED",
+    "selection_is_not_formal_static_capability": true
+  },
+  "control_execution": {
+    "version": "actual_start_ff_previous_reference_dls_v1",
+    "requests": [
+      {
+        "robot_id": 0,
+        "task_id": 0,
+        "endpoint_seed": [
+          2.640895078576531,
+          -1.4895766733938471,
+          -1.5104235210573393,
+          6.741529296568082e-07,
+          3.000000150884802,
+          2.856892767070887
+        ],
+        "station_xyzyaw": [
+          5.006507128118864,
+          -0.6408779007754863,
+          0.053,
+          3.141592653589793
+        ],
+        "endpoint_selection": "single approved branch seed, re-solve with current base/goal/actual limits"
+      },
+      {
+        "robot_id": 1,
+        "task_id": 29,
+        "endpoint_seed": [
+          1.2164716167717415e-07,
+          1.034085750579834,
+          1.9659122228622437,
+          5.111502105137333e-06,
+          -2.9999985694885254,
+          -0.785393476486206
+        ],
+        "station_xyzyaw": [
+          -4.853123606282808,
+          -0.0620021737085206,
+          0.053,
+          0.0
+        ],
+        "endpoint_selection": "single approved branch seed, re-solve with current base/goal/actual limits"
+      },
+      {
+        "robot_id": 2,
+        "task_id": 2,
+        "endpoint_seed": [
+          0.0,
+          1.3102333545684814,
+          1.6897666454315186,
+          0.0,
+          -3.0,
+          -0.7853981852531433
+        ],
+        "station_xyzyaw": [
+          1.8874666590000004,
+          3.06026496654793,
+          0.053,
+          -1.570796326794897
+        ],
+        "endpoint_selection": "single approved branch seed, re-solve with current base/goal/actual limits"
+      }
+    ],
+    "budget_joint_limits": [
+      [
+        -3.0543,
+        3.0543
+      ],
+      [
+        -2.9671,
+        2.9671
+      ],
+      [
+        -3.0543,
+        3.0543
+      ],
+      [
+        -3.0543,
+        3.0543
+      ],
+      [
+        -3.0543,
+        3.0543
+      ],
+      [
+        -3.0543,
+        3.0543
+      ]
+    ],
+    "algorithm": "nominal increment plus 2*DT previous-reference DLS; final float32 delta velocity",
+    "initial_state": "current Native sample and inherited controller, not historical manifest initial state",
+    "planning_domain": "actual limits + original 0.02 margin, inward representable float32 bounds",
+    "timing": "actual-start derived quintic arc +120 bridge +600 positioning allowance; Camera fixed5s unchanged"
+  }
+}

@@ -807,7 +807,7 @@ class EventPolicyActorSlotStorageV2:
         *,
         slot: int,
         proposal_envelope: EventPolicyProposalEnvelope,
-        next_decision_bundle: EventPolicyDecisionBundle,
+        next_decision_bundle: EventPolicyDecisionBundle | None,
         next_active_masks: torch.Tensor,
     ) -> None:
         if type(slot) is not int or slot != self._next_action_slot or slot >= self.episode_length:
@@ -829,13 +829,16 @@ class EventPolicyActorSlotStorageV2:
             )
         current_bundle = self._decision_bundle_refs[slot]
         proposal_envelope.validate_decision_bundle(current_bundle)
-        _validate_decision_routing(next_decision_bundle)
-        next_identity = next_decision_bundle.evidence_identity
+        # None is a stopped terminal tail, never a new policy decision. The
+        # route has already validated its authoritative TIME_LIMIT transport.
+        next_basis = current_bundle if next_decision_bundle is None else next_decision_bundle
+        _validate_decision_routing(next_basis)
+        next_identity = next_basis.evidence_identity
         if (
             next_identity.M != self.M
             or next_identity.N != self.N
             or next_identity.num_envs != self.E
-            or next_decision_bundle.evidence_snapshot.actor_obs.shape[-1] != self.obs_dim
+            or next_basis.evidence_snapshot.actor_obs.shape[-1] != self.obs_dim
         ):
             _fail(
                 "next bundle differs from the fixed actor storage domain",
@@ -846,7 +849,7 @@ class EventPolicyActorSlotStorageV2:
                     next_identity.num_envs,
                     next_identity.M,
                     next_identity.N,
-                    next_decision_bundle.evidence_snapshot.actor_obs.shape[-1],
+                    next_basis.evidence_snapshot.actor_obs.shape[-1],
                 ),
             )
         next_active = _tensor_contract(
@@ -858,6 +861,8 @@ class EventPolicyActorSlotStorageV2:
             stage="slot_insert",
             finite=True,
         )
+        if next_decision_bundle is None and bool(next_active.any()):
+            _fail("stopped terminal tail must be inactive", failure_code="terminal_tail_active", stage="slot_insert")
         current_obs = current_bundle.evidence_snapshot.actor_obs[:, self.agent_id]
         current_available = current_bundle.runner_available_actions[:, self.agent_id]
         current_dvm = current_bundle.decision_valid_mask[:, self.agent_id]
@@ -876,9 +881,14 @@ class EventPolicyActorSlotStorageV2:
         self._action_ids[slot] = proposal_envelope.action_ids[:, self.agent_id]
         self._action_logprobs[slot] = proposal_envelope.action_logprobs[:, self.agent_id]
         next_slot = slot + 1
-        self._obs[next_slot] = next_decision_bundle.evidence_snapshot.actor_obs[:, self.agent_id]
-        self._available_actions[next_slot] = next_decision_bundle.runner_available_actions[:, self.agent_id]
-        self._decision_valid_masks[next_slot] = next_decision_bundle.decision_valid_mask[:, self.agent_id]
+        if next_decision_bundle is None:
+            self._obs[next_slot].zero_()
+            self._available_actions[next_slot].zero_()
+            self._decision_valid_masks[next_slot].zero_()
+        else:
+            self._obs[next_slot] = next_decision_bundle.evidence_snapshot.actor_obs[:, self.agent_id]
+            self._available_actions[next_slot] = next_decision_bundle.runner_available_actions[:, self.agent_id]
+            self._decision_valid_masks[next_slot] = next_decision_bundle.decision_valid_mask[:, self.agent_id]
         self._active_masks[next_slot] = next_active
         self._decision_bundle_refs[next_slot] = next_decision_bundle
         self._next_action_slot = next_slot

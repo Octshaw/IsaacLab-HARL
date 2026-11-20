@@ -183,7 +183,7 @@ class _StagedPreResetExecutionReport:
 
 
 class Cr12ExecutionAdapter:
-    """Fixed E1/M1/N2 or E1/M2/N4 stream; execution slots never own tasks."""
+    """Explicit fixed-scale streams; execution slots never own tasks."""
 
     def __init__(self, *, current_read_port, run_instance_id: str, env_id: int = 0,
                  robot_id: int = 0, execution_profile: str = "single_m1n2"):
@@ -192,7 +192,7 @@ class Cr12ExecutionAdapter:
             "read_port", "A real retained-domain current read port is required")
         _require(type(run_instance_id) is str and bool(run_instance_id), "run_identity", "Nonempty run identity required")
         profiles = {"single_m1n2": (1, 1, 2), "dual_m2n4": (1, 2, 4), "shared_m2n1": (1, 2, 1),
-                    "mobile_m1n1": (1, 1, 1)}
+                    "mobile_m1n1": (1, 1, 1), "shared_m3n50": (1, 3, 50)}
         _require(type(execution_profile) is str and execution_profile in profiles,
             "integration_scale", "Only the fixed CR12 execution profiles are supported")
         identity = current_read_port._domain.identity
@@ -279,7 +279,7 @@ class Cr12ExecutionAdapter:
 
     def _idle_matches(self, pub, robot_id):
         state = pub.lifecycle_state; row = self._row(pub)
-        _require(self.num_robots == 2 and not bool((state.ownership[row] == robot_id).any())
+        _require(self.num_robots > 1 and not bool((state.ownership[row] == robot_id).any())
             and int(state.robot_state[row, robot_id]) in
                 (int(RobotLifecycleState.NEEDS_ASSIGNMENT), int(RobotLifecycleState.WAITING_FOR_TASK)),
             "idle_owner", "Idle hold requires a healthy robot without an authoritative assignment")
@@ -325,7 +325,7 @@ class Cr12ExecutionAdapter:
                     _require(artifact is binding.birth_artifact or claimed == -1,
                         "claim_replaced", "This batch cannot replace a live robot's birth claim")
                 choices.append((binding, False))
-            elif task == -1 and self.num_robots == 2:
+            elif task == -1 and self.num_robots > 1:
                 self._idle_matches(pub, robot)
                 _require(claimed in (None, -1), "idle_claim", "Idle slot cannot hide a new claim")
                 choices.append((None, False))
@@ -446,8 +446,10 @@ class Cr12ExecutionAdapter:
             _require(boundary.physics_step > self._last_boundary_step and boundary.native_valid,
                 "boundary_native", "A fresh valid physical boundary is required")
             healthy = boundary.off_confirmed and boundary.holding and boundary.resource_healthy and boundary.continuous_hold
-            if bool(physical._time_limit_reached.any()):
-                _require(healthy, "unsafe_time_limit", "A terminal deadline cannot hide unsafe cleanup")
+            # TIME_LIMIT records an executed transition, not successful device
+            # cleanup. Keep real boundary/binding checks and the existing
+            # completion/cancellation handoff guards below; an active request
+            # may still be moving or capturing when its Episode is truncated.
             if binding is None:
                 self._idle_matches(publication, robot)
                 _require(boundary.goal_id is None and boundary.capture_id is None

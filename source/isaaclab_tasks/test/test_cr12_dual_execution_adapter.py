@@ -35,12 +35,16 @@ def scale():
 
 class DualFakeHost:
     """CPU samples around one unmocked production lifecycle domain."""
-    def __init__(self):
+    def __init__(self, *, problem=None, scale_contract=None, execution_profile="dual_m2n4"):
+        self.problem = physical_problem() if problem is None else problem
+        self.scale_contract = scale() if scale_contract is None else scale_contract
+        self.M, self.N = self.problem["num_agents"], self.problem["num_viewpoints"]
+        self.names = self.problem["agent_names"]
         self.profile = P.resolve_assignment_profile("event_gated_local_mrta", P.AssignmentProfileResolutionOrigin.FORMAL_ENTRYPOINT)
         self.domain = D._EventProfileLifecycleRuntimeDomain(D._EventProfileLifecycleDomainSpec(
-            self.profile, device=DEVICE, env_ids=i([0]), num_robots=2, num_tasks=4))
+            self.profile, device=DEVICE, env_ids=i([0]), num_robots=self.M, num_tasks=self.N))
         self.adapter = A.Cr12ExecutionAdapter(current_read_port=self.domain.current_read_port,
-            run_instance_id="dual_cpu_fixture", execution_profile="dual_m2n4")
+            run_instance_id="dual_cpu_fixture", execution_profile=execution_profile)
         self.validation = self.domain.environment_admission_validation_port
         self.port = self.domain.environment_port
         self.step_count = 0
@@ -64,15 +68,15 @@ class DualFakeHost:
     def reset(self):
         self.validation.validate_reset_entry_for_active_call()
         # Host guards must run before the authority reset, not after it.
-        if any(self.adapter.binding_for(r) is not None or self.adapter.pending_result(r) is not None for r in (0, 1)):
+        if any(self.adapter.binding_for(r) is not None or self.adapter.pending_result(r) is not None for r in range(self.M)):
             raise RuntimeError("CPU reset with a live request")
         with self.port.episode_rebuild(selected_env_ids=i([0]),
-                initial_task_state=i([[int(C.TaskLifecycleState.AVAILABLE)] * 4]),
-                initial_robot_state=i([[int(C.RobotLifecycleState.NEEDS_ASSIGNMENT)] * 2]),
-                initial_ownership=i([[-1] * 4])) as reset:
+                initial_task_state=i([[int(C.TaskLifecycleState.AVAILABLE)] * self.N]),
+                initial_robot_state=i([[int(C.RobotLifecycleState.NEEDS_ASSIGNMENT)] * self.M]),
+                initial_ownership=i([[-1] * self.N])) as reset:
             reset.commit_physical_reset_complete()
         self.adapter.observe_episode_reset()
-        return {name: torch.zeros((1, 1)) for name in ("cr12_0", "cr12_1")}, {"physics": "CPU fixture"}
+        return {name: torch.zeros((1, 1)) for name in self.names}, {"physics": "CPU fixture"}
 
     def builder(self, environment, assignment):
         assert environment is self
@@ -97,8 +101,8 @@ class DualFakeHost:
                 True, True, True, True, True, True)
             boundaries[robot] = replace(boundary, **self.overrides.get(robot, {}))
         current = self.domain.current_read_port.read_current()
-        snapshot = TS.capture_pre_reset_critic_physical_snapshot_v2(assignment_problem=physical_problem(),
-            episode_progress_steps=i([self.step_count // 12]), scale_contract=scale(),
+        snapshot = TS.capture_pre_reset_critic_physical_snapshot_v2(assignment_problem=self.problem,
+            episode_progress_steps=i([self.step_count // 12]), scale_contract=self.scale_contract,
             physical_problem_source="DualFakeHost CPU fixture")
         self.report = self.adapter.build_report(boundaries_by_robot=boundaries,
             coverage_before_transition=current.lifecycle_state.task_state == int(C.TaskLifecycleState.COMPLETED),
@@ -122,16 +126,16 @@ class DualFakeHost:
             if not all(b.off_confirmed and b.resource_healthy and b.holding and b.continuous_hold for b in boundaries.values()):
                 raise RuntimeError("CPU unsafe terminal")
             self.reset()
-        names = ("cr12_0", "cr12_1")
+        names = self.names
         return ({name: torch.zeros((1, 1)) for name in names}, {name: torch.zeros(1) for name in names},
             {name: terminated for name in names}, {name: truncated for name in names}, {"physics": "CPU fixture"})
 
     def claim(self, raw, modes=None):
         self.modes = modes or {}
-        decision = self.facade.capture_proposal_decision(feasible_mask=physical_problem()["feasible_mask"],
-            cost_matrix=physical_problem()["cost_matrix"])
+        decision = self.facade.capture_proposal_decision(feasible_mask=self.problem["feasible_mask"],
+            cost_matrix=self.problem["cost_matrix"])
         return self.facade.resolve_and_step_proposals(raw_action_ids=i([raw]),
-            decoded_proposal=i([[-1 if task == 4 else task for task in raw]]),
+            decoded_proposal=i([[-1 if task == self.N else task for task in raw]]),
             decision=decision, action_builder=self.builder)
 
     def continue_step(self, modes=None):

@@ -444,9 +444,11 @@ def configure_shared_speed_margin(*,output=None,closeout_contract=None,wait_poli
         if scenario!='staggered-multidirection-demo':raise ValueError('Shared learning requires the current staggered scene')
         from _cr12_shared_learning_profile import SharedLearningExecutionContract
         profile=SharedLearningExecutionContract(profile)
-    if scenario in ('integrated-demo','central-camera-check','staggered-multidirection-demo'):
+    if scenario in ('integrated-demo','central-camera-check','staggered-multidirection-demo','layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
         import _cr12_integrated_demo_supervision as selected_review
         selected_review.contract=profile
+        if scenario in ('layout-b-m3n50-probe','layout-b-m3n50-first-requests','layout-b-m3n50-reselected-first-requests','layout-b-m3n50-controlled-first-requests','layout-b-m3n50-controlled-short120','layout-b-m3n50-controlled-long27000','layout-b-m3n50-controlled-goal-complete','layout-b-m3n50-tracking-diagnostic-4320'):
+            selected_review.ENTRY='scripts/environments/run_cr12_layout_b_probe.py'
     from _cr12_two_task_run_group import validate_speed_margin_output
     from _cr12_failure_closeout_contract import validate_wait_policy
     selected=validate_wait_policy(wait_policy,normal_watchdog_s)
@@ -771,8 +773,8 @@ def build_failed_closeout_administrative_budget(frozen, *, started, prior_cumula
     limits=frozen['limits'];owned_limit=limits['owned_tree_s'];closing=limits['closing_s']
     expected=13000
     if frozen['candidate']=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1':
-        from _cr12_integrated_demo_profile import LIMITS as demo_limits
-        expected=demo_limits['owned_tree_s']
+        from _cr12_demo_spec import contract_from_frozen
+        expected=contract_from_frozen(frozen).LIMITS['owned_tree_s']
     if (owned_limit!=expected or cumulative_limit_s!=expected or closing!=60 or
             prior_cumulative_s<0 or prior_cumulative_s>=cumulative_limit_s or issued_at_s<started):
         raise ValueError('Original one-attempt hard administrative limits required')
