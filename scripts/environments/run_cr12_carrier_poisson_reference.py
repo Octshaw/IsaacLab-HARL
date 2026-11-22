@@ -1128,7 +1128,7 @@ def cleanup_operation_projection(*, consumer, qualification=None, actual_attempt
         retry_allowed=False if actual_attempt else 'ORIGINAL_QUALIFICATION_REQUIRED')
 
 
-def close_reference(recorder, resources, app, observer):
+def close_reference(recorder, resources, app, observer, *, retain_app=False):
     limits = active_limits(recorder)
     compact = bool(getattr(recorder,'compact_mode',False))
     mark = recorder.mark if compact else lambda *a,**k: None
@@ -1269,6 +1269,8 @@ def close_reference(recorder, resources, app, observer):
             recorder.result['secondary_failures'].append(dict(phase='source_on_shutdown', message=str(exc)))
     elif resources.get('demo') is not None and failed_contract and not resources.get('source_on_shutdown_actual_attempt'):
         recorder.result['source_exit_cleanup']=dict(status='NOT_EXECUTED',qualification=cleanup_qualification)
+    if retain_app:
+        return
     app_close_allowed=app is not None and close_work_allowed()
     recorder.result['app_close_started'] = bool(resources.get('app_close_actual_attempt'))
     app_operation=(consumers.get('app_close') if resources.get('app_close_actual_attempt') else None) or \

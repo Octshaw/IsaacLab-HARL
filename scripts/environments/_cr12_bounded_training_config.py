@@ -1,0 +1,94 @@
+"""Frozen inputs shared by the training supervisor, environment and learner."""
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+from pathlib import Path
+
+CONFIGS = Path(__file__).parent / "configs"
+PILOT = CONFIGS / "cr12_bounded_training_pilot.json"
+DEVELOPMENT = CONFIGS / "cr12_bounded_training_10_300.json"
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    scenario: str
+    taskset_sha256: str
+    robots: list
+    tasks: list
+    capacity: list
+    horizon: int
+    rollout: int
+    updates: int
+    schedule: int
+    seed: int
+    mode: str
+    checkpoint_input: str | None
+    checkpoint_output: str | None
+    execution_file: str | None
+    append_evidence: bool = False
+    checkpoint_interval: int = 1
+    purpose: str | None = None
+
+    @classmethod
+    def read(cls, path):
+        path = Path(path)
+        values = json.loads(path.read_text(encoding="utf8"))
+        for key in ("checkpoint_input", "execution_file"):
+            if values.get(key):
+                values[key] = str((path.parent / values[key]).resolve())
+        return cls(**values)
+
+    def __post_init__(self):
+        if type(self.append_evidence) is not bool:
+            raise ValueError("Append evidence selection must be boolean")
+        if type(self.checkpoint_interval) is not int or self.checkpoint_interval < 1:
+            raise ValueError("Checkpoint interval must be a positive number of updates")
+        m, n = len(self.robots), len(self.tasks)
+        if not m or not n or self.robots != [f"cr12_{i}" for i in range(m)] or self.tasks != list(range(n)):
+            raise ValueError("Expected ordered CR12 robot and task identities")
+        if (len(self.capacity) != 2 or any(type(v) is not int or v <= 0 for v in self.capacity)
+                or self.capacity[0] < m or self.capacity[1] < n):
+            raise ValueError("Actual identities exceed policy capacity")
+        if (any(type(v) is not int or v <= 0 for v in (self.horizon, self.rollout, self.updates, self.schedule))
+                or self.horizon % 12 or self.updates > self.schedule):
+            raise ValueError("Expected whole D12 horizon and a valid update schedule")
+        if self.mode not in ("fresh", "resume") or (self.mode == "resume") != bool(self.checkpoint_input):
+            raise ValueError("Resume requires one complete input checkpoint")
+
+    def contract(self, *, frozen=None):
+        if self.scenario == "layout-b-training":
+            from _cr12_layout_b_profile import LayoutBTrainingContract
+            from _cr12_layout_b_scenario import load_training_scenario
+            contract = LayoutBTrainingContract(load_training_scenario(self.execution_file, self.horizon))
+        elif self.scenario == "staggered-multidirection-demo" and self.execution_file is None:
+            from _cr12_demo_spec import current_contract
+            contract = current_contract(self.scenario)
+        else:
+            raise ValueError("Unknown training scene or unexpected execution file")
+        scene = contract.load_scenario()
+        if (scene.robot_count, scene.task_count) != (len(self.robots), len(self.tasks)):
+            raise ValueError("Scene and configured actual identities differ")
+        if self.horizon > scene.business_interval_limit:
+            raise ValueError("Training horizon exceeds the scene budget")
+        taskset = getattr(scene, 'taskset_sha256', None)
+        if taskset is None:
+            goals = scene.identity()['task_goal_sha256']
+            taskset = hashlib.sha256(json.dumps(goals, separators=(',', ':')).encode()).hexdigest()
+        if taskset != self.taskset_sha256:
+            raise ValueError("Configured taskset identity differs from scene input")
+        contract.training_taskset_id = taskset
+        contract.training_horizon = self.horizon
+        if frozen is not None and (frozen['observation_selection'] != self.scenario
+                                   or frozen['candidate'] != contract.CANDIDATE
+                                   or frozen['scene_contract'] != contract.scene_contract()
+                                   or frozen['scenario'] != scene.identity()):
+            raise ValueError("Frozen training scene differs from configuration or current inputs")
+        return contract
+
+    def record(self):
+        values = asdict(self)
+        for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None)):
+            if values[key] == default:
+                del values[key]
+        return values
+

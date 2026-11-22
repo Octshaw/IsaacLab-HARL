@@ -37,6 +37,8 @@ SHAPE_CENTER=(-.35,.30,2.)
 SIZE=.02
 OFFSET=.002
 CONFIG=ROOT/'source/isaaclab_assets/isaaclab_assets/robots/rokea_cr12.py'
+PD_REFERENCE = Path(__file__).resolve().parent / 'configs/cr12_pd_runtime_reference_v1.json'
+# Only the historical mounted-transfer supervisor uses this path in its frozen manifests.
 PRIOR=ROOT/'logs/scan_assignment/20261012_cr12_kinematic_carrier_short_motion/attempt_02'
 
 
@@ -52,23 +54,21 @@ def _plain(value):
 
 
 def selected_configuration():
-    """Bind the previous actual selection to the unchanged approved config source."""
+    """Bind the versioned baseline selection to the independently authored robot configuration."""
     values={}
     for node in ast.parse(CONFIG.read_text(encoding='utf-8')).body:
         if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
             try:values[node.targets[0].id]=ast.literal_eval(node.value)
             except (ValueError,TypeError):pass
-    result=json.loads((PRIOR/'result.json').read_text(encoding='utf-8'))
-    selected=copy.deepcopy(result['pd_selection'])
+    reference = json.loads(PD_REFERENCE.read_text(encoding='utf-8'))
+    selected = reference['pd_selection']
     if (selected['name']!='baseline' or selected.get('changed_joints')!=[]
             or selected['stiffness']!=list(values['STIFFNESS']) or selected['damping']!=list(values['DAMPING'])
             or selected['effort_limits']!=list(values['EFFORT_LIMITS']) or selected['velocity_limit']!=values['VELOCITY_LIMIT']):
-        raise ValueError('Previous actual carrier PD and original configuration disagree')
-    prior=json.loads((PRIOR/'preflight.json').read_text(encoding='utf-8'))
-    path=CONFIG.relative_to(ROOT).as_posix()
-    bindings=[mapping[path] for mapping in prior.values() if isinstance(mapping,dict) and path in mapping]
-    if not bindings or any(value!=_sha(CONFIG) for value in bindings):
-        raise ValueError('Previous carrier preflight does not bind current config source')
+        raise ValueError('PD runtime reference and original configuration disagree')
+    path = CONFIG.relative_to(ROOT).as_posix()
+    if reference['config_source_sha256'].get(path) != _sha(CONFIG):
+        raise ValueError('PD runtime reference does not bind current config source')
     config=SimpleNamespace(**{key:values[key] for key in ('ASSET_MODEL_ID','EXPECTED_TOTAL_MASS_KG',
         'STIFFNESS','DAMPING','EFFORT_LIMITS','VELOCITY_LIMIT','CONTACT_OFFSET','REST_OFFSET')})
     config.PHYSICS_DT=1./120.
@@ -225,7 +225,7 @@ def author_mounted_instance(stage, *, robot_root=ROBOT, initial_position=(0.,0.,
         initial_frame_mapping=dict(desired_agv_world=desired_agv.tolist(),root_world=_matrix(robot.GetPrim()).tolist(),
             root_to_agv=root_to_agv.tolist(),actual_agv_world=root_pose.tolist()),
         envelope_geometry=load_cr12_geometry(),original_overlay=original_overlay,source_sha256={str(ASSET):_sha(ASSET),str(CONFIG):_sha(CONFIG),
-            str(PRIOR/'result.json'):_sha(PRIOR/'result.json'),str(PRIOR/'preflight.json'):_sha(PRIOR/'preflight.json')})
+            str(PD_REFERENCE):_sha(PD_REFERENCE)})
     from _cr12_authored_collision_refinement import restore_context
     restore_context(context)
     return context

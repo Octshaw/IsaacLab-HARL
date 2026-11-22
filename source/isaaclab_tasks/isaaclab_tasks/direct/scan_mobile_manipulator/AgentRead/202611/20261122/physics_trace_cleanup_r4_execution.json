@@ -1,0 +1,1538 @@
+{
+  "stage": "S3-MILESTONE-CLEANUP-R4",
+  "root": "E:\\Project\\IsaacLab_HARL",
+  "started_at": "2026-11-22T15:15:31.729+08:00",
+  "classification": "APPROVED_DELETION_COMPLETE",
+  "user_authorization": "Four exact files only; explicit raw-only PROTECT exceptions for Frozen W1 and 4729b331.",
+  "approved_count": 4,
+  "approved_logical_bytes": 25198231199,
+  "prior_inventory_bytes": 106894385034,
+  "R2_deleted_bytes": 18162627336,
+  "R2_estimated_remaining_bytes": 88731757698,
+  "all_preflight_passed": true,
+  "r3_identity_scope": "R3 records exact path, bytes, disposition and reviewer prefix binding, without historical NTFS File ID or mtime. Prefix digest matched to stored reviewer record; no payload hash computed. Live NTFS ID compared across preliminary, preflight and deletion handles. R1 mtime checked where recorded.",
+  "process_observation": "Separate preflight Win32_Process exact-name query returned no python/pythonw/kit/isaac-sim/SimulationApp processes. Share mode zero checked on each target.",
+  "items": [
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/probe_trace.jsonl",
+      "absolute_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261112_cr12_fixed5s_handoff_gui_d337ac24\\attempt_01\\probe_trace.jsonl",
+      "approved_bytes": 3765124590,
+      "prior_live_file_id_hex": "b04c0100000009000000000000000000",
+      "preflight": {
+        "literal_whitelist_and_r3_path": true,
+        "resolved_inside_approved_project_root": true,
+        "exists_regular_file_no_reparse_points_including_all_ancestors": true,
+        "r3_disposition_and_protection_scope": true,
+        "r3_reviewer_prefix_and_attempt_identity_match": true,
+        "exclusive_share_zero_handle_held": true,
+        "handle_final_path_exact": true,
+        "single_link_regular_disk_file": true,
+        "live_file_id_matches_prior_observation": true,
+        "bytes_match_authorization_and_r3": true,
+        "r1_last_write_time_match": true,
+        "batch_final_handle_identity_and_metadata_match": true
+      },
+      "preflight_passed": true,
+      "deletion_result": "DELETED",
+      "accepted_evidence_loss": "失去按旧源完整重连 task/route、独立重算 208 次线偏离和所有角 FD／控制误差，以及两版 reviewer 的全流对照。",
+      "r3_recorded_prefix": "binding.prefixes: probe_trace.jsonl seq=1..919754 byte_end=3752678808 stored_prefix_sha256=935a993955d4e972c062b54d8f242780a92e90d94ab1eeef7bcf9d23c4ce8f05",
+      "before": {
+        "resolved_handle_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261112_cr12_fixed5s_handoff_gui_d337ac24\\attempt_01\\probe_trace.jsonl",
+        "volume_serial_hex": "00c6b3bac6b3ae72",
+        "file_id_hex": "b04c0100000009000000000000000000",
+        "logical_bytes": 3765124590,
+        "ntfs_allocated_bytes": 3765125120,
+        "link_count": 1,
+        "delete_pending": false,
+        "directory": false,
+        "attributes": 32,
+        "disk_file": true,
+        "mtime_filetime": 134389687033822223,
+        "mtime_local": "2026-11-12T22:51:43.382222+08:00"
+      },
+      "r3_recorded_last_write": null,
+      "r1_recorded_last_write": "2026-11-12T22:51:43.382222+08:00",
+      "delete_disposition_set_at": "2026-11-22T15:15:31.824+08:00",
+      "deleted_at": "2026-11-22T15:15:31.827+08:00",
+      "exists_after": false,
+      "parent_directory_present_after": true,
+      "exists_at_end": false,
+      "parent_directory_present_at_end": true
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/probe_trace.jsonl",
+      "absolute_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261112_cr12_fixed5s_handoff_gui_87f7ddd8\\attempt_01\\probe_trace.jsonl",
+      "approved_bytes": 3600988380,
+      "prior_live_file_id_hex": "1d4c0100000008000000000000000000",
+      "preflight": {
+        "literal_whitelist_and_r3_path": true,
+        "resolved_inside_approved_project_root": true,
+        "exists_regular_file_no_reparse_points_including_all_ancestors": true,
+        "r3_disposition_and_protection_scope": true,
+        "r3_reviewer_prefix_and_attempt_identity_match": true,
+        "exclusive_share_zero_handle_held": true,
+        "handle_final_path_exact": true,
+        "single_link_regular_disk_file": true,
+        "live_file_id_matches_prior_observation": true,
+        "bytes_match_authorization_and_r3": true,
+        "r1_last_write_time_match": true,
+        "batch_final_handle_identity_and_metadata_match": true
+      },
+      "preflight_passed": true,
+      "deletion_result": "DELETED",
+      "accepted_evidence_loss": "失去对原 IK/FD 合同、异常前完整控制轨迹与失败关闭先后次序的任意全流反事实复核。",
+      "r3_recorded_prefix": "binding.prefixes: probe_trace.jsonl seq=1..884512 byte_end=3589143089 stored_prefix_sha256=e4c99a06471cb0af82c0041fee8c852461f3bfe87c1defa748919a4bda52fdbb",
+      "before": {
+        "resolved_handle_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261112_cr12_fixed5s_handoff_gui_87f7ddd8\\attempt_01\\probe_trace.jsonl",
+        "volume_serial_hex": "00c6b3bac6b3ae72",
+        "file_id_hex": "1d4c0100000008000000000000000000",
+        "logical_bytes": 3600988380,
+        "ntfs_allocated_bytes": 3600990208,
+        "link_count": 1,
+        "delete_pending": false,
+        "directory": false,
+        "attributes": 32,
+        "disk_file": true,
+        "mtime_filetime": 134389386951152318,
+        "mtime_local": "2026-11-12T14:31:35.115232+08:00"
+      },
+      "r3_recorded_last_write": null,
+      "r1_recorded_last_write": "2026-11-12T14:31:35.115232+08:00",
+      "delete_disposition_set_at": "2026-11-22T15:15:31.828+08:00",
+      "deleted_at": "2026-11-22T15:15:31.831+08:00",
+      "exists_after": false,
+      "parent_directory_present_after": true,
+      "exists_at_end": false,
+      "parent_directory_present_at_end": true
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/probe_trace.jsonl",
+      "absolute_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261115_cr12_fixed5s_handoff_frozen_w1_01\\attempt_01\\probe_trace.jsonl",
+      "approved_bytes": 13346666474,
+      "prior_live_file_id_hex": "6f53010000000e000000000000000000",
+      "preflight": {
+        "literal_whitelist_and_r3_path": true,
+        "resolved_inside_approved_project_root": true,
+        "exists_regular_file_no_reparse_points_including_all_ancestors": true,
+        "r3_disposition_and_protection_scope": true,
+        "r3_reviewer_prefix_and_attempt_identity_match": true,
+        "exclusive_share_zero_handle_held": true,
+        "handle_final_path_exact": true,
+        "single_link_regular_disk_file": true,
+        "live_file_id_matches_prior_observation": true,
+        "bytes_match_authorization_and_r3": true,
+        "r1_last_write_time_match": "NOT_RECORDED",
+        "batch_final_handle_identity_and_metadata_match": true
+      },
+      "preflight_passed": true,
+      "deletion_result": "DELETED",
+      "accepted_evidence_loss": "失去由 Physics 独立重建 1715 块合法性、位移与关闭尾部的能力；无法再把紧凑决策、三次交付逐字节锚回 raw。",
+      "r3_recorded_prefix": "binding.prefixes: probe_trace.jsonl seq=1..3212013 byte_end=13289308795 stored_prefix_sha256=2a4db2b410a2b23ff8683241229109b8d7ede93b77dbc5295a91a9957f060047",
+      "before": {
+        "resolved_handle_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261115_cr12_fixed5s_handoff_frozen_w1_01\\attempt_01\\probe_trace.jsonl",
+        "volume_serial_hex": "00c6b3bac6b3ae72",
+        "file_id_hex": "6f53010000000e000000000000000000",
+        "logical_bytes": 13346666474,
+        "ntfs_allocated_bytes": 13346668544,
+        "link_count": 1,
+        "delete_pending": false,
+        "directory": false,
+        "attributes": 32,
+        "disk_file": true,
+        "mtime_filetime": 134392122810526732,
+        "mtime_local": "2026-11-15T18:31:21.052673+08:00"
+      },
+      "r3_recorded_last_write": null,
+      "r1_recorded_last_write": null,
+      "delete_disposition_set_at": "2026-11-22T15:15:31.832+08:00",
+      "deleted_at": "2026-11-22T15:15:31.843+08:00",
+      "exists_after": false,
+      "parent_directory_present_after": true,
+      "exists_at_end": false,
+      "parent_directory_present_at_end": true
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/probe_trace.jsonl",
+      "absolute_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261114_cr12_fixed5s_handoff_gui_4729b331\\attempt_01\\probe_trace.jsonl",
+      "approved_bytes": 4485451755,
+      "prior_live_file_id_hex": "4a50010000000b000000000000000000",
+      "preflight": {
+        "literal_whitelist_and_r3_path": true,
+        "resolved_inside_approved_project_root": true,
+        "exists_regular_file_no_reparse_points_including_all_ancestors": true,
+        "r3_disposition_and_protection_scope": true,
+        "r3_reviewer_prefix_and_attempt_identity_match": true,
+        "exclusive_share_zero_handle_held": true,
+        "handle_final_path_exact": true,
+        "single_link_regular_disk_file": true,
+        "live_file_id_matches_prior_observation": true,
+        "bytes_match_authorization_and_r3": true,
+        "r1_last_write_time_match": "NOT_RECORDED",
+        "batch_final_handle_identity_and_metadata_match": true
+      },
+      "preflight_passed": true,
+      "deletion_result": "DELETED",
+      "accepted_evidence_loss": "失去旧合同下两机全运输、IDLE 漂移、previous/actual/proposal 序列与关闭尾部的完整对齐能力。",
+      "r3_recorded_prefix": "binding.prefixes: probe_trace.jsonl seq=1..1090989 byte_end=4470350484 stored_prefix_sha256=4ce6212adb70c297a314454fe19904a341811cbf8dd712ed300f4178c12c33c1",
+      "before": {
+        "resolved_handle_path": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261114_cr12_fixed5s_handoff_gui_4729b331\\attempt_01\\probe_trace.jsonl",
+        "volume_serial_hex": "00c6b3bac6b3ae72",
+        "file_id_hex": "4a50010000000b000000000000000000",
+        "logical_bytes": 4485451755,
+        "ntfs_allocated_bytes": 4485451776,
+        "link_count": 1,
+        "delete_pending": false,
+        "directory": false,
+        "attributes": 32,
+        "disk_file": true,
+        "mtime_filetime": 134390660902749171,
+        "mtime_local": "2026-11-14T01:54:50.274917+08:00"
+      },
+      "r3_recorded_last_write": null,
+      "r1_recorded_last_write": null,
+      "delete_disposition_set_at": "2026-11-22T15:15:31.844+08:00",
+      "deleted_at": "2026-11-22T15:15:31.848+08:00",
+      "exists_after": false,
+      "parent_directory_present_after": true,
+      "exists_at_end": false,
+      "parent_directory_present_at_end": true
+    }
+  ],
+  "errors": [],
+  "volume_before": {
+    "at": "2026-11-22T15:15:31.824+08:00",
+    "volume": "E:",
+    "available_bytes": 73234522112
+  },
+  "volume_after": {
+    "at": "2026-11-22T15:15:31.849+08:00",
+    "volume": "E:",
+    "available_bytes": 98432757760
+  },
+  "volume_free_delta_bytes": 25198235648,
+  "deleted_count": 4,
+  "deleted_logical_bytes": 25198231199,
+  "deleted_ntfs_allocated_bytes": 25198235648,
+  "R2_plus_R4_logical_bytes": 43360858535,
+  "estimated_remaining_logical_bytes": 63533526499,
+  "non_allowlisted_deletions": 0,
+  "retention_verification_scope": "PATH_EXISTS only. CONTENT_REVERIFIED not performed.",
+  "retained_paths": [
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261112/CR12_DEMO_ROOT_LINEAR_FD_DIAGNOSTIC_IMPLEMENTATION_AND_RUNTIME_REPORT.md",
+      "sources": [
+        "original_formal_report",
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261113/CR12_ROOT_ANGULAR_FD_INCREMENTAL_CAUSE_AND_NECESSITY_REVIEW.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261113/CR12_DEMO_ROOT_TWIST_FD_DIAGNOSTIC_V2_IMPLEMENTATION_AND_RUNTIME_REPORT.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/evaluation_tasks.csv",
+      "sources": [
+        "retained_receipts",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/capture/robot_1/task_2/claim_0/20261112_cr12_fixed5s_handoff_gui_d337ac24_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/capture/robot_1/task_2/claim_0/20261112_cr12_fixed5s_handoff_gui_d337ac24_attempt_01_e0_r1_t2_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/capture/robot_0/task_1/claim_0/20261112_cr12_fixed5s_handoff_gui_d337ac24_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/capture/robot_0/task_1/claim_0/20261112_cr12_fixed5s_handoff_gui_d337ac24_attempt_01_e0_r0_t1_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/m2_independent_review.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/review_result.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/postprocess_review_v2/m2_independent_review.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/angular_failure_actual_pair.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/fd_and_closeout_summary_v2.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_root_angular_fd_review/source_window.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_root_angular_fd_review/analysis.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/evaluation_decisions.csv",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/evaluation_metrics.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/supervisor_result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/preflight.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/command.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/attempt_01/source_private_config_summary.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_d337ac24/invocation.json",
+      "sources": [
+        "原调用身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261112/CR12_DEMO_IK_NECESSITY_REVIEW_AND_RUNTIME_REPORT.md",
+      "sources": [
+        "original_formal_report"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261112/CR12_ROOT_VELOCITY_CONSISTENCY_CAUSE_AND_NECESSITY_REVIEW.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/evaluation_tasks.csv",
+      "sources": [
+        "retained_receipts",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/capture/robot_1/task_2/claim_0/20261112_cr12_fixed5s_handoff_gui_87f7ddd8_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/capture/robot_1/task_2/claim_0/20261112_cr12_fixed5s_handoff_gui_87f7ddd8_attempt_01_e0_r1_t2_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/capture/robot_0/task_1/claim_0/20261112_cr12_fixed5s_handoff_gui_87f7ddd8_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/capture/robot_0/task_1/claim_0/20261112_cr12_fixed5s_handoff_gui_87f7ddd8_attempt_01_e0_r0_t1_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/m2_independent_review.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/review_result.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/native_consistency_failure_pair.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/failure_closeout_event_order.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_root_velocity_review/source_window.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_root_velocity_review/analysis.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_root_velocity_review/window_integration.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/evaluation_decisions.csv",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/evaluation_metrics.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/supervisor_result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/preflight.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/command.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/attempt_01/source_private_config_summary.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_87f7ddd8/invocation.json",
+      "sources": [
+        "原调用身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_FROZEN_W1_NATIVE_DEPLOYMENT_REPORT.md",
+      "sources": [
+        "original_formal_report"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_W1_NO_CLAIM_OFFLINE_DIAGNOSIS_REPORT.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/evaluation_tasks.csv",
+      "sources": [
+        "retained_receipts",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_1/task_2/claim_0/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_1/task_2/claim_0/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r1_t2_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_0/task_1/claim_0/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_0/task_1/claim_0/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r0_t1_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_0/task_0/claim_1/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r0_t0_claim1_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/capture/robot_0/task_0/claim_1/20261115_cr12_fixed5s_handoff_frozen_w1_01_attempt_01_e0_r0_t0_claim1_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/m2_independent_review.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/review_result.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/frozen_policy/decisions.jsonl",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence",
+        "R3 protection / W1 策略复核"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/frozen_policy/deployment_result.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_w1_no_claim_s2/attempt_04/diagnosis.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_w1_no_claim_s2/attempt_04/counterfactual_decisions.csv",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_w1_no_claim_s2/attempt_04/input_identity.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "artifacts/cr12_shared_happo_abc_20261115/W0_actors.pt",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence",
+        "R3 protection / W1 策略复核"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "artifacts/cr12_shared_happo_abc_20261115/W1_actors.pt",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence",
+        "R3 protection / W1 策略复核"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "artifacts/cr12_shared_happo_abc_20261115/W0_manifest.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "artifacts/cr12_shared_happo_abc_20261115/W1_manifest.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "artifacts/cr12_shared_happo_abc_20261115/cpu_load_verification.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/force_events.jsonl",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/evaluation_decisions.csv",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/evaluation_metrics.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/supervisor_result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/preflight.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/command.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/attempt_01/source_private_config_summary.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_frozen_w1_01/invocation.json",
+      "sources": [
+        "原调用身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_STAGGERED_MULTIDIRECTION_DEMO_NATIVE_RUNTIME_REPORT.md",
+      "sources": [
+        "original_formal_report"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NECESSITY_REVIEW.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_POLICY_NARROWING_IMPLEMENTATION_REPORT.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md",
+      "sources": [
+        "related_reports"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/evaluation_tasks.csv",
+      "sources": [
+        "retained_receipts",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_2/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_2/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t2_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_0/task_1/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_0/task_1/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r0_t1_claim0_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_3/claim_1/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t3_claim1_capture/camera_rgba.png",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_3/claim_1/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t3_claim1_capture/metadata.json",
+      "sources": [
+        "retained_receipts"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/m2_independent_review.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/review_result.json",
+      "sources": [
+        "retained_reviews",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_staggered_multidirection_demo_native/first_failure_limited_review.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_staggered_multidirection_demo_native/capture_review.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_staggered_multidirection_demo_native/task_native_endpoint_review.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_initial_anchor_trust_review/short_idle_source.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_initial_anchor_trust_review/idle_trend.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_initial_anchor_trust_review/real_counterfactual.json",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/observation_media/staggered_demo_display_1x.mp4",
+      "sources": [
+        "retained_diagnostics",
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/evaluation_decisions.csv",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/evaluation_metrics.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/supervisor_result.json",
+      "sources": [
+        "R3 remaining evidence"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/preflight.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/command.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/source_private_config_summary.json",
+      "sources": [
+        "执行配置与身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/invocation.json",
+      "sources": [
+        "原调用身份"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261112_cr12_fixed5s_handoff_gui_0e9980c3/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / R3 保留"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261115_cr12_fixed5s_handoff_forced_continue_happo_01"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_cr12_fixed5s_handoff/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261105_cr12_fixed5s_handoff"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/episode_000/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261121_s3_c3_c_b_r2_stage_boundary"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/episode_000/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261121_s3_c3_c_c_native_resume"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_slots.jsonl",
+      "sources": [
+        "R3 protection / 20261122_s3_exp_p1_b_10_300_headless_long_pilot",
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_updates.jsonl",
+      "sources": [
+        "R3 protection / 20261122_s3_exp_p1_b_10_300_headless_long_pilot",
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/episode_000/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261122_s3_exp_p1_b_10_300_headless_long_pilot",
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/nearest_reward.jsonl",
+      "sources": [
+        "R3 protection / 20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261114_cr12_fixed5s_handoff_gui_cc0f42eb",
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/attempt_01/probe_trace.jsonl",
+      "sources": [
+        "R3 protection / 20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261120_s3_c2_n20_tracking_review_probe/repro/tracking_slice.json",
+      "sources": [
+        "R3 protection / 20261120_s3_c2_n20_tracking_review_probe",
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/result.json",
+      "sources": [
+        "R3 protection / 20261009_cr12_shared_task_handover"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/result.json",
+      "sources": [
+        "R3 protection / 20261009_cr12_contact_precision_retest"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/no_disturbance__persistent_assignment.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/no_disturbance__recovery.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/persistent_stall__persistent_assignment.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/persistent_stall__recovery.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/short_pause__persistent_assignment.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/short_pause__recovery.jsonl",
+      "sources": [
+        "R3 protection / 20261105_lifecycle_h2_pilot"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U1 manifest"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U1 pointer"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1",
+      "sources": [
+        "Native 10/300 U1 root"
+      ],
+      "kind": "directory",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U2 manifest"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/latest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U2 pointer"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2",
+      "sources": [
+        "Native 10/300 U2 root"
+      ],
+      "kind": "directory",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/checkpoint_manifest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U4 manifest"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/latest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U4 pointer"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4",
+      "sources": [
+        "Native 10/300 U4 root"
+      ],
+      "kind": "directory",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/generation_00000000/checkpoint_manifest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U8 manifest"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/latest.json",
+      "sources": [
+        "R3 protection / Native 10/300 U8 pointer"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8",
+      "sources": [
+        "Native 10/300 U8 root"
+      ],
+      "kind": "directory",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_events.jsonl",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_progress.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000001.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000002.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000003.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000004.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000005.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000006.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000007.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000008.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000009.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000010.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000011.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000012.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261120_s3_c2_n20_tracking_review_probe/repro/physical_summary.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261120_s3_c2_n20_tracking_review_probe/repro/saved_wait_review.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261120_s3_c2_n20_tracking_review_probe/repro/tracking_analysis.json",
+      "sources": [
+        "R1 既有保护路径"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/m2_independent_review.json",
+      "sources": [
+        "11-14 4/4 对照"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/evaluation_tasks.csv",
+      "sources": [
+        "11-14 4/4 对照"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/result.json",
+      "sources": [
+        "11-14 4/4 对照"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    },
+    {
+      "exact_relative_path": "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/observation_media/staggered_demo_camera_goal_only_1x.mp4",
+      "sources": [
+        "11-14 4/4 对照"
+      ],
+      "kind": "file",
+      "status": "PATH_EXISTS"
+    }
+  ],
+  "retained_path_count": 158,
+  "retained_paths_present": 158,
+  "finished_at": "2026-11-22T15:15:31.852+08:00"
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "version": "c3_c3_c_b_transport_prefix_v1",
+  "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+  "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+  "pair_semantics": "complete_allowed_set",
+  "feasibility_source": "TECHNICAL_VALIDATION_ONLY",
+  "scope": "Only these actions are authorized in this short training prefix. Omitted pairs have no physical feasibility verdict.",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "station_config": "scripts/environments/configs/cr12_layout_b_m3n50_controlled_first_requests_v1.json",
+  "station_config_sha256": "380b207402cd7e84610d9ef3ce01ca181e32123db973dba9cd25d7a02b0922a3",
+  "native_prefix_report": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261120/LIFECYCLE_MRTA_S3_C2_N19_LONG_RUN_WALL_BUDGET_AND_FIRST_REQUEST_NATIVE_RETEST_REPORT.md",
+  "pairs": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "cr12_layout_b_m3n50_controlled_first_requests_v1.json tasks[0]; N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "d525e44d3dfd839fd19b73130e1df1c1d42f6a5e7c5f5a400ca095cb0878f702",
+      "historical_evidence": "N19 Transport completed at Physics 940, later positioning prefix; completion unverified."
+    },
+    {
+      "robot_id": 1,
+      "task_id": 29,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.853123606282808,
+        -0.0620021737085206,
+        0.053,
+        0.0
+      ],
+      "station_source": "cr12_layout_b_m3n50_controlled_first_requests_v1.json tasks[29]; N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "bcbef0df976e858b49d94fbec72c04dd96ec014cc9d50d85e880bb8089e2f463",
+      "historical_evidence": "N19 Transport completed at Physics 905. High-configuration command rejected at Physics 4018."
+    },
+    {
+      "robot_id": 2,
+      "task_id": 2,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "cr12_layout_b_m3n50_controlled_first_requests_v1.json tasks[2]; N15 supported local execution station; original imaging goal unchanged",
+      "world_goal_sha256": "235fa36b61e7b715cbc800f22a46ce12c93a11dd5393821bcc374e3e7e3729b7",
+      "historical_evidence": "N19 Transport prefix 4016 of 5880 targets; completion unverified."
+    }
+  ]
+}

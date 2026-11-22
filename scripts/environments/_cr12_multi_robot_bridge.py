@@ -53,7 +53,7 @@ class MultiRobotLifecycleBridge:
     def __init__(self, *, run_instance_id, problem_provider, camera_team,
                  on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
                  scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None, learning=None,
-                 frozen_policy=None):
+                 frozen_policy=None, episode_horizon=None, nearest_reward_path=None):
         if not callable(problem_provider) or not callable(on_new_binding):
             raise TypeError('Actual problem provider and binding consumer are required')
         if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
@@ -72,6 +72,11 @@ class MultiRobotLifecycleBridge:
         self.business_interval_limit = (5676 if scenario is None else scenario.business_interval_limit)
         if business_interval_limit is not None and business_interval_limit != self.business_interval_limit:
             raise ValueError('Business interval limit must match the immutable scenario')
+        if episode_horizon is not None:
+            if (scenario is None or type(episode_horizon) is not int or episode_horizon % 12
+                    or not 0 < episode_horizon <= self.business_interval_limit):
+                raise ValueError('Episode horizon must contain whole D12s within the scene budget')
+            self.business_interval_limit = episode_horizon
         self.logical_business_dt = 1/120
         self.profile = P.resolve_assignment_profile('event_gated_local_mrta',
             P.AssignmentProfileResolutionOrigin.FORMAL_ENTRYPOINT)
@@ -101,7 +106,16 @@ class MultiRobotLifecycleBridge:
             from _cr12_layout_b_collection import LayoutBProbeCollection
             if learning is not None or frozen_policy is not None:raise ValueError('Probe is separate from formal learning/evaluation')
             self.probe_collection=LayoutBProbeCollection(self)
-        self.solver = self.probe_collection if self.probe_collection is not None else (None if learning is not None or frozen_policy is not None else (NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed)))
+        self.solver = self.probe_collection
+        if self.solver is None and learning is None and frozen_policy is None and proposal_method != 'bounded_happo':
+            self.solver = NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed)
+        self.collection = self.probe_collection
+        self.nearest_reward = None
+        if nearest_reward_path is not None:
+            if proposal_method != 'nearest' or self.collection is not None or learning is not None or frozen_policy is not None:
+                raise ValueError('Business reward observation belongs to external nearest only')
+            from _cr12_nearest_reward import NearestRewardObservation
+            self.nearest_reward = NearestRewardObservation(self, nearest_reward_path)
         self._lock = threading.RLock()
         self._samples = self._pending = self._admission = self._last_publication = None
         self._origin = self._last_step = self._last_time = self._block_start = None
@@ -208,6 +222,23 @@ class MultiRobotLifecycleBridge:
             scale_contract=self.scale)
         return PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
 
+    def _prepare_open(self, samples, step, time_s):
+        self._samples = samples
+        if not self.initialized:
+            if self.learning is None: self.facade.reset()
+            else: self.learning.initialize()
+            self.initialized = True
+            self._last_step, self._last_time = step, time_s
+
+    def initial_learning_bundle(self, samples_by_robot):
+        """Initialize one fresh episode before its first bounded policy decision."""
+        if self.nearest_reward is not None:
+            raise ValueError('Bounded training cannot attach to an external nearest reward owner')
+        if self.initialized:
+            raise RuntimeError("Expected a fresh execution episode")
+        self._prepare_open(*self._common_clock(samples_by_robot))
+        return self.capture_learning_bundle()
+
     def begin_block(self, samples_by_robot, preclaim_facts_by_robot=None):
         if self._pending is not None or self.finished or self.failure:
             raise RuntimeError('No legal new OPEN block')
@@ -216,25 +247,23 @@ class MultiRobotLifecycleBridge:
         samples, step, time_s = self._common_clock(samples_by_robot)
         if self._last_step is not None and step != self._last_step:
             raise RuntimeError('OPEN must reuse the current completed boundary')
-        self._samples = samples
-        if not self.initialized:
-            if self.learning is None: self.facade.reset()
-            else: self.learning.initialize()
-            self.initialized = True
-            self._last_step, self._last_time = step, time_s
+        self._prepare_open(samples, step, time_s)
         try:
             problem = self.assignment_problem()
-            bundle = self.capture_learning_bundle() if self.learning is None else self.learning.route.current_decision_bundle
-            if self.probe_collection is not None and self.probe_collection.current is not None:
-                bundle=self.probe_collection.current.actual_decision
+            if self.collection is not None and self.collection.current is not None:
+                bundle = self.collection.current.actual_decision
+            else:
+                bundle = self.capture_learning_bundle() if self.learning is None else self.learning.route.current_decision_bundle
             evidence = bundle.evidence_snapshot
+            if self.nearest_reward is not None:
+                self.nearest_reward.observe_open(bundle, len(self.blocks) + 1)
             rows = bundle.decision_valid_mask[..., 0]
             available = bundle.available_actions_bool[..., :self.N] & rows.unsqueeze(-1)
             envelope = None
             frozen_logprob = policy_state = None
-            probe_resolution=None
-            if self.probe_collection is not None:
-                raw,decoded,probe_resolution=self.probe_collection.select(bundle)
+            collection_resolution = None
+            if self.collection is not None:
+                raw, decoded, collection_resolution = self.collection.select(bundle)
                 proposal=torch.where(rows,decoded,-1)
                 decision=self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
                     cost_matrix=problem['cost_matrix'],available_mask=available)
@@ -265,8 +294,8 @@ class MultiRobotLifecycleBridge:
             self._proofs = {}
             # Learned forced-only slots still need the canonical proposal result.
             # The original resolver's K=0 path preserves P2 and creates no Claim.
-            if bool(rows.any()) or self.learning is not None or self.frozen_policy is not None or self.probe_collection is not None:
-                resolution = probe_resolution if probe_resolution is not None else self.facade.resolve_proposals(raw_action_ids=raw, decoded_proposal=decoded, decision=decision)
+            if bool(rows.any()) or self.learning is not None or self.frozen_policy is not None or self.collection is not None:
+                resolution = collection_resolution if collection_resolution is not None else self.facade.resolve_proposals(raw_action_ids=raw, decoded_proposal=decoded, decision=decision)
                 for robot in self.robot_ids:
                     if bool(resolution.conflict_winner_mask[0, robot]):
                         facts = (preclaim_facts_by_robot or {}).get(robot)
@@ -288,8 +317,10 @@ class MultiRobotLifecycleBridge:
             self.validation.validate_physical_step_entry_for_active_call()
             self._admission = self._pending.runtime_pending.admission
             self._block_start, self._intervals = step, []
+            if self.nearest_reward is not None and self._origin is not None:
+                self.nearest_reward.begin(self._admission.admitted_publication, step)
             if self.learning is not None and self._origin is not None: self.learning.begin_reward(step)
-            if self.probe_collection is not None and self._origin is not None:self.probe_collection.begin_reward(step)
+            if self.collection is not None and self._origin is not None:self.collection.begin_reward(step)
             self._closed_robot_writes.clear()
             row = dict(block_index=len(self.blocks)+1, source_step=step, source_time=time_s,
                 problem=plain(problem), decision_valid=plain(bundle.decision_valid_mask),
@@ -340,8 +371,10 @@ class MultiRobotLifecycleBridge:
         self._origin = (int(step), float(time_s))
         self._last_step = self._block_start = int(step)
         self._last_time = float(time_s)
+        if self.nearest_reward is not None:
+            self.nearest_reward.begin(self._admission.admitted_publication, self._block_start)
         if self.learning is not None: self.learning.begin_reward(int(step))
-        if self.probe_collection is not None:self.probe_collection.begin_reward(int(step))
+        if self.collection is not None:self.collection.begin_reward(int(step))
         self._emit('m2_business_origin', physics_step=step, physics_time=time_s, Ak_identity=id(self._admission))
 
     def _require_active(self):
@@ -466,8 +499,10 @@ class MultiRobotLifecycleBridge:
             self.validation.validate_physical_finalization_for_active_call()
             outcome = self.port.finalize_execution_transition(report)
             self.last_outcome = self._active_outcome = outcome
+        if self.nearest_reward is not None:
+            self.nearest_reward.settle(outcome, step, len(self.blocks) + 1)
         reward = None if self.learning is None else self.learning.complete_reward(outcome, step)
-        if self.probe_collection is not None:reward=self.probe_collection.complete_reward(outcome,step)
+        if self.collection is not None:reward=self.collection.complete_reward(outcome,step)
         self.counts['finalize_count'] += 1
         self.counts['completion_count'] += int(outcome.completion_signals.sum())
         if prepared:
@@ -516,7 +551,7 @@ class MultiRobotLifecycleBridge:
             terminal_without_reset=stopped_horizon)
         self._pending = self._admission = None
         if self.learning is not None: self.learning.complete(self.last_result)
-        if self.probe_collection is not None:self.probe_collection.complete(self.last_result)
+        if self.collection is not None:self.collection.complete(self.last_result)
         if not terminal and getattr(self.scenario,'probe_completion',None) is not None:
             expected={tuple(v) for v in self.scenario._document['probe_requests']}
             retired={(v['robot_id'],v['task_id']) for v in self._probe_retired_receipts}
@@ -534,6 +569,8 @@ class MultiRobotLifecycleBridge:
             self.finished = True
             self._emit('m2_horizon_terminal_ack' if stopped_horizon else 'm2_terminal_ack',
                 count=self.counts['terminal_ack_count'], physics_added=0)
+            if self.nearest_reward is not None:
+                self.nearest_reward.terminal(self.last_result.terminal_historical_payload, self.counts['logical_rebuild_count'])
         if stopped_horizon:
             self.administrative_horizon = dict(source_step=step, source_time=time_s,
                 business_intervals=self.counts['business_intervals'], outcome=self.outcome_summary(outcome),
@@ -558,6 +595,8 @@ class MultiRobotLifecycleBridge:
                 physics_step=self.adapter.pending_result(r).physics_step,
                 custody_retained=self.adapter.pending_result(r).custody is not None) for r in self.robot_ids])
         if isinstance(error, RecordedTeamFailure): self.failure['runtime_failure'] = error.record
+        if self.nearest_reward is not None:
+            self.nearest_reward.abort(self._last_step, str(error) or type(error).__name__)
         if self.learning is not None: self.learning.fail(error)
         self.writes_closed = True
         pending, self._pending = self._pending, None
@@ -572,12 +611,13 @@ class MultiRobotLifecycleBridge:
 
     def summary(self):
         return dict(domain_identity=id(self.domain.current_read_port.domain_identity),
+            **({} if self.nearest_reward is None else {'nearest_reward': self.nearest_reward.summary()}),
             origin=self._origin, last_step=self._last_step, finished=self.finished,
             counts=dict(self.counts), failure=self.failure, decisions=self.decisions,
             scenario=None if self.scenario is None else self.scenario.identity(),
             time_contract=dict(physics_dt=None if self.scenario is None else self.scenario.physics_dt,
                 logical_business_dt=self.logical_business_dt,business_interval_limit=self.business_interval_limit,
-                evaluation_horizon_s=None if self.scenario is None else self.scenario.evaluation_horizon_s),
+                evaluation_horizon_s=None if self.scenario is None else self.business_interval_limit*self.scenario.physics_dt),
             administrative_horizon=self.administrative_horizon,
             probe_goal_completion=self.probe_goal_completion,
             probe_collection=(None if self.probe_collection is None else dict(self.probe_collection.identity(),

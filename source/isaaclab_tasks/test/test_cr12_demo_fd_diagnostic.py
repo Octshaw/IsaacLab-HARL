@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import numpy as np
 from _cr12_demo_fd_fixture import DATA
+from test_cr12_arm_positioning_adapter import receipt
 import _cr12_demo_fd_diagnostic as fd
 import _cr12_identifiable_translation_contract as c
 import _cr12_integrated_demo_profile as demo
@@ -100,8 +101,11 @@ class DemoFDDiagnosticTests(unittest.TestCase):
         sink=NumericSourceSink(context,scenario=self.scenario)
         sink.previous[1]=self.a;sink.sources[1]=self.b
         checked=validate_slot_source(self.b,self.a,robot_id=1,phase='ARM_POSITIONING',scenario=self.scenario)
-        record=dict(event='m2_slot_source',robot_id=1,clock=self.b['clock'],route_row=None,phase='ARM_POSITIONING',task_id=None,checks=checked)
+        record=dict(event='m2_slot_source',robot_id=1,clock=self.b['clock'],source_receipt=receipt(self.b),
+            route_row=None,phase='ARM_POSITIONING',task_id=None,checks=checked)
         sink._consume(record,dict(journal_sequence=1))
+        self.assertEqual(sink.source_receipts[1]['identity'],self.b['identity'])
+        self.assertEqual(sink.source_receipts[1]['clock'],self.b['clock'])
         self.assertEqual(sink.summary()['root_linear_fd_diagnostics']['rows'][0]['exceeded_count'],1)
         # Real event order: bind before first route; retirement then new binding
         # before retarget. A cached route is not the current lifecycle owner.
@@ -117,7 +121,7 @@ class DemoFDDiagnosticTests(unittest.TestCase):
         forged_task=copy.deepcopy(record);forged_task['task_id']=2
         with self.assertRaisesRegex(ValueError,'lifecycle binding'):sink._consume(forged_task,dict(journal_sequence=8))
         forged=copy.deepcopy(record);forged['checks']['pair']['root_linear_fd_diagnostic']['root']['exceeded']=False
-        with self.assertRaises(ValueError):sink._consume(forged,dict(journal_sequence=2))
+        with self.assertRaisesRegex(ValueError,'linear FD diagnosis differs'):sink._consume(forged,dict(journal_sequence=2))
 
     def test_planning_premises_pass_fail_and_outside(self):
         # Minimal synthetic route association; actual production offline premise consumer.

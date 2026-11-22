@@ -1,3 +1,99 @@
+# 2026-11-22 S3-MILESTONE-GIT-R1 · 正式 PD 配置迁移
+
+SOURCE_AND_CONFIG_COMMIT_READY，81 项候选。18 项 CPU 测试及 39 个子测试通过；完整 Native 运行需用户提供四份 ignored USD。[R1 报告](202611/20261122/S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-GIT · Native 训练提交就绪审查
+
+普通 Git 检出的 Native 可复现性为 NOT_COMMIT_READY。已明确 77 项候选；PD 来源和派生 USD 仍在 ignored 路径。30 项定向 CPU 回归通过，暂存为空。[主报告](202611/20261122/S3_MILESTONE_GIT_BOUNDED_NATIVE_TRAINING_COMMIT_READINESS_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-CLEANUP-R4 第二批已批准原始流水删除
+
+4/4 精确文件已删除，逻辑减少 25,198,231,199 B，E: 可用空间净增 25,198,235,648 B。158/158 个保留证据路径存在。[执行报告](202611/20261122/S3_MILESTONE_CLEANUP_R4_APPROVED_SECOND_BATCH_PHYSICS_TRACE_DELETION_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-CLEANUP-R3 第二批 Physics Trace 审阅
+
+五份原件合计 27.458 GB。建议删除两份 FD 原件 7.366 GB；旧 GUI 与 Frozen W1 共 17.832 GB，须分别批准调整保护；回调首错原件保留。实际删除 0 B。[主报告](202611/20261122/S3_MILESTONE_CLEANUP_R3_SECOND_BATCH_PHYSICS_TRACE_REDUCTION_REVIEW_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-CLEANUP-R2 已批准 Physics Trace 删除
+
+6/6 精确文件已删除，逻辑减少 18,162,627,336 B，E: 卷实测净增 18,162,630,656 B。第二批保护组保持原位。[执行报告](202611/20261122/S3_MILESTONE_CLEANUP_R2_APPROVED_PHYSICS_TRACE_DELETION_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-CLEANUP-R1 Physics Trace 文件级决策
+
+首批 15 组、17 个 raw 中，6 个文件共 18.163 GB 可交用户决定。第二批 28.736 GB 全部保护，实际删除 0 B。[主报告](202611/20261122/S3_MILESTONE_PHYSICS_TRACE_REDUCTION_DECISION_REPORT.md)
+
+# 2026-11-22 S3-MILESTONE-AUDIT 仓库盘点与提交准备
+
+盘点前逻辑 106.894 GB，190 个实验组。四个重点 Native 发布根原位保护，P1-B 最近可恢复 U8/256。保守缓存仅约 7.90 MB；归档方案待审，实际释放 0 B。[主报告](202611/20261122/S3_MILESTONE_REPOSITORY_INVENTORY_AND_STORAGE_CLEANUP_AUDIT_REPORT.md)
+
+# 2026-11-22 S3-EXP-P1-B Headless 多更新技术 Pilot（PARTIALLY_VERIFIED）
+
+唯一一次 fresh Native attempt 完成 374 个 D12、11 次 S10。Update 4/8 已发布；K12 收到 22 槽后在 Physics 4502 触发 r1/t3 ACTIVE_CAPTURE 限制下的 handoff 超时，Complete=0。最近恢复点 U8。[P1-B 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_B_HEADLESS_MULTI_UPDATE_NATIVE_PILOT_REPORT.md)
+
+# 2026-11-22 S3-EXP-P1-A 长训练证据管理（CPU_VERIFIED）
+
+长程模式已接入 D12 追加索引、分 K 行为证据、S10 更新与 checkpoint/资源摘要。CPU 验证覆盖跨 K、独立进程恢复及 10/300 同槽正奖励。本轮 Native App 0。[P1-A 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md)
+
+# 2026-11-22 S3-EXP-P0 末项 handoff 对照与正式训练准备
+
+同一 Physics 10525 的 ACTIVE_OFF 余额为 2.094 s / 0 s。已定位直接触发，底层耗时归因仍 UNKNOWN。保留两层接手证据与 10/300 父子续训结果，建议下一阶段优先做长程记录并补正式 N50 执行输入。[P0 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md)
+
+# 2026-11-21 S3-L2-B-A2-R1 首笔 Native 完成与同槽奖励已核实
+
+Fixture 修复后单项、A1 七项及正式 GUI 47 项均通过。唯一一次 Native 中 r1/t2 在第 298 槽获得 +0.9996，exact delivery、双退役与下一 OPEN 已对齐。全队 3/4，末项在 Physics 10525 遇到原 handoff 错误。[R1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md)
+
+# 2026-11-21 S3-L2-B-A2 正式 GUI preflight 阻断（Native App 0）
+
+A1 定向检查 7 项通过；正式 CPU 检查 46/47 通过，一条合成 m2_slot_source 缺少 source_receipt。未冻结 attempt，未取得真实奖励链。[A2 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_NATIVE_NEAREST_COMPLETION_TO_REWARD_VERIFICATION_REPORT.md)
+
+# 2026-11-21 S3-L2-B-A1 nearest 业务 Ledger 接线（CPU_VERIFIED）
+
+原 Ledger 对齐 r1/t2 首笔非终态完成、同槽 0.9996 与下一 OPEN；全队 SUCCESS 旧终态收据已核对。16 项 CPU 检查通过，Native App 0。[A1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A1_NEAREST_REWARD_LEDGER_INTEGRATION_AND_CPU_VERIFICATION_REPORT.md)
+
+# 2026-11-21 S3-L2-B 真实完成与奖励验证设计（DESIGNED_ONLY）
+
+建议先用 staggered M2/N4 nearest 对齐首笔 Native Complete、原 Ledger 和下一 OPEN；10/300 on-policy 验证保留独立 fresh 预算。等待 GPT 独立 Review，本轮 Native App 0 次。[L2-B 设计报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_NATIVE_NORMAL_COMPLETION_AND_REWARD_VERIFICATION_DESIGN_REPORT.md)
+
+# 2026-11-21 S3-L2-A 正常 Complete 进入学习奖励（CPU_VERIFIED）
+
+10/300、M2/N4 的生产学习链在模拟物理和相机反馈下取得一次 r1/t3 Complete，第二槽 Critic 收到 0.9996，下一槽无重复奖励。9 项定向检查通过，本轮 Native App 0 次。[L2-A 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md)
+
+# 2026-11-21 S3-C3-C-C 原生跨 Actual 续训通过（NATIVE_VERIFIED）
+
+唯一新 App 从 R2 的真实 M3/N50 父代恢复，在 M2/N4 完成两个 D12 和全局更新 2。缺席 Actor 2 的权重、Adam 矩与历史 step 1 保留，新子代已严格读回。等待独立审阅。[C3-C-C 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md)
+
+# 2026-11-21 S3-C3-C-B-R2 三机 10/300 原生短测通过（NATIVE_VERIFIED）
+
+唯一 App 取得七个 Stage 边界，完成两个 D12、一次 Reviewed S10 和首份可严格读回的 Native 10/300 checkpoint。原访问冲突本次未复现，根因仍未知。等待独立审阅。[R2 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md)
+
+# 2026-11-21 S3-C3-C-B-R1 Stage 初始化故障定向复核（DIAGNOSIS_ONLY）
+
+进程转储将故障收敛到 Kit Exec、OmniGraph Image Core 与 Graph Core 调用链。两次 Headless 的 Fabric 快照一致；具体触发对象仍未知，CPU 检查 3 项通过，本轮 App 0。[R1 诊断报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R1_NATIVE_STAGE_INITIALIZATION_CRASH_DIAGNOSIS_AND_MINIMAL_REPAIR_REPORT.md)
+
+# 2026-11-21 S3-C3-C-B 10/300 M3/N50 Native 短测（PARTIALLY_VERIFIED）
+
+唯一 Headless App 加载 Camera SDK 0.2.9，在等待新 Stage 时因 0xC0000005 退出。实际完整 D12、Reviewed Update、checkpoint 均为 0；作业进程已清空，等待独立审阅。[C3-C-B 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_10_300_M3N50_NATIVE_TRAINING_INTEGRATION_REPORT.md)
+
+# 2026-11-21 S3-C3-C-A 统一容量完整学习与恢复（CPU_VERIFIED）
+
+10/300 在 M3/N50 完成首个 Reviewed Update；新进程加载完整 checkpoint 后在 M2/N4 推进至更新 2。M3/N50 Native 配置已接通，正式 Pair/Station 待选，等待独立审阅。[C3-C-A 集成报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md)
+
+# 2026-11-21 S3-C3-C 正式容量与 M3/N50 接入设计（待独立审阅）
+
+建议以 10/300 为首选候选，冻结取决于研究上限和资源测量。现有 Layout-B 仍使用三首请求探针授权；正式 Pair/站位、训练 owner 和 Native resume 待接。已核实 E2 终态与 E3 未消费初态符合 strict 保存合同。[C3-C 设计报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_FORMAL_CAPACITY_AND_M3N50_NATIVE_TRAINING_READINESS_DESIGN_REPORT.md)
+
+# 2026-11-21 S3-C3-B-R1 原生连续训练短测通过（M2/N4，NATIVE_VERIFIED）
+
+唯一一次 Headless App 加载 Camera SDK 0.2.9，两个真实 render products 初始化通过。完成 6 个 D12、72 个业务 intervals、3 次物理 Episode 换代和 2 次 Reviewed HAPPO 更新，第一次更新保留两条活跃 Binding。C3-B 可提交独立收口审阅。[R1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md)
+
+# 2026-11-21 S3-C3-B 原生连续训练接线（PARTIALLY_VERIFIED）
+
+CPU 完成 6 个 D12 和 2 次 Reviewed 更新。唯一一次 Headless App 建立 Stage 后，在 PLAY 前导入任务 Camera SDK 失败。Native 完整 D12 为 0/6，更新为 0/2，真实换代与 K 边界仍待验证。已停在单次预算，等待 GPT 独立 Review。[C3-B 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_B_BOUNDED_HAPPO_NATIVE_CONTINUOUS_TRAINING_INTEGRATION_REPORT.md)
+
+# 2026-11-21 S3-C3-A 有界 HAPPO 连续训练 CPU 集成完成
+
+两个连续 K4 共消费 8 个完整 D12。SUCCESS 与 TIME_LIMIT 均在第一个 K 中间出现，两个 live binding 保持到第二个 K。两个活跃 Actor 及 Critic 的 Adam 步数均达到 2，另外两个 Actor 维持零步。活跃与严格 checkpoint 边界及新 Episode 恢复通过。2 项新增集成测试和 19 项相关回归通过。Native 接线与 M3/N50 正式训练仍待验证。等待 GPT 独立 Review。[C3-A 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_A_BOUNDED_CONTINUOUS_TRAINING_DRIVER_CPU_INTEGRATION_REPORT.md)
+
 # 2026-11-20 S3-C2-N31：高构型响应离线对齐与Sidecar CPU修复
 
 [N31正式报告](202611/20261120/LIFECYCLE_MRTA_S3_C2_N31_HIGH_CONFIGURATION_RESPONSE_ALIGNMENT_AND_SIDECAR_REPAIR_REPORT.md)：11个真实共同Physics点，3950六轴q/dq/root与active q/v逐项一致；3980/3990在N21原compact中有可靠q/dq/active/FD，root/link仍缺失。joint_3最大target q/v差0.000191033rad/0.001183748rad/s，actual q/dq差0.000654131/0.014083609；原持续定位v也下降，撤速前缀判别力有限。joint_2/4/5同样出现FD−dq增长，且其他轴输入差较大，非严格单变量因果结论；drive饱和/速度限制/具体solver机制UNKNOWN。

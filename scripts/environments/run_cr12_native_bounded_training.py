@@ -1,0 +1,389 @@
+"""Run configured bounded HAPPO in one owned headless Isaac App."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+import traceback
+
+from _cr12_bounded_training_config import PILOT, TrainingConfig
+
+ROOT = Path(__file__).resolve().parents[2]
+CAMERA_EXTENSION = 'isaacsim.sensors.camera'
+
+
+def resumed_component_digests(module, optimizer):
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_event_training_evidence import canonical_digest_v1
+
+    adam = optimizer.state_dict()
+    # Serialized Adam uses integer parameter indices. Keep their order and
+    # identities in the sequence accepted by the existing evidence serializer.
+    return dict(weights=canonical_digest_v1(module.state_dict()),
+                adam=canonical_digest_v1((adam['param_groups'], sorted(adam['state'].items()))))
+
+
+def optimize(host, episode, head, config=None):
+    config = config or TrainingConfig.read(PILOT)
+    if not config.append_evidence:
+        return _optimize(host, episode, head, config)
+    from _cr12_training_journal import TrainingJournal
+    journal = host.journal = TrainingJournal(host.attempt)
+    outcome = 'interrupted'
+    try:
+        journal.boundary('host_ready')
+        if config.mode == 'fresh':
+            journal.start(config, None)
+        result = _optimize(host, episode, head, config)
+        outcome = 'updates_completed'
+        return result
+    finally:
+        journal.close(host.slots, outcome)
+
+
+def _optimize(host, episode, head, config):
+    import torch
+    from harl.common.valuenorm import ValueNorm
+    from _cr12_bounded_continuous_training import BoundedContinuousTrainingDriver
+    from _cr12_native_bounded_training import behavior_digest
+    from _cr12_layout_b_collection import array_metadata
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_bounded_policy_models import build_capacity_models
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_bounded_policy_representation import (
+        PolicyCapacity, bounded_schema_identity, build_assignment_event_profile_schema_v2_descriptor)
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_event_profile_schema_contract_v2 import build_event_policy_scale_contract_v2
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_bounded_policy_checkpoint import (
+        BoundedOptimizationState, STRICT_BOUNDARY, OPTIMIZATION_STATE,
+    )
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_cr12_learning_profile import Cr12LearningProfileV1
+    from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_cr12_learning_contract import REWARD_CONTRACT_VERSION
+
+    profile = Cr12LearningProfileV1()
+    torch.set_num_threads(2)
+    journal = getattr(host, 'journal', None)
+    capacity = PolicyCapacity(*config.capacity)
+    if config.mode == 'resume' and episode is not None:
+        raise ValueError('Resume must load before creating the new episode')
+    if config.mode == 'fresh':
+        if episode is None:
+            episode = host.start_episode()
+        torch.manual_seed(config.seed)
+    args = profile.model_args()
+    started = time.perf_counter()
+    scale = build_event_policy_scale_contract_v2(M=len(config.robots), N=len(config.tasks),
+        ordered_agent_names=tuple(config.robots), ordered_task_ids=tuple(config.tasks), scene_env_spacing=4.,
+        sim_dt_seconds=1/120, control_decimation=12, episode_time_limit_seconds=config.horizon/120)
+    descriptor = build_assignment_event_profile_schema_v2_descriptor(scale_contract=scale)
+    models = build_capacity_models(capacity, bounded_schema_identity(capacity, descriptor), args, 'cpu')
+    construction_s = time.perf_counter() - started
+    state = BoundedOptimizationState(
+        models=models, value_normalizer=ValueNorm(1), model_args=args,
+        algo_args=dict(train=profile.train_args(config.rollout), algo=profile.algo_args()),
+        buffer_args=dict(profile.algo_args(), episode_length=config.rollout, n_rollout_threads=1),
+        total_update_count=config.schedule, order_seed_base=config.seed, reward_contract=REWARD_CONTRACT_VERSION)
+    loaded = None
+    if config.mode == 'resume':
+        from _cr12_compact_closeout_io import atomic_compact_json
+        from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_event_training_evidence import canonical_digest_v1
+
+        started = time.perf_counter()
+        result = state.load(Path(config.checkpoint_input))
+        loaded = dict(manifest=hashlib.sha256((result.generation_directory/"checkpoint_manifest.json").read_bytes()).hexdigest(), seconds=time.perf_counter()-started,
+                      index=state.progression.state.completed_update_index, actor_steps=dict(state.actor_steps),
+                      critic_steps=state.critic_steps, final_source=state.metadata['final_source'],
+                      generation=result.generation, generation_directory=str(result.generation_directory),
+                      consumed_d12=state.metadata['consumed_d12'], actor_samples=state.metadata['actor_sample_counts'].copy(),
+                      actors={name: resumed_component_digests(actor.actor, actor.actor_optimizer)
+                              for name, actor in zip(state.names, models.actors)},
+                      critic=resumed_component_digests(models.critic.critic, models.critic.critic_optimizer),
+                      value_norm=canonical_digest_v1(state.value_normalizer.state_dict()),
+                      rng=canonical_digest_v1(torch.get_rng_state()))
+        atomic_compact_json(host.attempt/'resume_load.json', loaded)
+    if state.progression.state.completed_update_index + config.updates > config.schedule:
+        raise ValueError('Requested updates exceed remaining optimization schedule')
+    if journal is not None and loaded is not None:
+        journal.start(config, loaded)
+    if episode is None:
+        # A physical restart may consume torch randomness during initialization.
+        # Keep the restored learner RNG at its saved position for the next draw.
+        with torch.random.fork_rng(devices=[]):
+            episode = host.start_episode()
+        if loaded is not None:
+            loaded['rng_after_episode_setup'] = canonical_digest_v1(torch.get_rng_state())
+    models.validate_observation(episode.current.observation)
+    actual = episode.current.observation.actual
+    if (tuple(r.external_key for r in actual.robots) != tuple(config.robots)
+            or tuple(t.actual_id for t in actual.tasks) != tuple(config.tasks)
+            or episode.bridge.business_interval_limit != config.horizon):
+        raise ValueError('Actual episode differs from frozen training configuration')
+    host.learner = dict(config=config.record(), construction_s=construction_s, loaded=loaded,
+                        actor_dim=capacity.actor_dimension, critic_dim=capacity.critic_dimension,
+                        action_dim=capacity.action_dimension, policy_schema=models.schema_identity,
+                        parameters=sum(p.numel() for module in [a.actor for a in models.actors]+[models.critic.critic]
+                                       for p in module.parameters()))
+    host.save()
+    if journal is not None:
+        journal.boundary('learner_ready', namespace=episode.namespace, parameters=host.learner['parameters'],
+                         actor_dim=capacity.actor_dimension, critic_dim=capacity.critic_dimension,
+                         action_dim=capacity.action_dimension, policy_schema=models.schema_identity)
+    driver = BoundedContinuousTrainingDriver(state, episode, repository_head=head)
+    def weights(module):
+        h = hashlib.sha256()
+        for t in module.state_dict().values():
+            h.update(t.detach().cpu().contiguous().numpy().tobytes())
+        return h.hexdigest()
+    def digests():
+        return [weights(a.actor) for a in models.actors] + [weights(models.critic.critic), weights(state.value_normalizer)]
+
+    def record_history(owner):
+        if owner is not None:
+            for row in owner.history.records:
+                key = list(row.transition_keys[0])
+                if key not in host.collected_keys:
+                    host.collected_keys.append(key)
+            host.save()
+
+    def advance(source):
+        if journal is None:
+            record_history(state.active_rollout)
+        host.advance_d12(source)
+
+    prior_samples = []
+    for _ in range(config.updates):
+        observer = {}
+        before = digests()
+        if journal is not None:
+            host.slots.clear()
+            host.updates.clear()
+            journal.begin(state.progression.state.next_update_index, state.metadata['consumed_d12'])
+            observer = dict(on_append=lambda row: journal.slot(row, host.slots[-1]),
+                            before_review=lambda: journal.before_review(host.slots))
+        try:
+            tx = driver.run_update(advance_d12=advance, next_episode=host.next_episode, **observer)
+        finally:
+            if journal is None:
+                record_history(state.active_rollout)
+        owner = state.last_update.rollout
+        if journal is None:
+            record_history(owner)
+        else:
+            journal.boundary('reviewed_s10', update=state.progression.state.completed_update_index,
+                             transaction=tx.evidence_digest, reviewed_s=driver.reviewed_update_seconds)
+            journal.flush()
+        rows = owner.history.records
+        keys = [r.transition_keys[0] for r in rows]
+        preserved = [behavior_digest(r.effective.resolver_result.receipt.sample) for r in rows]
+        d12s = host.slots[-config.rollout:]
+        if (host.last_boundary != host.stamp() or preserved != [s['behavior_digest'] for s in d12s]
+                or any(behavior_digest(sample) != digest for sample, digest in prior_samples)
+                or not tx.transaction_success):
+            raise RuntimeError('Update crossed a physical boundary or changed behavior evidence')
+        prior_samples = [(r.effective.resolver_result.receipt.sample, digest) for r, digest in zip(rows, preserved)]
+        kind = OPTIMIZATION_STATE if any(state.metadata['episode_active']) else STRICT_BOUNDARY
+        index = state.progression.state.completed_update_index
+        arrays = array_metadata([(str(i), s) for i, s in enumerate(owner.history.actor_storages)]
+                                + [('critic', owner.history.critic_buffer)])
+        segments = tx.actor_sequence_receipt.actor_segments
+        factor = dict(order=[s.actor_id for s in segments], skipped=[s.actor_id for s in segments if s.skipped],
+                      chain_matches=all(a.factor_transition.factor_after_digest == b.factor_before_digest
+                                        for a, b in zip(segments, segments[1:])),
+                      off_dvm_exact_one=all(s.factor_transition.off_dvm_exact_one for s in segments),
+                      skipped_preserved=all(s.prior_accumulation_preserved for s in segments if s.skipped))
+        after = digests()
+        host.updates.append(dict(factor=factor, index=state.progression.state.completed_update_index, transaction=tx.evidence_digest,
+                                 paused_boundary=host.last_boundary, after_update=host.stamp(),
+                                 reason=[r.terminal_correlation.termination_reason.item() for r in rows],
+                                 bootstrap=[r.bootstrap_source(0)[0] for r in rows],
+                                 behavior_version=owner.history.behavior_policy_version, historical_digest=preserved,
+                                 keys=keys, critic_slots=len(rows), consumed_d12=state.metadata['consumed_d12'],
+                                 actor_steps=dict(state.actor_steps), critic_steps=state.critic_steps,
+                                 cumulative_actor_samples=list(state.metadata['actor_sample_counts']),
+                                 collector_bytes=sum(v['counted_bytes'] for v in arrays),
+                                 update_s=driver.reviewed_update_seconds, s10=state.metadata['last_transaction']['s10'],
+                                 order=state.metadata['last_transaction']['order'], restart_events=state.metadata['restart_events'],
+                                 changed=[x != y for x, y in zip(before, after)], checkpoint_kind=kind))
+        host.save()
+        checkpoint = dict(status='not_scheduled')
+        started = time.perf_counter()
+        try:
+            if config.checkpoint_output is not None and (index % config.checkpoint_interval == 0
+                                                        or index == config.schedule):
+                where = host.attempt / config.checkpoint_output / f'checkpoint_{index}'
+                checkpoint = dict(status='save_started', path=str(where))
+                if journal is not None:
+                    journal.boundary('checkpoint_begin', update=index)
+                started = time.perf_counter()
+                saved = state.save(where, kind=kind)
+                save_s = time.perf_counter() - started
+                checkpoint.update(status='published', manifest_sha256=saved.manifest_sha256,
+                                  generation=saved.generation, generation_directory=str(saved.generation_directory),
+                                  consumed_d12=state.metadata['consumed_d12'], save_s=save_s)
+                state.validate(where)
+                checkpoint.update(status='validated', validated=True, update=index)
+                if loaded is not None:
+                    atomic_compact_json(where/(saved.generation_directory.name + '.resume_origin.json'),
+                        dict(checkpoint_manifest=saved.manifest_sha256, resumed_from=loaded['generation_directory'],
+                             resumed_from_manifest=loaded['manifest'], resumed_at_update=loaded['index']))
+                host.updates[-1].update(checkpoint=str(where), manifest_sha256=saved.manifest_sha256,
+                                        validated=True, save_s=save_s)
+                host.save()
+        except Exception as exc:
+            checkpoint['error'] = f'{type(exc).__name__}: {exc}'
+            raise
+        finally:
+            if journal is not None:
+                phase_s = None if checkpoint['status'] == 'not_scheduled' else time.perf_counter()-started
+                journal.reviewed(host.updates[-1], rows, state, checkpoint, phase_s,
+                                 before[-1], after[-1], len(host.stages))
+
+
+def child(attempt):
+    from _cr12_compact_closeout_io import atomic_compact_json
+    from _windows_runtime_startup import prepare_windows_runtime_args
+    import run_cr12_carrier_transfer as carrier
+    frozen = json.loads((attempt/'pilot.json').read_text(encoding='utf8'))
+    carrier.read_failed_closeout_entry_budget(frozen)
+    carrier.read_wait_policy_entry(frozen)
+    run = TrainingConfig(**frozen["training"])
+    contract = run.contract(frozen=frozen)
+    app = host = None
+    status = dict(app_attempts=0)
+    def persist():
+        atomic_compact_json(attempt/'native.json', status)
+    try:
+        from isaaclab.app import AppLauncher
+        parser = argparse.ArgumentParser()
+        AppLauncher.add_app_launcher_args(parser)
+        config = attempt/'private_config'/'user.config.json'
+        config.parent.mkdir()
+        config.write_text('{}', encoding='utf8')
+        args = parser.parse_args(['--headless','--enable_cameras','--device','cpu',
+                                  f'--kit_args=--/app/userConfigPath={config.as_posix()} --enable {CAMERA_EXTENSION}'])
+        prepare_windows_runtime_args(args)
+        status.update(app_attempts=1, phase='constructor_begin', kit_args=args.kit_args)
+        persist()
+        started = time.perf_counter()
+        launcher = AppLauncher(args, fast_shutdown=True)
+        app = launcher.app
+        import carb
+        import omni.kit.app
+        settings = carb.settings.get_settings()
+        manager = omni.kit.app.get_app().get_extension_manager()
+        status.update(phase='app_ready', constructor_s=time.perf_counter()-started, headless=launcher._headless, enable_cameras=launcher._enable_cameras,
+                      experience=launcher._sim_experience_file, vulkan=settings.get('/app/vulkan'),
+                      camera_extension_id=manager.get_enabled_extension_id(CAMERA_EXTENSION),
+                      renderer_gpu=settings.get('/renderer/activeGpu'))
+        persist()
+        if not launcher._headless or not launcher._enable_cameras or status['vulkan'] is not False:
+            raise RuntimeError('Expected headless D3D12 with task camera support')
+        from _cr12_native_bounded_training import NativeTrainingHost
+        from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_bounded_policy_representation import PolicyCapacity
+        contract.training_capacity = PolicyCapacity(*run.capacity)
+        host = NativeTrainingHost(app, attempt, contract, frozen)
+        optimize(host, None, frozen['repository_head'], run)
+        final_index = host.updates[-1]['index']
+        parent = host.learner['loaded']
+        completed = final_index - (0 if parent is None else parent['index'])
+        status.update(phase='two_updates_completed' if completed == 2 else 'updates_completed',
+                      update_count=completed, final_update_index=final_index)
+    except BaseException as exc:
+        status.update(phase='failed', error=traceback.format_exc())
+        persist()
+        runtime = host.resources.get('runtime') if host is not None else None
+        if runtime is not None and runtime.first_failure is None and runtime.sealed_probe is None:
+            runtime.fail(exc, where='bounded_training_host')
+        raise
+    finally:
+        import psutil
+        memory = psutil.Process().memory_info()
+        status.update(close_started=app is not None, rss_before_close=memory.rss,
+                      peak_working_set_before_close=getattr(memory, 'peak_wset', None))
+        persist()
+        if app is not None:
+            if host is not None and host.recorder is not None:
+                host.close_episode()
+            else:
+                app.close()
+            status.update(close_call_returned=True)
+            persist()
+
+
+def supervise(attempt, run):
+    from _cr12_compact_closeout_io import atomic_compact_json
+    from _cr12_owned_process import WindowsJob
+    from supervise_cr12_carrier_poisson_reference import build_child_environment, build_failed_closeout_administrative_budget
+    contract = run.contract()
+    attempt.mkdir(parents=True)
+    frozen = dict(candidate=contract.CANDIDATE, scenario=contract.load_scenario().identity(),
+                  scene_contract=contract.scene_contract(), limits=contract.LIMITS, attempt_index=1,
+                  run_group=dict(output_relative_path=attempt.parent.relative_to(ROOT).as_posix()),
+                  training=run.record(), observation_selection=run.scenario, closeout_contract='failed_closeout_v1',
+                  wait_policy='fixed_5s_active_scope_v1', normal_watchdog_s=5.,
+                  repository_head=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip())
+    atomic_compact_json(attempt/'pilot.json', frozen)
+    start = time.monotonic()
+    limits = frozen['limits']
+    budget = build_failed_closeout_administrative_budget(frozen, started=start, prior_cumulative_s=0,
+        cumulative_limit_s=limits['owned_tree_s'], issued_at_s=time.monotonic(), attempt=attempt)
+    env, _, _ = build_child_environment(frozen, attempt=attempt, administrative_budget=budget)
+    env['HEADLESS'] = '1'
+    job = WindowsJob()
+    process = None
+    result = dict(forced=False, app_launch_commands=0)
+    deadline = budget['owned_hard_deadline_s']
+    try:
+        with (attempt/'console.txt').open('xb') as log:
+            process = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', '-u', str(Path(__file__).resolve()),
+                '--child', str(attempt)], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                creationflags=subprocess.CREATE_NO_WINDOW | 4)
+            job.assign(process)
+            job.resume(process)
+            result.update(app_launch_commands=1, pid=process.pid)
+            constructor_deadline = None
+            while job.pids():
+                if (attempt/'native.json').exists():
+                    snapshot = json.loads((attempt/'native.json').read_text(encoding='utf8'))
+                    if snapshot['phase'] == 'constructor_begin':
+                        if constructor_deadline is None:
+                            constructor_deadline = time.monotonic()+limits['constructor_s']
+                    else:
+                        constructor_deadline = None
+                    if snapshot.get('close_started'):
+                        deadline = min(deadline, time.monotonic()+limits['closing_s'])
+                if process.poll() is not None:
+                    deadline = min(deadline, time.monotonic()+limits['closing_s'])
+                close_at = None
+                if (attempt/'episode_close.json').exists():
+                    close_at = json.loads((attempt/'episode_close.json').read_text(encoding='utf8'))['started']
+                if time.monotonic() >= min(deadline, constructor_deadline or deadline,
+                                           close_at+limits['closing_s'] if close_at else deadline):
+                    result.update(forced=True, pids_before_stop=job.pids())
+                    job.terminate()
+                    break
+                time.sleep(.25)
+            result.update(exit_code=process.wait(), remaining=job.pids())
+    finally:
+        job.close()
+        result.update(elapsed_s=time.monotonic()-start)
+        atomic_compact_json(attempt/'owner.json', result)
+    if result['exit_code']:
+        return result['exit_code']
+    status_path = attempt/'native.json'
+    status = json.loads(status_path.read_bytes()) if status_path.exists() else {}
+    return 0 if status.get('phase') in ('updates_completed','two_updates_completed') else 1
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['--child']:
+        child(Path(sys.argv[2]).resolve(strict=True))
+    else:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("attempt", type=Path)
+        parser.add_argument("--config", type=Path, default=PILOT)
+        parser.add_argument("--execution-file", type=Path, help="Versioned Layout-B allowed pairs and stations")
+        args = parser.parse_args()
+        from dataclasses import replace
+        run = TrainingConfig.read(args.config)
+        if args.execution_file:
+            run = replace(run, execution_file=str(args.execution_file.resolve(strict=True)))
+        raise SystemExit(supervise(args.attempt.resolve(), run))

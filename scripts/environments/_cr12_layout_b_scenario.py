@@ -38,6 +38,7 @@ class LayoutBScenario(SharedTaskScenario):
     robot_count=3
     task_count=50
     probe_only=True
+    layout_b_workpiece=True
     coordinate_domain_m=8.
     allow_station_translation_without_yaw=True
 
@@ -86,7 +87,11 @@ class LayoutBScenario(SharedTaskScenario):
         for r,t in selected:
             if next(p for p in evidence if (p['robot_id'],p['task_id'])==(r,t))['status']!='SUPPORTED_CANDIDATE':
                 raise ValueError('Probe request lacks its declared source evidence')
+        self._load_geometry(value, selected)
+
+    def _load_geometry(self, value, selected):
         from _cr12_scan_task_input import load_taskset_csv,derive_imaging_execution_targets,TASK_SOURCE
+        robots, tasks = value['robots'], value['tasks']
         source=value['task_source']
         taskset=load_taskset_csv(TASK_SOURCE/source['path'],reference_frame=source['reference_frame'],scanner_frame=source['scanner_frame'])
         if taskset.source_sha256!=source['sha256'] or taskset.taskset_sha256!=source['taskset_sha256']:
@@ -103,6 +108,7 @@ class LayoutBScenario(SharedTaskScenario):
                 _initial=initial,_goal_hashes=tuple(hashlib.sha256(g).hexdigest() for g in goals),
                 scenario_id=value['scenario_id'],schema_version=value['schema'],file_sha256=hashlib.sha256(self.raw).hexdigest(),
                 _document=value,_imaging=imaging).items():object.__setattr__(self,key,val)
+        return taskset
 
     def identity(self):
         return dict(scenario_id=self.scenario_id,schema=self.schema_version,file_sha256=self.file_sha256,
@@ -224,3 +230,84 @@ def load_scenario(path=CONFIG_PATH,*,observation_window=None,wall_contract=None,
     return LayoutBScenario(Path(path).read_bytes(),execution_profile=PROFILE,planning_policy=LAYOUT_B_POLICY,observation_window=observation_window,wall_contract=wall_contract,probe_completion=probe_completion,
         root_linear_fd_revision=old.root_linear_fd_revision,camera_mount_selection=old.camera_mount_selection,
         camera_optics_representation=old.camera_optics_representation,control_revision=old.control_revision)
+
+@dataclass(frozen=True)
+class LayoutBTrainingScenario(LayoutBScenario):
+    """The original Layout-B world with an independently supplied execution domain."""
+    execution_file: str = ""
+    horizon: int = 0
+    probe_only = False
+
+    def __post_init__(self):
+        from _cr12_scan_task_input import compile_execution_inputs
+        value = json.loads(self.raw)
+        if (value['scenario_id'] != SCENARIO_ID or [r['robot_id'] for r in value['robots']] != list(range(3))
+                or [t['task_id'] for t in value['tasks']] != list(range(50))):
+            raise ValueError('Layout-B geometry source or ordered mapping differs')
+        if type(self.horizon) is not int or self.horizon <= 0 or self.horizon % 12:
+            raise ValueError('Training horizon must contain complete D12 slots')
+        taskset = self._load_geometry(value, ())
+        execution = json.loads(Path(self.execution_file).read_text(encoding='utf8'))
+        compiled = compile_execution_inputs(taskset, self._imaging['execution_registration'], execution)
+        if compiled['ordered_robot_ids'] != ('cr12_0', 'cr12_1', 'cr12_2'):
+            raise ValueError('Layout-B ordered robot identities differ')
+        object.__setattr__(self, '_pairs', tuple((r,t,s) for (r,t),s in compiled['stations'].items()))
+        object.__setattr__(self, 'taskset_sha256', taskset.taskset_sha256)
+        object.__setattr__(self, 'execution_sha256', compiled['execution_sha256'])
+        object.__setattr__(self, 'feasibility_source', execution['feasibility_source'])
+
+    def identity(self):
+        result = super().identity()
+        result.update(scope='BOUNDED_TRAINING', pair_semantics='complete_allowed_set',
+                      taskset_sha256=self.taskset_sha256, workpiece_sha256=self._document['workpiece']['sha256'],
+                      execution_file=self.execution_file, execution_sha256=self.execution_sha256,
+                      feasibility_source=self.feasibility_source, horizon=self.horizon)
+        return result
+
+    def task_input(self, robot, task):
+        row = super().task_input(robot, task)
+        row['source'] = self.feasibility_source
+        return row
+
+    def fixture_manifest(self):
+        return dict(schema='cr12_layout_b_training_inputs_v1', scenario=self.identity(),
+                    ordered_robot_ids=[f'cr12_{r}' for r in range(3)], task_ids=list(range(50)),
+                    pairs=self._pairs, workpiece=copy.deepcopy(self._document['workpiece']))
+
+    def request_limit(self, robot):
+        _index(robot, self.robot_count)
+        return self.horizon // 12
+
+    request_quota = request_limit
+
+    def execution_contract(self):
+        value = execution_contract_for_profile(PROFILE)
+        h = self.horizon
+        count = self.request_limit(0)
+        # One new request per robot per decision is the existing lifecycle bound.
+        points = np.asarray([*self._initial, *(s for _, _, s in self._pairs)])
+        span = float(np.linalg.norm(np.ptp(points[:, :2], axis=0))) + .0005
+        route = math.ceil(max(900*NATIVE_DT, 1.875*span/self.planning_policy.planning_v_max,
+                              1.875*math.pi/.15)/NATIVE_DT)+3
+        value.update(first_route_cap=route, continuation_route_cap=route, request_limits=[count]*3,
+                     business_interval_limit=h, business_transition_limit=count, evaluation_horizon_s=h*NATIVE_DT,
+                     physics_limit=h+8, source_limit=h+4, source_robot_rows=3*(h+4),
+                     joint_limits=[h+4]*3,
+                     # Admission budgets the full proposed route, including its unexecuted tail at H.
+                     carrier_limits=[h+route]*3, carrier_total=3*(h+route),
+                     target_getter_limits=[2*(h+4)]*3, target_getter_total=12*(h+4),
+                     camera_query_limits=[1200*count]*3, camera_coupled_limit=3600*count,
+                     task_execution_seconds=[value['task_execution_seconds'][0]]*count)
+        return value
+
+
+def load_training_scenario(execution_file, horizon):
+    if not execution_file:
+        raise ValueError('Layout-B training requires an explicit Pair/Station execution file')
+    from _cr12_demo_spec import current_contract
+    from _cr12_planning_speed_margin_policy import LAYOUT_B_POLICY
+    base = current_contract('staggered-multidirection-demo').load_scenario()
+    return LayoutBTrainingScenario(CONFIG_PATH.read_bytes(), execution_profile=PROFILE,
+        planning_policy=LAYOUT_B_POLICY, root_linear_fd_revision=base.root_linear_fd_revision,
+        camera_mount_selection=base.camera_mount_selection, camera_optics_representation=base.camera_optics_representation,
+        control_revision=base.control_revision, execution_file=str(Path(execution_file).resolve(strict=True)), horizon=horizon)

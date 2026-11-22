@@ -1,0 +1,16 @@
+{
+  "scenario": "staggered-multidirection-demo",
+  "taskset_sha256": "f2abd958fc1b2dc911f7d294c4ba6f376b68a73d2af04773c0f784e9ebf07d7b",
+  "robots": ["cr12_0","cr12_1"],
+  "tasks": [0,1,2,3],
+  "capacity": [4,8],
+  "horizon": 24,
+  "rollout": 3,
+  "updates": 2,
+  "schedule": 8,
+  "seed": 20261114,
+  "mode": "fresh",
+  "checkpoint_input": null,
+  "checkpoint_output": ".",
+  "execution_file": null
+}

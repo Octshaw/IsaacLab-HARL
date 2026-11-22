@@ -1,3 +1,99 @@
+## S3-MILESTONE-GIT-R1 · PD Configuration Migration and Commit Readiness Repair
+
+正式配置、来源等价、Native 读回边界及 81 项手动提交范围。[R1 报告](202611/20261122/S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md)
+
+## S3-MILESTONE-GIT · Bounded Native Training Commit Readiness
+
+精确提交范围、共享代码逐 hunk 审阅、外部场景输入及用户手动提交方案。[主报告](202611/20261122/S3_MILESTONE_GIT_BOUNDED_NATIVE_TRAINING_COMMIT_READINESS_REPORT.md)
+
+## S3-MILESTONE-CLEANUP-R4 · Approved Second-Batch Physics Trace Deletion
+
+四项句柄级核查、逐文件删除和空间实测、保留证据及历史回放损失。[执行报告](202611/20261122/S3_MILESTONE_CLEANUP_R4_APPROVED_SECOND_BATCH_PHYSICS_TRACE_DELETION_REPORT.md)
+
+## S3-MILESTONE-CLEANUP-R3 · Second-Batch Physics Trace Reduction Review
+
+五个精确文件、策略决策与故障收据依赖、保护边界及各批准组合的预计体积。[主报告](202611/20261122/S3_MILESTONE_CLEANUP_R3_SECOND_BATCH_PHYSICS_TRACE_REDUCTION_REVIEW_REPORT.md)
+
+## S3-MILESTONE-CLEANUP-R2 · Approved Physics Trace Deletion
+
+六项核查、逐文件时刻、NTFS 分配、卷空间实测与主动放弃的回放能力。[执行报告](202611/20261122/S3_MILESTONE_CLEANUP_R2_APPROVED_PHYSICS_TRACE_DELETION_REPORT.md)
+
+## S3-MILESTONE-CLEANUP-R1 · Physics Trace Reduction Decision
+
+文件级候选、保护名单、报告引用影响及三档预计工程体积。[主报告](202611/20261122/S3_MILESTONE_PHYSICS_TRACE_REDUCTION_DECISION_REPORT.md)
+
+## S3-MILESTONE-AUDIT · Repository Inventory and Storage Cleanup
+
+2026-11-22 · 目录/大文件排名、实验组成本、Checkpoint 与历史依赖、逐文件 Git 范围及 A/B/C 方案。[主报告](202611/20261122/S3_MILESTONE_REPOSITORY_INVENTORY_AND_STORAGE_CLEANUP_AUDIT_REPORT.md)
+
+## S3-EXP-P1-B 10/300 Headless Multi-Update Native Pilot
+
+2026-11-22 · PARTIALLY_VERIFIED。374 个可复核 D12，11/12 次更新，两个完整 Checkpoint；报告含 Physics 4502 首错、逐 K 资源与独立收尾证据。[P1-B 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_B_HEADLESS_MULTI_UPDATE_NATIVE_PILOT_REPORT.md)
+
+## S3-EXP-P1-A 长训练基础设施与证据管理（2026-11-22）
+
+含缓冲与持久化保证、旧 pilot 兼容、CPU 跨进程续训、10/300 正奖励及 H6144/K32 的独立技术配置。[P1-A 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md)
+
+## S3-EXP-P0 Native handoff 差异与正式实验准备（2026-11-22）
+
+对照两次末项 OFF 的实际时钟、机会与回调，定位移动 H2 无数据退役缺口，列明正式训练 K/H/调度、checkpoint 恢复及 Pair/Station 覆盖。[P0 主报告](202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md)
+
+## S3-L2-B-A2-R1 CPU Fixture 修复及 Native 复验（2026-11-21）
+
+收录 47/47 正式 CPU 检查、首笔 r1/t2 来源关联表、876 个完整 D12 对账、全队 3/4 的失败边界与资源收尾。[R1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md)
+
+## S3-L2-B-A2 Native nearest 完成与奖励验证（2026-11-21）
+
+记录 GUI 输入生成失败的原始 traceback、场景与预算对照、实际启动数 0 及未验证的 Native 业务环节。[A2 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_NATIVE_NEAREST_COMPLETION_TO_REWARD_VERIFICATION_REPORT.md)
+
+## S3-L2-B-A1 nearest 奖励接线与 CPU 验证（2026-11-21）
+
+记录开关、原 D12 收据、交付及下一 OPEN 的稳定关联，以及新 attempt 的配置片段与原生预算。[A1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A1_NEAREST_REWARD_LEDGER_INTEGRATION_AND_CPU_VERIFICATION_REPORT.md)
+
+## S3-L2-B Native 正常完成与奖励验证设计（2026-11-21）
+
+定位 nearest 的 Ledger 接点、交付与退役时序，比较首笔取证和独立 10/300 长预算，列出原始收据及收尾边界。[L2-B 设计报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_B_NATIVE_NORMAL_COMPLETION_AND_REWARD_VERIFICATION_DESIGN_REPORT.md)
+
+## S3-L2-A 正常任务完成与学习奖励接线（2026-11-21）
+
+记录 Camera、Authority、交付退役、Ledger 与 Collector 的真实调用顺序，区分 nearest 和 HAPPO 证据，给出下一次 Native 窗口与 C3 保存建议。[L2-A 主报告](202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md)
+
+## S3-C3-C-C Native checkpoint 恢复与跨 Actual 续训（2026-11-21）
+
+记录父子代来源、旧 Episode 中断、新 M2/N4 的两笔原生收据、S10、Actor 2 保留证据及独立读回。[C3-C-C 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md)
+
+## S3-C3-C-B-R2 Stage 边界观测与 Native 训练复验（2026-11-21）
+
+记录七个回调边界、24 个业务 Physics intervals、两槽奖励与样本资格、S10、完整 checkpoint 的独立读回，以及进程关闭证据。[R2 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md)
+
+## S3-C3-C-B-R1 Native Stage 初始化访问冲突诊断（2026-11-21）
+
+记录三个历史运行的初始化差异、Windows 转储线程栈、Fabric 读回及下一次单 App 的回调取证方案。[R1 诊断报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R1_NATIVE_STAGE_INITIALIZATION_CRASH_DIAGNOSIS_AND_MINIMAL_REPAIR_REPORT.md)
+
+## S3-C3-C-B 10/300 M3/N50 Native 训练集成（2026-11-21）
+
+记录有来源的 N15/N19 技术站位、CPU 预检、唯一 App 的 Stage 访问冲突、零训练收据及关闭状态。[C3-C-B 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_10_300_M3N50_NATIVE_TRAINING_INTEGRATION_REPORT.md)
+
+## S3-C3-C-A 10/300 统一容量训练集成（2026-11-21）
+
+报告记录两个 CPU 进程的 Actor/Critic 步数、完整恢复、资源实测、Layout-B 训练入口和待取的 Native 证据。[C3-C-A 集成报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md)
+
+## S3-C3-C 正式统一容量与 M3/N50 训练就绪设计（2026-11-21）
+
+报告给出容量成本、N19 实测数组、正式场景与探针接线差异、t23/t43/t29 的覆盖缺口、R1 strict 边界和同容量跨实例续训路线。本轮仅作设计和只读核查。[C3-C 设计报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_C_FORMAL_CAPACITY_AND_M3N50_NATIVE_TRAINING_READINESS_DESIGN_REPORT.md)
+
+## S3-C3-B-R1 Headless Camera 扩展修复与原生复验（2026-11-21）
+
+报告记录 Camera 扩展与产品身份、6 槽收据、两次 HAPPO 更新、checkpoint 和关闭证据。M2/N4 连续训练短测达到 NATIVE_VERIFIED，fresh RGBA 与 Authority Complete 本轮未覆盖。[R1 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md)
+
+## S3-C3-B 有界 HAPPO Native 连续训练集成（2026-11-21，PARTIALLY_VERIFIED）
+
+报告记录 Driver 接线、CPU 两次更新、唯一一次 Headless App 的 Camera 导入阻断及退出证据。Native 未进入首个 D12。[C3-B 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_B_BOUNDED_HAPPO_NATIVE_CONTINUOUS_TRAINING_INTEGRATION_REPORT.md)
+
+## S3-C3-A 有界 HAPPO 连续训练 Driver（2026-11-21，CPU_VERIFIED）
+
+报告给出 Episode/K 交错边界、pre-reset bootstrap、两个实际 Reviewed 更新及 checkpoint 恢复证据，并列明 C3-B 的最小原生缺口。[C3-A 主报告](202611/20261121/LIFECYCLE_MRTA_S3_C3_A_BOUNDED_CONTINUOUS_TRAINING_DRIVER_CPU_INTEGRATION_REPORT.md)
+
 # CR12高构型响应对齐与诊断记录（2026-11-20，N31）
 
 [N31主报告](202611/20261120/LIFECYCLE_MRTA_S3_C2_N31_HIGH_CONFIGURATION_RESPONSE_ALIGNMENT_AND_SIDECAR_REPAIR_REPORT.md)：N21/N30共同11点，joint_3输入接近而多轴输入/响应仍有差异；FD−dq多轴增长，原因未唯一确定。高构型Sidecar单行plain修复及13项CPU通过，Native未复验；N30失败历史保留。仅提出后续joint_3零velocity-input单变量实验，未授权执行。

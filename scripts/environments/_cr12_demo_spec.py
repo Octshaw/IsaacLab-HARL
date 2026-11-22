@@ -127,6 +127,9 @@ def current_contract(selection='baseline'):
 
 
 def contract_from_frozen(frozen):
+    if 'training' in frozen:
+        from _cr12_bounded_training_config import TrainingConfig
+        return TrainingConfig(**frozen['training']).contract(frozen=frozen)
     from _cr12_central_camera_check import selected_from_frozen
     from _cr12_shared_task_scenario import scenario_from_identity
     base=selected_contract(selected_from_frozen(frozen))

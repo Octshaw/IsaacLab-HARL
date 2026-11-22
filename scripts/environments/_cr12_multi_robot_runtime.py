@@ -89,8 +89,9 @@ class Slot:
 class MultiRobotRuntime(CarrierTransferRuntime):
     profile=profile
     scenario=None
-    def __init__(self,*,execution_case,run_role,output_dir,evidence_prefix,stop_intent,lifecycle_mark,candidate_contract=profile,**kwargs):
+    def __init__(self,*,execution_case,run_role,output_dir,evidence_prefix,stop_intent,lifecycle_mark,candidate_contract=profile,nearest_reward_path=None,**kwargs):
         self.profile=candidate_contract
+        self.nearest_reward_path = nearest_reward_path
         self.scenario=self.profile.load_scenario() if getattr(self.profile,"SHARED_TASK_EVALUATION",False) else None
         from _cr12_demo_fd_diagnostic import Summary,for_scenario
         self.root_linear_fd_revision=for_scenario(self.scenario)
@@ -102,6 +103,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self.robot_ids=tuple(range(2 if self.scenario is None else self.scenario.robot_count))
         self.slots=[Slot(r) for r in self.robot_ids];self.team=None;self.context=None;self.camera_team=None
         self.learning=None;self._learning_update_pending=False;self.frozen_policy=None
+        self.bounded_episode = None
+        self.bounded_parked = False
         self.bridge=None;self.preplay=None;self.camera_config=None;self.camera_installations=None
         self.camera_initialized=False;self.camera_initial_started=None;self.camera_init_returns=0
         self.camera_release_result=None;self.camera_release_attempted=False
@@ -639,7 +642,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         phase=s.session.phase if s.session is not None else ('PARK' if s.route_completed>=s.plan['metrics']['submissions'] else 'MOVE')
         context={} if s.session is None else s.session.phase_context()
         context.update(execution_phase=phase,robot_id=s.robot,task_id=None if s.binding is None else s.binding.task_id)
-        if getattr(self.scenario,'probe_only',False):context['actual_scene']=self.scenario.identity()
+        if getattr(self.scenario,'layout_b_workpiece',False):context['actual_scene']=self.scenario.identity()
         return dict(context,policy_version=acceleration.VERSION,profile=self.profile.CANDIDATE,attempt_id=str(self.output_dir),
             row=s.sample['clock'][0]-self._initial_post,phase=phase,baseline_clock=list(self.business_origin),
             admission_ref=copy.deepcopy(s.first_admission),expected_articulation_identity=s.sample['identity'],
@@ -696,7 +699,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 last_committed_command_id=session.commits,controller_generation=session.controller.generation,
                 acceleration=dict(profile=self.profile.CANDIDATE,policy_version=acceleration.VERSION,
                     policy=acceleration.RECORD_MODEL_BUDGET_EVENT,interval_ref=copy.deepcopy(s.acceleration_ref)))
-            if getattr(self.scenario,'probe_only',False):s.receipt['actual_scene']=self.scenario.identity()
+            if getattr(self.scenario,'layout_b_workpiece',False):s.receipt['actual_scene']=self.scenario.identity()
             checked=__import__('_cr12_arm_positioning_contract').active_source_receipt_metrics(sample,s.receipt)
             require(checked['passed'],str(checked),'ACTIVE_SOURCE_RECEIPT_FAILED')
         s.source_valid=True
@@ -1158,7 +1161,20 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     preclaim_validator=self._preclaim_validate,scenario=self.scenario,
                     proposal_method=getattr(self.profile,"METHOD","nearest"),solver_seed=getattr(self.profile,"SOLVER_SEED",None),
                     business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT if self.scenario is not None else None,
-                    learning=self.learning,frozen_policy=self.frozen_policy)
+                    learning=self.learning,frozen_policy=self.frozen_policy,
+                    episode_horizon=getattr(self.profile, 'training_horizon', None),
+                    nearest_reward_path=self.nearest_reward_path)
+                if getattr(self.profile, 'training_horizon', None) is not None:
+                    from _cr12_bounded_continuous_training import BoundedTrainingEpisode
+                    self.bounded_episode = BoundedTrainingEpisode(
+                        self.bridge, capacity=self.profile.training_capacity, taskset_id=getattr(self.profile, "training_taskset_id", self.scenario.file_sha256),
+                        samples=[s.sample for s in self.slots])
+                    self.event('bounded_initial_state', namespace=self.run_instance_id, stage=self.identity,
+                               clock=self.clock(), sources=[s.source_ref for s in self.slots],
+                               scenario=self.scenario.identity(), horizon=self.bridge.business_interval_limit)
+                    self.bounded_parked = True
+                    self._main_service_done_outer = outer
+                    return
                 if self.scenario is not None:
                     from _cr12_shared_evaluation_provider import VERSION as PROVIDER_VERSION
                     from _cr12_shared_evaluation import SCHEMA as METRIC_SCHEMA
@@ -1219,6 +1235,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     s.completion_tail_started=None
                     s.binding=None;s.phase='REQUEST_COMPLETE'
                 self.event('m2_evidence_checkpoint',raw_evidence_ref=copy.deepcopy(self._raw_prefix),block_index=row['block_index'])
+                if getattr(self, 'bounded_episode', None) is not None:
+                    self.bounded_parked = True
+                    self._main_service_done_outer = outer
+                    return
                 if self.bridge.administrative_horizon is not None:
                     # Completed TIME_LIMIT collection, not task success/failure.
                     # Existing App stop/cleanup owns device teardown; retained
@@ -1250,21 +1270,33 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     else:self._learning_update_pending=True
                     return
                 self._begin_block()
-            need_dispatch=self._waiting_main
-            if need_dispatch:
-                with self.same_boundary_owner():
-                    for s in self.slots:
-                        if s.binding is None and s.session is not None and s.session.phase=='REQUEST_COMPLETE':
-                            s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
-                                retirement_record=s.delivery.summary());s.phase='IDLE_MAINTENANCE'
-                            self._scope(s,'idle',True)
-                        if s.needs_arm:self._begin_arm(s)
-                    self._waiting_main=False;self._dispatch()
+            self._dispatch_waiting()
             self._main_service_done_outer=outer
         except BaseException as error:
             if self.bridge is not None:self.bridge.fail(error)
             self.main_failures.append(dict(type=type(error).__name__,message=str(error),clock=self.clock()))
             self.fail(error,where='m2_main_service')
+
+    def _dispatch_waiting(self):
+        if self._waiting_main:
+            with self.same_boundary_owner():
+                for s in self.slots:
+                    if s.binding is None and s.session is not None and s.session.phase=='REQUEST_COMPLETE':
+                        s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
+                            retirement_record=s.delivery.summary());s.phase='IDLE_MAINTENANCE'
+                        self._scope(s,'idle',True)
+                    if s.needs_arm:self._begin_arm(s)
+                self._waiting_main=False;self._dispatch()
+
+    def open_bounded_d12(self, episode):
+        gate = self.current_boundary_handoff
+        if (episode is not self.bounded_episode or not self.bounded_parked or self.bridge.finished
+                or gate.active or gate.permit or gate.stopped() or self._idle_stamp() != gate.serviced_clock):
+            raise RuntimeError('Bounded OPEN requires the retained native decision boundary')
+        self._begin_block()
+        self._dispatch_waiting()
+        self.bounded_parked = False
+        gate.permit = True
 
     def close_camera(self,*,cleanup_context=None):
         if self.camera_release_attempted:return self.camera_release_result
@@ -1425,6 +1457,14 @@ def make_source_class(async_base,runtime=None,*,manager_provider=None):
             raise RuntimeError('Only the unified M2 dispatcher may submit candidates')
         def on_shutdown(self):
             self._carriers=()
+            if getattr(runtime, 'bounded_episode', None) is not None and not runtime.compact_exit:
+                # Same-App Stage replacement. The original SDK shutdown restores
+                # extension state after the old physics view has lost authority.
+                if self.sim is not None and self.sim.is_valid:
+                    self.sim.invalidate()
+                runtime.native = runtime.sim_view = runtime.team = None
+                for slot in runtime.slots:
+                    slot.adapter = None
             if getattr(runtime,'compact_exit',False) and runtime._stopped:
                 from _cr12_compact_closeout_io import private_source_shutdown
                 if manager_provider is None:
@@ -1450,13 +1490,30 @@ def preplay_hook(stage,demo,runtime):
     return dict(robots=snapshots,sleep_off=verified)
 
 
+def nearest_reward_output(frozen, output_dir):
+    enabled = frozen.get('nearest_reward_ledger', False)
+    if type(enabled) is not bool:
+        raise ValueError('nearest_reward_ledger must be a boolean')
+    if not enabled:
+        return None
+    manifest = frozen.get('profile', {})
+    if ('training' in frozen or manifest.get('method') != 'nearest' or manifest.get('shared_learning') is not None
+            or manifest.get('shared_learned_eval') is not None or manifest.get('probe_only')):
+        raise ValueError('nearest_reward_ledger requires an external nearest episode')
+    return Path(output_dir) / 'nearest_reward.jsonl'
+
+
 def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_contract=profile,observation=None):
-    from run_cr12_carrier_transfer import run_candidate
+    from run_cr12_carrier_transfer import run_candidate, candidate_outer_steps
     retained=[]
+    reward_path = nearest_reward_output(frozen, args.output_dir)
     def runtime_type(**kwargs):
         runtime=MultiRobotRuntime(**kwargs,output_dir=args.output_dir,evidence_prefix=resources['journal'].snapshot_prefix,
-            stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract)
-        if getattr(runtime.scenario,'probe_only',False):
+            stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract,
+            nearest_reward_path=reward_path)
+        if getattr(candidate_contract, 'training_horizon', None) is not None:
+            runtime.run_instance_id = '_'.join(Path(args.output_dir).parts[-3:])
+        if getattr(runtime.scenario,'layout_b_workpiece',False):
             from _cr12_frozen_scenario_reuse import FrozenScenarioReuse
             from _cr12_shared_task_scenario import scenario_from_identity
             runtime.scenario_reuse=FrozenScenarioReuse.from_frozen(frozen,run_id=runtime.run_instance_id,role='NATIVE')
@@ -1481,6 +1538,9 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
             request_sha256=frozen.get('request_sha256'),attempt_index=frozen.get('attempt_index'))
         return runtime
     extra={} if observation is None else dict(main_update_hook=observation.poll_stop)
+    if getattr(candidate_contract, 'training_horizon', None):
+        return candidate_outer_steps(args,frozen,recorder,app,resources,candidate_contract=candidate_contract,
+            candidate_scene=scene,runtime_class=runtime_type,source_class_factory=make_source_class,preplay_hook=preplay_hook)
     try:
         return run_candidate(args,frozen,recorder,app,resources,candidate_contract=candidate_contract,candidate_scene=scene,
             runtime_class=runtime_type,

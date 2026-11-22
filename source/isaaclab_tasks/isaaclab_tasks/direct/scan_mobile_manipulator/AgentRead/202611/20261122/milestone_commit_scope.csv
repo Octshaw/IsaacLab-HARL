@@ -1,0 +1,80 @@
+﻿category,git_status_at_audit,path,in_P1B_preflight_hashes,reason,suggested_batch
+E, M,scripts/environments/_cr12_camera_capture.py,yes,按 layout_b_workpiece 区分 Camera 请求预算；核对 C3 训练与原 probe 共用分支,01 主线；共享 hunk/L2 需与调用方合审
+A, M,scripts/environments/_cr12_demo_spec.py,yes,从冻结 training 字段还原 TrainingConfig 合同,01 核心
+A, M,scripts/environments/_cr12_layout_b_profile.py,,Layout-B 训练的业务、camera 与资源清单,01 核心
+A, M,scripts/environments/_cr12_layout_b_scenario.py,yes,10/300 Actual 实例的 Pair/Station、几何来源及 H,01 核心
+E, M,scripts/environments/_cr12_multi_robot_bridge.py,yes,初态 learning bundle、按 H 收束及 Ledger；与 L2-B nearest 观测共文件,01 主线；共享 hunk/L2 需与调用方合审
+A, M,scripts/environments/_cr12_multi_robot_fixture.py,yes,导出训练实际 feasibility_source；保留原 probe 语义,01 核心
+A, M,scripts/environments/_cr12_multi_robot_handoff.py,yes,有界 parked 边界保留既有 D12 owner 约束,01 核心
+E, M,scripts/environments/_cr12_multi_robot_runtime.py,yes,open/park、Stage、H、D12 推进与 L2-B 的 nearest 输出共用,01 主线；共享 hunk/L2 需与调用方合审
+A, M,scripts/environments/_cr12_multi_robot_scene.py,yes,Layout-B 训练工件几何和 collider 数量,01 核心
+A, M,scripts/environments/_cr12_shared_task_scenario.py,yes,从冻结身份重建训练实例,01 核心
+A, M,scripts/environments/run_cr12_carrier_poisson_reference.py,yes,Episode 替换时 retain_app，复用原关闭路径,01 核心
+E, M,scripts/environments/run_cr12_carrier_transfer.py,yes,outer generator、无 viewport 的 headless 训练与 Stage 边界观测,01 主线；共享 hunk/L2 需与调用方合审
+E, D,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261118/LIFECYCLE_MRTA_S3_C2_D3D12_APP_CONSTRUCTOR_DIAGNOSIS_REPORT - 副本.md,,工作树已有删除；与保留报告的 HEAD blob 比较，删除意图须用户确认,暂缓删除
+D, M,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/REPORT_INDEX.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D, M,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/TASK_PROGRESS.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+A, M,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_models.py,yes,在新物理域前构造相同容量的独立 Actor/Critic 与 Adam 目标,01 核心
+A, M,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_representation.py,yes,显式有效位、容量与 schema；维度 19751 / 19741,01 核心
+F, M,source/isaaclab_tasks/test/test_cr12_demo_fd_diagnostic.py,,FD source receipt 诊断用例，与本轮训练主线分开,历史诊断单审
+B, M,source/isaaclab_tasks/test/test_cr12_layout_b_integration.py,yes,定向 CPU 回归；覆盖 layout_b_integration,03 定向测试；nearest 单列 L2
+B, M,source/isaaclab_tasks/test/test_cr12_shared_requests_camera.py,yes,定向 CPU 回归；覆盖 shared_requests_camera,03 定向测试；nearest 单列 L2
+A,??,scripts/environments/_cr12_bounded_continuous_training.py,yes,固定 K 的 D12 append、自然终态与原有 S10,01 核心
+A,??,scripts/environments/_cr12_bounded_training_config.py,yes,冻结场景、Actual/Capacity、恢复及 Checkpoint 调度,01 核心
+A,??,scripts/environments/_cr12_native_bounded_training.py,yes,原 Native owner 推进、跨 K 边界与行为来源,01 核心
+E,??,scripts/environments/_cr12_nearest_reward.py,,仅外部 nearest 的 Authority→Ledger 观测，与 on-policy 分开,01 主线；共享 hunk/L2 需与调用方合审
+A,??,scripts/environments/_cr12_training_journal.py,yes,槽流、分 K 行为、S10、来源与资源,01 核心
+C,??,scripts/environments/configs/cr12_bounded_training_10_300.json,,训练 / resume / 外部 nearest 的冻结配置，按子链选取,02 配置；随对应入口
+C,??,scripts/environments/configs/cr12_bounded_training_10_300_m2n4_long_pilot_v1.json,yes,训练 / resume / 外部 nearest 的冻结配置，按子链选取,02 配置；随对应入口
+C,??,scripts/environments/configs/cr12_bounded_training_10_300_m2n4_native_resume_v1.json,,训练 / resume / 外部 nearest 的冻结配置，按子链选取,02 配置；随对应入口
+C,??,scripts/environments/configs/cr12_bounded_training_pilot.json,,训练 / resume / 外部 nearest 的冻结配置，按子链选取,02 配置；随对应入口
+C,??,scripts/environments/configs/cr12_layout_b_m3n50_technical_validation_pairs_v1.json,,小型版本化输入；技术三 pair 仅供技术验证,02 配置；随对应入口
+C,??,scripts/environments/configs/cr12_staggered_nearest_reward_observation_v1.json,,训练 / resume / 外部 nearest 的冻结配置，按子链选取,02 配置；随对应入口
+A,??,scripts/environments/run_cr12_native_bounded_training.py,yes,headless supervisor / child、R3-B/C 训练和发布,01 核心
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_A_BOUNDED_CONTINUOUS_TRAINING_DRIVER_CPU_INTEGRATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_BOUNDED_HAPPO_NATIVE_CONTINUOUS_TRAINING_INTEGRATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_10_300_M3N50_NATIVE_TRAINING_INTEGRATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R1_NATIVE_STAGE_INITIALIZATION_CRASH_DIAGNOSIS_AND_MINIMAL_REPAIR_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_FORMAL_CAPACITY_AND_M3N50_NATIVE_TRAINING_READINESS_DESIGN_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A1_NEAREST_REWARD_LEDGER_INTEGRATION_AND_CPU_VERIFICATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_NATIVE_NEAREST_COMPLETION_TO_REWARD_VERIFICATION_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_NATIVE_NORMAL_COMPLETION_AND_REWARD_VERIFICATION_DESIGN_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+D,??,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_B_HEADLESS_MULTI_UPDATE_NATIVE_PILOT_REPORT.md,,冻结成功与失败边界、报告和导航,04 文档；导航包含多阶段历史
+B,??,source/isaaclab_tasks/test/test_cr12_bounded_continuous_training.py,,定向 CPU 回归；覆盖 bounded_continuous_training,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_native_bounded_training.py,,定向 CPU 回归；覆盖 native_bounded_training,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_nearest_reward_observation.py,,定向 CPU 回归；覆盖 nearest_reward_observation,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_normal_completion_reward.py,,定向 CPU 回归；覆盖 normal_completion_reward,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_stage_boundaries.py,,定向 CPU 回归；覆盖 stage_boundaries,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_training_journal.py,,定向 CPU 回归；覆盖 training_journal,03 定向测试；nearest 单列 L2
+B,??,source/isaaclab_tasks/test/test_cr12_unified_capacity_training.py,yes,定向 CPU 回归；覆盖 unified_capacity_training,03 定向测试；nearest 单列 L2
+A,tracked clean,scripts/environments/_cr12_owned_process.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,scripts/environments/_cr12_scan_task_input.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,scripts/environments/_windows_runtime_startup.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,scripts/environments/supervise_cr12_carrier_poisson_reference.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_actions.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_checkpoint.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_history.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_returns.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_update.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_learning_contract.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_event_training_full_transaction.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+A,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_optimization_checkpoint.py,yes,P1-B 冻结直接依赖，HEAD 已承载此版本,已在基线；无需重复提交
+G,ignored,logs/scan_assignment/20261009_cr12_policy_evaluation/repro/supervise_cr12_policy_evaluation.py,,历史 collection/update/mobile_base_scan 入口通过 OLD_PATH 导入,独立证据备份；不自动移入 Git
+G,ignored,logs/scan_assignment/20261105_cr12_fixed5s_handoff/repro/preflight_input_final01.json,,S1 复现材料中的私有历史 preflight,独立证据备份；不自动移入 Git
+G,ignored,logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/invoke_once.py,,P1-B 一次性调度；原生产 supervisor 是 tracked/untracked 代码清单中的入口,独立证据备份；不自动移入 Git
+G,ignored,logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/review_pilot.py,,P1-B 逐槽独立复核来源,独立证据备份；不自动移入 Git
+G,ignored,logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1,,已发布原生优化状态及 latest,独立证据备份
+G,ignored,logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2,,已发布原生优化状态及 latest,独立证据备份
+G,ignored,logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4,,已发布原生优化状态及 latest,独立证据备份
+G,ignored,logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8,,已发布原生优化状态及 latest,独立证据备份
+C,tracked clean,scripts/environments/configs/cr12_layout_b_m3n50_controlled_first_requests_v1.json,,三 Pair 技术配置显式引用；原位已跟踪,已在 HEAD；保持其路径/身份
+D,tracked clean,source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261120/LIFECYCLE_MRTA_S3_C2_N19_LONG_RUN_WALL_BUDGET_AND_FIRST_REQUEST_NATIVE_RETEST_REPORT.md,,三 Pair 技术配置显式引用；原位已跟踪,已在 HEAD；保持其路径/身份
+G,ignored,logs/scan_assignment/,,阶段 raw、图像、日志、repro 与权重；完整目录已忽略,run group 的细分见 large_run_groups；独立备份

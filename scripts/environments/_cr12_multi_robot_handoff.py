@@ -214,6 +214,14 @@ class CurrentBoundaryHandoff:
             if self.stopped(stop):return self.end_stopped(stop)
             if r.clock()!=target or not self.ready(target):
                 raise ReferenceFailure('M2_HANDOFF_NOT_ESTABLISHED','Main service left its released native boundary')
+            if getattr(r, 'bounded_parked', False):
+                if r.bridge._admission is not None:
+                    raise ReferenceFailure('M2_HANDOFF_NOT_ESTABLISHED', 'Bounded pause still owns an active D12')
+                self.service_done = True
+                self.serviced_clock = copy.deepcopy(target)
+                self.active = False
+                self.record('bounded_business_paused', clock=target, **self.business())
+                return True
             if r._waiting_main or (r.bridge is not None and (r.bridge.block_ready or r.bridge._admission is None)):
                 raise ReferenceFailure('M2_HANDOFF_NOT_ESTABLISHED','Current D12/next Ak main service remains unfinished')
             self.record('m2_main_service_done',clock=target,**self.business())

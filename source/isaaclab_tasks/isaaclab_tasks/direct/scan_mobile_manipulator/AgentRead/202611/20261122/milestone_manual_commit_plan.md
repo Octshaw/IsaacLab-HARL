@@ -1,0 +1,115 @@
+# 手动单次提交方案
+
+**源码与配置已就绪：SOURCE_AND_CONFIG_COMMIT_READY。Native 资产交付：EXTERNAL_ASSETS_REQUIRED。** 四份派生 USD 由用户自行管理。单次里程碑提交沿用原 77 项，并加入本轮 4 个路径。下列命令仅供用户手动执行。[PD 迁移与就绪结论](S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md)
+
+## 精确集合
+
+19 项已跟踪修改、1 项已发生的重复文档删除、61 项新增文件。保留 test_cr12_demo_fd_diagnostic.py 的未暂存修改。已在 HEAD 且无改动的依赖、ignored 外部输入以及十份已删除的 raw 均不属于该集合。[逐文件理由、状态及依据](milestone_git_commit_readiness.csv)
+
+```text
+scripts/environments/_cr12_bounded_continuous_training.py
+scripts/environments/_cr12_bounded_training_config.py
+scripts/environments/_cr12_camera_capture.py
+scripts/environments/_cr12_demo_spec.py
+scripts/environments/_cr12_layout_b_profile.py
+scripts/environments/_cr12_layout_b_scenario.py
+scripts/environments/_cr12_mounted_transfer_scene.py
+scripts/environments/_cr12_multi_robot_bridge.py
+scripts/environments/_cr12_multi_robot_fixture.py
+scripts/environments/_cr12_multi_robot_handoff.py
+scripts/environments/_cr12_multi_robot_runtime.py
+scripts/environments/_cr12_multi_robot_scene.py
+scripts/environments/_cr12_native_bounded_training.py
+scripts/environments/_cr12_nearest_reward.py
+scripts/environments/_cr12_shared_task_scenario.py
+scripts/environments/_cr12_training_journal.py
+scripts/environments/configs/cr12_bounded_training_10_300.json
+scripts/environments/configs/cr12_bounded_training_10_300_m2n4_long_pilot_v1.json
+scripts/environments/configs/cr12_bounded_training_10_300_m2n4_native_resume_v1.json
+scripts/environments/configs/cr12_bounded_training_pilot.json
+scripts/environments/configs/cr12_layout_b_m3n50_technical_validation_pairs_v1.json
+scripts/environments/configs/cr12_pd_runtime_reference_v1.json
+scripts/environments/configs/cr12_staggered_nearest_reward_observation_v1.json
+scripts/environments/run_cr12_carrier_poisson_reference.py
+scripts/environments/run_cr12_carrier_transfer.py
+scripts/environments/run_cr12_native_bounded_training.py
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261118/LIFECYCLE_MRTA_S3_C2_D3D12_APP_CONSTRUCTOR_DIAGNOSIS_REPORT - 副本.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_A_BOUNDED_CONTINUOUS_TRAINING_DRIVER_CPU_INTEGRATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_BOUNDED_HAPPO_NATIVE_CONTINUOUS_TRAINING_INTEGRATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_10_300_M3N50_NATIVE_TRAINING_INTEGRATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R1_NATIVE_STAGE_INITIALIZATION_CRASH_DIAGNOSIS_AND_MINIMAL_REPAIR_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_FORMAL_CAPACITY_AND_M3N50_NATIVE_TRAINING_READINESS_DESIGN_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A1_NEAREST_REWARD_LEDGER_INTEGRATION_AND_CPU_VERIFICATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_NATIVE_NEAREST_COMPLETION_TO_REWARD_VERIFICATION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_NATIVE_NORMAL_COMPLETION_AND_REWARD_VERIFICATION_DESIGN_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_B_HEADLESS_MULTI_UPDATE_NATIVE_PILOT_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_CLEANUP_R2_APPROVED_PHYSICS_TRACE_DELETION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_CLEANUP_R3_SECOND_BATCH_PHYSICS_TRACE_REDUCTION_REVIEW_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_CLEANUP_R4_APPROVED_SECOND_BATCH_PHYSICS_TRACE_DELETION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_GIT_BOUNDED_NATIVE_TRAINING_COMMIT_READINESS_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_PHYSICS_TRACE_REDUCTION_DECISION_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/S3_MILESTONE_REPOSITORY_INVENTORY_AND_STORAGE_CLEANUP_AUDIT_REPORT.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/cleanup_candidates.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/large_run_groups.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/milestone_commit_scope.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/milestone_git_commit_readiness.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/milestone_git_dependency_review.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/milestone_manual_commit_plan.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_cleanup_r3_candidates.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_cleanup_r3_impact.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_cleanup_r3_protection.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_cleanup_r4_execution.json
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_deletion_candidates.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_deletion_execution.json
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_protected_list.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/physics_trace_reference_impact.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/protected_artifacts.json
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/storage_inventory_summary.csv
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/REPORT_INDEX.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/TASK_PROGRESS.md
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_models.py
+source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_representation.py
+source/isaaclab_tasks/test/test_cr12_bounded_continuous_training.py
+source/isaaclab_tasks/test/test_cr12_layout_b_integration.py
+source/isaaclab_tasks/test/test_cr12_native_bounded_training.py
+source/isaaclab_tasks/test/test_cr12_nearest_reward_observation.py
+source/isaaclab_tasks/test/test_cr12_normal_completion_reward.py
+source/isaaclab_tasks/test/test_cr12_pd_runtime_reference.py
+source/isaaclab_tasks/test/test_cr12_shared_requests_camera.py
+source/isaaclab_tasks/test/test_cr12_stage_boundaries.py
+source/isaaclab_tasks/test/test_cr12_training_journal.py
+source/isaaclab_tasks/test/test_cr12_unified_capacity_training.py
+```
+
+## 用户手动执行（PowerShell，在仓库根目录）
+
+以下命令从同一份 CSV 读取 INCLUDE 路径。git --literal-pathspecs 对空格与中文文件名按字面处理，也记录白名单中的已删除跟踪文件。先核对暂存范围再提交。
+
+```powershell
+$csvPath = 'source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/milestone_git_commit_readiness.csv'
+$paths = @(Import-Csv -LiteralPath $csvPath | Where-Object { $_.include_recommendation -eq 'INCLUDE' } | ForEach-Object { $_.exact_relative_path })
+git status --short
+git --literal-pathspecs add -- $paths
+if ($LASTEXITCODE -ne 0) { throw '暂存未成功，请检查 Git 输出' }
+$staged = @(git -c core.quotepath=false diff --cached --name-only --no-renames)
+Compare-Object ($paths | Sort-Object) ($staged | Sort-Object)
+git diff --cached --check
+git diff --cached --stat
+```
+
+Compare-Object 正常输出为空。核对确为这 81 项且暂存检查通过后，可使用下列提交说明。实际 raw 删除在 ignored 树发生；本提交只记录 R2/R4 的审批、执行与证据损失。
+
+```powershell
+git commit -m "feat(mrta): establish bounded-capacity native training pipeline" -m "Integrate 10/300 independent HAPPO with the lifecycle-aware Native driver, Reviewed Update, R3-C checkpoints and cross-Actual continuation. Version the mounted CR12 PD reference and document the externally supplied USD assets. Add long-run journals, CPU regressions, bounded Native pilot evidence, and the approved trace cleanup records."
+```
+
+提交仍由用户决定；本计划不包含推送或历史整理操作。

@@ -254,7 +254,12 @@ def make_fabric_observer(case, *, candidate_contract=contract, **kwargs):
     return observer
 
 
-def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=contract,
+def run_candidate(*args, **kwargs):
+    for _ in candidate_outer_steps(*args, **kwargs):
+        pass
+
+
+def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_contract=contract,
                   candidate_scene=scene, runtime_class=None, source_class_factory=make_source_class,
                   preplay_hook=None, main_update_hook=None):
     contract, scene = candidate_contract, candidate_scene
@@ -359,11 +364,12 @@ def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=
         try: write(packet)
         finally: runtime.abort(packet,category='NATIVE_PHYSICS_ERROR',where='physx_error_event')
     resources['physics_errors'] = physx.get_error_event_stream().create_subscription_to_pop(error_event)
-    import omni.ui
-    from omni.kit.viewport.utility import get_active_viewport_and_window
-    shared.stage_marker(recorder,resources,'viewport_restore_before',settings)
-    shared.restore_deferred_viewport(app,timeline,settings,omni.ui.Workspace,get_active_viewport_and_window,
-        recorder,native_check,started)
+    if not getattr(contract, 'training_horizon', None):
+        import omni.ui
+        from omni.kit.viewport.utility import get_active_viewport_and_window
+        shared.stage_marker(recorder,resources,'viewport_restore_before',settings)
+        shared.restore_deferred_viewport(app,timeline,settings,omni.ui.Workspace,get_active_viewport_and_window,
+            recorder,native_check,started)
     shared.stage_marker(recorder,resources,'extensions_before',settings)
     for name in ('omni.physx.demos','omni.physx.commands'):
         extensions.set_extension_enabled_immediate(name,True)
@@ -383,25 +389,48 @@ def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=
     shared.stage_marker(recorder,resources,'demo_constructor_before',settings)
     demo = resources['demo'] = Wrapped(); demo.on_startup()
     observer.apply_before_stage(); recorder.save(); native_check()
+    stage_sequence = 0
+    def stage_boundary(phase, stage=None):
+        nonlocal stage_sequence
+        if frozen.get('observation_selection') != 'layout-b-training':
+            return
+        try:
+            stage_sequence += 1
+            recorder.row(dict(event='stage_boundary', phase=phase, sequence=stage_sequence,
+                              monotonic_ns=time.monotonic_ns(), pid=os.getpid(),
+                              python_thread_id=threading.get_ident(), native_thread_id=threading.get_native_id(),
+                              namespace=runtime.run_instance_id,
+                              stage_python_id='NOT_AVAILABLE' if stage is None else hex(id(stage))))
+        except Exception:
+            # A failed trace write must not change the SDK call or its exception path.
+            pass
+
     loading = dict(done=False,error=None,stage=None)
     def opened(ok,error):
+        stage_boundary('OPENED_CALLBACK_ENTERED')
         try:
             if not ok or error: raise CarrierConfigurationError('Fresh Stage creation failed: '+str(error))
             current = omni.usd.get_context().get_stage()
             shared.stage_marker(recorder,resources,'source_create_before',settings)
+            stage_boundary('DEMO_CREATE_ENTERED', current)
             demo.create(current)
+            stage_boundary('DEMO_CREATE_RETURNED', current)
             shared.stage_marker(recorder,resources,'source_create_return',settings)
             observer.snapshot('after_stage')
             loading.update(done=True,stage=current)
         except BaseException as exc: loading.update(done=True,error=exc)
+    stage_boundary('STAGE_OPEN_REQUEST')
     demos.Manager.open_new_stage(demo,opened)
+    stage_boundary('STAGE_OPEN_REQUEST_RETURNED', loading['stage'])
     applied = dict(done=False)
     def update(event):
         if not loading['done'] or loading['error'] or applied['done']: return
         applied['done'] = True
         try:
             recorder.result['source_kit_settings'] = shared.apply_source_settings(demo,settings)
+            stage_boundary('FIRST_SOURCE_UPDATE_ENTERED', loading['stage'])
             demo.update(loading['stage'],event.payload['dt'],None,physx)
+            stage_boundary('FIRST_SOURCE_UPDATE_RETURNED', loading['stage'])
             recorder.save()
         except BaseException as exc: loading['error'] = exc
     resources['source_update'] = omni.kit.app.get_app().get_update_event_stream().create_subscription_to_pop(update)
@@ -481,6 +510,7 @@ def run_candidate(args, frozen, recorder, app, resources, *, candidate_contract=
             else:app.update()
             if getattr(contract,'HOLD_CAMERA',False) and not getattr(contract,'MULTI_ROBOT_BASELINE',False):
                 runtime.after_outer_update(recorder.result['playing_outer_updates'])
+            yield runtime
     finally:
         learning=getattr(runtime,'learning',None)
         if learning is not None:

@@ -1,0 +1,4 @@
+{
+  "observation_selection": "staggered-multidirection-demo",
+  "nearest_reward_ledger": true
+}

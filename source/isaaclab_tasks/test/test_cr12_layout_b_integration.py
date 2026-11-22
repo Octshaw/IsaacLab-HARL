@@ -20,7 +20,7 @@ from _cr12_native_time import NATIVE_DT
 import _cr12_task_station_planar_contract as transport
 
 class Fixture:
-    def __init__(self,*,initialize_camera=True,scenario=None):
+    def __init__(self,*,initialize_camera=True,scenario=None,build_bridge=True):
         self.scenario=load_scenario() if scenario is None else scenario;self.events=[];self.products={};self.targets={};self.runtimes={}
         stream=old.old.camera_q.Stream()
         self.stream=stream
@@ -41,6 +41,8 @@ class Fixture:
         self.team.emit=lambda event,**p:self.events.append((event,p))
         if initialize_camera:self.team.initialize_off()
         self.model=old.old.pc.KinematicModel.from_derived_urdf(ROOT/'source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assets/rokeaCR12/derived/fixed_lift0_v1/cr12_fixed_lift0.urdf')
+        self.bridge=None
+        if not build_bridge:return
         self.bridge=MultiRobotLifecycleBridge(run_instance_id='CPU_LAYOUT_B_SYNTHETIC',
             problem_provider=self.scenario.assignment_problem,camera_team=self.team,on_new_binding=lambda *a:None,
             camera_config=SimpleNamespace(near_m=.01,far_m=10.,horizontal_fov_deg=60.),arm_reach_m=3.,scenario=self.scenario,

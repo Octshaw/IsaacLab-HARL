@@ -1,0 +1,30 @@
+{
+  "scenario": "staggered-multidirection-demo",
+  "taskset_sha256": "f2abd958fc1b2dc911f7d294c4ba6f376b68a73d2af04773c0f784e9ebf07d7b",
+  "robots": [
+    "cr12_0",
+    "cr12_1"
+  ],
+  "tasks": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "capacity": [
+    10,
+    300
+  ],
+  "horizon": 6144,
+  "rollout": 32,
+  "updates": 12,
+  "schedule": 12,
+  "seed": 20261114,
+  "mode": "fresh",
+  "checkpoint_input": null,
+  "checkpoint_output": "checkpoints",
+  "execution_file": null,
+  "append_evidence": true,
+  "checkpoint_interval": 4,
+  "purpose": "TECHNICAL_PILOT / NOT_FORMAL_PAPER_TRAINING"
+}

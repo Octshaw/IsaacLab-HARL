@@ -18,7 +18,7 @@ from _cr12_mobile_base import se2_pose
 class SharedCameraFixture(old.TeamFixture):
     """Original device test doubles; actual mobile owner, FSM and authority."""
     def __init__(self,*,on_binding=None,proposal_method='nearest',solver_seed=None,
-                 initialize_camera=True,build_bridge=True,scenario=None):
+                 initialize_camera=True,build_bridge=True,scenario=None,nearest_reward_path=None):
         self.scenario=load_scenario() if scenario is None else scenario
         self.model=old.pc.KinematicModel.from_derived_urdf(ROOT/'source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assets/rokeaCR12/derived/fixed_lift0_v1/cr12_fixed_lift0.urdf')
         self.stream=old.camera_q.Stream();self.products={};self.targets={};self.runtimes={}
@@ -52,6 +52,7 @@ class SharedCameraFixture(old.TeamFixture):
             problem_provider=self.scenario.assignment_problem,camera_team=self.team,on_new_binding=bind,
             camera_config=SimpleNamespace(near_m=.01,far_m=10.,horizontal_fov_deg=60.),arm_reach_m=reach,
             scenario=self.scenario,proposal_method=proposal_method,solver_seed=solver_seed,
+            nearest_reward_path=nearest_reward_path,
             emit=lambda event,**payload:self.events.append((event,payload)))
 
     def close(self):

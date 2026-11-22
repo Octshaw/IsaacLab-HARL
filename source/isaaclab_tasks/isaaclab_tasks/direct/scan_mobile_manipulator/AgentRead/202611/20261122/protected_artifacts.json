@@ -1,0 +1,2773 @@
+{
+ "scan": {
+  "start": "2026-11-22T13:16:41.490598+08:00",
+  "end": "2026-11-22T13:16:41.774024+08:00",
+  "files": 27184,
+  "directories_excluding_root": 5885,
+  "logical": 106894385034,
+  "allocated_per_path": 106942617272,
+  "allocated_distinct": 106942617272,
+  "volume_free": 55066537984,
+  "volume_total": 429495676928,
+  "unreadable": [],
+  "reparse": [],
+  "duplicate_file_ids": [],
+  "zero_file_ids": 0,
+  "groups": 190,
+  "documents": 772,
+  "plans": {
+   "A": [
+    645,
+    6722077,
+    7895360
+   ],
+   "B": [
+    19,
+    4344640950,
+    4344680448
+   ],
+   "C": [
+    3,
+    11005248402,
+    11005255680
+   ]
+  }
+ },
+ "checkpoints": [
+  {
+   "manifest": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_1",
+   "stage": "20261121_s3_c3_b_r1_headless_camera",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_1/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 14,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    4,
+    8
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 1,
+   "progression": {
+    "completed_update_index": 1,
+    "linear_lr_schedule_position": 2,
+    "next_update_index": 2,
+    "total_update_count": 8
+   },
+   "consumed_d12": 3,
+   "parent_input": null,
+   "origin": "Native",
+   "manifest_sha256": "b736b5268a566874ff20fe32e4512fc051c8835d790a60d4b03a22a5c373417f",
+   "generation_count_bytes": [
+    15,
+    7410690
+   ],
+   "root_count_bytes": [
+    16,
+    7410898
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "source_actual": "C3-B-R1 Native report",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_2",
+   "stage": "20261121_s3_c3_b_r1_headless_camera",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/checkpoint_2/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 14,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    4,
+    8
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 2,
+   "progression": {
+    "completed_update_index": 2,
+    "linear_lr_schedule_position": 3,
+    "next_update_index": 3,
+    "total_update_count": 8
+   },
+   "consumed_d12": 6,
+   "parent_input": null,
+   "origin": "Native",
+   "manifest_sha256": "0ac9c4d8399e7aa0aaf4a4851d75e0fee69455f85c4b209b01893eb53a227658",
+   "generation_count_bytes": [
+    15,
+    7410754
+   ],
+   "root_count_bytes": [
+    16,
+    7410962
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "strict_boundary",
+   "source_actual": "C3-B-R1 Native report",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1",
+   "stage": "20261121_s3_c3_c_a_unified_cpu",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 26,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    10,
+    300
+   ],
+   "actual": [
+    3,
+    50
+   ],
+   "update": 1,
+   "progression": {
+    "completed_update_index": 1,
+    "linear_lr_schedule_position": 2,
+    "next_update_index": 2,
+    "total_update_count": 8
+   },
+   "consumed_d12": 2,
+   "parent_input": null,
+   "origin": "CPU fixture",
+   "manifest_sha256": "3465e9b389d3224d369eb61a45e854b80aec2e35c0ef3d12a22f378bc0b9471f",
+   "generation_count_bytes": [
+    27,
+    397418479
+   ],
+   "root_count_bytes": [
+    28,
+    397418687
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1",
+   "stage": "20261121_s3_c3_c_b_r2_stage_boundary",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 26,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    10,
+    300
+   ],
+   "actual": [
+    3,
+    50
+   ],
+   "update": 1,
+   "progression": {
+    "completed_update_index": 1,
+    "linear_lr_schedule_position": 2,
+    "next_update_index": 2,
+    "total_update_count": 8
+   },
+   "consumed_d12": 2,
+   "parent_input": null,
+   "origin": "Native",
+   "manifest_sha256": "62b246e97edd66891b1429631b37c059bd84e5a57c1eed8ba77ab75e16207ee4",
+   "generation_count_bytes": [
+    27,
+    397418479
+   ],
+   "root_count_bytes": [
+    28,
+    397418687
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2",
+   "stage": "20261121_s3_c3_c_c_native_resume",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 26,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    10,
+    300
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 2,
+   "progression": {
+    "completed_update_index": 2,
+    "linear_lr_schedule_position": 3,
+    "next_update_index": 3,
+    "total_update_count": 8
+   },
+   "consumed_d12": 4,
+   "parent_input": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261121_s3_c3_c_b_r2_stage_boundary\\attempt_01\\checkpoint_1",
+   "origin": "Native",
+   "manifest_sha256": "92fbcef4724485a7eb8059ec4c03fa1e597bbce9dbafecf667085642ff69f09a",
+   "generation_count_bytes": [
+    27,
+    397411759
+   ],
+   "root_count_bytes": [
+    29,
+    397412323
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "resume_origin": {
+    "checkpoint_manifest": "92fbcef4724485a7eb8059ec4c03fa1e597bbce9dbafecf667085642ff69f09a",
+    "resumed_from": "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261121_s3_c3_c_b_r2_stage_boundary\\attempt_01\\checkpoint_1\\generation_00000000",
+    "resumed_from_manifest": "62b246e97edd66891b1429631b37c059bd84e5a57c1eed8ba77ab75e16207ee4",
+    "resumed_at_update": 1
+   },
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/cpu_tx_02/test_multik_resume_and_legacy_0/new/A/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/cpu_tx_02/test_multik_resume_and_legacy_0/new/A/checkpoint_2",
+   "stage": "20261122_s3_exp_p1_a_cpu",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/cpu_tx_02/test_multik_resume_and_legacy_0/new/A/checkpoint_2/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 14,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    4,
+    8
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 2,
+   "progression": {
+    "completed_update_index": 2,
+    "linear_lr_schedule_position": 3,
+    "next_update_index": 3,
+    "total_update_count": 4
+   },
+   "consumed_d12": 4,
+   "parent_input": null,
+   "origin": "CPU fixture",
+   "manifest_sha256": "471fcfc560c4cf36be6426cf9e53fb6cd7650ddc9bb7e0ee56a857fdaf287fe6",
+   "generation_count_bytes": [
+    15,
+    7410050
+   ],
+   "root_count_bytes": [
+    16,
+    7410258
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/legacy/A/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/legacy/A/checkpoint_2",
+   "stage": "20261122_s3_exp_p1_a_cpu",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/legacy/A/checkpoint_2/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 14,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    4,
+    8
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 2,
+   "progression": {
+    "completed_update_index": 2,
+    "linear_lr_schedule_position": 3,
+    "next_update_index": 3,
+    "total_update_count": 4
+   },
+   "consumed_d12": 4,
+   "parent_input": null,
+   "origin": "CPU fixture",
+   "manifest_sha256": "471fcfc560c4cf36be6426cf9e53fb6cd7650ddc9bb7e0ee56a857fdaf287fe6",
+   "generation_count_bytes": [
+    15,
+    7410050
+   ],
+   "root_count_bytes": [
+    16,
+    7410258
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/checkpoint_2",
+   "stage": "20261122_s3_exp_p1_a_cpu",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/checkpoint_2/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 14,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    4,
+    8
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 2,
+   "progression": {
+    "completed_update_index": 2,
+    "linear_lr_schedule_position": 3,
+    "next_update_index": 3,
+    "total_update_count": 4
+   },
+   "consumed_d12": 4,
+   "parent_input": null,
+   "origin": "CPU fixture",
+   "manifest_sha256": "471fcfc560c4cf36be6426cf9e53fb6cd7650ddc9bb7e0ee56a857fdaf287fe6",
+   "generation_count_bytes": [
+    15,
+    7410050
+   ],
+   "root_count_bytes": [
+    16,
+    7410258
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4",
+   "stage": "20261122_s3_exp_p1_b_10_300_headless_long_pilot",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 26,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    10,
+    300
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 4,
+   "progression": {
+    "completed_update_index": 4,
+    "linear_lr_schedule_position": 5,
+    "next_update_index": 5,
+    "total_update_count": 12
+   },
+   "consumed_d12": 128,
+   "parent_input": null,
+   "origin": "Native",
+   "manifest_sha256": "4c7960fcc3f88eb377d7d9ba63379c93f0cc5f6c6abc2b00945b96c7475d4cb7",
+   "generation_count_bytes": [
+    27,
+    355493097
+   ],
+   "root_count_bytes": [
+    28,
+    355493305
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "lineage": "FRESH_START; U4 and U8 in same uninterrupted attempt; no resume between saves",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/generation_00000000/checkpoint_manifest.json",
+   "root": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8",
+   "stage": "20261122_s3_exp_p1_b_10_300_headless_long_pilot",
+   "generation": 0,
+   "pointer": "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 26,
+   "missing": [],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "continuation_state": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v2",
+   "capacity": [
+    10,
+    300
+   ],
+   "actual": [
+    2,
+    4
+   ],
+   "update": 8,
+   "progression": {
+    "completed_update_index": 8,
+    "linear_lr_schedule_position": 9,
+    "next_update_index": 9,
+    "total_update_count": 12
+   },
+   "consumed_d12": 256,
+   "parent_input": null,
+   "origin": "Native",
+   "manifest_sha256": "7a935a4b64672463dcfd04841911346d70bfe7cabaf4026532f6277891c3ee88",
+   "generation_count_bytes": [
+    27,
+    355493097
+   ],
+   "root_count_bytes": [
+    28,
+    355493305
+   ],
+   "git": "ignored",
+   "judgment": "PUBLISHED_COMPONENT_PATHS_PRESENT",
+   "kind": "optimization_state",
+   "lineage": "FRESH_START; U4 and U8 in same uninterrupted attempt; no resume between saves",
+   "recoverability": "依原合同从已完成更新恢复优化状态；本轮仅检查发布目录及组件路径"
+  },
+  {
+   "manifest": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint/generation_00000000/checkpoint_manifest.json",
+   "root": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint",
+   "stage": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint",
+   "generation": 0,
+   "pointer": "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint/latest.json",
+   "pointer_matches": true,
+   "artifact_count": 11,
+   "missing": [
+    "actors/000_weights.pt",
+    "actors/001_weights.pt",
+    "actors/002_weights.pt",
+    "actor_optimizers/000_adam.pt",
+    "actor_optimizers/001_adam.pt",
+    "actor_optimizers/002_adam.pt",
+    "critic/weights.pt",
+    "critic/adam.pt",
+    "value_normalizer/state.pt"
+   ],
+   "coverage": {
+    "actor_optimizers": true,
+    "actor_weights": true,
+    "critic_optimizer": true,
+    "critic_weights": true,
+    "progression_schedule": true,
+    "semantic_reconstruction_config": true,
+    "value_normalizer": true
+   },
+   "purpose": "optimization_continuation",
+   "schema": "lifecycle_mrta_optimization_checkpoint_v1",
+   "capacity": null,
+   "actual": "UNKNOWN",
+   "update": 1,
+   "progression": {
+    "completed_update_index": 1,
+    "linear_lr_schedule_position": 2,
+    "next_update_index": 2,
+    "total_update_count": 12
+   },
+   "consumed_d12": "UNKNOWN",
+   "parent_input": null,
+   "origin": "Phase B CPU fresh-process historical closure",
+   "manifest_sha256": "118faf9bd94164835fe2479d8b59dc14009bbfcb8a5e6371482943771c6c706c",
+   "generation_count_bytes": [
+    3,
+    5561
+   ],
+   "root_count_bytes": [
+    4,
+    5769
+   ],
+   "git": "ignored",
+   "judgment": "REVIEW_REQUIRED",
+   "kind": "optimization continuation; local artifacts incomplete",
+   "recoverability": "本路径无法完整恢复；保留现有证据"
+  }
+ ],
+ "additional_model_folders": {
+  "artifacts/cr12_shared_happo_abc_20261115": [
+   2,
+   1707148,
+   [
+    "W0_actors.pt",
+    "W1_actors.pt"
+   ]
+  ],
+  "logs/scan_assignment/20261114_cr12_fixed5s_handoff_shared_happo_ab_01/attempt_01/shared_learning": [
+   1,
+   853574,
+   [
+    "W0_actors.pt"
+   ]
+  ],
+  "logs/scan_assignment/20261115_cr12_fixed5s_handoff_delayed_first_route_happo_01/attempt_01/shared_learning": [
+   1,
+   853574,
+   [
+    "W0_actors.pt"
+   ]
+  ],
+  "logs/scan_assignment/20261115_cr12_fixed5s_handoff_forced_continue_happo_01/attempt_01/shared_learning": [
+   2,
+   1707148,
+   [
+    "W0_actors.pt",
+    "W1_actors.pt"
+   ]
+  ],
+  "logs/scan_assignment/20261116_cr12_fixed5s_handoff_s3_c1_horizon/attempt_01/shared_learning": [
+   1,
+   853574,
+   [
+    "W0_actors.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_1m_len320_night/seed-00001-2026-06-05-23-09-04/best_model": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_1m_len320_night/seed-00001-2026-06-05-23-09-04/models": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_1m_len320_night/seed-00001-2026-06-06-22-31-18/best_model": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_1m_len320_night/seed-00001-2026-06-06-22-31-18/models": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_5k_len256_test/seed-00001-2026-06-06-19-05-09/best_model": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_5k_len256_test/seed-00001-2026-06-06-19-05-09/models": [
+   5,
+   1728924,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d0_tiny_train_smoke/seed-00001-2026-06-29-17-31-36/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d0_tiny_train_smoke/seed-00001-2026-06-29-17-31-36/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1a_reset_recheck_1k2/seed-00001-2026-06-29-23-12-22/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1a_reset_recheck_1k2/seed-00001-2026-06-29-23-12-22/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1_short_debug_train_10k/seed-00001-2026-06-29-17-44-27/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1_short_debug_train_10k/seed-00001-2026-06-29-17-44-27/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1_short_debug_train_10k/seed-00001-2026-06-29-23-22-22/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d1_short_debug_train_10k/seed-00001-2026-06-29-23-22-22/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d2a_logger_whitelist_recheck_1k2/seed-00001-2026-06-30-16-20-00/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d2a_logger_whitelist_recheck_1k2/seed-00001-2026-06-30-16-20-00/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d2_debug_train_300k/seed-00001-2026-06-29-23-40-39/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d2_debug_train_300k/seed-00001-2026-06-29-23-40-39/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d3_debug_train_100k_after_logger_fix/seed-00001-2026-06-30-17-12-23/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9d3_debug_train_100k_after_logger_fix/seed-00001-2026-06-30-17-12-23/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e1_cooldown_disabled_recheck_1k2/seed-00001-2026-06-30-23-04-38/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e1_cooldown_disabled_recheck_1k2/seed-00001-2026-06-30-23-04-38/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e1_cooldown_enabled_recheck_1k2/seed-00001-2026-06-30-23-08-09/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e1_cooldown_enabled_recheck_1k2/seed-00001-2026-06-30-23-08-09/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e2_cooldown_enabled_100k/seed-00001-2026-06-30-23-25-19/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e2_cooldown_enabled_100k/seed-00001-2026-06-30-23-25-19/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e4a_budget_m15_slack5_d5_train_100k/seed-00001-2026-07-01-14-40-47/best_model": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9e4a_budget_m15_slack5_d5_train_100k/seed-00001-2026-07-01-14-40-47/models": [
+   5,
+   6880156,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9g8g1r2_valuenorm_v2_controlled_smoke_fresh/seed-00001-2026-07-10-15-59-12/best_model": [
+   5,
+   7813404,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9g8g1r2_valuenorm_v2_controlled_smoke_fresh/seed-00001-2026-07-10-15-59-12/models": [
+   5,
+   7813404,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9g8i1_fresh_100k_policy_noop_load_diagnosis/seed-00001-2026-07-20-17-40-33/best_model": [
+   5,
+   7813404,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/assignment_happo_n50_phase9g8i1_fresh_100k_policy_noop_load_diagnosis/seed-00001-2026-07-20-17-40-33/models": [
+   5,
+   7813404,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/scan_happo/seed-00001-2026-06-01-12-13-22/best_model": [
+   5,
+   1717431,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/scan_happo/seed-00001-2026-06-01-12-13-22/models": [
+   5,
+   1717431,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/scan_happo/seed-00001-2026-06-03-22-31-48/best_model": [
+   5,
+   1717431,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "results/isaaclab/Isaac-Scan-Mobile-Manipulator-Direct-v0/happo/scan_happo/seed-00001-2026-06-03-22-31-48/models": [
+   5,
+   1717431,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "actor_agent_robot_2.pt"
+   ]
+  ],
+  "scripts/reinforcement_learning/harl/results/isaaclab/Isaac-Multi-Agent-Flat-Anymal-C-Direct-v0/happo/multi_agent_anymal_harl/seed-00001-2026-05-26-11-57-46/best_model": [
+   4,
+   334460,
+   [
+    "actor_agent_robot_0.pt",
+    "actor_agent_robot_1.pt",
+    "critic_agent.pt"
+   ]
+  ],
+  "source/isaaclab_tasks/isaaclab_tasks/direct/anymal_c_multi_agent/anymal_c_walking_policy": [
+   2,
+   209544,
+   [
+    "actor_agent0.pt",
+    "actor_agent1.pt"
+   ]
+  ],
+  "source/isaaclab_tasks/isaaclab_tasks/direct/h1_surf_anymal_env/models": [
+   2,
+   209544,
+   [
+    "actor_agent0.pt",
+    "actor_agent1.pt"
+   ]
+  ]
+ },
+ "key_report_dependencies": {
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/PHASE_B_FINAL_CLOSURE_REPORT.md": {
+   "groups": [],
+   "explicit_links": [
+    [
+     "scripts/environments/test_assignment_phase_b_final_closure.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/effective_config.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/repository_source_authority.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/final_closure_harness_freeze.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_a/pre_mutation_plan.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_a/update_result.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_a/a_save_state.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/checkpoint/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_a/checkpoint_save_result.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_a/success_receipt.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/a_to_b_gate.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/cross_process_state_equality.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_b/load_result.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_b/pre_mutation_plan.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_b/update_result.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/process_b/continuity_result.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/TASK_PROGRESS_ARCHIVE_BEFORE_PHASE_B_FINAL_CLOSURE_START_20260924.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/TASK_PROGRESS_ARCHIVE_BEFORE_PHASE_B_FINAL_CLOSURE_FINAL_20260924.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/phase_b_final_closure_artifacts/final_result.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/TASK_PROGRESS_ARCHIVE_BEFORE_PHASE_B_GPT_REVIEW_CLOSURE_20260924.md": {
+   "groups": [],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/PHASE_B_FINAL_CLOSURE_REPORT.md",
+     "unresolved"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/phase_b_final_closure_artifacts/final_result.json",
+     "unresolved"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/phase_b_final_closure_artifacts",
+     "unresolved"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/PHASE_B_FINAL_CLOSURE_READINESS_AUDIT.md",
+     "unresolved"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/TASK_PROGRESS_ARCHIVE_BEFORE_PHASE_B_FINAL_CLOSURE_START_20260924.md",
+     "unresolved"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202609/20260924/202609/20260924/TASK_PROGRESS_ARCHIVE_BEFORE_PHASE_B_FINAL_CLOSURE_FINAL_20260924.md",
+     "unresolved"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202610/20261009/CR12_CONTACT_FRESHNESS_PRECISION_AND_HANDOVER_RETEST_REPORT.md": {
+   "groups": [
+    "20261009_cr12_contact_precision_retest"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202610/20261009/CR12_SHARED_TASK_HANDOVER_IMPLEMENTATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/robot_1/task_0/claim_1/camera_rgba.png",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_contact_time.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_runtime_support.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_contact_time.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/repro/contact_numeric_cpu_evidence.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_contact_runtime.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_contact_reporting.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_contact_retest_supervisor.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/repro/preflight_attempt_01.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/repro/supervise_cr12_contact_retest.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/command.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/supervisor_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/console.log",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/kit_20261009_110331.log",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/robot_1/task_0/claim_1/capture_metadata.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_contact_precision_retest/attempt_01/config_runtime_summary.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/TASK_PROGRESS.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/REPORT_INDEX.md",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202610/20261009/CR12_SHARED_TASK_HANDOVER_IMPLEMENTATION_REPORT.md": {
+   "groups": [
+    "20261009_cr12_shared_task_handover"
+   ],
+   "explicit_links": [
+    [
+     "scripts/environments/_cr12_shared_task_profile.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_shared_task_handover.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_lifecycle_host.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_execution_adapter.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_scan_executor.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_capture_runner.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/repro/admit_shared_aabb.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/repro/nominal_aabb_admission.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/repro/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/command.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/supervisor_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/console.log",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/config_runtime_summary.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261009_cr12_shared_task_handover/attempt_01/kit_20261009_093618.log",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_runtime_support.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab/isaaclab/sensors/sensor_base.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_shared_lifecycle_host.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_shared_supervisor.py",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/LIFECYCLE_STALL_RELEASE_REASSIGN_PILOT_REPORT.md": {
+   "groups": [
+    "20261105_lifecycle_h2_pilot"
+   ],
+   "explicit_links": [
+    [
+     "RAL/Lifecycle_MRTA_Paper_Framework_v0.3_Writing_Final.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_FIXED5S_HANDOFF_AND_CORE_OBSERVATION_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_SOURCE_CHECK_DEDUPLICATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/completion_curves.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/config.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/lifecycle_h2_model_v1.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/results.csv",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/results.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/persistent_stall__recovery.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/persistent_stall__persistent_assignment.jsonl",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_lifecycle_stall_release_pilot.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_lifecycle_h2_model_bridge.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261105_lifecycle_h2_pilot/run_01/initial_reduction_error.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/MRTA_STAGE_SUMMARY_AND_HANDOFF.md": {
+   "groups": [
+    "20261012_cr12_transport_envelope_runtime",
+    "20261028_cr12_two_task_continuation_plan",
+    "20261030_cr12_shared_task_evaluation_plan",
+    "20261105_cr12_fixed5s_handoff",
+    "20261105_lifecycle_h2_pilot",
+    "20261109_cr12_h2_native_design",
+    "20261109_mrta_stage_handoff"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_FIXED5S_HANDOFF_AND_CORE_OBSERVATION_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/LIFECYCLE_STALL_RELEASE_REASSIGN_PILOT_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_SOURCE_CHECK_DEDUPLICATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_EXECUTION_GATE_SIMPLIFICATION_AUDIT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_EXECUTION_GATE_SIMPLIFICATION_DETAILS.csv",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/CR12_H2_NATIVE_STALL_RELEASE_REASSIGN_PLAN.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_model/config.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_model/results.csv",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_model/results.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_model/completion_curves.png",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_native_design/h2_arm_cpu.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_native_design/h2_release_cpu.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_native_design/camera_boundary_cpu.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/mrta_stage_evidence/h2_native_design/space_cpu.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/AGENTS.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/TASK_PROGRESS.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/REPORT_INDEX.md",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_STAGGERED_MULTIDIRECTION_DEMO_NATIVE_RUNTIME_REPORT.md": {
+   "groups": [
+    "20261114_cr12_fixed5s_handoff_gui_4729b331",
+    "20261114_cr12_staggered_multidirection_demo_native"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/observation_media/staggered_demo_display_1x.mp4",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_staggered_multidirection_demo_native/media_review/actual_motion_contact_sheet.jpg",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/observation_media/startup.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_0/task_1/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_2/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_3/claim_1/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t3_claim1_capture/camera_rgba.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/observation_media/viewport_sampled.mp4",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_ABC_STAGE_CLOSURE_REPORT.md": {
+   "groups": [
+    "20261009_cr12_policy_evaluation",
+    "20261012_cr12_kinematic_carrier_short_motion",
+    "20261105_cr12_fixed5s_handoff",
+    "20261115_cr12_fixed5s_handoff_forced_continue_happo_01",
+    "20261115_cr12_fixed5s_handoff_frozen_w1_01",
+    "20261115_cr12_shared_happo_s1_closure"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_SHARED_HAPPO_LEARNING_AB_IMPLEMENTATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_SHARED_HAPPO_LEARNING_B_NATIVE_RECOVERY_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_DELAYED_FIRST_ROUTE_AND_B_NATIVE_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_CPU_LIFECYCLE_AND_B_NATIVE_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261115/CR12_SHARED_HAPPO_FROZEN_W1_NATIVE_DEPLOYMENT_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/LIFECYCLE_MRTA_POST_CR12_EXECUTION_LEARNING_INTEGRATION_PLAN.md",
+     "exists"
+    ],
+    [
+     "artifacts/cr12_shared_happo_abc_20261115/README.md",
+     "exists"
+    ],
+    [
+     "artifacts/cr12_shared_happo_abc_20261115/provenance.json",
+     "exists"
+    ],
+    [
+     "artifacts/cr12_shared_happo_abc_20261115/cpu_load_verification.json",
+     "exists"
+    ],
+    [
+     "artifacts/cr12_shared_happo_abc_20261115/SHA256SUMS",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261120/LIFECYCLE_MRTA_S3_C2_N19_LONG_RUN_WALL_BUDGET_AND_FIRST_REQUEST_NATIVE_RETEST_REPORT.md": {
+   "groups": [
+    "20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall"
+   ],
+   "explicit_links": [
+    [
+     "scripts/environments/_cr12_shared_task_scenario.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_layout_b_scenario.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_layout_b_profile.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_reselected_control.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_demo_spec.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_integrated_demo_supervision.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_gui_preparation.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_layout_b_collection.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_layout_b_probe.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_shared_speed_margin.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/supervise_cr12_shared_speed_margin.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/supervise_cr12_carrier_poisson_reference.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/cpu_tests.txt",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/cpu_observation.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/budget_and_preparation.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/attempt_01/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/baseline.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/production_changes.patch",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/native_launch.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/attempt_01/command.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/n19_evidence.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/event_projection.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/last_boundary_local.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/failure_explanation.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/attempt_01/m2_independent_review.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/reviewer_gap.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/closeout_trace_extract.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/closeout_raw_tail.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/attempt_01/supervisor_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall/repro/delivery_checks.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261120/LIFECYCLE_MRTA_S3_C2_N20_JOINT_TRACKING_REVIEWER_AND_PROBE_CLOSEOUT_REPORT.md": {
+   "groups": [
+    "20261119_cr12_fixed5s_handoff_s3_c2_n19_long_wall",
+    "20261120_s3_c2_n20_tracking_review_probe"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261120/LIFECYCLE_MRTA_S3_C2_N19_LONG_RUN_WALL_BUDGET_AND_FIRST_REQUEST_NATIVE_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_probe_closeout.py",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md": {
+   "groups": [
+    "20261121_s3_c3_c_b_native_training",
+    "20261121_s3_c3_c_b_r2_stage_boundary"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/training.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_10_300_M3N50_NATIVE_TRAINING_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R1_NATIVE_STAGE_INITIALIZATION_CRASH_DIAGNOSIS_AND_MINIMAL_REPAIR_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_carrier_transfer.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_stage_boundaries.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_unified_capacity_training.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/pilot.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_native_training/attempt_01/pilot.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/native.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/episode_000/entry_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/episode_000/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/episode_000/probe_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/semantic_config.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/owner.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/console.txt",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md": {
+   "groups": [
+    "20261121_s3_c3_b_r1_headless_camera",
+    "20261121_s3_c3_c_b_r2_stage_boundary",
+    "20261121_s3_c3_c_c_native_resume"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/resume_load.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/training.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/repro/readback.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/cr12_bounded_training_10_300_m2n4_native_resume_v1.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/pilot.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_b_r1_headless_camera/attempt_01/pilot.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_checkpoint.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_B_R1_HEADLESS_CAMERA_EXTENSION_REPAIR_AND_NATIVE_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/repro/preflight.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/repro/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/episode_000/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/episode_000/probe_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/progression.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000.resume_origin.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/repro/readback.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/native.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/owner.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/episode_000/entry_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/console.txt",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md": {
+   "groups": [
+    "20261114_cr12_fixed5s_handoff_gui_cc0f42eb",
+    "20261121_s3_c3_b_native",
+    "20261121_s3_c3_c_b_r2_stage_boundary",
+    "20261121_s3_c3_c_c_native_resume",
+    "20261121_s3_l2_a_normal_completion_cpu"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/test/test_cr12_normal_completion_reward.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_l2_a_normal_completion_cpu/cpu_tests.txt",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_TRAINING_AND_EVALUATION_PROTOCOL_V02.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_RESEARCH_SCALE_SCOPE_AMENDMENT_V021.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_bridge.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_bounded_continuous_training.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_runtime.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_camera_capture.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_camera.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_execution_adapter.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_learning_contract.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_history.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_returns.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/evaluation_tasks.csv",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/m2_independent_review.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_STAGGERED_MULTIDIRECTION_DEMO_NATIVE_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000.resume_origin.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/training.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md": {
+   "groups": [
+    "20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/nearest_reward.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/native_reward_review.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_NATIVE_NEAREST_COMPLETION_TO_REWARD_VERIFICATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_demo_fd_diagnostic.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_arm_positioning_adapter.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_runtime.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_numeric_review.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/fixture_cpu.txt",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/a1_cpu.txt",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/input_command.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/cpu_observation.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/freeze_comparison.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/attempt_01_process_created.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/demo_events.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/first_native_capture_raw_refs.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/capture/robot_1/task_2/claim_0/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/capture/robot_1/task_2/claim_0/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward_attempt_01_e0_r1_t2_claim0_capture/metadata.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/probe_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/review_nearest_rewards.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/last_native_boundary.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/attempt_end.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/entry_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/supervisor_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/run_exit.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/observation_summary.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/m2_independent_review.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/review_result.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md": {
+   "groups": [
+    "20261114_cr12_fixed5s_handoff_gui_cc0f42eb",
+    "20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward",
+    "20261121_s3_c3_c_b_r2_stage_boundary",
+    "20261121_s3_c3_c_c_native_resume"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/freeze_comparison.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/demo_events.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/demo_events.jsonl",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_camera_capture.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_failure_closeout_contract.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/repro/last_native_boundary.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_handoff.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_bridge.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_nearest_reward.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/nearest_reward.jsonl",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261104/CR12_SHARED_TASK_SPEED_MARGIN_IMPLEMENTATION_AND_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_ACTIVE_SCOPE_AND_FAILURE_CLOSEOUT_IMPLEMENTATION_AND_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/CR12_FIXED5S_HANDOFF_AND_CORE_OBSERVATION_RUNTIME_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202610/20261009/CR12_CONTACT_FRESHNESS_PRECISION_AND_HANDOVER_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261105/LIFECYCLE_STALL_RELEASE_REASSIGN_PILOT_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261114/CR12_INITIAL_ANCHOR_TRUST_NARROWED_NATIVE_DEMO_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/CR12_H2_NATIVE_STALL_RELEASE_REASSIGN_PLAN.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_multi_robot_camera.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_lifecycle_transition_contract.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_TRAINING_AND_EVALUATION_PROTOCOL_V02.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_bounded_continuous_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_cr12_learning_profile.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_bounded_training_config.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_layout_b_scenario.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/cr12_layout_b_m3n50_technical_validation_pairs_v1.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_shared_evaluation_provider.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261110/MRTA_CURRENT_STATE_AND_REMAINING_WORK_REVIEW.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_RESEARCH_SCALE_SCOPE_AMENDMENT_V021.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/m2_independent_review.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward/attempt_01/m2_independent_review.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261109/MRTA_STAGE_SUMMARY_AND_HANDOFF.md",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/latest.json",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md": {
+   "groups": [
+    "20261121_s3_c3_c_c_native_resume",
+    "20261122_s3_exp_p1_a_cpu"
+   ],
+   "explicit_links": [
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P0_NATIVE_HANDOFF_DIFFERENTIAL_AND_EXPERIMENT_READINESS_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_TRAINING_AND_EVALUATION_PROTOCOL_V02.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_RESEARCH_SCALE_SCOPE_AMENDMENT_V021.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261116/LIFECYCLE_MRTA_S3_BOUNDED_CAPACITY_INDEPENDENT_HAPPO_AMENDMENT_V03.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_bounded_continuous_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_history.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_returns.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_update.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_checkpoint.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_A_BOUNDED_CONTINUOUS_TRAINING_DRIVER_CPU_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_A_NORMAL_TASK_COMPLETION_AND_LEARNING_REWARD_INTEGRATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/repro/readback.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_training_journal.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_B_R2_STAGE_BOUNDARY_OBSERVATION_AND_NATIVE_TRAINING_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_C_NATIVE_CHECKPOINT_RESUME_AND_CROSS_ACTUAL_CONTINUATION_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/cr12_bounded_training_10_300_m2n4_long_pilot_v1.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/_cr12_bounded_training_config.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/journal_cpu.txt",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/integration_02.txt",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tests.txt",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/test/test_cr12_training_journal.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/training_slots.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/training_updates.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/B/training_events.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_10_300_completion_in_comp0/completion/training_slots.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_10_300_completion_in_comp0/completion/training_updates.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_partial_d12_and_export_fa0/partial/training_progress.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_partial_d12_and_export_fa0/fault/training_progress.json",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/cr12_layout_b_m3n50_technical_validation_pairs_v1.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_10_300_completion_in_comp0/completion/training_progress.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_a_cpu/final_tx/test_multik_resume_and_legacy_0/new/A/training_progress.json",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_L2_B_A2_R1_CPU_PREFLIGHT_FIXTURE_REPAIR_AND_NATIVE_RETEST_REPORT.md",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261121/LIFECYCLE_MRTA_S3_C3_C_A_10_300_UNIFIED_CAPACITY_TRAINING_INTEGRATION_REPORT.md",
+     "exists"
+    ]
+   ]
+  },
+  "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_B_HEADLESS_MULTI_UPDATE_NATIVE_PILOT_REPORT.md": {
+   "groups": [
+    "20261122_s3_exp_p1_b_10_300_headless_long_pilot"
+   ],
+   "explicit_links": [
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_progress.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/episode_000/probe_result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/independent_review.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/preflight.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/pilot.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/invocation.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/cpu_tests.txt",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/AgentRead/202611/20261122/LIFECYCLE_MRTA_S3_EXP_P1_A_LONG_RUN_TRAINING_INFRASTRUCTURE_AND_EVIDENCE_MANAGEMENT_REPORT.md",
+     "exists"
+    ],
+    [
+     "scripts/environments/configs/cr12_bounded_training_10_300_m2n4_long_pilot_v1.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000012.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_slots.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_rollout_000001.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/review_pilot.py",
+     "exists"
+    ],
+    [
+     "scripts/environments/run_cr12_native_bounded_training.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_history.py",
+     "exists"
+    ],
+    [
+     "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assignment_bounded_policy_returns.py",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_updates.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/training_events.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/generation_00000000/checkpoint_manifest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_8/latest.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/native.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/episode_000/result.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/episode_000/entry_trace.jsonl",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/owner.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/supervisor_exit.json",
+     "exists"
+    ],
+    [
+     "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/repro/conda_exit.json",
+     "exists"
+    ]
+   ]
+  }
+ },
+ "small_exact_report_duplicates": [],
+ "large_same_name_size_examples": [
+  [
+   41931050,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actor_optimizers/001_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actor_optimizers/001_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actor_optimizers/001_adam.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actor_optimizers/001_adam.pt"
+   ]
+  ],
+  [
+   41931050,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actor_optimizers/000_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actor_optimizers/000_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actor_optimizers/000_adam.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actor_optimizers/000_adam.pt"
+   ]
+  ],
+  [
+   41931050,
+   3,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actor_optimizers/002_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actor_optimizers/002_adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actor_optimizers/002_adam.pt"
+   ]
+  ],
+  [
+   41293610,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/critic/adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/critic/adam.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/critic/adam.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/critic/adam.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/009_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/009_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/009_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/009_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/008_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/008_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/008_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/008_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/007_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/007_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/007_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/007_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/006_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/006_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/006_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/006_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/005_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/005_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/005_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/005_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/004_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/004_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/004_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/004_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/003_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/003_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/003_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/003_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/002_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/002_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/002_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/002_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/001_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/001_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/001_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/001_weights.pt"
+   ]
+  ],
+  [
+   20964338,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/actors/000_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/actors/000_weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/actors/000_weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/actors/000_weights.pt"
+   ]
+  ],
+  [
+   20645618,
+   5,
+   [
+    "logs/scan_assignment/20261121_s3_c3_c_a_unified_cpu/attempt_01/A/checkpoint_1/generation_00000000/critic/weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1/generation_00000000/critic/weights.pt",
+    "logs/scan_assignment/20261121_s3_c3_c_c_native_resume/attempt_01/checkpoint_2/generation_00000000/critic/weights.pt",
+    "logs/scan_assignment/20261122_s3_exp_p1_b_10_300_headless_long_pilot/attempt_01/checkpoints/checkpoint_4/generation_00000000/critic/weights.pt"
+   ]
+  ]
+ ],
+ "phase_b_local_missing_note": "历史 fresh-process A→B 加载、等值及后续更新收据在；manifest 九个 .pt 路径缺失，不推断外部备份。",
+ "RAL_local_explicit_inputs": {
+  "RAL/paper/root.tex": [
+   [
+    "RAL/paper/references.bib",
+    "exists"
+   ]
+  ]
+ },
+ "priority_notes": {
+  "20261114_cr12_fixed5s_handoff_gui_cc0f42eb": "staggered nearest 4/4；按 P0、L2-A 和 November 14 复核保护原始 trace 与四条任务回执",
+  "20261121_cr12_fixed5s_handoff_s3_l2_b_a2_r1_native_nearest_reward": "3/4 外部 nearest 权威完成与奖励，最后一项 handoff 失败，包含原正例与对照",
+  "20261122_s3_exp_p1_b_10_300_headless_long_pilot": "374 D12 / 11 S10；U8/D12=256；K12 有22槽；无 Native on-policy 正奖励",
+  "20261009_cr12_shared_handover_video": "视频与离线审查独立于原生任务交接；保留原文件",
+  "20261105_lifecycle_h2_pilot": "六组软件执行模型与事件流；不将六组结果当作六个可续训权重"
+ },
+ "targeted_media_name_size_matches": [
+  {
+   "name": "camera_rgba.png",
+   "bytes": 33249,
+   "paths": [
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/capture/robot_0/task_1/claim_0/20261114_cr12_fixed5s_handoff_gui_cc0f42eb_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png",
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_0/task_1/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r0_t1_claim0_capture/camera_rgba.png"
+   ],
+   "hashes": [
+    "ab3bbedd6fea94925f4db68788428465a65aff654a2419ec095585d6cd741d9c",
+    "ab3bbedd6fea94925f4db68788428465a65aff654a2419ec095585d6cd741d9c"
+   ]
+  },
+  {
+   "name": "camera_rgba.png",
+   "bytes": 28667,
+   "paths": [
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/capture/robot_1/task_2/claim_0/20261114_cr12_fixed5s_handoff_gui_cc0f42eb_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png",
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_2/claim_0/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t2_claim0_capture/camera_rgba.png"
+   ],
+   "hashes": [
+    "f9f324d3e10489641cd02ed35de3c75e06b8447fdf78dffa136d6c7cf6d1c972",
+    "f9f324d3e10489641cd02ed35de3c75e06b8447fdf78dffa136d6c7cf6d1c972"
+   ]
+  },
+  {
+   "name": "camera_rgba.png",
+   "bytes": 27783,
+   "paths": [
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_cc0f42eb/attempt_01/capture/robot_1/task_3/claim_1/20261114_cr12_fixed5s_handoff_gui_cc0f42eb_attempt_01_e0_r1_t3_claim1_capture/camera_rgba.png",
+    "logs/scan_assignment/20261114_cr12_fixed5s_handoff_gui_4729b331/attempt_01/capture/robot_1/task_3/claim_1/20261114_cr12_fixed5s_handoff_gui_4729b331_attempt_01_e0_r1_t3_claim1_capture/camera_rgba.png"
+   ],
+   "hashes": [
+    "55cd648a4164b5787d71ebcd50a2f6225ebc51ade6ece0343419d51bc96f323e",
+    "55cd648a4164b5787d71ebcd50a2f6225ebc51ade6ece0343419d51bc96f323e"
+   ]
+  }
+ ]
+}

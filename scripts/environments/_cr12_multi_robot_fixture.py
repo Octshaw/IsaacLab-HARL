@@ -150,4 +150,5 @@ def assignment_problem(samples, *, scenario=None):
         cost_units='m', cost_source='copied actual Scanner WORLD Euclidean distance',
         source_clock=list(samples[0]['clock']),
         **({} if scenario is None else dict(scenario=scenario.identity(),
-            feasible_mask_semantics=('PROBE_ONLY_REQUEST_AUTHORIZATION_NOT_CAPABILITY' if scenario.probe_only else 'approved_workcell_scope'))))
+            feasible_mask_semantics=('PROBE_ONLY_REQUEST_AUTHORIZATION_NOT_CAPABILITY' if scenario.probe_only else
+                getattr(scenario, 'feasibility_source', 'approved_workcell_scope')))))

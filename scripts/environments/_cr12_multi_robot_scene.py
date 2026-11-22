@@ -42,7 +42,7 @@ def author_mounted_scene(stage, *, scenario=None):
     if scenario is not None:
         context['scenario']=scenario.identity()
         for robot in robots: robot['scenario']=scenario.identity()
-    if getattr(scenario,'probe_only',False):
+    if getattr(scenario,'layout_b_workpiece',False):
         from _cr12_layout_b_workpiece import author
         context['workpiece']=author(stage,scenario)
         for robot in robots:robot['workpiece']=context['workpiece']
@@ -110,7 +110,7 @@ def geometry_contract(*,scenario=None):
         dict(collision_refinement=configuration(scenario.profile,scenario.scenario_id)))
     return dict(schema='cr12_multi_robot_mounted_geometry_v1',world_count=1,physics_scene_count=1,
         robots=[dict(robot_id=r,**fixture.paths(r,scenario=scenario)) for r in range(m)],
-        rigid_body_count=8*m,joint_count=7*m,collider_count=11*m+1+int(getattr(scenario,'probe_only',False)),original_mesh_count=10*m,
+        rigid_body_count=8*m,joint_count=7*m,collider_count=11*m+1+int(getattr(scenario,'layout_b_workpiece',False)),original_mesh_count=10*m,
         carrier_shape_count=m,ground_shape_count=1,original_mesh_cross_pairs=100*pairs,
         carrier_cross_pairs=21*pairs,native_directed_peer_filters=64*m*(m-1),contact_offset_each_m=mounted.OFFSET,
         carrier_mass_kg=1.,carrier_com_local=[0.,0.,0.],carrier_diagonal_inertia=[.01]*3,

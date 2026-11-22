@@ -259,8 +259,8 @@ def load_scenario(path=CONFIG_PATH, *, profile=PROFILE, planning_policy=None,roo
 
 
 def require_scenario(scenario, *, profile=None):
-    from _cr12_layout_b_scenario import LayoutBScenario
-    if type(scenario) not in (SharedTaskScenario,LayoutBScenario): raise ValueError('Explicit approved immutable shared scenario required')
+    from _cr12_layout_b_scenario import LayoutBScenario, LayoutBTrainingScenario
+    if type(scenario) not in (SharedTaskScenario,LayoutBScenario,LayoutBTrainingScenario): raise ValueError('Explicit approved immutable shared scenario required')
     if profile is not None and scenario.profile!=profile:
         raise ValueError('Shared scenario and execution profile differ')
     return scenario
@@ -275,6 +275,12 @@ def scenario_from_identity(identity):
 def _scenario_from_identity_uncached(identity):
     if not isinstance(identity,dict) or identity.get('profile') not in PROFILES:
         raise ValueError('Unknown shared scenario execution identity')
+    if identity.get('scope') == 'BOUNDED_TRAINING':
+        from _cr12_layout_b_scenario import load_training_scenario
+        scene = load_training_scenario(identity['execution_file'], identity['horizon'])
+        if scene.identity() != identity:
+            raise ValueError('Layout-B training identity differs')
+        return scene
     if identity.get('scenario_id') in ('cr12_layout_b_m3n50_probe_v1','cr12_layout_b_m3n50_first_requests_v1','cr12_layout_b_m3n50_reselected_first_requests_v1','cr12_layout_b_m3n50_controlled_first_requests_v1'):
         from _cr12_layout_b_scenario import load_scenario as load_layout_b,SCENARIO_PATHS
         scenario=load_layout_b(SCENARIO_PATHS[identity['scenario_id']],observation_window=identity.get('observation_window'),wall_contract=identity.get('wall_contract'),probe_completion=identity.get('probe_completion'))

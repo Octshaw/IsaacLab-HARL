@@ -119,3 +119,35 @@ class LayoutBExecutionContract:
             strongest_pass='M3N50_NATIVE_D12_PREFIX_PASS',scope=self.execution_conditions()['qualification_scope'])
     def contract_sha256(self):
         return hashlib.sha256(json.dumps(self.profile_manifest(),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+class LayoutBTrainingContract(LayoutBExecutionContract):
+    METHOD = 'bounded_happo'
+
+    def __init__(self, scenario):
+        super().__init__(scenario)
+        budget = scenario.execution_contract()
+        self.TASK_EXECUTION_SECONDS = tuple(budget['task_execution_seconds'])
+        self.MOBILE_REQUEST_LIMIT = max(self.REQUEST_LIMITS)
+        self.ARM_COMMAND_LIMIT = self.ARM_FEEDBACK_LIMIT = max(self.JOINT_LIMITS)
+        self.LIMITS.update(arm_commands=self.ARM_COMMAND_LIMIT, arm_feedback=self.ARM_FEEDBACK_LIMIT,
+                           joint_position_setters=self.ARM_COMMAND_LIMIT, joint_velocity_setters=self.ARM_COMMAND_LIMIT,
+                           controller_commits=self.ARM_COMMAND_LIMIT, joint_target_getters_each=max(self.TARGET_GETTER_LIMITS),
+                           camera_products=3, camera_prepare=3, camera_initialize=3,
+                           camera_release_effective=3, rgb_annotator_bindings=3, reference_time_bindings=3,
+                           camera_query_limits=budget['camera_query_limits'])
+
+    def hold_camera_contract(self):
+        value = super().hold_camera_contract()
+        value.update(lifecycle=self.lifecycle_contract(), robot_ids=list(range(self.scenario.robot_count)),
+                     task_ids=list(range(self.scenario.task_count)), command_limit=self.ARM_COMMAND_LIMIT)
+        return value
+
+    def execution_conditions(self):
+        return dict(base.execution_conditions(), sample_limit=self.SOURCE_LIMIT,
+                    qualification_scope='E1/M3/N50 Layout-B bounded continuous training')
+
+    def profile_manifest(self):
+        manifest = super().profile_manifest()
+        manifest.pop('probe_only')
+        manifest.update(strongest_pass='reviewed bounded training update', training=True)
+        return manifest

@@ -36,16 +36,21 @@ def build_bounded_policy_models(*, observation: BoundedPolicyObservation, model_
     Construction creates separate HAPPO objects/Adam instances and one VCritic.
     There is no ValueNorm update, checkpoint IO, optimizer step or actual-M binding.
     """
+    if type(observation) is not BoundedPolicyObservation:
+        raise TypeError("R1 BoundedPolicyObservation required")
+    return build_capacity_models(observation.capacity, observation.schema_identity, model_args, device)
+
+
+def build_capacity_models(capacity, schema_identity, model_args, device):
+    """Allocate the same optimizer targets before binding a fresh physical domain."""
     import gymnasium as gym
     import numpy as np
     from harl.algorithms.actors.happo import HAPPO
     from harl.algorithms.critics.v_critic import VCritic
 
-    if type(observation) is not BoundedPolicyObservation:
-        raise TypeError("R1 BoundedPolicyObservation required")
     if model_args.get("share_param") is not False:
         raise ValueError("bounded Independent HAPPO requires share_param=False")
-    capacity, target = observation.capacity, torch.device(device)
+    target = torch.device(device)
     actor_space = gym.spaces.Box(-np.inf, np.inf, (capacity.actor_dimension,), dtype=np.float32)
     critic_space = gym.spaces.Box(-np.inf, np.inf, (capacity.critic_dimension,), dtype=np.float32)
     action_space = gym.spaces.Discrete(capacity.action_dimension)
@@ -55,7 +60,7 @@ def build_bounded_policy_models(*, observation: BoundedPolicyObservation, model_
     for actor in actors:
         actor.prep_rollout()
     critic.prep_rollout()
-    return BoundedPolicyModels(capacity, observation.schema_identity, actors, critic,
+    return BoundedPolicyModels(capacity, schema_identity, actors, critic,
                                actor_space, critic_space, action_space, target,
                                (model_args["recurrent_n"], model_args["hidden_sizes"][-1]))
 

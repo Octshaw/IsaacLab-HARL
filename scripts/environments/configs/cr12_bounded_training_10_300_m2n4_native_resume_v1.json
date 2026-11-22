@@ -1,0 +1,16 @@
+{
+  "scenario": "staggered-multidirection-demo",
+  "taskset_sha256": "f2abd958fc1b2dc911f7d294c4ba6f376b68a73d2af04773c0f784e9ebf07d7b",
+  "robots": ["cr12_0", "cr12_1"],
+  "tasks": [0, 1, 2, 3],
+  "capacity": [10, 300],
+  "horizon": 120,
+  "rollout": 2,
+  "updates": 1,
+  "schedule": 8,
+  "seed": 20261114,
+  "mode": "resume",
+  "checkpoint_input": "../../../logs/scan_assignment/20261121_s3_c3_c_b_r2_stage_boundary/attempt_01/checkpoint_1",
+  "checkpoint_output": ".",
+  "execution_file": null
+}

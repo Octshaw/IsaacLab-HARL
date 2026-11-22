@@ -262,6 +262,22 @@ def project_bounded_critic_values(*, share, source_snapshot, actual, capacity):
     return torch.cat([common[row.name].reshape(share.shape[0], -1) for row in target], dim=-1).detach().clone()
 
 
+def bounded_schema_identity(capacity, descriptor):
+    Mc, Nc = capacity.M_max, capacity.N_max
+    ab, cb = descriptor["actor_schema"]["blocks"], descriptor["critic_schema"]["blocks"]
+    # Bind field definitions as well as shapes; exclude actual instance/time values.
+    return _digest({
+        "schema": BOUNDED_POLICY_SCHEMA_V1, "validity": EXPLICIT_VALIDITY_V1,
+        "mapping": PREFIX_MAPPING_V1, "capacity": [Mc, Nc], "dtype": "float32",
+        "source_contract": descriptor["contract_version"],
+        "actor_source_schema": descriptor["actor_schema"]["schema_version"],
+        "critic_source_schema": descriptor["critic_schema"]["schema_version"],
+        "actor_blocks": [dict(row) for row in ab], "critic_blocks": [dict(row) for row in cb],
+        "normalization": "preserve_actual_v2_values_no_renormalization",
+        "padding": "zero_payload_relocate_owner_and_owned_task_sentinels",
+    })
+
+
 def project_bounded_policy_observation(
     *, snapshot: EventPolicyEvidenceSnapshot, actual: ActualPolicyIdentity, capacity: PolicyCapacity,
 ) -> BoundedPolicyObservation:
@@ -318,17 +334,7 @@ def project_bounded_policy_observation(
                    common[row.name].reshape(E, -1).unsqueeze(1).expand(E, Mc, -1) for row in target_a]
     actor = torch.cat(actor_parts, dim=-1).contiguous()
     critic = torch.cat([common[row.name].reshape(E, -1) for row in target_c], dim=-1).contiguous()
-    # Bind field definitions as well as shapes; exclude actual instance/time values.
-    schema_identity = _digest({
-        "schema": BOUNDED_POLICY_SCHEMA_V1, "validity": EXPLICIT_VALIDITY_V1,
-        "mapping": PREFIX_MAPPING_V1, "capacity": [Mc, Nc], "dtype": "float32",
-        "source_contract": descriptor["contract_version"],
-        "actor_source_schema": descriptor["actor_schema"]["schema_version"],
-        "critic_source_schema": descriptor["critic_schema"]["schema_version"],
-        "actor_blocks": [dict(row) for row in ab], "critic_blocks": [dict(row) for row in cb],
-        "normalization": "preserve_actual_v2_values_no_renormalization",
-        "padding": "zero_payload_relocate_owner_and_owned_task_sentinels",
-    })
+    schema_identity = bounded_schema_identity(capacity, descriptor)
     result = object.__new__(BoundedPolicyObservation)
     for name, value in dict(capacity=capacity, actual=actual, source_snapshot=snapshot,
                             schema_identity=schema_identity, schema_version=BOUNDED_POLICY_SCHEMA_V1,
