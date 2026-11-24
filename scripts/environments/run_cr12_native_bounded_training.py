@@ -244,8 +244,14 @@ def child(attempt):
     frozen = json.loads((attempt/'pilot.json').read_text(encoding='utf8'))
     carrier.read_failed_closeout_entry_budget(frozen)
     carrier.read_wait_policy_entry(frozen)
-    run = TrainingConfig(**frozen["training"])
-    contract = run.contract(frozen=frozen)
+    representative = 'representative' in frozen
+    if representative:
+        from _cr12_m2_a_representative import contract_from_record, verify_inputs
+        verify_inputs(frozen)
+        contract = contract_from_record(frozen)
+    else:
+        run = TrainingConfig(**frozen["training"])
+        contract = run.contract(frozen=frozen)
     app = host = None
     status = dict(app_attempts=0)
     def persist():
@@ -278,14 +284,20 @@ def child(attempt):
             raise RuntimeError('Expected headless D3D12 with task camera support')
         from _cr12_native_bounded_training import NativeTrainingHost
         from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_bounded_policy_representation import PolicyCapacity
-        contract.training_capacity = PolicyCapacity(*run.capacity)
         host = NativeTrainingHost(app, attempt, contract, frozen)
-        optimize(host, None, frozen['repository_head'], run)
-        final_index = host.updates[-1]['index']
-        parent = host.learner['loaded']
-        completed = final_index - (0 if parent is None else parent['index'])
-        status.update(phase='two_updates_completed' if completed == 2 else 'updates_completed',
-                      update_count=completed, final_update_index=final_index)
+        if representative:
+            runtime = host.start_episode()
+            phase = 'representative_parked' if runtime.bounded_parked else 'representative_time_limit'
+            status.update(phase=phase,update_count=0,clock=runtime.clock(),
+                          counts=dict(runtime.bridge.counts),ledger=runtime.bridge.nearest_reward.summary())
+        else:
+            contract.training_capacity = PolicyCapacity(*run.capacity)
+            optimize(host, None, frozen['repository_head'], run)
+            final_index = host.updates[-1]['index']
+            parent = host.learner['loaded']
+            completed = final_index - (0 if parent is None else parent['index'])
+            status.update(phase='two_updates_completed' if completed == 2 else 'updates_completed',
+                          update_count=completed, final_update_index=final_index)
     except BaseException as exc:
         status.update(phase='failed', error=traceback.format_exc())
         persist()
@@ -304,22 +316,33 @@ def child(attempt):
                 host.close_episode()
             else:
                 app.close()
-            status.update(close_call_returned=True)
+            if representative and host is not None and host.recorder is not None:
+                status.update(close_call_returned=host.recorder.result.get('app_close_returned') is True)
+            else:
+                status.update(close_call_returned=True)
             persist()
 
 
-def supervise(attempt, run):
+def supervise(attempt, run=None, *, representative_record=None):
     from _cr12_compact_closeout_io import atomic_compact_json
     from _cr12_owned_process import WindowsJob
     from supervise_cr12_carrier_poisson_reference import build_child_environment, build_failed_closeout_administrative_budget
-    contract = run.contract()
-    attempt.mkdir(parents=True)
-    frozen = dict(candidate=contract.CANDIDATE, scenario=contract.load_scenario().identity(),
+    if representative_record is not None:
+        from _cr12_m2_a_representative import contract_from_record, verify_inputs
+        frozen=representative_record
+        verify_inputs(frozen)
+        contract_from_record(frozen)
+        if attempt != ROOT/frozen['run_group']['output_relative_path']/'attempt_01':
+            raise ValueError('Expected the selected fresh representative attempt path')
+    else:
+        contract = run.contract()
+        frozen = dict(candidate=contract.CANDIDATE, scenario=contract.load_scenario().identity(),
                   scene_contract=contract.scene_contract(), limits=contract.LIMITS, attempt_index=1,
                   run_group=dict(output_relative_path=attempt.parent.relative_to(ROOT).as_posix()),
                   training=run.record(), observation_selection=run.scenario, closeout_contract='failed_closeout_v1',
                   wait_policy='fixed_5s_active_scope_v1', normal_watchdog_s=5.,
                   repository_head=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip())
+    attempt.mkdir(parents=True)
     atomic_compact_json(attempt/'pilot.json', frozen)
     start = time.monotonic()
     limits = frozen['limits']
@@ -330,6 +353,8 @@ def supervise(attempt, run):
     job = WindowsJob()
     process = None
     result = dict(forced=False, app_launch_commands=0)
+    if representative_record is not None:
+        result['administrative_budget'] = budget
     deadline = budget['owned_hard_deadline_s']
     try:
         with (attempt/'console.txt').open('xb') as log:
@@ -370,6 +395,8 @@ def supervise(attempt, run):
         return result['exit_code']
     status_path = attempt/'native.json'
     status = json.loads(status_path.read_bytes()) if status_path.exists() else {}
+    if representative_record is not None:
+        return 0 if status.get('phase')=='representative_parked' and status.get('close_call_returned') and not result['forced'] else 1
     return 0 if status.get('phase') in ('updates_completed','two_updates_completed') else 1
 
 
@@ -381,8 +408,11 @@ if __name__ == '__main__':
         parser.add_argument("attempt", type=Path)
         parser.add_argument("--config", type=Path, default=PILOT)
         parser.add_argument("--execution-file", type=Path, help="Versioned Layout-B allowed pairs and stations")
+        parser.add_argument("--representative-preflight", type=Path, help="Frozen external-nearest M2-A verification")
         args = parser.parse_args()
         from dataclasses import replace
+        if args.representative_preflight:
+            raise SystemExit(supervise(args.attempt.resolve(),representative_record=json.loads(args.representative_preflight.read_bytes())))
         run = TrainingConfig.read(args.config)
         if args.execution_file:
             run = replace(run, execution_file=str(args.execution_file.resolve(strict=True)))

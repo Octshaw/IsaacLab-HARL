@@ -1,0 +1,240 @@
+{
+  "schema": "cr12_carrier_transfer_core_usd_configuration_fixture_v1",
+  "evidence_kind": "CPU_CORE_USD_COMPOSITION_PLUS_EXPLICIT_FAKE_SETTINGS_PHYSX_EXTENSION_PORTS",
+  "configuration": {
+    "schema": "cr12_carrier_transfer_scene_readback_v1",
+    "observed": {
+      "scene_path": "/World/physicsScene",
+      "meters_per_unit": 1.0,
+      "up_axis": "Z",
+      "time_codes_per_second": 120.0,
+      "rate": 120,
+      "update_type": "Asynchronous",
+      "gpu": true,
+      "broadphase": "GPU",
+      "solver": "TGS",
+      "fabric_enabled": false,
+      "gravity": 9.8100004196167,
+      "external_forces_every_iteration": true,
+      "suppress_readback": false
+    },
+    "admission_problems": [],
+    "evidence": {
+      "geometry": {
+        "meters_per_unit": 1.0,
+        "up_axis": "Z",
+        "time_codes_per_second": 120.0,
+        "default_prim": "/World",
+        "rigid_bodies": [
+          "/World/Carrier"
+        ],
+        "colliders": [
+          "/World/Carrier",
+          "/World/Ground"
+        ],
+        "physics_scenes": [
+          "/World/physicsScene"
+        ],
+        "joints": [],
+        "articulation_roots": [],
+        "softbody_or_attachments": [],
+        "objects": {
+          "/World/Carrier": {
+            "path": "/World/Carrier",
+            "type": "Cube",
+            "apis": [
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI",
+              "PhysicsCollisionAPI",
+              "PhysxCollisionAPI"
+            ],
+            "attributes": {
+              "physics:centerOfMass": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:collisionEnabled": true,
+              "physics:diagonalInertia": [
+                0.009999999776482582,
+                0.009999999776482582,
+                0.009999999776482582
+              ],
+              "physics:kinematicEnabled": true,
+              "physics:mass": 1.0,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:rigidBodyEnabled": true,
+              "physxCollision:contactOffset": 0.0020000000949949026,
+              "physxCollision:restOffset": 0.0,
+              "size": 0.02,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.053
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [
+                "/World/physicsScene"
+              ],
+              "proxyPrim": []
+            },
+            "world_aabb_m": [
+              [
+                -0.009999999776482582,
+                -0.009999999776482582,
+                0.043000000223517416
+              ],
+              [
+                0.009999999776482582,
+                0.009999999776482582,
+                0.06299999977648257
+              ]
+            ]
+          },
+          "/World/Ground": {
+            "path": "/World/Ground",
+            "type": "Cube",
+            "apis": [
+              "PhysicsCollisionAPI",
+              "PhysxCollisionAPI"
+            ],
+            "attributes": {
+              "physics:collisionEnabled": true,
+              "physxCollision:contactOffset": 0.0020000000949949026,
+              "physxCollision:restOffset": 0.0,
+              "size": 1.0,
+              "xformOp:scale": [
+                2.0,
+                2.0,
+                0.019999999552965164
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                -0.01
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "world_aabb_m": [
+              [
+                -1.0,
+                -1.0,
+                -0.019999999776482584
+              ],
+              [
+                1.0,
+                1.0,
+                -2.2351741811588166e-10
+              ]
+            ]
+          },
+          "/World/physicsScene": {
+            "path": "/World/physicsScene",
+            "type": "PhysicsScene",
+            "apis": [
+              "PhysxSceneAPI"
+            ],
+            "attributes": {
+              "physics:gravityDirection": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "physics:gravityMagnitude": 9.8100004196167,
+              "physxScene:broadphaseType": "GPU",
+              "physxScene:enableExternalForcesEveryIteration": true,
+              "physxScene:enableGPUDynamics": true,
+              "physxScene:solverType": "TGS",
+              "physxScene:timeStepsPerSecond": 120,
+              "physxScene:updateType": "Asynchronous"
+            },
+            "relationships": {}
+          }
+        },
+        "source": "composed_USD_before_PLAY_not_native_state"
+      },
+      "raw_settings": {
+        "gpu_dynamics": true,
+        "broadphase": "GPU",
+        "solver": "TGS",
+        "frequency_hz": 120,
+        "update_type": "Asynchronous",
+        "external_forces_every_iteration": true,
+        "gravity_m_s2": 9.8100004196167,
+        "gpu_override": -1,
+        "fabric_enabled": false,
+        "tensors_enabled": true,
+        "suppress_readback": false,
+        "output_settings": {
+          "/physics/updateToUsd": true,
+          "/physics/updateVelocitiesToUsd": false,
+          "/physics/cudaDevice": 0,
+          "/renderer/activeGpu": 0,
+          "/app/vulkan": false
+        }
+      },
+      "geometry_admission": {
+        "status": "PASS",
+        "problems": [],
+        "geometry_source": "composed_USD_exact_cube_bounds",
+        "contract_expectations": {
+          "minimum_geometric_gap_m": 0.043,
+          "collision_offset_sum_m": 0.004,
+          "frozen_target_translation_preserves_z": true
+        },
+        "applicable_to_current_geometry": true
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/environments/_cr12_carrier_transfer_scene.py": "34f4bf23fa54c2b91eb07fe6db401176e16594c6ee1981e26ed2e8a4789beaa9",
+    "scripts/environments/_cr12_carrier_transfer_contract.py": "25cd4e5b85c36070c108298142763930a73009faa1aef208257ec702f4dfedc4",
+    "scripts/environments/_cr12_sequential_legacy_contract.py": "d387a8e5a84710bb0bab367597b5a9acda82f5ebddedd95b6e436782709a471c",
+    "scripts/environments/_cr12_fabric_off_execution_contract.py": "47177cc59ada8473077b0d06907ee15bfa9eb5024b63dade5f54cad2f00a23ce",
+    "source/isaaclab_tasks/test/test_cr12_carrier_transfer_entry.py": "02871a9c80bec3ebb743cfb7cf8b53dd6b98c03e984fbfc193c4aa413a11c3fc",
+    "logs/scan_assignment/20261016_cr12_carrier_transfer/repro/run_carrier_transfer_entry_cpu.py": "b2bf792b962fc5552e3e4ea5e9e3f10080de7f3babf144c55d615ef49063a86d",
+    "logs/scan_assignment/20261016_cr12_carrier_transfer/repro/run_carrier_transfer_scene_cpu.py": "391e3d998b0c3754872d0c11ff7b35e0fb3a7840b7a3271e504046350ecc51db"
+  },
+  "core_usd_extension_sha256": {
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Ar\\_ar.pyd": "918f2253eece7e161fcbd7f255e805a0deeef3bb94383cbb21ed7bdec2f85078",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Gf\\_gf.pyd": "d5e7d2dca4e218f57fda42a731f7a6241722daaa08e8b9feddc9e2ee545cb1e3",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Kind\\_kind.pyd": "f400d6a4670092d72c6f0414dc4c33100a00366e15bba2bbb0697c6bf2557022",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Ndr\\_ndr.pyd": "e301251225d3731cd46477583ff6dc116d26a93ce36ef085463ff6090cb432f7",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Pcp\\_pcp.pyd": "c64e36fad66d3aa49eea526dcbd55c407d8dcace7cbf772d445ae8f1869d2188",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Plug\\_plug.pyd": "82811320bec09c66cea862af38228f15a5b64adf7a4f9eebb69b3ef73a02e3f4",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Sdf\\_sdf.pyd": "50e014190c4544cb4fe5c45aa2387aea5b89412bf1a877555185c39270571f73",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Sdr\\_sdr.pyd": "3f31f1ceb323ad473e1d2c3befd3798967288cbcf9d4cabb58b16daffff7e5ba",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Tf\\_tf.pyd": "2414f114352c288fab41681f057a830c02cf5fc2416d7c94a9b2e09e3040817d",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Trace\\_trace.pyd": "3f0db71435061c27f0e633273516452d139616d54f98139094bd2c9842ae3470",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\UsdGeom\\_usdGeom.pyd": "ed00801394380b0c052cdc56b4e88c3ff83c2379e53171256de359cb429112cb",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\UsdPhysics\\_usdPhysics.pyd": "7e336c03e52709b1604c1b557a8e28e89bbaf45bea18897e1bcbd89e00f91c9c",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\UsdShade\\_usdShade.pyd": "eace7b41e989c3c6b8677d304ed169a8c0d4706c7dc6146a4f85dcac2b93c8ac",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Usd\\_usd.pyd": "4ab489424d631508dfa3d2c0ffd975c5f810e31d6cddb697b0237d2b156f9b88",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Vt\\_vt.pyd": "d6ff7dc047a8fc110ae1116880baf972b63248999f1304560f6d24490c0df88c",
+    "C:\\isaacenvs\\isaac45_harl\\Lib\\site-packages\\isaacsim\\extscache\\omni.usd.libs-1.0.1+d02c707b.wx64.r.cp310\\pxr\\Work\\_work.pyd": "8a2cb79a653f31020f8f080004e557be7c7324e984c18732ddd91aa508f9d82d"
+  },
+  "limitations": "Geometry and USD scene attributes are actual core USD readback. Settings, PhysX interface and extension manager are CPU fake ports; this fixture establishes no native scene, backend or runtime success."
+}

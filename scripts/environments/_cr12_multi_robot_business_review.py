@@ -141,7 +141,7 @@ class BusinessCameraSink:
                     'Selected Camera configuration differs from recorded scenario')
             elif event == 'm2_source_boundary':
                 for robot in self.robots: self.observe_source(robot, row['samples'][robot], ref)
-            elif event == 'm2_camera_initialized_one' and self.probe:
+            elif event == 'm2_camera_initialized_one' and (self.probe or getattr(self.scenario,'layout_b_workpiece',False)):
                 robot=row['robot_id'];evidence=row['evidence']
                 require(robot not in self.initialized_cameras, 'Camera initialization repeated')
                 require(evidence.get('phase')=='ready_off' and evidence.get('camera_initialized') is True

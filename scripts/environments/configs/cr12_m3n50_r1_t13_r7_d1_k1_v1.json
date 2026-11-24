@@ -1,0 +1,14 @@
+{
+  "experiment": "CR12-PHYS-R7",
+  "classification": "EXPERIMENTAL_D1_K1_CONFIGURATION",
+  "pair": [1, 13],
+  "production_reference": "cr12_pd_runtime_reference_v1.json",
+  "force_source": "cr12_m3n50_r1_t13_r4_drive_v1.json",
+  "stiffness_source": "cr12_j4_stiffness_candidate_r6_v1.json",
+  "joint": "joint_4",
+  "stiffness_nm_per_rad": 300,
+  "stiffness_application": "one r1 instance session-layer property before PLAY",
+  "force_application": "existing R4 bound r1 writer at natural A2 takeover",
+  "scanner": "S0",
+  "inertia": "I0"
+}

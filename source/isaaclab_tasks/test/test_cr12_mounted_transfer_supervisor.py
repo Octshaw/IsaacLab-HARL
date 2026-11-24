@@ -17,7 +17,7 @@ import test_cr12_mounted_transfer_runtime as ports
 from test_cr12_carrier_poisson_supervisor import write
 from _cr12_transport_envelope import load_cr12_geometry
 
-R=ROOT/'logs/scan_assignment/20261016_cr12_carrier_transfer/repro'
+R=ROOT/'scripts/environments/configs/pre/scene'
 
 
 class MountedTransferSupervisorTests(unittest.TestCase):

@@ -54,6 +54,7 @@ class HandoffReviewSink:
         self.failure_at_s=None;self.active_bindings={}
         self.current_interval_phase=None
         self.probe_goal=None;self.probe_collector_commits=0
+        self.representative_paused=False
         self.wait_outcomes={};self.ready_over_one_count=0;self.ready_over_one_by_phase={}
         self.ready_over_one_examples=deque(maxlen=48)
 
@@ -400,6 +401,19 @@ class HandoffReviewSink:
             require(row['exit']['durable_prefix']==self.released['durable_prefix'],
                 'Main service changed the authenticated release prefix')
             self.service=dict(clock=copy.deepcopy(row['clock']),collected=self.collected,finalized=self.finalized)
+        elif event=='bounded_business_paused' and getattr(self.contract,'park_after_delivery',None):
+            self._epoch(row)
+            require(self.service is not None and not self.service_done and self.Ak is None
+                and not self.terminal and self.collected==12 and self.finalized==self.service['finalized']+1,
+                'Representative pause requires one fully finalized nonterminal D12 and no active admission')
+            self._stamp(row['clock'])
+            self._released_boundary()
+            self._business(row)
+            require(row['clock']==self.service['clock'],'Representative pause crossed its source boundary')
+            self.service=None
+            self.service_done=True
+            self.active=False
+            self.representative_paused=True
         elif event=='m2_main_service_done':
             self._epoch(row);require(self.service is not None and not self.service_done,'Main service completion lacks entry')
             self._stamp(row['clock']);require(row['clock']==self.service['clock'],'Main service crossed native boundary')
@@ -525,7 +539,8 @@ class HandoffReviewSink:
         return dict(name='m2_current_boundary_handoff',schema='cr12_m2_current_boundary_handoff_review_v1',
             required=self.required,observed=self.enabled,verified=self.verified,errors=self.errors,
             complete=bool(self.enabled and self.verified and not self.failed and
-                ((self.terminal and self.terminal_acks==1) or (self.probe_goal is not None and self.sealed and self.blocked))),
+                ((self.terminal and self.terminal_acks==1) or (self.probe_goal is not None and self.sealed and self.blocked)
+                 or (self.representative_paused and self.sealed and not self.permitted))),
             probe_goal_complete=self.probe_goal is not None,
             outers=self.outer,physics_pre=self.pre,physics_post=self.post,intervals=self.intervals,
             finalized=self.finalized,event_counts=self.counts,boundary_tail=list(self.tail),

@@ -24,7 +24,7 @@ from _cr12_transport_envelope import DEFAULT_URDF
 from _cr12_two_task_fixture import world_goal, station
 from _cr12_acceleration_diagnostic_contract import TWO_TASK_PROFILE
 
-CACHE = ROOT/'logs/scan_assignment/20261028_cr12_two_task_continuation_plan/repro/history_terminal_cache.json'
+CACHE = ROOT/'scripts/environments/configs/pre/station/history_terminal_cache.json'
 CACHE_SHA256 = 'a44ca685bd5ffae9cc018dca8045c0d01fb8d420e1349d10a20bd1718e833af9'
 ACCEPTED_TARGET_SHA256 = '550b22e7ec16912b4494c21eac6a67ed35dccf305469d20c224882d283f70450'
 NUMERIC = {}

@@ -12,6 +12,21 @@ same_execution=prior.same_execution
 outcome=prior.outcome
 
 def validate_frozen(frozen,*,index=None):
+    if contract.OUTPUT is not None and Path(contract.OUTPUT).parent.name=='20261123_cr12_phys_r3_drive_pair':
+        assert 'drive_pair' in frozen, 'R3 run group requires explicit arm selection'
+    if 'fresh_pair' in frozen or (contract.OUTPUT is not None and
+            Path(contract.OUTPUT).parent.name == '20261123_cr12_phys_r3_r2_fresh_drive_pair'):
+        from _cr12_high_configuration_fresh_pair import validate
+        validate(frozen, contract.OUTPUT)
+    elif 'drive_pair' in frozen:
+        from _cr12_high_configuration_drive_pair import identity, GROUP
+        spec=frozen['drive_pair']
+        assert spec==identity(spec['arm'],spec['b0_anchor'])
+        assert contract.OUTPUT is None or Path(contract.OUTPUT).resolve()==GROUP/spec['arm']
+        if spec['arm']=='D1':
+            anchor=GROUP/'B0/repro/anchor.json'
+            assert json.loads(anchor.read_bytes())==spec['b0_anchor']
+            assert anchor.relative_to(ROOT).as_posix() in frozen['cpu_evidence_sha256']
     assert frozen['candidate']==contract.CANDIDATE and frozen['case_id']==frozen['run_role']==contract.CASE
     assert frozen['attempt_index']==1 and index in (None,1) and frozen['limits']==contract.LIMITS
     assert frozen['cpu_checks_passed'] is True and frozen['protocol']==contract.protocol_manifest()
@@ -98,6 +113,9 @@ def numerical_review(attempt):
                     assert switch['last_committed']['q_cmd']==last_command['model_q']
                     assert switch['last_committed']['dq_cmd']==last_command['model_dq']
                     decel_q=np.asarray(last_command['model_q'],np.float32);decel_v=np.asarray(last_command['model_dq'],np.float32)
+                    anchor=frozen.get('drive_pair',{}).get('b0_anchor')
+                    if anchor:
+                        decel_q=np.asarray(anchor['position'],np.float32);decel_v=np.asarray(anchor['velocity'],np.float32)
                 if event=='n28_prediction':prediction=row
                 if event=='arm_positioning_commit':
                     tx=row['evidence'];assert tx['clock']==source['clock'] and tx['committed']
@@ -110,7 +128,8 @@ def numerical_review(attempt):
                         k=n-2925;assert decel_q is not None and 1<=k<=360
                         integral=sum(.5*(1+math.cos(math.pi*j/120)) for j in range(1,min(k,120)+1))/120
                         q=(decel_q.astype(float)+decel_v.astype(float)*integral).astype(np.float32)
-                        v=((q.astype(float)-controller.previous.astype(float))*120).astype(np.float32) if k<=120 else np.zeros(6,np.float32)
+                        previous=decel_q if k==1 else controller.previous
+                        v=((q.astype(float)-previous.astype(float))*120).astype(np.float32) if k<=120 else np.zeros(6,np.float32)
                         controller.check_actual(source['q'],source['dq']);controller._proposal_limits(q.astype(float),source['q'])
                         p=pc.CommandProposal(controller,controller.generation,q,v,q.astype(float)-source['q'])
                     assert np.array_equal(q,tx['model_q']) and np.array_equal(v,tx['model_dq'])

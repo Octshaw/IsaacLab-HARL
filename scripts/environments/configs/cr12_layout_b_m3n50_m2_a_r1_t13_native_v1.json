@@ -1,0 +1,57 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+  "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "pair_semantics": "complete_allowed_set",
+  "version": "m2_a_r1_t13_v1",
+  "feasibility_source": "REPRESENTATIVE_NATIVE_ONLY",
+  "scope": "One fresh representative attempt, original external nearest and one allowed pair. Other two robots are passive.",
+  "pairs": [
+    {
+      "robot_id": 1,
+      "task_id": 13,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "79a44bdf56b840c3f48eb2273f0ef5a0a177189fe7d0b91341ef307a170845ca",
+      "endpoint_seed": [
+        -2.439795747974616e-15,
+        1.3088878949347253,
+        1.719653312867217,
+        2.2280794238265478e-12,
+        -3.028541207801867,
+        -0.7853981633952305
+      ],
+      "seed_source": {
+        "record": "r1_t13_A2.json",
+        "sha256": "ac93e3c291d716c80cfd3f157e373be848dcbf2df3627cbc3a4d3c44b5c6f299",
+        "field": "seed",
+        "origin": "selected Training endpoint"
+      }
+    }
+  ],
+  "positioning_version": "layout_b_training_a2_v1",
+  "verification": {
+    "capacity": [
+      10,
+      300
+    ],
+    "business_intervals": 11520,
+    "task_wall_s": 16200,
+    "proposal": "nearest",
+    "stop_after_retired_pair": [
+      1,
+      13
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "cr12_full_arm_drive_tuned_r8_v1",
+  "candidate": "C1",
+  "scope": "isolated S0/I0 mounted CR12 simulation, r1/t13",
+  "joint_order": ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"],
+  "drive_type": "force",
+  "max_force": [20, 150, 60, 10, 10, 5],
+  "kp": [200, 4000, 2000, 300, 1000, 150],
+  "kd": [20, 550, 166, 12, 37, 7],
+  "max_velocity_rad_s": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+  "units": {"max_force": "N*m", "kp": "N*m/rad", "kd": "N*m*s/rad"},
+  "application": "anonymous session layer, before PLAY"
+}

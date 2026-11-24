@@ -104,7 +104,7 @@ class PhysicalOwnerSink:
                     'Per-instance scene readback differs')
             topology=config['evidence']['topology'];observed=topology.get('observed',topology)
             require(len(observed['rigid_bodies'])==8*self.M and len(observed['joints'])==7*self.M
-                and len(observed['collisions'])==11*self.M+1+int(getattr(self.scenario,'probe_only',False))
+                and len(observed['collisions'])==11*self.M+1+int(getattr(self.scenario,'layout_b_workpiece',False))
                 and len(observed['articulations'])==self.M
                 and observed['physics_scenes']==[scene.SCENE_PATH] and not any(observed['filtered_pairs'].values()),
                 'Shared actual Stage topology/filtering differs')
@@ -252,7 +252,7 @@ class NativeAndNumericSink:
                     self.context['scenario']=copy.deepcopy(row['scenario'])
                     for robot in robots:
                         robot['scenario']=copy.deepcopy(row['scenario'])
-                        if getattr(self.scenario,'probe_only',False):
+                        if getattr(self.scenario,'layout_b_workpiece',False):
                             robot['static_obstacle_paths']=(self.scenario.fixture_manifest()['workpiece']['prim_path']+'/Mesh',)
                 from _cr12_authored_collision_refinement import restore_context
                 for robot in robots:restore_context(robot)
@@ -283,7 +283,7 @@ def review_attempt_raw(path,**kwargs):
     preflight=Path(path).parent/'preflight.json'
     try:frozen=json.loads(preflight.read_text(encoding='utf8')) if preflight.is_file() else {}
     except (ValueError,UnicodeError):return _review_attempt_raw(path,**kwargs)
-    if frozen.get('profile',{}).get('scenario',{}).get('scope')!='PROBE_ONLY':
+    if frozen.get('profile',{}).get('scenario',{}).get('scope')!='PROBE_ONLY' and 'representative' not in frozen:
         return _review_attempt_raw(path,**kwargs)
     context=FrozenScenarioReuse.from_frozen(frozen,run_id=str(Path(path).parent),role='INDEPENDENT_REVIEWER')
     with context.activate():result=_review_attempt_raw(path,**kwargs)
@@ -338,7 +338,7 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
                     from _cr12_multi_robot_scene import scene_contract
                     return scene_contract(scenario=self.recorded)
             contract=RecordedScenarioContract(contract,scenario)
-        evaluation=None if getattr(scenario,'probe_only',False) else SharedEvaluationSink(scenario,preflight_binding=binding)
+        evaluation=None if getattr(scenario,'probe_only',False) or (record and 'representative' in record) else SharedEvaluationSink(scenario,preflight_binding=binding)
     if record is not None:
         preflight_wait_policy=validate_wait_policy(record.get('wait_policy'),record.get('normal_watchdog_s'))
         if preflight_wait_policy!=selected_wait_policy:
@@ -353,6 +353,14 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
     handoff=HandoffReviewSink(required=require_handoff,closeout_contract=closeout_contract,
         expected_administrative_budget=expected_administrative_budget,expected_wait_policy=expected_wait_policy,scenario=scenario,contract=contract)
     sinks=(physics,native,business,handoff)+(() if evaluation is None else (evaluation,))
+    representative = record is not None and 'representative' in record
+    if representative:
+        from _cr12_m2_a_representative import RepresentativeEvidence
+        if 'stiffness_experiment' in record:
+            from _cr12_r7_d1_k1_review import D1K1Evidence as RepresentativeEvidence
+        elif 'drive_experiment' in record:
+            from _cr12_r4_d1_review import D1Evidence as RepresentativeEvidence
+        sinks += (RepresentativeEvidence(Path(path).parent),)
     transport=review_stream(path,identity=identity,sinks=sinks,expected_prefixes=expected_prefixes)
     p,n,b,h=transport['sinks'][:4];verified=transport['semantic_verified'] is True
     evaluation_save_error=None
@@ -405,7 +413,8 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
         if getattr(scenario,'probe_completion',None) is not None:
             layers['FINITE_PROBE_GOAL']='PASS' if clean and b['probe_goal_complete'] else 'NOT_ESTABLISHED'
     return dict(schema='cr12_m2_all_event_independent_review_v1',verified=verified,complete=complete,
-        review_scope=('CONTROLLED_FIRST_REQUESTS_PROBE' if getattr(scenario,'probe_completion',None) is not None
+        representative=transport['sinks'][-1] if representative else None,
+        review_scope='REPRESENTATIVE_NATIVE_ONLY' if representative else ('CONTROLLED_FIRST_REQUESTS_PROBE' if getattr(scenario,'probe_completion',None) is not None
             else 'BOUNDED_PROBE_PREFIX') if probe else 'FULL_TASK_DEMO',
         scene_verified=bool(p['scene_verified'] and (n.get('provenance') or {}).get('complete')),
         zero_forbidden_writes=bool(p['verified'] and p['zero_forbidden_writes']),errors=errors,transport=transport,

@@ -1,0 +1,50 @@
+{
+  "experiment": "CR12-PHYS-R6",
+  "classification": "EXPERIMENTAL_STIFFNESS_HYPOTHESIS",
+  "initial_state": "CONTROLLED_INITIAL_STATE",
+  "production_pd": "cr12_pd_runtime_reference_v1.json#pd_selection/baseline",
+  "force_source": "cr12_m3n50_r1_t13_r4_drive_v1.json#requested_nm",
+  "gravity_source": "R5 pose_4849.json and N27 analyze_gravity.gravity, abs(hold)/Kp",
+  "K0": [
+    200,
+    4000,
+    2000,
+    200,
+    1000,
+    150
+  ],
+  "K1": [
+    200,
+    4000,
+    2000,
+    300,
+    1000,
+    150
+  ],
+  "kd": [
+    20,
+    550,
+    166,
+    12,
+    37,
+    7
+  ],
+  "max_force": [
+    20,
+    100,
+    48.5,
+    10,
+    10,
+    5
+  ],
+  "max_velocity": 0.2,
+  "stiffness_unit": "Nm/rad",
+  "damping_unit": "Nm s/rad",
+  "max_force_unit": "Nm",
+  "max_velocity_unit": "rad/s",
+  "application": "Anonymous pre-PLAY session angular force drive. Multiply SI stiffness and damping by pi/180 for USD per-degree values. Native Tensor reads SI.",
+  "scanner": "S0",
+  "inertia": "I0",
+  "observation_steps": 720,
+  "tail_steps": 120
+}

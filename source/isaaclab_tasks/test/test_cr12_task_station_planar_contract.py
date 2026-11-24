@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT/'scripts/environments'))
 import _cr12_task_station_planar_contract as c
 import _cr12_identifiable_translation_contract as old
 
-DESIGN = ROOT/'logs/scan_assignment/20261020_cr12_task_motion_handoff/repro'
+DESIGN = ROOT/'scripts/environments/configs/pre/station'
 
 
 def receipt(sample):

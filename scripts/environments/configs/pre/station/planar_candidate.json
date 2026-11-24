@@ -1,0 +1,910 @@
+{
+  "schema": "cr12_task_planar_candidate_design_v1",
+  "status": "PLANAR_INPUT_CPU_FEASIBLE_UNDER_ASSUMPTIONS",
+  "runtime": "RUNTIME_UNVERIFIED",
+  "review": "PENDING_GPT_USER_REVIEW",
+  "provenance": {
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/cpu_planar_candidate.py": "4d07a70864a7052a6bcdce71974ba9bacef4c657c2f39ab81ea414b84c620528",
+    "scripts/environments/_cr12_transport_envelope_contract.py": "2aa775136cf9d7d605b1fe98eae4fbc1dd44c487725d8d8a2ce077a7610602ec",
+    "scripts/environments/_cr12_sequential_legacy_contract.py": "d387a8e5a84710bb0bab367597b5a9acda82f5ebddedd95b6e436782709a471c",
+    "scripts/environments/_cr12_mounted_transfer_scene.py": "57ce2e7ea731e05e99ca306076bf1523eebfdf239e9c05ef3640ff93f92c64d1",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assets/rokeaCR12/derived/fixed_lift0_v1/cr12_fixed_lift0.urdf": "7d634068fe6766828811a69d3741dab7d4be67196be2ae1dac2344b004cb0fc9",
+    "scripts/environments/_cr12_mounted_drive_contract.py": "42eea35c97c9d418ec925689b692490c5573b5274b5fdd0f96ac5322ff8ac143",
+    "scripts/environments/_cr12_mounted_transfer_contract.py": "87dc17f2e9268e5f1fb4fc7d662c9c53a86303169c266eb4626bd933920e3f9a",
+    "scripts/environments/_cr12_carrier_transfer_contract.py": "25cd4e5b85c36070c108298142763930a73009faa1aef208257ec702f4dfedc4",
+    "scripts/environments/_cr12_pose_control.py": "2d3ad0d59a7306b895feb9e16e5981651b42426e9e7b04013a0cc364b3856b1d",
+    "scripts/environments/_cr12_mobile_base.py": "06ab5c035c37d85792ef3b790e13d8b774653237ab530057642cedf97b8cbfe0",
+    "scripts/environments/_cr12_identifiable_translation_contract.py": "e40effc031e59494ac7151f7755de7acc487ab0fbd21cb0ccc7f94dc9426be5b",
+    "scripts/environments/_cr12_compact_closeout_contract.py": "83546d7d9b9d7bf0723245b906370e33fce2421e16680abca3808a1926a10683",
+    "scripts/environments/_cr12_mobile_base_profile.py": "b9beccb1fb4e42359ace16bd331eb3f2422439a23cd735696ad4b2482560adff",
+    "scripts/environments/_cr12_fabric_off_execution_contract.py": "47177cc59ada8473077b0d06907ee15bfa9eb5024b63dade5f54cad2f00a23ce",
+    "scripts/environments/_cr12_kinematic_carrier.py": "3fa3b278efe2e5c49549015f4b5719f4fa7a517ce0b685f601c0be48b6f9a34a",
+    "scripts/environments/_cr12_asset_math.py": "7237133060309d03d769317621af20b00ae8ab34196a18169cce3dd28b1dc349",
+    "scripts/environments/_cr12_mobile_native.py": "493eb748dfeb5b101a1aa580d472520c68d54274aebf4eb218463cc29dac8122",
+    "scripts/environments/_cr12_carrier_transfer_scene.py": "34f4bf23fa54c2b91eb07fe6db401176e16594c6ee1981e26ed2e8a4789beaa9",
+    "logs/scan_assignment/20261020_cr12_mounted_identifiable_translation/attempt_01/probe_trace.jsonl": "841a51d42c73195cff35e566de1962459284c29cf0a485073c09b0e2ebc0f335",
+    "scripts/environments/_cr12_transport_envelope.py": "6d24e4f330cdf51dbd1ea149499224ad3c2a044839005ab6e9df02520f117cfd",
+    "scripts/environments/_cr12_runtime_support.py": "dd5f9f75ce54c5c18c04b59476223c8e3feb29bcc21eb04268dc5b9a50c5a465"
+  },
+  "task_source": {
+    "profile": "cr12_native_root_move_scan_m1n1_v1",
+    "task_id": 0,
+    "station_frame": "agv link origin",
+    "source_station": [
+      0.3,
+      0.0,
+      0.053,
+      0.2617993877991494
+    ],
+    "source_goal_q_deg": [
+      0.0,
+      0.5,
+      -0.5,
+      0.0,
+      0.5,
+      0.0
+    ],
+    "scanner_world_goal": [
+      [
+        -0.8659993967536185,
+        -0.49997399296918,
+        0.008429186011907732,
+        0.44768803977424476
+      ],
+      [
+        0.5000069685629059,
+        -0.8660184352215328,
+        0.0022585935847423922,
+        -0.11571853607226805
+      ],
+      [
+        0.006170592427165337,
+        0.006170592427165338,
+        0.9999619230641713,
+        2.8879663780656633
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "scanner_world_goal_sha256": "086f4f4753a258e608fbbbfa48da3df652681bac7be9708ff4d72132e404702b",
+    "derivation": "Unmodified MobileBasePlan from existing fixed profile; not generated from actual end effector",
+    "rejected_alternative": "shared fixture has q=(0,12,20,0,-32,90)deg and special trust, not a smaller compatible station"
+  },
+  "historical_peak": {
+    "root": {
+      "norm_mps2": 0.08234653315118716,
+      "vector_world": [
+        0.08213937308884511,
+        -8.735759171072056e-06,
+        -0.005837365354128897
+      ],
+      "before_clock": [
+        7,
+        0.058333336375653744
+      ],
+      "after_clock": [
+        8,
+        0.06666667014360428
+      ],
+      "relative_row": 6,
+      "before_sequence": 488,
+      "after_sequence": 551,
+      "consumed_target_index": 5
+    },
+    "agv": {
+      "norm_mps2": 0.08234653315118716,
+      "vector_world": [
+        0.08213937308884511,
+        -8.735759171072056e-06,
+        -0.005837365354128897
+      ],
+      "before_clock": [
+        7,
+        0.058333336375653744
+      ],
+      "after_clock": [
+        8,
+        0.06666667014360428
+      ],
+      "relative_row": 6,
+      "before_sequence": 488,
+      "after_sequence": 551,
+      "consumed_target_index": 5
+    },
+    "carrier": {
+      "norm_mps2": 0.02596881105168404,
+      "vector_world": [
+        -0.02596881105168404,
+        0.0,
+        0.0
+      ],
+      "before_clock": [
+        66,
+        0.5500000286847353
+      ],
+      "after_clock": [
+        67,
+        0.5583333624526858
+      ],
+      "relative_row": 65,
+      "before_sequence": 4205,
+      "after_sequence": 4268,
+      "consumed_target_index": 64
+    },
+    "interpretation": "Root/agv early row6 acceleration is distinct from the carrier command peak at row65; no fixed disturbance or future scaling law inferred."
+  },
+  "candidates": [
+    {
+      "intervals": 720,
+      "motion_seconds": 6.000000312924385,
+      "target_count": 723,
+      "measurement_intervals": 843,
+      "no_submission_intervals": 120,
+      "original_park_samples": 121,
+      "original_park_window_span_s": 1.0000000521540642,
+      "maximum_initialization": 4,
+      "maximum_drain": 4,
+      "maximum_base_phase_physics": 851,
+      "displacement_vector_agv_world": [
+        0.3000003036111593,
+        -1.3498356565833092e-07,
+        0.0
+      ],
+      "D": 0.3000003036111897,
+      "delta_yaw_rad": 0.2617993877991496,
+      "B0_xyzw": [
+        0.0,
+        0.0,
+        0.05299999937415123,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "A0": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3498356565833092e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "M0": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3498356565833092e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -2.60770320892334e-08
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "nominal_A_end": [
+        [
+          0.9659258262890682,
+          -0.2588190451025209,
+          0.0,
+          0.3
+        ],
+        [
+          0.2588190451025209,
+          0.9659258262890682,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "float32_carrier_end": [
+        0.3000003397464752,
+        -5.180376305702339e-08,
+        0.05299999937415123,
+        0.0,
+        0.0,
+        0.13052618503570557,
+        0.9914448857307434
+      ],
+      "fixed_source_station_error": {
+        "position_m": 2.9091488115442682e-08,
+        "rotation_rad": 2.0604200817730962e-08
+      },
+      "float32_metrics": {
+        "carrier": {
+          "linear_speed": 0.09375035273840812,
+          "angular_speed": 0.08181177072961028,
+          "linear_acceleration": 0.04849433393090582,
+          "angular_acceleration": 0.04215825879149204
+        },
+        "agv": {
+          "linear_speed": 0.0937503450229084,
+          "angular_speed": 0.08181177072961028,
+          "linear_acceleration": 0.048494331193099316,
+          "angular_acceleration": 0.04215825879149204
+        }
+      },
+      "quantization": {
+        "domain": "all carrier |XYZ|<1m and normalized quaternion components<=1",
+        "position_max_error_m": 1.4837406192569367e-08,
+        "angle_max_error_rad": 2.1062132815607988e-08,
+        "quaternion_norm_max_error": 3.015620286817011e-08,
+        "domain_position_error_bound_m": 1.0323827311807139e-07,
+        "domain_rotation_error_bound_rad": 4.768372150465518e-07,
+        "agv_position_bound_including_M0_lever_m": 1.0323843204177801e-07,
+        "linear_Aq_mps2": 0.05405878599648712,
+        "angular_Aq_rps2": 0.06947910086286917,
+        "angular_Log_domain_rad": 0.1,
+        "angular_Log_lipschitz_factor": 1.001,
+        "basis": "maximum exact float64 discrete reference acceleration + worst-domain 4*pose-error/h^2 (SO(3) Log factor 1.001 for angular); not a historical disturbance",
+        "position_bound_derivation": "sqrt(3)*2^-24 per position norm; four second-difference coefficients",
+        "rotation_bound_derivation": "quaternion rounding norm e<=2*2^-24; normalized distance <=2e/(1-e); SO(3) angle<=4asin(e/(1-e)); four endpoint errors times bounded Log Lipschitz factor 1.001"
+      },
+      "fresh_residual_budget": {
+        "formula": "Aq + ||v_link||/h + 2*5e-6/h <=.1; Wq + ||omega||/h +2*5e-6/h<=.3",
+        "historical_b2_only": {
+          "carrier": {
+            "linear_demand": 0.055258785933902245,
+            "angular_demand": 0.07067910080028429,
+            "linear_pass": true,
+            "angular_pass": true
+          },
+          "agv": {
+            "linear_demand": 0.0705829647563218,
+            "angular_demand": 0.09485261629096875,
+            "linear_pass": true,
+            "angular_pass": true
+          }
+        },
+        "future_requires_fresh_two_samples": true,
+        "maximum_initial_linear_norm_mps": 0.0003728434699961159,
+        "maximum_initial_angular_norm_rps": 0.0019110075929977715
+      },
+      "true_stop_transition": {
+        "last_moving_index": 720,
+        "repeat_indices": [
+          721,
+          722
+        ],
+        "last_consumption_row": 723,
+        "first_no_submission_row": 724,
+        "last_no_submission_row": 843,
+        "final_target_bytes_identical": true,
+        "final_velocity": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "first_no_submission_velocity": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "last_deceleration": [
+          -0.00042915339761862367,
+          5.1159071638420066e-11,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "first_no_submission_acceleration": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "intervals": 900,
+      "motion_seconds": 7.500000391155481,
+      "target_count": 903,
+      "measurement_intervals": 1023,
+      "no_submission_intervals": 120,
+      "original_park_samples": 121,
+      "original_park_window_span_s": 1.0000000521540642,
+      "maximum_initialization": 4,
+      "maximum_drain": 4,
+      "maximum_base_phase_physics": 1031,
+      "displacement_vector_agv_world": [
+        0.3000003036111593,
+        -1.3498356565833092e-07,
+        0.0
+      ],
+      "D": 0.3000003036111897,
+      "delta_yaw_rad": 0.2617993877991496,
+      "B0_xyzw": [
+        0.0,
+        0.0,
+        0.05299999937415123,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "A0": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3498356565833092e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "M0": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3498356565833092e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -2.60770320892334e-08
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "nominal_A_end": [
+        [
+          0.9659258262890682,
+          -0.2588190451025209,
+          0.0,
+          0.3
+        ],
+        [
+          0.2588190451025209,
+          0.9659258262890682,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "float32_carrier_end": [
+        0.3000003397464752,
+        -5.180376305702339e-08,
+        0.05299999937415123,
+        0.0,
+        0.0,
+        0.13052618503570557,
+        0.9914448857307434
+      ],
+      "fixed_source_station_error": {
+        "position_m": 2.9091488115442682e-08,
+        "rotation_rad": 2.0604200817730962e-08
+      },
+      "float32_metrics": {
+        "carrier": {
+          "linear_speed": 0.0749999245628765,
+          "angular_speed": 0.065450844171999,
+          "linear_acceleration": 0.03132819802615987,
+          "angular_acceleration": 0.027252406165101398
+        },
+        "agv": {
+          "linear_speed": 0.07499991840312727,
+          "angular_speed": 0.065450844171999,
+          "linear_acceleration": 0.031328196342709155,
+          "angular_acceleration": 0.027252406165101398
+        }
+      },
+      "quantization": {
+        "domain": "all carrier |XYZ|<1m and normalized quaternion components<=1",
+        "position_max_error_m": 1.4876658349649596e-08,
+        "angle_max_error_rad": 2.18116452121997e-08,
+        "quaternion_norm_max_error": 3.0046132248884305e-08,
+        "domain_position_error_bound_m": 1.0323827311807139e-07,
+        "domain_rotation_error_bound_rad": 4.768372150465518e-07,
+        "agv_position_bound_including_M0_lever_m": 1.0323843204177801e-07,
+        "linear_Aq_mps2": 0.03673843913883292,
+        "angular_Aq_rps2": 0.05436426373046532,
+        "angular_Log_domain_rad": 0.1,
+        "angular_Log_lipschitz_factor": 1.001,
+        "basis": "maximum exact float64 discrete reference acceleration + worst-domain 4*pose-error/h^2 (SO(3) Log factor 1.001 for angular); not a historical disturbance",
+        "position_bound_derivation": "sqrt(3)*2^-24 per position norm; four second-difference coefficients",
+        "rotation_bound_derivation": "quaternion rounding norm e<=2*2^-24; normalized distance <=2e/(1-e); SO(3) angle<=4asin(e/(1-e)); four endpoint errors times bounded Log Lipschitz factor 1.001"
+      },
+      "fresh_residual_budget": {
+        "formula": "Aq + ||v_link||/h + 2*5e-6/h <=.1; Wq + ||omega||/h +2*5e-6/h<=.3",
+        "historical_b2_only": {
+          "carrier": {
+            "linear_demand": 0.03793843907624805,
+            "angular_demand": 0.05556426366788045,
+            "linear_pass": true,
+            "angular_pass": true
+          },
+          "agv": {
+            "linear_demand": 0.0532626178986676,
+            "angular_demand": 0.07973777915856489,
+            "linear_pass": true,
+            "angular_pass": true
+          }
+        },
+        "future_requires_fresh_two_samples": true,
+        "maximum_initial_linear_norm_mps": 0.0005171797013376215,
+        "maximum_initial_angular_norm_rps": 0.0020369645756703053
+      },
+      "true_stop_transition": {
+        "last_moving_index": 900,
+        "repeat_indices": [
+          901,
+          902
+        ],
+        "last_consumption_row": 903,
+        "first_no_submission_row": 904,
+        "last_no_submission_row": 1023,
+        "final_target_bytes_identical": true,
+        "final_velocity": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "first_no_submission_velocity": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "last_deceleration": [
+          -0.00042915339761862367,
+          5.1159071638420066e-11,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "first_no_submission_acceleration": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "selected_intervals": 900,
+  "selection": "N900 retains the exact sourced task station and lowers command acceleration/float32 residual demand versus N720; no predicted PhysX response or tuning against historical disturbance.",
+  "selected": {
+    "intervals": 900,
+    "motion_seconds": 7.500000391155481,
+    "target_count": 903,
+    "measurement_intervals": 1023,
+    "no_submission_intervals": 120,
+    "original_park_samples": 121,
+    "original_park_window_span_s": 1.0000000521540642,
+    "maximum_initialization": 4,
+    "maximum_drain": 4,
+    "maximum_base_phase_physics": 1031,
+    "displacement_vector_agv_world": [
+      0.3000003036111593,
+      -1.3498356565833092e-07,
+      0.0
+    ],
+    "D": 0.3000003036111897,
+    "delta_yaw_rad": 0.2617993877991496,
+    "B0_xyzw": [
+      0.0,
+      0.0,
+      0.05299999937415123,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "A0": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        -3.03611159324646e-07
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        1.3498356565833092e-07
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.05299997329711914
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "M0": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        -3.03611159324646e-07
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        1.3498356565833092e-07
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -2.60770320892334e-08
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "nominal_A_end": [
+      [
+        0.9659258262890682,
+        -0.2588190451025209,
+        0.0,
+        0.3
+      ],
+      [
+        0.2588190451025209,
+        0.9659258262890682,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.05299997329711914
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "float32_carrier_end": [
+      0.3000003397464752,
+      -5.180376305702339e-08,
+      0.05299999937415123,
+      0.0,
+      0.0,
+      0.13052618503570557,
+      0.9914448857307434
+    ],
+    "fixed_source_station_error": {
+      "position_m": 2.9091488115442682e-08,
+      "rotation_rad": 2.0604200817730962e-08
+    },
+    "float32_metrics": {
+      "carrier": {
+        "linear_speed": 0.0749999245628765,
+        "angular_speed": 0.065450844171999,
+        "linear_acceleration": 0.03132819802615987,
+        "angular_acceleration": 0.027252406165101398
+      },
+      "agv": {
+        "linear_speed": 0.07499991840312727,
+        "angular_speed": 0.065450844171999,
+        "linear_acceleration": 0.031328196342709155,
+        "angular_acceleration": 0.027252406165101398
+      }
+    },
+    "quantization": {
+      "domain": "all carrier |XYZ|<1m and normalized quaternion components<=1",
+      "position_max_error_m": 1.4876658349649596e-08,
+      "angle_max_error_rad": 2.18116452121997e-08,
+      "quaternion_norm_max_error": 3.0046132248884305e-08,
+      "domain_position_error_bound_m": 1.0323827311807139e-07,
+      "domain_rotation_error_bound_rad": 4.768372150465518e-07,
+      "agv_position_bound_including_M0_lever_m": 1.0323843204177801e-07,
+      "linear_Aq_mps2": 0.03673843913883292,
+      "angular_Aq_rps2": 0.05436426373046532,
+      "angular_Log_domain_rad": 0.1,
+      "angular_Log_lipschitz_factor": 1.001,
+      "basis": "maximum exact float64 discrete reference acceleration + worst-domain 4*pose-error/h^2 (SO(3) Log factor 1.001 for angular); not a historical disturbance",
+      "position_bound_derivation": "sqrt(3)*2^-24 per position norm; four second-difference coefficients",
+      "rotation_bound_derivation": "quaternion rounding norm e<=2*2^-24; normalized distance <=2e/(1-e); SO(3) angle<=4asin(e/(1-e)); four endpoint errors times bounded Log Lipschitz factor 1.001"
+    },
+    "fresh_residual_budget": {
+      "formula": "Aq + ||v_link||/h + 2*5e-6/h <=.1; Wq + ||omega||/h +2*5e-6/h<=.3",
+      "historical_b2_only": {
+        "carrier": {
+          "linear_demand": 0.03793843907624805,
+          "angular_demand": 0.05556426366788045,
+          "linear_pass": true,
+          "angular_pass": true
+        },
+        "agv": {
+          "linear_demand": 0.0532626178986676,
+          "angular_demand": 0.07973777915856489,
+          "linear_pass": true,
+          "angular_pass": true
+        }
+      },
+      "future_requires_fresh_two_samples": true,
+      "maximum_initial_linear_norm_mps": 0.0005171797013376215,
+      "maximum_initial_angular_norm_rps": 0.0020369645756703053
+    },
+    "true_stop_transition": {
+      "last_moving_index": 900,
+      "repeat_indices": [
+        901,
+        902
+      ],
+      "last_consumption_row": 903,
+      "first_no_submission_row": 904,
+      "last_no_submission_row": 1023,
+      "final_target_bytes_identical": true,
+      "final_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "first_no_submission_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "last_deceleration": [
+        -0.00042915339761862367,
+        5.1159071638420066e-11,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "first_no_submission_acceleration": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "conventions": {
+    "translation": "straight AGV-origin world XY line to fixed station XY; actual Z retained",
+    "rotation": "short-arc yaw about world Z through the moving AGV origin; R_WA(s)=Rz(s*delta_yaw)@R_WA0; initial roll/pitch retained",
+    "carrier": "C_ref=A_ref@inverse(M0), M0=inverse(C0_actual)@A0_actual; carrier follows its own small lever arc",
+    "quaternion": "target packet XYZW float32, pure math WXYZ conversion, normalized on decode, consecutive dot>=0; q and -q same rotation",
+    "body_twist": "world frame at each corresponding link origin; v_link=v_COM-omega cross(R*c_local); never add base twice",
+    "initial_z_rp": "Fresh A0 must first match source START_POSE within original .5mm/1mrad; retained Z/rp must leave final source station within those original tolerances",
+    "unknown_fields": "No future native, contacts, actual arm response, or external map inferred"
+  },
+  "response_proposal": {
+    "window_rows": [
+      450,
+      451,
+      452,
+      453
+    ],
+    "direction_world": [
+      0.9999999999998987,
+      -4.4994476350021995e-07,
+      0.0
+    ],
+    "minimum_projected_native_and_FD_linear_mps": 0.03,
+    "minimum_world_Z_native_and_FD_angular_rps": 0.02,
+    "original_FD_norm_limits": [
+      0.0017,
+      0.0025
+    ],
+    "compiled_witness": [
+      {
+        "row": 450,
+        "target_index": 449,
+        "projected_linear_velocity": 0.07499813024130865,
+        "world_Z_angular_velocity": 0.06544897474077181
+      },
+      {
+        "row": 451,
+        "target_index": 450,
+        "projected_linear_velocity": 0.07499991839193289,
+        "world_Z_angular_velocity": 0.06544897483184232
+      },
+      {
+        "row": 452,
+        "target_index": 451,
+        "projected_linear_velocity": 0.07499991840312727,
+        "world_Z_angular_velocity": 0.065450844171999
+      },
+      {
+        "row": 453,
+        "target_index": 452,
+        "projected_linear_velocity": 0.07499813027550463,
+        "world_Z_angular_velocity": 0.06544821525553372
+      }
+    ],
+    "position_consumption_m": 1e-06,
+    "angle_consumption_rad": 1e-06,
+    "M0_position_m": 5e-05,
+    "M0_angle_rad": 0.001,
+    "translation_and_yaw_gain": [
+      0.9,
+      1.1
+    ],
+    "lateral_m": 5e-05,
+    "endpoint_row": 903,
+    "first_goal_consumption_row": 901,
+    "last_no_submission_row": 1023,
+    "base_at_goal": "last target consumed plus original fixed station .5mm/1mrad tracking; not arm readiness",
+    "arm": "Conditional only after original complete PARK gate; 121-boundary window is finite opportunity, not predicted convergence",
+    "acquisition": "Separate unchanged Scanner/Camera conditions; no task completion inferred"
+  },
+  "geometry": {
+    "status": "NOMINAL_MODEL_PASS",
+    "checks": 2709,
+    "independent_recorded_q_shapes": [
+      [
+        2,
+        0.01666666753590107
+      ],
+      [
+        85,
+        0.7083333702757955
+      ],
+      [
+        93,
+        0.7750000404193997
+      ]
+    ],
+    "expected_checks": 2709,
+    "minima": {
+      "carrier_envelope_margin_m": 0.11999991548831601,
+      "carrier_shape_contact_reserve_m": 0.3379689245676845,
+      "arm_minimum_world_z_m": 1.2399988814184468,
+      "moving_envelope_margin_m": 0.06000023571182879,
+      "fixed_envelope_margin_m": 0.0
+    },
+    "failures": [],
+    "body_frame_invariance_roundoff": 4.440892098500626e-16,
+    "sampled_world_swept_envelope_aabb": [
+      [
+        -0.5270003036111593,
+        -0.5517457638216872,
+        -2.67028808578762e-08
+      ],
+      [
+        0.9203351136685599,
+        0.5517457928381173,
+        3.352999973297119
+      ]
+    ],
+    "body_fixed_hulls_refitted": false,
+    "world_aabb_used_only_for_swept_reporting_and_original_world_guards": true,
+    "map_scope": "Only the raw-authored single-robot/ground/free-scene fixture. Aircraft/other obstacles UNKNOWN, not assumed empty.",
+    "assumptions": "Each actual q shape is rigidly transported independently; no future q, contact force, dynamic response, or continuous collision proof.",
+    "continuous_sweep_qualification": false,
+    "contacts": "NOT_PREDICTED"
+  },
+  "scope": {
+    "apps_created": 0,
+    "physics_steps": 0,
+    "native_getters": 0,
+    "native_setters": 0,
+    "native_or_gpu_modules": [],
+    "production_files_written": 0,
+    "formal_tests_written": 0,
+    "assets_read": [
+      "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assets/rokeaCR12/derived/fixed_lift0_v1/cr12_fixed_lift0.urdf"
+    ],
+    "geometry_source": "original raw mesh local bounds; no USD open",
+    "new_rotation_and_long_distance_actual_coverage": "NOT_ESTABLISHED"
+  },
+  "inputs_unchanged": true
+}

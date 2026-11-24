@@ -18,7 +18,7 @@ import test_cr12_carrier_transfer_runtime as ports
 import test_cr12_fabric_intervention_supervisor as old_state
 from test_cr12_carrier_poisson_supervisor import write
 
-R=ROOT/'logs/scan_assignment/20261016_cr12_carrier_transfer/repro'
+R=ROOT/'scripts/environments/configs/pre/scene'
 
 
 class CarrierTransferSupervisorTests(unittest.TestCase):

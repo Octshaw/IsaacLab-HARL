@@ -1,0 +1,98 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+  "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "pair_semantics": "complete_allowed_set",
+  "version": "m1_r2_a_v1",
+  "feasibility_source": "M3/N50 A2 CPU INTEGRATION ONLY",
+  "scope": "Three first-request regression cases, including a known negative. All other pairs outside this CPU exercise.",
+  "pairs": [
+    {
+      "robot_id": 1,
+      "task_id": 13,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "79a44bdf56b840c3f48eb2273f0ef5a0a177189fe7d0b91341ef307a170845ca",
+      "endpoint_seed": [
+        -2.439795747974616e-15,
+        1.3088878949347253,
+        1.719653312867217,
+        2.2280794238265478e-12,
+        -3.028541207801867,
+        -0.7853981633952305
+      ],
+      "seed_source": {
+        "record": "r1_t13_A2.json",
+        "sha256": "ac93e3c291d716c80cfd3f157e373be848dcbf2df3627cbc3a4d3c44b5c6f299",
+        "field": "seed",
+        "origin": "selected Training endpoint"
+      }
+    },
+    {
+      "robot_id": 0,
+      "task_id": 20,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        4.93564981644,
+        -0.4704026318000001,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "51745a4ca1703090a434a327ae24adb97e5c23cc14aa11b056de7a15da6660d3",
+      "endpoint_seed": [
+        -2.4212654569120824e-05,
+        1.3386269899314043,
+        1.6960086245348172,
+        0.010192972193908412,
+        -3.0342999999999996,
+        -0.7752394074060821
+      ],
+      "seed_source": {
+        "record": "r0_t20_A2.json",
+        "sha256": "9328cb3262f14f38ed1257856335e42a32b03a449373c0fe774cf304eefdbb72",
+        "field": "seed",
+        "origin": "selected Training endpoint"
+      }
+    },
+    {
+      "robot_id": 2,
+      "task_id": 46,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f935420c0d62ac2a0c8546c3f320527d518d55cd785c4aba0a6cfca16d072380",
+      "endpoint_seed": [
+        -4.2462733934629586e-16,
+        2.039786621726176,
+        0.8832917569106334,
+        4.2183268396282744e-14,
+        -2.923078378636809,
+        -0.7853981633974054
+      ],
+      "seed_source": {
+        "record": "r2_t46_A2.json",
+        "sha256": "89b7eeb87044059d0137c9b23fa91227e1be2adff3fbd459769d75e899aeb690",
+        "field": "seed",
+        "origin": "selected Training endpoint"
+      }
+    }
+  ],
+  "positioning_version": "layout_b_training_a2_v1"
+}

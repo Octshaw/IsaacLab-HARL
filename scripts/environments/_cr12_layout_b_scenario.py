@@ -255,9 +255,31 @@ class LayoutBTrainingScenario(LayoutBScenario):
         object.__setattr__(self, 'taskset_sha256', taskset.taskset_sha256)
         object.__setattr__(self, 'execution_sha256', compiled['execution_sha256'])
         object.__setattr__(self, 'feasibility_source', execution['feasibility_source'])
+        if execution['feasibility_source'] == 'REPRESENTATIVE_NATIVE_ONLY':
+            object.__setattr__(self,'representative_task_wall_s',execution['verification']['task_wall_s'])
+        version = execution.get('positioning_version')
+        if version is not None:
+            from _cr12_reselected_control import TRAINING_A2
+            if version != TRAINING_A2:
+                raise ValueError('Unknown Layout-B training positioning version')
+            seeds = {}
+            for pair in execution['pairs']:
+                r, t = pair['robot_id'], pair['task_id']
+                if pair['world_goal_sha256'] != self._goal_hashes[t]:
+                    raise ValueError('A2 endpoint seed belongs to a different WORLD goal')
+                seeds[r, t] = tuple(pc._array(pair['endpoint_seed'], (6,), 'pair endpoint seed'))
+            object.__setattr__(self, '_endpoint_seed_rows', tuple(seeds.items()))
+            object.__setattr__(self, 'positioning_version', version)
+
+    @property
+    def endpoint_seeds(self):
+        from types import MappingProxyType
+        return MappingProxyType(dict(self._endpoint_seed_rows))
 
     def identity(self):
         result = super().identity()
+        if hasattr(self, 'positioning_version'):
+            result['positioning_version'] = self.positioning_version
         result.update(scope='BOUNDED_TRAINING', pair_semantics='complete_allowed_set',
                       taskset_sha256=self.taskset_sha256, workpiece_sha256=self._document['workpiece']['sha256'],
                       execution_file=self.execution_file, execution_sha256=self.execution_sha256,
@@ -297,7 +319,7 @@ class LayoutBTrainingScenario(LayoutBScenario):
                      carrier_limits=[h+route]*3, carrier_total=3*(h+route),
                      target_getter_limits=[2*(h+4)]*3, target_getter_total=12*(h+4),
                      camera_query_limits=[1200*count]*3, camera_coupled_limit=3600*count,
-                     task_execution_seconds=[value['task_execution_seconds'][0]]*count)
+                     task_execution_seconds=[getattr(self,'representative_task_wall_s',value['task_execution_seconds'][0])]*count)
         return value
 
 

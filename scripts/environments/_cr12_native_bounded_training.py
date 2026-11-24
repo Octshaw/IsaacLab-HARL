@@ -38,6 +38,17 @@ class NativeTrainingHost:
         started = time.perf_counter()
         folder = self.attempt / f'episode_{len(self.stages):03d}'
         folder.mkdir()
+        representative = 'representative' in self.frozen
+        if representative:
+            atomic_compact_json(folder/'preflight.json',self.frozen)
+            # Transparent NTFS compression preserves every original journal byte/offset.
+            import subprocess
+            try:
+                compression = subprocess.run(['compact.exe', '/C', str(folder)], capture_output=True)
+                storage = dict(ntfs_compression_exit=compression.returncode)
+            except OSError as error:
+                storage = dict(ntfs_compression_error=str(error))
+            atomic_compact_json(folder/'storage.json', storage)
         self.resources = {}
         self.recorder = CompactRecorder(folder, self.contract.CASE)
         self.recorder.result.update(no_cr12=False, no_mount=False, candidate=self.contract.CANDIDATE)
@@ -45,6 +56,8 @@ class NativeTrainingHost:
         self.steps = run_multi_robot_baseline(args, self.frozen, self.recorder, self.app,
                                               self.resources, candidate_contract=self.contract)
         runtime = self.pump_to_pause()
+        if representative:
+            return runtime
         stage = dict(runtime.identity)
         if any(previous['stage']['stage_id'] == stage['stage_id'] for previous in self.stages):
             raise RuntimeError('Episode replacement reused the preceding physical Stage')
@@ -64,6 +77,10 @@ class NativeTrainingHost:
                 raise RuntimeError(str(runtime.first_failure))
             if runtime.bounded_parked:
                 return runtime
+        runtime = self.resources['runtime']
+        if ('representative' in getattr(self, 'frozen', {}) and runtime.first_failure is None
+                and runtime.bridge is not None and runtime.bridge.administrative_horizon is not None):
+            return runtime
         raise RuntimeError(f'Native outer loop stopped before decision boundary: {self.resources["runtime"].first_failure}')
 
     def advance_d12(self, episode):

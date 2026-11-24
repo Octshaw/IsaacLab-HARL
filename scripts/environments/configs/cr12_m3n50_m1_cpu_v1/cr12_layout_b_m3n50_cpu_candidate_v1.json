@@ -1,0 +1,601 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+  "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "pair_semantics": "complete_allowed_set",
+  "version": "m1_v1",
+  "feasibility_source": "CPU_CANDIDATE / NOT_NATIVE_VALIDATED",
+  "scope": "Geometric first-request candidates ONLY. Controller replay and departure counterexamples are in the sidecars; no authorization for training.",
+  "pairs": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "controlled.tasks",
+      "world_goal_sha256": "d525e44d3dfd839fd19b73130e1df1c1d42f6a5e7c5f5a400ca095cb0878f702"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 2,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "controlled.tasks",
+      "world_goal_sha256": "235fa36b61e7b715cbc800f22a46ce12c93a11dd5393821bcc374e3e7e3729b7"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 2,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "controlled.tasks",
+      "world_goal_sha256": "235fa36b61e7b715cbc800f22a46ce12c93a11dd5393821bcc374e3e7e3729b7"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 4,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.06784535344,
+        -0.18031059489000012,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "6a0cd968e0ab1b18b74ac53517e764652371b1915d95864f96f15247cdf556f5"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 7,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        1.1826447380000005,
+        -3.13079880244,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "8133feab6958a4daf89c3ae408b628edde8fcff0784ca5bfc91817741151a062"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 9,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.198207162439999,
+        -0.1730446615,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c5481d573d1f245dc5a04af917399b1a1dfedef75c1dde60c2da9675a75b2fa9"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 10,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.9121179389999994,
+        2.90744913844,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "b944ca7c4aef0eb363b5ebcd1ea852d2b2ffd21c5bcaed7c1ad2ca0604e96850"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 11,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.8690772449999993,
+        -3.08071495044,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "bb7309476caef5d1c0abf21501176ae0f3fda383e0597025da989e300473dcb2"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 11,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.8690772449999993,
+        -3.08071495044,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "bb7309476caef5d1c0abf21501176ae0f3fda383e0597025da989e300473dcb2"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 13,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "79a44bdf56b840c3f48eb2273f0ef5a0a177189fe7d0b91341ef307a170845ca"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 15,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.22620139440000045,
+        -2.9256080104400004,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "946b4247cb0c8d8bb1e1b321848e61bfb5aa94ebdf41fe1145fe3c34812619c4"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 15,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.22620139440000045,
+        -2.9256080104400004,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "946b4247cb0c8d8bb1e1b321848e61bfb5aa94ebdf41fe1145fe3c34812619c4"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 20,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        4.93564981644,
+        -0.4704026318000001,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "51745a4ca1703090a434a327ae24adb97e5c23cc14aa11b056de7a15da6660d3"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 21,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.13809727344,
+        -0.0925133356,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "24e935d8afc5b67937473a6a4fc8c360ef816b1f2041e470f7e75c28a268d863"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 22,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.23065719469000046,
+        2.9238949174399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f7541f303496b33f615ea4908ed5a906c81bb0c558bc1948aa1a3138f63a6ca6"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 23,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.3813372326952171,
+        -2.5937013450076654,
+        0.053,
+        2.617993877991495
+      ],
+      "station_source": "EE_local_xy=(0.95,-0.15);yaw_offset=1.04719755",
+      "world_goal_sha256": "307c78e6a9ed498be8843ecb59c990140f8f88e0a95b2ecb6e484989d3f945c3"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 23,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.5163869008999995,
+        -2.88879753444,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "307c78e6a9ed498be8843ecb59c990140f8f88e0a95b2ecb6e484989d3f945c3"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 24,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.25771237344,
+        -0.39379462090000017,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "8872eae05b2848bbe90f1aa66d39fbc275a19306fee80d5d8bb932551f3a009a"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 25,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.225143319440001,
+        0.05311343065999999,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "621a64bb33e409f141a1f81cdbb8fd46b2a6feef703108401fbade984bd9763b"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 26,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.9607914828000006,
+        3.2252381164400004,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "44e41caab710d5158271ca83f2ec214ff73dd882254c2ddeedbd55530dd24407"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 27,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.3920129505000005,
+        -3.31197054644,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4d4e710bbe58ee418bbd9ba32fde9db20c6de1c90b38a49345b69eb2744bb10f"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 27,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.3920129505000005,
+        -3.31197054644,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4d4e710bbe58ee418bbd9ba32fde9db20c6de1c90b38a49345b69eb2744bb10f"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 28,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.097133679440001,
+        -0.2916060046000001,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "3be9e0b8da5789a9edc8f42f6f895cf12f2c226f2ca04136ab97a35ede74a15d"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 29,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.11877725844,
+        -0.062000948400000006,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "bcbef0df976e858b49d94fbec72c04dd96ec014cc9d50d85e880bb8089e2f463"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 31,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.9984927490000007,
+        -3.26188201744,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c22618850f8c8fb6d31c40249f9d364819baafb333d4b53bfd58033f6e436b45"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 31,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.9984927490000007,
+        -3.26188201744,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c22618850f8c8fb6d31c40249f9d364819baafb333d4b53bfd58033f6e436b45"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 32,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        4.917244906440001,
+        -0.45212003960000013,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "a9f02ed402fe3b323c2e774f3ab86cf25760c075615bf4118fa5669ebf7718be"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 35,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.6289543933000005,
+        -3.0541827934400008,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f5222fb4716b16ef488de6ef5b2aa4df37db7ba1056a70f93ca68f3287ad48e3"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 35,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.6289543933000005,
+        -3.0541827934400008,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f5222fb4716b16ef488de6ef5b2aa4df37db7ba1056a70f93ca68f3287ad48e3"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 36,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.22714227044,
+        -0.3414818383000001,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "2faf421e0ed76f772eb8df870012579467b2fe0c7ab1df22a64b2b99b313f2ea"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 37,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.96964582644,
+        -0.20730093470000002,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f69908c77dc7ca43732b765d7a5039d16ee8441c99229b985a2cc7a4b522268c"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 38,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4832c1dde4edc48575d7477c98443a25801c248647a5929ff237bd92fd9bc6da"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 38,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4832c1dde4edc48575d7477c98443a25801c248647a5929ff237bd92fd9bc6da"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 39,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.8401346919999995,
+        -3.26871276944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "9f2032c318dd8b452ed888972dbcfdbb728f3060862ba826b37826a37db3285c"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 39,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.8401346919999995,
+        -3.26871276944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "9f2032c318dd8b452ed888972dbcfdbb728f3060862ba826b37826a37db3285c"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 41,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.08819959844,
+        -0.12530411910000003,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "0a32dc9b901bf523334d049ba40ffb4faad4a186f97f4e6edf0e2235c21f2993"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 42,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.9425810871000004,
+        3.02902607544,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "1b1f076562d97dcd807b676badc08fa71967978315c731f3efa0e36dd9d53a56"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 43,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        0.7856557762152171,
+        -2.695147661007666,
+        0.053,
+        2.617993877991495
+      ],
+      "station_source": "EE_local_xy=(0.95,-0.15);yaw_offset=1.04719755",
+      "world_goal_sha256": "c776061aa67d1e7806aba1b101123a2b0974bab614644ebcddc09e6be56881d6"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 43,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.11206835737999946,
+        -3.1902438504400004,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c776061aa67d1e7806aba1b101123a2b0974bab614644ebcddc09e6be56881d6"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 44,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.04979817244,
+        -0.5010021889000001,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "d452dd7e6823818eb859daa39035d7e9e92f163e6761200839b1da21e3e7f7b3"
+    },
+    {
+      "robot_id": 2,
+      "task_id": 46,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f935420c0d62ac2a0c8546c3f320527d518d55cd785c4aba0a6cfca16d072380"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 47,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.9043704516999995,
+        -3.08523043944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c87c072f21f87d35bf9914b4b2ac83f571293a83458442ae78ffbc4a6075bb02"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 47,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.9043704516999995,
+        -3.08523043944,
+        0.053,
+        1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "c87c072f21f87d35bf9914b4b2ac83f571293a83458442ae78ffbc4a6075bb02"
+    },
+    {
+      "robot_id": 0,
+      "task_id": 48,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.13827645544,
+        -0.3961124621000002,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "ee14f9c151c5665d6803398d6bc5b412cdd673fbab8db2237079f45e1bd33458"
+    },
+    {
+      "robot_id": 1,
+      "task_id": 49,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.98668799444,
+        -0.2234515337,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "2277df9b3a6ee54632877ec2e649a7f644a322a2cb8664338d7ae8f01349110a"
+    }
+  ]
+}

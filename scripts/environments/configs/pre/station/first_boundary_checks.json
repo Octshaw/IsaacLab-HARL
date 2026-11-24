@@ -1,0 +1,1819 @@
+{
+  "schema": "cr12_planar_first_boundary_cpu_v1",
+  "status": "CPU_FIRST_BOUNDARY_PASS",
+  "provenance": {
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/cpu_planar_first_boundary.py": "e403b777157297a76064cfd2fbdf5a118b1efff05226b59114c6f1e3e6a52b2a",
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/cpu_planar_candidate.py": "4d07a70864a7052a6bcdce71974ba9bacef4c657c2f39ab81ea414b84c620528",
+    "logs/scan_assignment/20261020_cr12_mounted_identifiable_translation/attempt_01/probe_trace.jsonl": "841a51d42c73195cff35e566de1962459284c29cf0a485073c09b0e2ebc0f335",
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/planar_candidate.json": "cb129dfa2577313963241a14bb850a42bcceb3356482cad6c0b2b423a9d723a5",
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/trajectory.csv": "b45dc1fe5bcb1562ea5ee24dc7a1eee01527787ddae783a74ea9ee43002870b9",
+    "logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/response_extensions.json": "30d1d096869b21a5880e9116a686d2e69c346de13707340d05d8a14b51bbb316",
+    "scripts/environments/_cr12_identifiable_translation_contract.py": "e40effc031e59494ac7151f7755de7acc487ab0fbd21cb0ccc7f94dc9426be5b",
+    "scripts/environments/_cr12_mobile_native.py": "493eb748dfeb5b101a1aa580d472520c68d54274aebf4eb218463cc29dac8122",
+    "scripts/environments/_cr12_pose_control.py": "2d3ad0d59a7306b895feb9e16e5981651b42426e9e7b04013a0cc364b3856b1d"
+  },
+  "inputs_unchanged": true,
+  "source": {
+    "evidence_domain": "ACTUAL_RECORDED_NATIVE_BASELINE",
+    "clock": [
+      2,
+      0.01666666753590107
+    ],
+    "journal_sequence": 173,
+    "carrier_packet_xyzw": [
+      0.0,
+      0.0,
+      0.05299999937415123,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "base_points": {
+      "clock": [
+        2,
+        0.01666666753590107
+      ],
+      "identity": {
+        "robot_object_id": 2273612404368,
+        "view_object_id": 2273612402160,
+        "fixed_base": false,
+        "body_count": 7,
+        "joint_count": 6,
+        "collider_count": 10,
+        "root_paths": [
+          "/World/CR12/agv"
+        ],
+        "body_paths": [
+          "/World/CR12/agv",
+          "/World/CR12/link_1",
+          "/World/CR12/link_2",
+          "/World/CR12/link_3",
+          "/World/CR12/link_4",
+          "/World/CR12/link_5",
+          "/World/CR12/link_6"
+        ],
+        "joint_paths": [
+          "/World/CR12/joints/joint_1",
+          "/World/CR12/joints/joint_2",
+          "/World/CR12/joints/joint_3",
+          "/World/CR12/joints/joint_4",
+          "/World/CR12/joints/joint_5",
+          "/World/CR12/joints/joint_6"
+        ],
+        "colliders": [
+          [
+            "/World/CR12/agv/collisions/agv_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/agv/collisions/elevate_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/agv/collisions/base_link_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/link_1/collisions/link_1_collision/mesh",
+            "link_1"
+          ],
+          [
+            "/World/CR12/link_2/collisions/link_2_collision/mesh",
+            "link_2"
+          ],
+          [
+            "/World/CR12/link_3/collisions/link_3_collision/mesh",
+            "link_3"
+          ],
+          [
+            "/World/CR12/link_4/collisions/link_4_collision/mesh",
+            "link_4"
+          ],
+          [
+            "/World/CR12/link_5/collisions/link_5_collision/mesh",
+            "link_5"
+          ],
+          [
+            "/World/CR12/link_6/collisions/link_6_collision/mesh",
+            "link_6"
+          ],
+          [
+            "/World/CR12/link_6/collisions/scanner_collision/mesh",
+            "link_6"
+          ]
+        ],
+        "body_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "joint_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "root_pose": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3504177331924438e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "root_link_velocity_w": [
+        -9.458940837776276e-05,
+        4.25853495251603e-05,
+        -7.447821242164935e-05,
+        2.9327140509849414e-05,
+        0.00019780543516390026,
+        2.4359980670851655e-05
+      ],
+      "body_poses": {
+        "agv": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -3.03611159324646e-07
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.3498356565833092e-07
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.05299997329711914
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "body_link_velocity_w": [
+        [
+          -9.458940837776276e-05,
+          4.25853495251603e-05,
+          -7.447821242164935e-05,
+          2.9327140509849414e-05,
+          0.00019780543516390026,
+          2.4359980670851655e-05
+        ]
+      ],
+      "carrier": {
+        "identity": {
+          "view_object_id": 2273612404416,
+          "native_view_object_id": 2273612413632,
+          "count": 1,
+          "prim_paths": [
+            "/World/CR12Carrier"
+          ],
+          "max_shapes": 1,
+          "device": "cpu",
+          "kinematic_native_flag": "NOT_AVAILABLE_IN_INSTALLED_VIEW_API"
+        },
+        "pose": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.05299999937415123
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "link_velocity_w": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "response": {
+    "evidence_domain": "NOMINAL_MODEL_BASE_POINTS_ONLY",
+    "relative_row": 1,
+    "absolute_clock": [
+      3,
+      0.025000001303851604
+    ],
+    "consumes_target_index": 0,
+    "base_points": {
+      "clock": [
+        3,
+        0.025000001303851604
+      ],
+      "identity": {
+        "robot_object_id": 2273612404368,
+        "view_object_id": 2273612402160,
+        "fixed_base": false,
+        "body_count": 7,
+        "joint_count": 6,
+        "collider_count": 10,
+        "root_paths": [
+          "/World/CR12/agv"
+        ],
+        "body_paths": [
+          "/World/CR12/agv",
+          "/World/CR12/link_1",
+          "/World/CR12/link_2",
+          "/World/CR12/link_3",
+          "/World/CR12/link_4",
+          "/World/CR12/link_5",
+          "/World/CR12/link_6"
+        ],
+        "joint_paths": [
+          "/World/CR12/joints/joint_1",
+          "/World/CR12/joints/joint_2",
+          "/World/CR12/joints/joint_3",
+          "/World/CR12/joints/joint_4",
+          "/World/CR12/joints/joint_5",
+          "/World/CR12/joints/joint_6"
+        ],
+        "colliders": [
+          [
+            "/World/CR12/agv/collisions/agv_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/agv/collisions/elevate_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/agv/collisions/base_link_collision/mesh",
+            "agv"
+          ],
+          [
+            "/World/CR12/link_1/collisions/link_1_collision/mesh",
+            "link_1"
+          ],
+          [
+            "/World/CR12/link_2/collisions/link_2_collision/mesh",
+            "link_2"
+          ],
+          [
+            "/World/CR12/link_3/collisions/link_3_collision/mesh",
+            "link_3"
+          ],
+          [
+            "/World/CR12/link_4/collisions/link_4_collision/mesh",
+            "link_4"
+          ],
+          [
+            "/World/CR12/link_5/collisions/link_5_collision/mesh",
+            "link_5"
+          ],
+          [
+            "/World/CR12/link_6/collisions/link_6_collision/mesh",
+            "link_6"
+          ],
+          [
+            "/World/CR12/link_6/collisions/scanner_collision/mesh",
+            "link_6"
+          ]
+        ],
+        "body_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "joint_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "root_pose": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -3.03611159324646e-07
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.3504177331924438e-07
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05299997329711914
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "root_link_velocity_w": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body_poses": {
+        "agv": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -3.03611159324646e-07
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.3498356565833092e-07
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.05299997329711914
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "body_link_velocity_w": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "carrier": {
+        "identity": {
+          "view_object_id": 2273612404416,
+          "native_view_object_id": 2273612413632,
+          "count": 1,
+          "prim_paths": [
+            "/World/CR12Carrier"
+          ],
+          "max_shapes": 1,
+          "device": "cpu",
+          "kinematic_native_flag": "NOT_AVAILABLE_IN_INSTALLED_VIEW_API"
+        },
+        "pose": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.05299999937415123
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "link_velocity_w": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "zero_twist_is_model_assumption": true,
+    "arm_FK_J_q_dq_response": "NOT_MODELED"
+  },
+  "fresh_budget": {
+    "new_Aq": 0.03673843913883292,
+    "new_Wq": 0.05436426373046532,
+    "actual_b2_demands": {
+      "carrier": {
+        "linear_demand": 0.03793843907624805,
+        "angular_demand": 0.05556426366788045,
+        "linear_pass": true,
+        "angular_pass": true
+      },
+      "agv": {
+        "linear_demand": 0.0532626178986676,
+        "angular_demand": 0.07973777915856489,
+        "linear_pass": true,
+        "angular_pass": true
+      }
+    },
+    "future_fresh_recheck_required": true
+  },
+  "cases": [
+    {
+      "name": "actual_b2_residual_to_distinct_nominal_P0_zero_velocity",
+      "expected_pass": true,
+      "actual": {
+        "passed": true,
+        "failures": [],
+        "original_pair": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "root_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0,
+              "limit": 0.10000500000000001,
+              "margin": 0.10000500000000001
+            },
+            "base_angular_speed_rps": {
+              "value": 0.0,
+              "limit": 0.150005,
+              "margin": 0.150005
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.015324178822419546,
+              "limit": 0.10120000000000001,
+              "margin": 0.08587582117758047
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.02417351549068445,
+              "limit": 0.30119999999999997,
+              "margin": 0.2770264845093155
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 3.3331070821418963e-07,
+              "limit": 0.0005,
+              "margin": 0.0004996666892917858
+            },
+            "original_absolute_mount_rad": {
+              "value": 0.0,
+              "limit": 0.001,
+              "margin": 0.001
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 0.0,
+          "rotation_error_rad": 0.0,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": true
+        }
+      }
+    },
+    {
+      "name": "first_P0_position_offset_2um",
+      "expected_pass": false,
+      "actual": {
+        "passed": false,
+        "failures": [
+          "P0_consumption_position"
+        ],
+        "original_pair": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.00023999998748302524,
+              "limit": 0.0017,
+              "margin": 0.0014600000125169746
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "root_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0,
+              "limit": 0.10000500000000001,
+              "margin": 0.10000500000000001
+            },
+            "base_angular_speed_rps": {
+              "value": 0.0,
+              "limit": 0.150005,
+              "margin": 0.150005
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.015324178822419546,
+              "limit": 0.10120000000000001,
+              "margin": 0.08587582117758047
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.02417351549068445,
+              "limit": 0.30119999999999997,
+              "margin": 0.2770264845093155
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.00023999998748302524,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                -0.00023999998748302524,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 2.307713297944272e-06,
+              "limit": 0.0005,
+              "margin": 0.0004976922867020558
+            },
+            "original_absolute_mount_rad": {
+              "value": 0.0,
+              "limit": 0.001,
+              "margin": 0.001
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 2e-06,
+          "rotation_error_rad": 0.0,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": false
+        }
+      }
+    },
+    {
+      "name": "first_P0_angular_offset_2urad",
+      "expected_pass": false,
+      "actual": {
+        "passed": false,
+        "failures": [
+          "P0_consumption_angle"
+        ],
+        "original_pair": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0002399999874830253,
+              "limit": 0.0025,
+              "margin": 0.0022600000125169747
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "root_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0,
+              "limit": 0.10000500000000001,
+              "margin": 0.10000500000000001
+            },
+            "base_angular_speed_rps": {
+              "value": 0.0,
+              "limit": 0.150005,
+              "margin": 0.150005
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.015324178822419546,
+              "limit": 0.10120000000000001,
+              "margin": 0.08587582117758047
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.02417351549068445,
+              "limit": 0.30119999999999997,
+              "margin": 0.2770264845093155
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0002399999874830253
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                -0.0002399999874830253
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 3.3331070821418963e-07,
+              "limit": 0.0005,
+              "margin": 0.0004996666892917858
+            },
+            "original_absolute_mount_rad": {
+              "value": 2.0000000000000003e-06,
+              "limit": 0.001,
+              "margin": 0.000998
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 0.0,
+          "rotation_error_rad": 2.0000000000000003e-06,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": false
+        }
+      }
+    },
+    {
+      "name": "first_P0_reuses_baseline_clock",
+      "expected_pass": false,
+      "actual": {
+        "passed": false,
+        "failures": [
+          "adjacent_actual_clock"
+        ],
+        "original_pair": {
+          "passed": false,
+          "failures": [
+            {
+              "gate": "adjacent_actual_clock",
+              "value": [
+                [
+                  2,
+                  0.01666666753590107
+                ],
+                [
+                  2,
+                  0.01666666753590107
+                ]
+              ],
+              "limit": "one completed boundary and h within 1e-12"
+            }
+          ],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "root_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0,
+              "limit": 0.10000500000000001,
+              "margin": 0.10000500000000001
+            },
+            "base_angular_speed_rps": {
+              "value": 0.0,
+              "limit": 0.150005,
+              "margin": 0.150005
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.015324178822419546,
+              "limit": 0.10120000000000001,
+              "margin": 0.08587582117758047
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.02417351549068445,
+              "limit": 0.30119999999999997,
+              "margin": 0.2770264845093155
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 3.3331070821418963e-07,
+              "limit": 0.0005,
+              "margin": 0.0004996666892917858
+            },
+            "original_absolute_mount_rad": {
+              "value": 0.0,
+              "limit": 0.001,
+              "margin": 0.001
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 0.0,
+          "rotation_error_rad": 0.0,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": true
+        }
+      }
+    },
+    {
+      "name": "first_pair_time_offset_1ns",
+      "expected_pass": false,
+      "actual": {
+        "passed": false,
+        "failures": [
+          "adjacent_actual_clock"
+        ],
+        "original_pair": {
+          "passed": false,
+          "failures": [
+            {
+              "gate": "adjacent_actual_clock",
+              "value": [
+                [
+                  2,
+                  0.01666666753590107
+                ],
+                [
+                  3,
+                  0.025000002303851604
+                ]
+              ],
+              "limit": "one completed boundary and h within 1e-12"
+            }
+          ],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "root_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0,
+              "limit": 0.10000500000000001,
+              "margin": 0.10000500000000001
+            },
+            "base_angular_speed_rps": {
+              "value": 0.0,
+              "limit": 0.150005,
+              "margin": 0.150005
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.015324178822419546,
+              "limit": 0.10120000000000001,
+              "margin": 0.08587582117758047
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.02417351549068445,
+              "limit": 0.30119999999999997,
+              "margin": 0.2770264845093155
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.011350728413344913,
+                -0.005110241676499363,
+                0.00893738502447697,
+                -0.0035192566776383913,
+                -0.02373665098170521,
+                -0.002923197528045567
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 3.3331070821418963e-07,
+              "limit": 0.0005,
+              "margin": 0.0004996666892917858
+            },
+            "original_absolute_mount_rad": {
+              "value": 0.0,
+              "limit": 0.001,
+              "margin": 0.001
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 0.0,
+          "rotation_error_rad": 0.0,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": true
+        }
+      }
+    },
+    {
+      "name": "first_pair_linear_acceleration_0p12",
+      "expected_pass": false,
+      "actual": {
+        "passed": false,
+        "failures": [
+          "base_linear_acceleration_mps2"
+        ],
+        "original_pair": {
+          "passed": false,
+          "failures": [
+            {
+              "gate": "base_linear_acceleration_mps2",
+              "value": 0.11999999374151263,
+              "limit": 0.10120000000000001
+            }
+          ],
+          "metrics": {
+            "carrier_fd_linear_mps": {
+              "value": 0.0,
+              "limit": 0.0017,
+              "margin": 0.0017
+            },
+            "carrier_fd_angular_rps": {
+              "value": 0.0,
+              "limit": 0.0025,
+              "margin": 0.0025
+            },
+            "agv_fd_linear_mps": {
+              "value": 0.0009094662476097912,
+              "limit": 0.0017,
+              "margin": 0.0007905337523902087
+            },
+            "agv_fd_angular_rps": {
+              "value": 0.00020144597292859608,
+              "limit": 0.0025,
+              "margin": 0.002298554027071404
+            },
+            "root_fd_linear_mps": {
+              "value": 0.0009094662476097912,
+              "limit": 0.0017,
+              "margin": 0.0007905337523902087
+            },
+            "root_fd_angular_rps": {
+              "value": 0.00020144597292859608,
+              "limit": 0.0025,
+              "margin": 0.002298554027071404
+            },
+            "base_linear_speed_mps": {
+              "value": 0.0009094662476097912,
+              "limit": 0.10000500000000001,
+              "margin": 0.09909553375239022
+            },
+            "base_angular_speed_rps": {
+              "value": 0.00020144597292859608,
+              "limit": 0.150005,
+              "margin": 0.1498035540270714
+            },
+            "base_translation_increment_m": {
+              "value": 0.0,
+              "limit": 0.0008433333333333334,
+              "margin": 0.0008433333333333334
+            },
+            "base_rotation_increment_rad": {
+              "value": 0.0,
+              "limit": 0.00126,
+              "margin": 0.00126
+            },
+            "base_linear_acceleration_mps2": {
+              "value": 0.11999999374151263,
+              "limit": 0.10120000000000001,
+              "margin": -0.018799993741512616
+            },
+            "base_angular_acceleration_rps2": {
+              "value": 0.0,
+              "limit": 0.30119999999999997,
+              "margin": 0.30119999999999997
+            }
+          },
+          "points": {
+            "carrier": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_minus_fd_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_acceleration_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "agv": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0009054105916222373,
+                4.25853495251603e-05,
+                -7.447821242164935e-05,
+                2.9327140509849414e-05,
+                0.00019780543516390026,
+                2.4359980670851655e-05
+              ],
+              "native_minus_fd_world": [
+                0.0009054105916222373,
+                4.25853495251603e-05,
+                -7.447821242164935e-05,
+                2.9327140509849414e-05,
+                0.00019780543516390026,
+                2.4359980670851655e-05
+              ],
+              "native_acceleration_world": [
+                0.11999999374151263,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "root": {
+              "fd_twist_world": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "native_link_twist_world": [
+                0.0009054105916222373,
+                4.25853495251603e-05,
+                -7.447821242164935e-05,
+                2.9327140509849414e-05,
+                0.00019780543516390026,
+                2.4359980670851655e-05
+              ],
+              "native_minus_fd_world": [
+                0.0009054105916222373,
+                4.25853495251603e-05,
+                -7.447821242164935e-05,
+                2.9327140509849414e-05,
+                0.00019780543516390026,
+                2.4359980670851655e-05
+              ],
+              "native_acceleration_world": [
+                0.11999999374151263,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "original_pose_checks": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "original_absolute_mount_m": {
+              "value": 3.3331070821418963e-07,
+              "limit": 0.0005,
+              "margin": 0.0004996666892917858
+            },
+            "original_absolute_mount_rad": {
+              "value": 0.0,
+              "limit": 0.001,
+              "margin": 0.001
+            },
+            "original_root_body_m": {
+              "value": 5.820766091346741e-11,
+              "limit": 1e-05,
+              "margin": 9.999941792339087e-06
+            },
+            "original_root_body_rad": {
+              "value": 0.0,
+              "limit": 1e-05,
+              "margin": 1e-05
+            }
+          }
+        },
+        "P0_consumption": {
+          "position_error_m": 0.0,
+          "rotation_error_rad": 0.0,
+          "position_limit_m": 1e-06,
+          "rotation_limit_rad": 1e-06,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "coverage": {
+    "first_pair_count": 1,
+    "first_pair_positive_models": 1,
+    "first_boundary_negative_cases": 5,
+    "internal_pairs_per_other_model": 1022,
+    "combined_full_measurement_pairs": 1023,
+    "accounting": "actual b2→nominal row1 is separate from the 1022 internal row1→row1023 pairs",
+    "original_geometry_rerun": false
+  },
+  "limitations": "The original numeric pair and independent P0 consumption checks pass for this model. No native P0 response, future disturbance, complete arm state consistency or actual target consumption is established.",
+  "scope": {
+    "apps_created": 0,
+    "physics_steps": 0,
+    "native_getters": 0,
+    "native_setters": 0,
+    "production_writes": 0,
+    "formal_test_writes": 0
+  }
+}

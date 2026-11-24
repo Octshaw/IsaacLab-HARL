@@ -41,7 +41,7 @@ class Fixture(reused.Fixture):
         def setter(target,ids):
             runtime.target_attempts+=1
             value=p.carrier.set_kinematic_targets(target,ids);runtime.target_returns+=1;return value
-        return c.HighConfigurationAdapter(p.sim,p.carrier,info=p.fx.info,model=p.fx.model,
+        return c.make_probe_adapter(runtime,p.sim,p.carrier,info=p.fx.info,model=p.fx.model,
             expected_bodies=APPROVED_BODIES,usd_bodies=p.usd_bodies,configuration=p.configuration,
             selected_pd=reused.PD,ground_path='/World/Ground',clock=runtime.native_clock,guard=runtime._guard,
             record=runtime.emit,carrier_path=c.BODY_PATH,profile=self.scenario.profile,execution_scenario=self.scenario,

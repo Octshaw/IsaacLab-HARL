@@ -1,3 +1,79 @@
+## CR12 R1–R8 · 长期配置依赖与提交清单
+
+长期输入的来源、保留的历史审阅依赖、无历史日志准备检查，以及按路径区分的里程碑和前置改动。[收口报告](202611/20261124/CR12_R1_R8_MILESTONE_CLOSURE_AND_PERSISTENT_CONFIG_DEPENDENCY_CLEANUP_REPORT.md) · [手动提交清单](202611/20261124/CR12_R1_R8_MANUAL_COMMIT_MANIFEST.md)
+
+## CR12-PHYS-R8 · 官方 Gain Tuner 辅助的有界六轴驱动整定
+
+本机 4.5 正弦轨迹复用、C1 六轴实测、带载保持、原 A2、Scanner WORLD 稳定窗口与监督关闭结果。[R8 正式报告与逐步数据](202611/20261124/CR12_GAIN_TUNER_ASSISTED_BOUNDED_FULL_ARM_DRIVE_TUNING_REPORT.md)
+
+## CR12-PHYS-R7 · D1+K1 下的 M3/N50 代表性 r1/t13 自然执行
+
+三机参数时序、原 Physics 4029/4849 对照、Physics 5098 的新 J2 首错、任务与关闭证据。单任务未完成。[正式报告与独立审阅](202611/20261123/CR12_D1_K1_M3N50_R1_T13_NATIVE_COMPLETION_REPORT.md)
+
+## CR12-PHYS-R6 · 固定高构型初态的 J4 刚度 Native 配对
+
+Physics 1–721 的 K0/K1 同钟实测、J4 位置偏差与残余速度、J2 漂移、原生驱动及惯性读回和关闭记录。[J4 有界保持报告与六轴逐步数据](202611/20261123/CR12_J4_STIFFNESS_K0_K1_BOUNDED_NATIVE_RESPONSE_REPORT.md)
+
+## CR12-PHYS-R5 · Physics 4849 的 J4 离线归因与三维姿态
+
+命令 #3800–#3824 对齐、未提交候选、名义 PD 与重力估算，以及 Isaac Sim 停止时间线的多角度截图。[正式分析与六视图](202611/20261123/CR12_J4_BOUNDED_OFFLINE_ATTRIBUTION_AND_POSE_RECONSTRUCTION_REPORT.md)
+
+## CR12-PHYS-R4 · D1 下的 M3/N50 代表性 r1/t13 扫描
+
+三台原生 articulation 的限力读回、Physics 4029 同步对照、Physics 4849 J4 命令拒绝与未完成任务的独立审阅。[正式执行报告](202611/20261123/CR12_D1_M3N50_R1_T13_REPRESENTATIVE_NATIVE_COMPLETION_REPORT.md)
+
+## CR12-PHYS-R3-R2 · B0/D1 全新高构型 Native 配对结果
+
+两次真实 PhysX get/set/get、B0 锚证明、六轴共同窗口、D1 单侧保持、原首错及关闭证据。[正式实验报告](202611/20261123/CR12_HIGH_CONFIGURATION_FRESH_B0_D1_NATIVE_PAIR_EXECUTION_REPORT.md)
+
+## CR12-PHYS-R3-R2-A · 全新 B0/D1 Native 配对准备
+
+B0 冻结凭据、D1 锚依赖、实际入口 CPU 预检、启动顺序、预算和独立审阅。[正式准备报告](202611/20261123/CR12_HIGH_CONFIGURATION_FRESH_B0_D1_NATIVE_PAIR_PREPARATION_REPORT.md)
+
+## CR12-PHYS-R3-R1 · 专用限力 writer 与真实适配器 CPU 分派
+
+两臂设备端调用次数、写前与写后六轴值、故障传播、默认只读回归，以及 fresh Native 配对申请方案。[正式报告](202611/20261123/CR12_HIGH_CONFIGURATION_DRIVE_WRITE_INTERFACE_CPU_REPAIR_REPORT.md)
+
+## CR12-PHYS-R3 · 高构型 B0/D1 Native 限力配对
+
+B0 合法切换边界的真实 getter、只读分派首错、六轴前缀数据、独立审阅与关闭证据；D1 未启动。[实验报告](202611/20261123/CR12_HIGH_CONFIGURATION_B0_D1_NATIVE_DRIVE_LIMIT_COMPARISON_REPORT.md)
+
+## CR12-PHYS-R2 · 原厂连杆映射与双轴驱动候选
+
+官方六轴网格、质量属性、连续力矩证据边界，以及 D1 的 J2/J3 限力选值、CPU 对照和两组 Native 预算。[候选设计与复核](202611/20261123/CR12_MANUFACTURER_DRIVE_INERTIA_CANDIDATE_DESIGN_REPORT.md)
+
+## CR12-PHYS-R1 · 机械臂、扫描仪与 AGV 的质量属性及驱动来源
+
+含 R1300 厂商版本辨识、逐体惯量、5 kg 扫描仪独立候选及三个历史构型序列的离线重力对照。[参数审查与候选报告](202611/20261123/CR12_AGV_PHYSICAL_PARAMETER_AUDIT_AND_CANDIDATE_REVISION_REPORT.md)
+
+## M2-A B/C · r1/t13 单次 Native 执行与独立审阅
+
+实际 GPU PhysX 读回、运输和 A2 首错边界，含 335 个 D12、零完成、独立前缀核对及分层关闭结果。[实际报告与证据](202611/20261122/M3_N50_M2_A_REPRESENTATIVE_NATIVE_B_C_EXECUTION_AND_REVIEW.md)
+
+## M2-A-R1 · 代表性 Native 验证的物理后端
+
+启动参数、场景作者、PhysX 覆盖与 N21/N24 读回对照，含准备报告术语修订。[后端一致性核对](202611/20261122/M3_N50_M2_A_R1_PHYSICS_BACKEND_CONSISTENCY_REVIEW.md)
+
+## M2-A · M3/N50 代表性 Native 单任务验证
+
+阶段 A 的冻结输入、预算来源、CPU 回归、已知旧失败与一次性 Native 启动入口。当前 NOT_RUN。[准备报告与证据](202611/20261122/M3_N50_M2_A_REPRESENTATIVE_NATIVE_EXECUTION_REPORT.md)
+
+## M1-R2-A · M3/N50 正式 A2 定位与 Camera 时间合同
+
+r1/t13 从合法 Claim 到下一 OPEN 的逐步 CPU 与合成设备证据、同槽奖励、正负例、旧回归及单任务 Native 申请预算。[主报告、配置和测试入口](202611/20261122/M3_N50_M1_R2_A_FORMAL_A2_CAMERA_TIMING_INTEGRATION_REPORT.md)
+
+## M1-R1 · M3/N50 CPU 定位与连续执行
+
+三条 A0/A1/A2 控制对照、全命令定位几何、受控离站、同钟 Camera 首错与待批准的最小生产方案。[主报告与复算入口](202611/20261122/M3_N50_M1_R1_EXECUTION_FEASIBILITY_RECOVERY_REPORT.md)
+
+## M1 · M3/N50 CPU 任务域与正式执行合同
+
+含 150 对证据、45 条首站几何候选、共享与负载、728 条站间转场、Training 控制复算及待批准方案。[正式报告、数据与测试入口](202611/20261122/M3_N50_M1_CPU_DOMAIN_READINESS_REPORT.md)
+
+## M3/N50 任务域补全与有效 Native On-Policy 训练
+
+记录 Layout-B Pair/Station 覆盖、P1-B 有效样本、Native 正奖励和故障 Release/reassign 接线，以及分阶段验证与 App 预算建议。现状核实与设计已交付，等待审阅。[设计主报告](202611/20261122/M3_N50_TASK_DOMAIN_AND_EFFECTIVE_NATIVE_TRAINING_DESIGN.md)
+
 ## S3-MILESTONE-GIT-R1 · PD Configuration Migration and Commit Readiness Repair
 
 正式配置、来源等价、Native 读回边界及 81 项手动提交范围。[R1 报告](202611/20261122/S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md)

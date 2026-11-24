@@ -1,0 +1,12 @@
+{
+  "experiment": "CR12-PHYS-R4",
+  "classification": "EXPERIMENTAL_DRIVE_HYPOTHESIS",
+  "pair": [1, 13],
+  "candidate": "cr12_physical_dynamics_candidate_r2_v1/D1",
+  "baseline_nm": [20, 60, 30, 10, 10, 5],
+  "requested_nm": [20, 100, 48.5, 10, 10, 5],
+  "instance_selection": "exact bound robot articulation prim path in native view",
+  "switch": "after initial real arm takeover before first target submission at same source clock",
+  "scanner": "S0",
+  "link_inertia": "I0"
+}

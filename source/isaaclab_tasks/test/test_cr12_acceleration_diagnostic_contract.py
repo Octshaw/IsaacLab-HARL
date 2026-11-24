@@ -86,7 +86,7 @@ class AccelerationDiagnosticTests(unittest.TestCase):
         self.assertEqual(diagnostic['metrics'][d.ACCELERATION_GATES[0]]['canonical_value'],canonical)
 
     def test_real_failure_pair_original_stop_exact_and_diagnostic_only(self):
-        path=ROOT/'logs/scan_assignment/20261021_cr12_acceleration_contract_review/repro/failure_pair.json'
+        path=ROOT/'scripts/environments/configs/pre/station/failure_pair.json'
         oracle=json.loads(path.read_text(encoding='utf-8'))
         samples=[]
         for row in oracle['pair']:

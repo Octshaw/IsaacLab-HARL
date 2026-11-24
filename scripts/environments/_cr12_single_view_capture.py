@@ -38,7 +38,8 @@ def check_arrived_hold(position_error_m, orientation_error_rad, native_dq):
 
 class SingleViewRequest:
     """A single request with sticky failure and separate data/save/OFF facts."""
-    def __init__(self, goal_id, attempt_id, product_path, capture_id, *, delivery_policy='artifact-required', execution_profile=None):
+    def __init__(self, goal_id, attempt_id, product_path, capture_id, *, delivery_policy='artifact-required',
+                 execution_profile=None, positioning_version=None):
         for name, value in (('goal_id', goal_id), ('attempt_id', attempt_id),
                             ('product_path', product_path), ('capture_id', capture_id)):
             if not isinstance(value, str) or not value:
@@ -58,6 +59,7 @@ class SingleViewRequest:
                 raise ValueError('Only the trusted shared capture integration profile is supported')
             self.pose_steps, self.total_steps = MAX_STEPS, REQUEST_MAX_STEPS
         self.execution_profile = execution_profile
+        self.positioning_version = positioning_version
         self._custody = None
         self.cancel_requested = None
         self.product_path = product_path
@@ -110,10 +112,16 @@ class SingleViewRequest:
         if not isinstance(evidence, dict) or evidence.get('updates_enabled') is not False:
             self._reject('OFF_REQUIRED', 'Actual product updates must be disabled')
 
-    def start_motion(self, off_evidence, now):
+    def start_motion(self, off_evidence, now, *, positioning_segment=None):
         self._require('READY_OFF')
         self._now(now)
         self._off(off_evidence)
+        if self.positioning_version is not None or positioning_segment is not None:
+            from _cr12_reselected_control import ActualStartReference, TRAINING_A2
+            if self.positioning_version != TRAINING_A2 or not isinstance(positioning_segment, ActualStartReference):
+                raise ValueError('Camera positioning version and actual-start segment must match')
+            self.pose_steps = positioning_segment.total_steps
+            self.total_steps = self.pose_steps + CAPTURE_STEPS + CLOSE_STEPS
         self._transition('MOVING_OFF')
 
     def observe_tick(self, tick, updates_enabled, now):

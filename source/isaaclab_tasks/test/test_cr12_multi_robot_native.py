@@ -69,7 +69,7 @@ class TeamFixture:
         self.context=dict(robots=contexts)
         if scenario is not None:
             self.context['scenario']=scenario.identity()
-            if getattr(scenario,'probe_only',False):
+            if getattr(scenario,'layout_b_workpiece',False) or getattr(scenario,'probe_only',False):
                 self.context['workpiece']=dict(collision_path=scenario.fixture_manifest()['workpiece']['prim_path']+'/Mesh')
         options={} if adapter_factory is None else dict(adapter_factory=adapter_factory)
         self.team=TeamNative(self.context,self.sim,[f.carrier for f in self.fixtures],clock=self.clock,

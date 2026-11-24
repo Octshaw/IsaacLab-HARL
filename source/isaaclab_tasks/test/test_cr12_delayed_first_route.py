@@ -52,7 +52,7 @@ def check_delayed_negatives(test, runtime, slot):
 
 class DelayedFirstRouteTests(unittest.TestCase):
     def test_original_fresh_window_and_profile_stay_strict(self):
-        path=Path(__file__).resolve().parents[3]/'logs/scan_assignment/20261020_cr12_task_motion_handoff/repro/first_boundary_checks.json'
+        path=Path(__file__).resolve().parents[3]/'scripts/environments/configs/pre/station/first_boundary_checks.json'
         first=json.loads(path.read_text())
         baseline=first['source']['base_points'];baseline['carrier']['pose_xyzw']=first['source']['carrier_packet_xyzw']
         plan=c.compile_trajectory(baseline)

@@ -13,12 +13,16 @@ from _cr12_task_station_planar_handoff import numpy_dls_actual
 SCENARIO_ID='cr12_layout_b_m3n50_controlled_first_requests_v1'
 SELECTION='layout-b-m3n50-controlled-first-requests'
 VERSION='actual_start_ff_previous_reference_dls_v1'
+TRAINING_A2='layout_b_training_a2_v1'
 GAIN=2.0
 NOMINAL_SPEED=.15-GAIN*.035-2.0**-22/pc.DT
 BRIDGE_STEPS=120
 SETTLE_STEPS=600
 
 def enabled(scenario):return scenario is not None and scenario.scenario_id==SCENARIO_ID
+
+def training_a2(scenario):
+    return getattr(scenario, 'positioning_version', None) == TRAINING_A2
 
 def planning_domain(limits):
     limits=pc._array(limits,(6,2),'actual joint limits')

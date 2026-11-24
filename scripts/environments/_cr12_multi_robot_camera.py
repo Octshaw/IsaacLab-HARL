@@ -149,14 +149,29 @@ class MultiRobotCameraTeam:
         self.ids[robot] = ids
         self.requests[robot] = SingleViewRequest(ids['goal_id'], ids['attempt_id'],
             self.owners[robot].product_path, ids['capture_id'], delivery_policy='raw-held-with-custody',
+            positioning_version=getattr(self.scenario, 'positioning_version', None),
             execution_profile=self.scenario.profile if self.scenario is not None and self.scenario.profile=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1' else None)
         self._emit('m2_camera_bound', robot_id=robot, binding=ids, record=result)
         return result
 
-    def start_positioning(self, robot, now):
+    def start_positioning(self, robot, now, *, session=None):
         """Request local clock starts at arm positioning, not carrier transport."""
         self._outside()
-        self.requests[robot].start_motion(self.owners[robot].assert_off('arm_positioning_start'), now)
+        from _cr12_reselected_control import training_a2
+        segment = None
+        if training_a2(self.scenario):
+            ids = self.ids[robot]
+            if (session is None or session.request['scenario'].get('execution_sha256') != self.scenario.execution_sha256
+                    or session.robot_id != robot
+                    or session.task_id != ids['task_id'] or session.request['attempt_id'] != ids['run_instance_id']
+                    or session.request['task']['world_goal_sha256'] != ids['world_goal_sha256']):
+                raise ValueError('A2 positioning plan differs from current owned request')
+            segment = session.segment
+        request = self.requests[robot]
+        request.start_motion(self.owners[robot].assert_off('arm_positioning_start'), now, positioning_segment=segment)
+        if segment is not None:
+            return dict(binding=dict(ids), positioning_version=self.scenario.positioning_version,
+                        pose_steps=request.pose_steps, total_steps=request.total_steps, start_step=request.step)
 
     def observe_tick(self, robot, tick, *, updates_enabled, now):
         self._outside()

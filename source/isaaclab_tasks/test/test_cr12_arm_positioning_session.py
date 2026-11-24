@@ -38,7 +38,7 @@ def session_fixture(*, b=2, goal_state=False, profile=PROFILE):
 class ArmPositioningSessionTests(unittest.TestCase):
     def test_exact_historical_first_proposal_oracle_is_not_runtime_authority(self):
         # The historical cache is optional test data, never a production import.
-        path=ROOT/'logs/scan_assignment/20261024_cr12_arm_takeover_plan/repro/terminal_cache.json'
+        path=ROOT/'scripts/environments/configs/pre/station/terminal_cache.json'
         if not path.exists():self.skipTest('Historical numerical oracle not present in this checkout')
         cache=json.loads(path.read_text('utf-8'));snap=cache['snapshot']
         model=pc.KinematicModel.from_derived_urdf(mobile.DEFAULT_URDF)

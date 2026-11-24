@@ -27,7 +27,7 @@ def run_probe(args,frozen,recorder,app,resources):
         return HighConfigurationMounted
     def backend(runtime):
         ctx=resources['demo'].context
-        return c.HighConfigurationAdapter(runtime.sim_view,runtime.native,info=ctx['info'],model=ctx['model'],
+        return c.make_probe_adapter(runtime,runtime.sim_view,runtime.native,info=ctx['info'],model=ctx['model'],
             expected_bodies=ctx['expected']['bodies'],usd_bodies=ctx['info']['bodies'],configuration=ctx['configuration'],selected_pd=ctx['selected_pd'],
             ground_path=ctx['ground_path'],clock=runtime.native_clock,guard=runtime._guard,record=runtime.emit,carrier_path=c.BODY_PATH,
             profile=scenario.profile,execution_scenario=scenario,robot_id=1,
@@ -53,8 +53,16 @@ def run_probe(args,frozen,recorder,app,resources):
             c.require(value['status']=='PASS','Original two-point prediction rejected: '+str(value))
             resources['runtime'].emit(dict(event='n28_prediction',clock=list(s['clock']),evidence=value))
             return value
-        return c.HighConfigurationRuntime(**kwargs,scenario=scenario,static_reuse=reuse,backend_factory=backend,geometry_check=geometry,
+        probe=c.HighConfigurationRuntime(**kwargs,scenario=scenario,static_reuse=reuse,backend_factory=backend,geometry_check=geometry,
             prediction_check=prediction,diagnostic_path=args.output_dir/'drive_diagnostic.jsonl')
+        if 'drive_pair' in frozen:
+            if 'fresh_pair' in frozen:
+                from _cr12_high_configuration_fresh_pair import GROUP
+            else:
+                from _cr12_high_configuration_drive_pair import GROUP
+            assert args.output_dir.resolve()==GROUP/frozen['drive_pair']['arm']/'attempt_01'
+            probe.drive_pair=frozen['drive_pair']
+        return probe
     def preplay(stage,demo,runtime):
         resources['n28_preplay']=capture_preplay_composed(stage,demo.context['info'])
         return dict(condition=scene_condition_evidence(stage,demo.context),drive=resources['n28_preplay'],

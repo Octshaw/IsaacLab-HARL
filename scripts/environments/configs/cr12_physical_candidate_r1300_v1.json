@@ -1,0 +1,250 @@
+{
+  "version": "cr12_physical_candidate_r1300_v1",
+  "scope": "offline proposal; scanner replacement only",
+  "units": {
+    "mass": "kg",
+    "com": "m",
+    "inertia3x3": "kg m^2 about COM in named body axes"
+  },
+  "source_signature": "905bf8d15afeafa79c3ec6b9a53d53c3afffb4ffd9108f21979bdf92957fafd4",
+  "baseline_derived_sha256": "7d634068fe6766828811a69d3741dab7d4be67196be2ae1dac2344b004cb0fc9",
+  "scanner": {
+    "mass_source": "E: user approximate mass; bracket, adapter and cable scope unconfirmed",
+    "geometry_source": "C: scanner_sys_scanner_visual.obj, URDF scale 0.001",
+    "method": "D: uniform local visual AABB; replace original scanner component once",
+    "old_mass_kg": 2.422757896,
+    "bbox_min_m": [
+      -0.14895584106,
+      -0.29635848999000003,
+      -1.8311e-07
+    ],
+    "bbox_max_m": [
+      0.14892172241,
+      0.0375,
+      0.3848079834
+    ],
+    "translation_link6_m": [
+      0,
+      0,
+      0
+    ],
+    "rpy_link6_rad": [
+      0,
+      0,
+      2.356194490192345
+    ],
+    "scanner_frame": {
+      "mass": 5.0,
+      "com": [
+        -1.705932499999896e-05,
+        -0.12942924499500003,
+        0.192403900145
+      ],
+      "inertia3x3": [
+        [
+          0.10814117347966284,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.09867015326317159,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.08341355589884453
+        ]
+      ]
+    },
+    "merged_link6_frame": {
+      "mass": 6.229800857,
+      "com": [
+        0.0734626464475544,
+        0.0734559165497426,
+        0.1490929752997645
+      ],
+      "inertia3x3": [
+        [
+          0.16059432832250525,
+          -0.012997670060174337,
+          -0.019822484765436306
+        ],
+        [
+          -0.012997670060174344,
+          0.16060826497197211,
+          -0.01980340174916244
+        ],
+        [
+          -0.019822484765436306,
+          -0.01980340174916244,
+          0.10218272531293912
+        ]
+      ]
+    }
+  },
+  "study_only_ros": {
+    "scope": "Sensitivity only; six moving links; external model hardware subtype unknown. Root, project FK and drive retained.",
+    "source": "https://github.com/RokaeRobot/rokae_ros2/blob/d6a508c38513d4c39b2f10f14275d0e26df7fb43/rokae_description/urdf/xMateCR12.urdf.xacro",
+    "source_sha256": "b7147ecde3951763521064dfe5d7f5a48520a0c9ffb82679a9bcb83a9357548a",
+    "mapping": "Coincident parallel zero-pose link frames assumed. qROS3=-q3, qROS5=-q5. Express ROS wrist COM in project link6 with +0.004 m along local Z. No replacement of project kinematics.",
+    "link6_offset_m": [
+      0,
+      0,
+      0.004
+    ],
+    "local_properties": {
+      "link_1": {
+        "mass": 9.762,
+        "com": [
+          -5.7e-05,
+          0.039543999999999996,
+          0.19659000000000001
+        ],
+        "inertia3x3": [
+          [
+            0.13037779,
+            3.839e-05,
+            0.00015469
+          ],
+          [
+            3.839e-05,
+            0.10332618,
+            0.03481509
+          ],
+          [
+            0.00015469,
+            0.03481509,
+            0.07160903
+          ]
+        ]
+      },
+      "link_2": {
+        "mass": 13.748,
+        "com": [
+          -0.000521,
+          0.171648,
+          0.322684
+        ],
+        "inertia3x3": [
+          [
+            1.45657505,
+            3.009e-05,
+            0.00200615
+          ],
+          [
+            3.009e-05,
+            1.45549299,
+            0.00539027
+          ],
+          [
+            0.00200615,
+            0.00539027,
+            0.05816521
+          ]
+        ]
+      },
+      "link_3": {
+        "mass": 4.659,
+        "com": [
+          -3.4e-05,
+          -0.05076,
+          0.059953000000000006
+        ],
+        "inertia3x3": [
+          [
+            0.05218042,
+            -2.46e-06,
+            1.01e-06
+          ],
+          [
+            -2.46e-06,
+            0.03753873,
+            0.0143612
+          ],
+          [
+            1.01e-06,
+            0.0143612,
+            0.02573444
+          ]
+        ]
+      },
+      "link_4": {
+        "mass": 4.015,
+        "com": [
+          -7.4e-05,
+          0.012412000000000001,
+          -0.16548400000000002
+        ],
+        "inertia3x3": [
+          [
+            0.09862021,
+            1.912e-05,
+            -3.049e-05
+          ],
+          [
+            1.912e-05,
+            0.0972057,
+            0.00809217
+          ],
+          [
+            -3.049e-05,
+            0.00809217,
+            0.00930672
+          ]
+        ]
+      },
+      "link_5": {
+        "mass": 2.34,
+        "com": [
+          -4.2999999999999995e-05,
+          -0.031099,
+          0.014133
+        ],
+        "inertia3x3": [
+          [
+            0.00953363,
+            -2.82e-06,
+            8.24e-06
+          ],
+          [
+            -2.82e-06,
+            0.00581555,
+            0.00099717
+          ],
+          [
+            8.24e-06,
+            0.00099717,
+            0.00692085
+          ]
+        ]
+      },
+      "link_6": {
+        "mass": 1.142,
+        "com": [
+          1e-06,
+          -0.000201,
+          -0.049302
+        ],
+        "inertia3x3": [
+          [
+            0.00217743,
+            -1.8e-07,
+            -1.5e-07
+          ],
+          [
+            -1.8e-07,
+            0.0021883,
+            -5.7e-06
+          ],
+          [
+            -1.5e-07,
+            -5.7e-06,
+            0.00125122
+          ]
+        ]
+      }
+    }
+  }
+}

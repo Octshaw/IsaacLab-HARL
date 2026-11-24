@@ -857,7 +857,11 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     def _begin_arm(self,s):
         require(self._handoff_active and s.needs_arm and s.source_valid,'Arm admission requires main same-boundary source')
         self.bridge.require_task_write(s.robot,s.binding,step=self.native_clock()[0])
-        self.camera_team.start_positioning(s.robot,self._now());s.request_started_fsm=True;s.request_arm_started=self._now()
+        from _cr12_reselected_control import training_a2
+        dynamic = training_a2(self.scenario)
+        if not dynamic:
+            self.camera_team.start_positioning(s.robot,self._now())
+            s.request_started_fsm=True;s.request_arm_started=self._now()
         self._scope(s,"position",True)
         s.prediction=make_prediction_guard(s.adapter,self.context['robots'][s.robot],
             lambda row,r=s.robot:self.emit(dict(row,robot_id=r)))
@@ -866,16 +870,26 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 source_receipt=s.receipt,baseline_completed=self._initial_post,predicted_guard=s.prediction,
                 source_ref=s.source_ref,first_arm_boundary=s.sample['clock'][0],scenario=self.scenario)
         else:s.session.retarget_positioning(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref)
+        timing = None
+        if dynamic:
+            timing = self.camera_team.start_positioning(s.robot,self._now(),session=s.session)
+            s.request_started_fsm=True;s.request_arm_started=self._now()
         s.needs_arm=False;s.phase='ARM'
         self.event('m2_arm_started',robot_id=s.robot,task_id=s.binding.task_id,clock=list(s.sample['clock']),
-            source_ref=s.source_ref,request=s.request,
+            source_ref=s.source_ref,request=s.request,**({'camera_timing':timing} if dynamic else {}),
             actual_q=plain(s.sample['q']),actual_base=plain(s.sample['body_poses']['agv']),
             task_reference=s.session.segment.record() if hasattr(s.session.segment,'record') else None)
         if self.tracking_diagnostic is not None:self.tracking_diagnostic.observe('ACTUAL_ARM_TAKEOVER',self,s)
+        drive_switch = getattr(self.profile, 'apply_representative_drive', None)
+        if drive_switch is not None:
+            drive_switch(self, s)
 
     def _dispatch(self):
         self._guard()
         if self.bridge is None or self.bridge.finished:return
+        observe_drive = getattr(self.profile, 'observe_representative_drive', None)
+        if observe_drive is not None:
+            observe_drive(self)
         require(not self.bridge.block_ready,'Full D12 must finalize before next target')
         if not self._business_started:
             if self.native_clock()[0]<2:return
@@ -1163,7 +1177,9 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT if self.scenario is not None else None,
                     learning=self.learning,frozen_policy=self.frozen_policy,
                     episode_horizon=getattr(self.profile, 'training_horizon', None),
-                    nearest_reward_path=self.nearest_reward_path)
+                    nearest_reward_path=None if getattr(self.profile,'park_after_delivery',None) else self.nearest_reward_path)
+                if getattr(self.profile,'park_after_delivery',None):
+                    self.profile.initial_open(self)
                 if getattr(self.profile, 'training_horizon', None) is not None:
                     from _cr12_bounded_continuous_training import BoundedTrainingEpisode
                     self.bounded_episode = BoundedTrainingEpisode(
@@ -1235,7 +1251,9 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     s.completion_tail_started=None
                     s.binding=None;s.phase='REQUEST_COMPLETE'
                 self.event('m2_evidence_checkpoint',raw_evidence_ref=copy.deepcopy(self._raw_prefix),block_index=row['block_index'])
-                if getattr(self, 'bounded_episode', None) is not None:
+                representative = getattr(self.profile, 'park_after_delivery', None)
+                if (getattr(self, 'bounded_episode', None) is not None
+                        or (representative is not None and representative(self, row))):
                     self.bounded_parked = True
                     self._main_service_done_outer = outer
                     return
@@ -1482,6 +1500,9 @@ def preplay_hook(stage,demo,runtime):
     from _cr12_mounted_drive_capture import capture_preplay_composed
     from _cr12_sleep_off_override import capture_timing
     context=dict(copy.deepcopy(runtime.identity),phase='STOPPED_PREPLAY',playing=False,play_generation=0)
+    overlay = getattr(runtime.profile, 'apply_representative_stiffness', None)
+    if overlay is not None:
+        runtime.event('r7_preplay_stiffness', evidence=overlay(stage, demo.context, runtime))
     snapshots=[capture_preplay_composed(stage,c['info'],context=context) for c in demo.context['robots']]
     runtime.set_preplay_evidence(demo.context,snapshots)
     verified=scene.verify_sleep_off(stage,demo.context,timing=capture_timing(runtime,demo,phase='PREPLAY_AFTER_CONFIGURATION'),
@@ -1511,7 +1532,7 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
         runtime=MultiRobotRuntime(**kwargs,output_dir=args.output_dir,evidence_prefix=resources['journal'].snapshot_prefix,
             stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract,
             nearest_reward_path=reward_path)
-        if getattr(candidate_contract, 'training_horizon', None) is not None:
+        if getattr(candidate_contract, 'training_horizon', None) is not None or 'representative' in frozen:
             runtime.run_instance_id = '_'.join(Path(args.output_dir).parts[-3:])
         if getattr(runtime.scenario,'layout_b_workpiece',False):
             from _cr12_frozen_scenario_reuse import FrozenScenarioReuse
@@ -1538,7 +1559,7 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
             request_sha256=frozen.get('request_sha256'),attempt_index=frozen.get('attempt_index'))
         return runtime
     extra={} if observation is None else dict(main_update_hook=observation.poll_stop)
-    if getattr(candidate_contract, 'training_horizon', None):
+    if getattr(candidate_contract, 'training_horizon', None) or getattr(candidate_contract, 'park_after_delivery', None):
         return candidate_outer_steps(args,frozen,recorder,app,resources,candidate_contract=candidate_contract,
             candidate_scene=scene,runtime_class=runtime_type,source_class_factory=make_source_class,preplay_hook=preplay_hook)
     try:

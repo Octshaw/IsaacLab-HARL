@@ -127,6 +127,9 @@ def current_contract(selection='baseline'):
 
 
 def contract_from_frozen(frozen):
+    if 'representative' in frozen:
+        from _cr12_m2_a_representative import contract_from_record
+        return contract_from_record(frozen)
     if 'training' in frozen:
         from _cr12_bounded_training_config import TrainingConfig
         return TrainingConfig(**frozen['training']).contract(frozen=frozen)

@@ -1,0 +1,3513 @@
+{
+  "schema": "cr12_mounted_core_usd_fixture_v1",
+  "configuration": {
+    "schema": "cr12_mounted_transfer_scene_readback_v1",
+    "observed": {
+      "scene_path": "/World/physicsScene",
+      "meters_per_unit": 1.0,
+      "up_axis": "Z",
+      "time_codes_per_second": 120.0,
+      "rate": 120,
+      "update_type": "Asynchronous",
+      "gpu": true,
+      "broadphase": "GPU",
+      "solver": "TGS",
+      "fabric_enabled": false,
+      "gravity": 9.8100004196167,
+      "external_forces_every_iteration": true,
+      "suppress_readback": false
+    },
+    "admission_problems": [],
+    "evidence": {
+      "geometry": {
+        "schema": "cr12_mounted_transfer_composed_v1",
+        "source": "actual_composed_USD_before_PLAY_not_native",
+        "meters_per_unit": 1.0,
+        "up_axis": "Z",
+        "time_codes_per_second": 120.0,
+        "body_paths": {
+          "agv": "/World/CR12/agv",
+          "link_1": "/World/CR12/link_1",
+          "link_2": "/World/CR12/link_2",
+          "link_3": "/World/CR12/link_3",
+          "link_4": "/World/CR12/link_4",
+          "link_5": "/World/CR12/link_5",
+          "link_6": "/World/CR12/link_6"
+        },
+        "joint_paths": {
+          "joint_1": "/World/CR12/joints/joint_1",
+          "joint_2": "/World/CR12/joints/joint_2",
+          "joint_3": "/World/CR12/joints/joint_3",
+          "joint_4": "/World/CR12/joints/joint_4",
+          "joint_5": "/World/CR12/joints/joint_5",
+          "joint_6": "/World/CR12/joints/joint_6"
+        },
+        "frame_paths": {
+          "elevate": "/World/CR12/agv/elevate",
+          "base_link": "/World/CR12/agv/base_link",
+          "tool": "/World/CR12/link_6/tool",
+          "scanner": "/World/CR12/link_6/tool/scanner"
+        },
+        "colliders": [
+          {
+            "path": "/World/CR12/agv/collisions/agv_collision/mesh",
+            "body": "agv",
+            "local_bbox_min": [
+              -0.5270000250311568,
+              -0.43000005094148364,
+              -0.05299994148220577
+            ],
+            "local_bbox_max": [
+              0.5270000250311568,
+              0.4300000814590632,
+              1.1875000564032234
+            ],
+            "point_count": 234,
+            "points_local_sha256": "a2c34f5899ba52e81e421130d8b2efc924bcdef6ecf7518e8ae7af158d8b920d",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/agv/collisions/elevate_collision/mesh",
+            "body": "agv",
+            "local_bbox_min": [
+              -0.23100298643591977,
+              -0.20000000949949026,
+              0.3835000748266495
+            ],
+            "local_bbox_max": [
+              0.3049970542815039,
+              0.20000004001706984,
+              1.1864999908967846
+            ],
+            "point_count": 10,
+            "points_local_sha256": "d2e5ad2a60c15ad47203d93453d3591d38e191982df3a0b8e7a95872c04297ee",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/agv/collisions/base_link_collision/mesh",
+            "body": "agv",
+            "local_bbox_min": [
+              -0.10201060271034024,
+              -0.14512525103370422,
+              1.061985572238697
+            ],
+            "local_bbox_max": [
+              0.25009639338396106,
+              0.16738990052871827,
+              1.1920061001538382
+            ],
+            "point_count": 5354,
+            "points_local_sha256": "b9ce87976dd8c7ec986615245a214c632ce54cc55760925bc84579f172702e39",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_1/collisions/link_1_collision/mesh",
+            "body": "link_1",
+            "local_bbox_min": [
+              -0.0982007874401658,
+              -0.09775323187691587,
+              0.12499923536829716
+            ],
+            "local_bbox_max": [
+              0.09818414010050791,
+              0.10500163767773962,
+              0.4427189541334897
+            ],
+            "point_count": 1571,
+            "points_local_sha256": "d12f60687b57c8ba4e8c87d5d0144a7363711c42ac922a8f7baf9065789fef95",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_2/collisions/link_2_collision/mesh",
+            "body": "link_2",
+            "local_bbox_min": [
+              -0.09260273419575693,
+              0.09999909685175279,
+              -0.09804903114633667
+            ],
+            "local_bbox_max": [
+              0.09255670605636368,
+              0.28349174320146275,
+              0.836161721844455
+            ],
+            "point_count": 2656,
+            "points_local_sha256": "b3229159b30b4bc837e0d4efbcb707730477a60333133c708bb00c5927396b15",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_3/collisions/link_3_collision/mesh",
+            "body": "link_3",
+            "local_bbox_min": [
+              -0.07606914881572724,
+              -0.06197911366162323,
+              -0.07601533869354249
+            ],
+            "local_bbox_max": [
+              0.0759242208303279,
+              0.10500359080283239,
+              0.20600196290956774
+            ],
+            "point_count": 1494,
+            "points_local_sha256": "105ae0d1d9fd8323737c06e94bc617260ed870c44e78468d077c2392f3f892ed",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_4/collisions/link_4_collision/mesh",
+            "body": "link_4",
+            "local_bbox_min": [
+              -0.05793318832907124,
+              -0.07870146553011104,
+              -0.33900090111144365
+            ],
+            "local_bbox_max": [
+              0.05800917710221176,
+              0.06033966732520879,
+              0.055193617581272836
+            ],
+            "point_count": 1619,
+            "points_local_sha256": "b67a60123ff736279e93518f428daf05ab630964567d15af84c94cd021eb1f2a",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_5/collisions/link_5_collision/mesh",
+            "body": "link_5",
+            "local_bbox_min": [
+              -0.055934088502673784,
+              -0.05372404735155989,
+              -0.1271700194679859
+            ],
+            "local_bbox_max": [
+              0.055917280945723125,
+              0.07630000667581349,
+              0.07800099552613737
+            ],
+            "point_count": 2053,
+            "points_local_sha256": "ab679f2e171dc6b5e24de2f53350718a2ca868b72dd228aa394bd700ff8343ea",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_6/collisions/link_6_collision/mesh",
+            "body": "link_6",
+            "local_bbox_min": [
+              -0.05230673084747339,
+              -0.05228886280463252,
+              -0.05400071209858748
+            ],
+            "local_bbox_max": [
+              0.05229999790647977,
+              0.052410120592374376,
+              8.301000505081383e-06
+            ],
+            "point_count": 919,
+            "points_local_sha256": "83257b426c4393c63064d295a1f88e6e7f67e0a1fb6caa94a72a24d964495e8e",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          },
+          {
+            "path": "/World/CR12/link_6/collisions/scanner_collision/mesh",
+            "body": "link_6",
+            "local_bbox_min": [
+              -0.037404481534309884,
+              -0.03740448146222826,
+              -1.8300000516045822e-07
+            ],
+            "local_bbox_max": [
+              0.2846024260492097,
+              0.28461574915286914,
+              0.38480800167583595
+            ],
+            "point_count": 451,
+            "points_local_sha256": "1ed5d7b7dc2171c20d00ac9eca3ade62ad0bbc61e70e8b007cdd0d7cdd39ce37",
+            "collision_enabled": true,
+            "approximation": "convexHull",
+            "contact_offset": 0.0020000000949949026,
+            "rest_offset": 0.0
+          }
+        ],
+        "original_body_contract_sha256": "cf0ad04f28b585fd543cb1a50881fde1e9d871dbfe53b52e178dbc9ed62ebbc3",
+        "expected_body_contract_sha256": "cf0ad04f28b585fd543cb1a50881fde1e9d871dbfe53b52e178dbc9ed62ebbc3",
+        "old_world_joint_active": false,
+        "rigid_bodies": [
+          "/World/CR12/agv",
+          "/World/CR12/link_1",
+          "/World/CR12/link_2",
+          "/World/CR12/link_3",
+          "/World/CR12/link_4",
+          "/World/CR12/link_5",
+          "/World/CR12/link_6",
+          "/World/CR12Carrier"
+        ],
+        "joints": [
+          "/World/CR12/joints/joint_1",
+          "/World/CR12/joints/joint_2",
+          "/World/CR12/joints/joint_3",
+          "/World/CR12/joints/joint_4",
+          "/World/CR12/joints/joint_5",
+          "/World/CR12/joints/joint_6",
+          "/World/CR12CarrierMount"
+        ],
+        "collision_paths": [
+          "/World/Ground/CollisionPlane",
+          "/World/CR12/agv/collisions/agv_collision/mesh",
+          "/World/CR12/agv/collisions/elevate_collision/mesh",
+          "/World/CR12/agv/collisions/base_link_collision/mesh",
+          "/World/CR12/link_1/collisions/link_1_collision/mesh",
+          "/World/CR12/link_2/collisions/link_2_collision/mesh",
+          "/World/CR12/link_3/collisions/link_3_collision/mesh",
+          "/World/CR12/link_4/collisions/link_4_collision/mesh",
+          "/World/CR12/link_5/collisions/link_5_collision/mesh",
+          "/World/CR12/link_6/collisions/link_6_collision/mesh",
+          "/World/CR12/link_6/collisions/scanner_collision/mesh",
+          "/World/CR12Carrier/Collision"
+        ],
+        "articulation_roots": [
+          "/World/CR12/agv"
+        ],
+        "physics_scenes": [
+          "/World/physicsScene"
+        ],
+        "filtered_pairs": {},
+        "objects": {
+          "/World/CR12Carrier": {
+            "path": "/World/CR12Carrier",
+            "type": "Xform",
+            "apis": [
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI",
+              "PhysxContactReportAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:diagonalInertia": [
+                0.009999999776482582,
+                0.009999999776482582,
+                0.009999999776482582
+              ],
+              "physics:kinematicEnabled": true,
+              "physics:mass": 1.0,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:rigidBodyEnabled": true,
+              "physxContactReport:threshold": 0.0,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.053
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [
+                "/World/physicsScene"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.053
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12Carrier/Collision": {
+            "path": "/World/CR12Carrier/Collision",
+            "type": "Cube",
+            "apis": [
+              "PhysicsCollisionAPI",
+              "PhysxCollisionAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:collisionEnabled": true,
+              "physxCollision:contactOffset": 0.0020000000949949026,
+              "physxCollision:restOffset": 0.0,
+              "size": 0.02,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                -0.35,
+                0.3,
+                2.0
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                -0.35
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.3
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.053
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12CarrierMount": {
+            "path": "/World/CR12CarrierMount",
+            "type": "PhysicsFixedJoint",
+            "apis": [],
+            "active": true,
+            "attributes": {
+              "physics:collisionEnabled": false,
+              "physics:excludeFromArticulation": true,
+              "physics:jointEnabled": true,
+              "physics:localPos0": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12Carrier"
+              ],
+              "physics:body1": [
+                "/World/CR12/agv"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/Ground/CollisionPlane": {
+            "path": "/World/Ground/CollisionPlane",
+            "type": "Plane",
+            "apis": [
+              "PhysicsCollisionAPI",
+              "PhysxCollisionAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "axis": "Z",
+              "physics:collisionEnabled": true,
+              "physxCollision:contactOffset": 0.0020000000949949026,
+              "physxCollision:restOffset": 0.0
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/physicsScene": {
+            "path": "/World/physicsScene",
+            "type": "PhysicsScene",
+            "apis": [
+              "PhysxSceneAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:gravityDirection": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "physics:gravityMagnitude": 9.8100004196167,
+              "physxScene:broadphaseType": "GPU",
+              "physxScene:enableExternalForcesEveryIteration": true,
+              "physxScene:enableGPUDynamics": true,
+              "physxScene:solverType": "TGS",
+              "physxScene:timeStepsPerSecond": 120,
+              "physxScene:updateType": "Asynchronous"
+            },
+            "relationships": {},
+            "pose_w": null
+          },
+          "/World/CR12/agv": {
+            "path": "/World/CR12/agv",
+            "type": "Xform",
+            "apis": [
+              "PhysicsArticulationRootAPI",
+              "PhysxArticulationAPI",
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                0.009847509674727917,
+                0.0006037831190042198,
+                0.6100607514381409
+              ],
+              "physics:diagonalInertia": [
+                11.124029159545898,
+                12.797808647155762,
+                8.160423278808594
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 63.44075012207031,
+              "physics:principalAxes": [
+                0.999445378780365,
+                -0.0021353031042963266,
+                0.03323252871632576,
+                0.0004111964371986687
+              ],
+              "physxArticulation:enabledSelfCollisions": true,
+              "physxArticulation:solverPositionIterationCount": 8,
+              "physxArticulation:solverVelocityIterationCount": 2,
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.053
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_1": {
+            "path": "/World/CR12/link_1",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                -8.324000191350933e-06,
+                0.0036242029163986444,
+                0.2838590741157532
+              ],
+              "physics:diagonalInertia": [
+                0.04073140397667885,
+                0.04000239446759224,
+                0.022845592349767685
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 3.440749406814575,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                0.0,
+                1.062000036239624
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                1.115000036239624
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_2": {
+            "path": "/World/CR12/link_2",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                -2.301399945281446e-05,
+                0.19174541532993317,
+                0.3690563142299652
+              ],
+              "physics:diagonalInertia": [
+                0.37951624393463135,
+                0.3797735273838043,
+                0.02845204621553421
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 5.024380683898926,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                0.0,
+                1.412000060081482
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                1.4650000600814819
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_3": {
+            "path": "/World/CR12/link_3",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                -7.246399763971567e-05,
+                0.021512238308787346,
+                0.06499330699443817
+              ],
+              "physics:diagonalInertia": [
+                0.021837733685970306,
+                0.02086571417748928,
+                0.010365227237343788
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 2.439584732055664,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                0.0,
+                2.171999931335449
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.224999931335449
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_4": {
+            "path": "/World/CR12/link_4",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                3.79939992853906e-05,
+                -0.009180898778140545,
+                -0.14190363883972168
+              ],
+              "physics:diagonalInertia": [
+                0.035520706325769424,
+                0.0343233160674572,
+                0.006663129199296236
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 2.439584732055664,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                0.0,
+                2.7119998931884766
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.7649998931884765
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_5": {
+            "path": "/World/CR12/link_5",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                -8.404000254813582e-06,
+                0.01128797885030508,
+                -0.024584511294960976
+              ],
+              "physics:diagonalInertia": [
+                0.01191217452287674,
+                0.011024733074009418,
+                0.005939185153692961
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 2.422757863998413,
+              "physics:principalAxes": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                -0.15000000596046448,
+                2.7119998931884766
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                -0.15000000596046448
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.7649998931884765
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_6": {
+            "path": "/World/CR12/link_6",
+            "type": "Xform",
+            "apis": [
+              "PhysxRigidBodyAPI",
+              "PhysxContactReportAPI",
+              "PhysicsRigidBodyAPI",
+              "PhysicsMassAPI"
+            ],
+            "active": true,
+            "attributes": {
+              "physics:centerOfMass": [
+                0.060712672770023346,
+                0.060718219727277756,
+                0.11853282898664474
+              ],
+              "physics:diagonalInertia": [
+                0.10060685127973557,
+                0.10674431174993515,
+                0.044211260974407196
+              ],
+              "physics:kinematicEnabled": false,
+              "physics:mass": 3.6525588035583496,
+              "physics:principalAxes": [
+                0.8972057104110718,
+                -0.09120290726423264,
+                0.22044743597507477,
+                0.3716275691986084
+              ],
+              "physxContactReport:threshold": 0.0,
+              "physxRigidBody:disableGravity": false,
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "xformOp:translate": [
+                0.10499999672174454,
+                -0.15000000596046448,
+                2.8349997997283936
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient",
+                "xformOp:scale"
+              ]
+            },
+            "relationships": {
+              "physics:simulationOwner": [],
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                -0.15000000596046448
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.8879997997283935
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/joints/joint_1": {
+            "path": "/World/CR12/joints/joint_1",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 0.3490658402442932,
+              "drive:angular:physics:maxForce": 20.0,
+              "drive:angular:physics:stiffness": 3.4906585216522217,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Z",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 29.353927612304688,
+              "physics:localPos0": [
+                0.10499999672174454,
+                0.0,
+                1.062000036239624
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -174.9984893798828,
+              "physics:upperLimit": 174.9984893798828,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/agv"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_1"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/joints/joint_2": {
+            "path": "/World/CR12/joints/joint_2",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 9.599310874938965,
+              "drive:angular:physics:maxForce": 60.0,
+              "drive:angular:physics:stiffness": 69.81317138671875,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Y",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 28.176124572753906,
+              "physics:localPos0": [
+                0.0,
+                0.0,
+                0.3499999940395355
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -170.00228881835938,
+              "physics:upperLimit": 170.00228881835938,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/link_1"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_2"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/joints/joint_3": {
+            "path": "/World/CR12/joints/joint_3",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 2.8972465991973877,
+              "drive:angular:physics:maxForce": 30.0,
+              "drive:angular:physics:stiffness": 34.906585693359375,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Y",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 22.789037704467773,
+              "physics:localPos0": [
+                0.0,
+                0.0,
+                0.7599999904632568
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -174.9984893798828,
+              "physics:upperLimit": 174.9984893798828,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/link_2"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_3"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/joints/joint_4": {
+            "path": "/World/CR12/joints/joint_4",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 0.20943951606750488,
+              "drive:angular:physics:maxForce": 10.0,
+              "drive:angular:physics:stiffness": 3.4906585216522217,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Z",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 4.869490623474121,
+              "physics:localPos0": [
+                0.0,
+                0.0,
+                0.5400000214576721
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -174.9984893798828,
+              "physics:upperLimit": 174.9984893798828,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/link_3"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_4"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/joints/joint_5": {
+            "path": "/World/CR12/joints/joint_5",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 0.6457718014717102,
+              "drive:angular:physics:maxForce": 10.0,
+              "drive:angular:physics:stiffness": 17.453292846679688,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Y",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 0.557851254940033,
+              "physics:localPos0": [
+                0.0,
+                -0.15000000596046448,
+                0.0
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -174.9984893798828,
+              "physics:upperLimit": 174.9984893798828,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/link_4"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_5"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/joints/joint_6": {
+            "path": "/World/CR12/joints/joint_6",
+            "type": "PhysicsRevoluteJoint",
+            "apis": [
+              "PhysxJointAPI",
+              "PhysicsJointStateAPI:angular",
+              "PhysicsDriveAPI:angular"
+            ],
+            "active": true,
+            "attributes": {
+              "drive:angular:physics:damping": 0.12217304855585098,
+              "drive:angular:physics:maxForce": 5.0,
+              "drive:angular:physics:stiffness": 2.6179938316345215,
+              "drive:angular:physics:targetPosition": 0.0,
+              "drive:angular:physics:type": "force",
+              "physics:axis": "Z",
+              "physics:breakForce": 3.4028234663852886e+38,
+              "physics:breakTorque": 3.4028234663852886e+38,
+              "physics:collisionEnabled": false,
+              "physics:JointEquivalentInertia": 0.4870436489582062,
+              "physics:localPos0": [
+                0.0,
+                0.0,
+                0.12300000339746475
+              ],
+              "physics:localPos1": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot0": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:localRot1": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "physics:lowerLimit": -174.9984893798828,
+              "physics:upperLimit": 174.9984893798828,
+              "physxJoint:maxJointVelocity": 11.459156036376953
+            },
+            "relationships": {
+              "physics:body0": [
+                "/World/CR12/link_5"
+              ],
+              "physics:body1": [
+                "/World/CR12/link_6"
+              ],
+              "proxyPrim": []
+            },
+            "pose_w": null
+          },
+          "/World/CR12/agv/elevate": {
+            "path": "/World/CR12/agv/elevate",
+            "type": "Xform",
+            "apis": [],
+            "active": true,
+            "attributes": {
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.314
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.367
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/agv/base_link": {
+            "path": "/World/CR12/agv/base_link",
+            "type": "Xform",
+            "apis": [],
+            "active": true,
+            "attributes": {
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                0.105,
+                0.0,
+                1.062
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.105
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                1.115
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_6/tool": {
+            "path": "/World/CR12/link_6/tool",
+            "type": "Xform",
+            "apis": [],
+            "active": true,
+            "attributes": {
+              "xformOp:orient": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                -0.15000000596046448
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.8879997997283935
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "/World/CR12/link_6/tool/scanner": {
+            "path": "/World/CR12/link_6/tool/scanner",
+            "type": "Xform",
+            "apis": [],
+            "active": true,
+            "attributes": {
+              "xformOp:orient": [
+                0.3826834261417389,
+                0.0,
+                0.0,
+                0.9238795042037964
+              ],
+              "xformOp:translate": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "xformOpOrder": [
+                "xformOp:translate",
+                "xformOp:orient"
+              ]
+            },
+            "relationships": {
+              "proxyPrim": []
+            },
+            "pose_w": [
+              [
+                -0.7071067907128405,
+                -0.7071067716602543,
+                0.0,
+                0.10499999672174454
+              ],
+              [
+                0.7071067716602543,
+                -0.7071067907128405,
+                0.0,
+                -0.15000000596046448
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                2.8879997997283935
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      },
+      "geometry_admission": {
+        "status": "PASS",
+        "problems": [],
+        "geometry_proof": {
+          "status": "PASS",
+          "problems": [],
+          "source": "actual_composed_USD_pose_with_mesh_point_enclosures_not_native_state",
+          "shape_world_aabb": [
+            [
+              -0.36,
+              0.29,
+              2.043
+            ],
+            [
+              -0.33999999999999997,
+              0.31,
+              2.0629999999999997
+            ]
+          ],
+          "shape_B_aabb": [
+            [
+              -0.36,
+              0.29,
+              1.99
+            ],
+            [
+              -0.33999999999999997,
+              0.31,
+              2.01
+            ]
+          ],
+          "minimum_envelope_margin_m": 0.12000006104,
+          "ground_clearance_m": 2.043,
+          "pairs": [
+            {
+              "path": "/World/CR12/agv/collisions/agv_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.8024999435967768,
+              "clearance_after_contact_offsets_m": 0.7984999435967768
+            },
+            {
+              "path": "/World/CR12/agv/collisions/elevate_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.8035000091032156,
+              "clearance_after_contact_offsets_m": 0.7995000091032156
+            },
+            {
+              "path": "/World/CR12/agv/collisions/base_link_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.797993899846162,
+              "clearance_after_contact_offsets_m": 0.793993899846162
+            },
+            {
+              "path": "/World/CR12/link_1/collisions/link_1_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.4852810096268865,
+              "clearance_after_contact_offsets_m": 0.48128100962688647
+            },
+            {
+              "path": "/World/CR12/link_2/collisions/link_2_collision/mesh",
+              "separation_axis": "x",
+              "geometric_axis_gap_m": 0.3523972625259876,
+              "clearance_after_contact_offsets_m": 0.34839726252598757
+            },
+            {
+              "path": "/World/CR12/link_3/collisions/link_3_collision/mesh",
+              "separation_axis": "x",
+              "geometric_axis_gap_m": 0.36893084790601727,
+              "clearance_after_contact_offsets_m": 0.36493084790601726
+            },
+            {
+              "path": "/World/CR12/link_4/collisions/link_4_collision/mesh",
+              "separation_axis": "x",
+              "geometric_axis_gap_m": 0.38706680839267327,
+              "clearance_after_contact_offsets_m": 0.38306680839267326
+            },
+            {
+              "path": "/World/CR12/link_5/collisions/link_5_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.5748298737204909,
+              "clearance_after_contact_offsets_m": 0.5708298737204909
+            },
+            {
+              "path": "/World/CR12/link_6/collisions/link_6_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.7709990876298063,
+              "clearance_after_contact_offsets_m": 0.7669990876298063
+            },
+            {
+              "path": "/World/CR12/link_6/collisions/scanner_collision/mesh",
+              "separation_axis": "z",
+              "geometric_axis_gap_m": 0.8249996167283884,
+              "clearance_after_contact_offsets_m": 0.8209996167283884
+            }
+          ],
+          "additional_filtered_pairs": [],
+          "native_contact_qualification": false
+        },
+        "original_native_guards_unchanged": true,
+        "native_initialization_required": true,
+        "additional_filtered_pairs": []
+      },
+      "raw_settings": {
+        "gpu_dynamics": true,
+        "broadphase": "GPU",
+        "solver": "TGS",
+        "frequency_hz": 120,
+        "update_type": "Asynchronous",
+        "external_forces_every_iteration": true,
+        "gravity_m_s2": 9.8100004196167,
+        "gpu_override": -1,
+        "fabric_enabled": false,
+        "tensors_enabled": true,
+        "suppress_readback": false,
+        "output_settings": {
+          "/physics/updateToUsd": true,
+          "/physics/updateVelocitiesToUsd": false,
+          "/physics/cudaDevice": 0,
+          "/renderer/activeGpu": 0,
+          "/app/vulkan": false
+        }
+      }
+    }
+  },
+  "geometry": {
+    "schema": "cr12_mounted_transfer_composed_v1",
+    "source": "actual_composed_USD_before_PLAY_not_native",
+    "meters_per_unit": 1.0,
+    "up_axis": "Z",
+    "time_codes_per_second": 120.0,
+    "body_paths": {
+      "agv": "/World/CR12/agv",
+      "link_1": "/World/CR12/link_1",
+      "link_2": "/World/CR12/link_2",
+      "link_3": "/World/CR12/link_3",
+      "link_4": "/World/CR12/link_4",
+      "link_5": "/World/CR12/link_5",
+      "link_6": "/World/CR12/link_6"
+    },
+    "joint_paths": {
+      "joint_1": "/World/CR12/joints/joint_1",
+      "joint_2": "/World/CR12/joints/joint_2",
+      "joint_3": "/World/CR12/joints/joint_3",
+      "joint_4": "/World/CR12/joints/joint_4",
+      "joint_5": "/World/CR12/joints/joint_5",
+      "joint_6": "/World/CR12/joints/joint_6"
+    },
+    "frame_paths": {
+      "elevate": "/World/CR12/agv/elevate",
+      "base_link": "/World/CR12/agv/base_link",
+      "tool": "/World/CR12/link_6/tool",
+      "scanner": "/World/CR12/link_6/tool/scanner"
+    },
+    "colliders": [
+      {
+        "path": "/World/CR12/agv/collisions/agv_collision/mesh",
+        "body": "agv",
+        "local_bbox_min": [
+          -0.5270000250311568,
+          -0.43000005094148364,
+          -0.05299994148220577
+        ],
+        "local_bbox_max": [
+          0.5270000250311568,
+          0.4300000814590632,
+          1.1875000564032234
+        ],
+        "point_count": 234,
+        "points_local_sha256": "a2c34f5899ba52e81e421130d8b2efc924bcdef6ecf7518e8ae7af158d8b920d",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/agv/collisions/elevate_collision/mesh",
+        "body": "agv",
+        "local_bbox_min": [
+          -0.23100298643591977,
+          -0.20000000949949026,
+          0.3835000748266495
+        ],
+        "local_bbox_max": [
+          0.3049970542815039,
+          0.20000004001706984,
+          1.1864999908967846
+        ],
+        "point_count": 10,
+        "points_local_sha256": "d2e5ad2a60c15ad47203d93453d3591d38e191982df3a0b8e7a95872c04297ee",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/agv/collisions/base_link_collision/mesh",
+        "body": "agv",
+        "local_bbox_min": [
+          -0.10201060271034024,
+          -0.14512525103370422,
+          1.061985572238697
+        ],
+        "local_bbox_max": [
+          0.25009639338396106,
+          0.16738990052871827,
+          1.1920061001538382
+        ],
+        "point_count": 5354,
+        "points_local_sha256": "b9ce87976dd8c7ec986615245a214c632ce54cc55760925bc84579f172702e39",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_1/collisions/link_1_collision/mesh",
+        "body": "link_1",
+        "local_bbox_min": [
+          -0.0982007874401658,
+          -0.09775323187691587,
+          0.12499923536829716
+        ],
+        "local_bbox_max": [
+          0.09818414010050791,
+          0.10500163767773962,
+          0.4427189541334897
+        ],
+        "point_count": 1571,
+        "points_local_sha256": "d12f60687b57c8ba4e8c87d5d0144a7363711c42ac922a8f7baf9065789fef95",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_2/collisions/link_2_collision/mesh",
+        "body": "link_2",
+        "local_bbox_min": [
+          -0.09260273419575693,
+          0.09999909685175279,
+          -0.09804903114633667
+        ],
+        "local_bbox_max": [
+          0.09255670605636368,
+          0.28349174320146275,
+          0.836161721844455
+        ],
+        "point_count": 2656,
+        "points_local_sha256": "b3229159b30b4bc837e0d4efbcb707730477a60333133c708bb00c5927396b15",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_3/collisions/link_3_collision/mesh",
+        "body": "link_3",
+        "local_bbox_min": [
+          -0.07606914881572724,
+          -0.06197911366162323,
+          -0.07601533869354249
+        ],
+        "local_bbox_max": [
+          0.0759242208303279,
+          0.10500359080283239,
+          0.20600196290956774
+        ],
+        "point_count": 1494,
+        "points_local_sha256": "105ae0d1d9fd8323737c06e94bc617260ed870c44e78468d077c2392f3f892ed",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_4/collisions/link_4_collision/mesh",
+        "body": "link_4",
+        "local_bbox_min": [
+          -0.05793318832907124,
+          -0.07870146553011104,
+          -0.33900090111144365
+        ],
+        "local_bbox_max": [
+          0.05800917710221176,
+          0.06033966732520879,
+          0.055193617581272836
+        ],
+        "point_count": 1619,
+        "points_local_sha256": "b67a60123ff736279e93518f428daf05ab630964567d15af84c94cd021eb1f2a",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_5/collisions/link_5_collision/mesh",
+        "body": "link_5",
+        "local_bbox_min": [
+          -0.055934088502673784,
+          -0.05372404735155989,
+          -0.1271700194679859
+        ],
+        "local_bbox_max": [
+          0.055917280945723125,
+          0.07630000667581349,
+          0.07800099552613737
+        ],
+        "point_count": 2053,
+        "points_local_sha256": "ab679f2e171dc6b5e24de2f53350718a2ca868b72dd228aa394bd700ff8343ea",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_6/collisions/link_6_collision/mesh",
+        "body": "link_6",
+        "local_bbox_min": [
+          -0.05230673084747339,
+          -0.05228886280463252,
+          -0.05400071209858748
+        ],
+        "local_bbox_max": [
+          0.05229999790647977,
+          0.052410120592374376,
+          8.301000505081383e-06
+        ],
+        "point_count": 919,
+        "points_local_sha256": "83257b426c4393c63064d295a1f88e6e7f67e0a1fb6caa94a72a24d964495e8e",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      },
+      {
+        "path": "/World/CR12/link_6/collisions/scanner_collision/mesh",
+        "body": "link_6",
+        "local_bbox_min": [
+          -0.037404481534309884,
+          -0.03740448146222826,
+          -1.8300000516045822e-07
+        ],
+        "local_bbox_max": [
+          0.2846024260492097,
+          0.28461574915286914,
+          0.38480800167583595
+        ],
+        "point_count": 451,
+        "points_local_sha256": "1ed5d7b7dc2171c20d00ac9eca3ade62ad0bbc61e70e8b007cdd0d7cdd39ce37",
+        "collision_enabled": true,
+        "approximation": "convexHull",
+        "contact_offset": 0.0020000000949949026,
+        "rest_offset": 0.0
+      }
+    ],
+    "original_body_contract_sha256": "cf0ad04f28b585fd543cb1a50881fde1e9d871dbfe53b52e178dbc9ed62ebbc3",
+    "expected_body_contract_sha256": "cf0ad04f28b585fd543cb1a50881fde1e9d871dbfe53b52e178dbc9ed62ebbc3",
+    "old_world_joint_active": false,
+    "rigid_bodies": [
+      "/World/CR12/agv",
+      "/World/CR12/link_1",
+      "/World/CR12/link_2",
+      "/World/CR12/link_3",
+      "/World/CR12/link_4",
+      "/World/CR12/link_5",
+      "/World/CR12/link_6",
+      "/World/CR12Carrier"
+    ],
+    "joints": [
+      "/World/CR12/joints/joint_1",
+      "/World/CR12/joints/joint_2",
+      "/World/CR12/joints/joint_3",
+      "/World/CR12/joints/joint_4",
+      "/World/CR12/joints/joint_5",
+      "/World/CR12/joints/joint_6",
+      "/World/CR12CarrierMount"
+    ],
+    "collision_paths": [
+      "/World/Ground/CollisionPlane",
+      "/World/CR12/agv/collisions/agv_collision/mesh",
+      "/World/CR12/agv/collisions/elevate_collision/mesh",
+      "/World/CR12/agv/collisions/base_link_collision/mesh",
+      "/World/CR12/link_1/collisions/link_1_collision/mesh",
+      "/World/CR12/link_2/collisions/link_2_collision/mesh",
+      "/World/CR12/link_3/collisions/link_3_collision/mesh",
+      "/World/CR12/link_4/collisions/link_4_collision/mesh",
+      "/World/CR12/link_5/collisions/link_5_collision/mesh",
+      "/World/CR12/link_6/collisions/link_6_collision/mesh",
+      "/World/CR12/link_6/collisions/scanner_collision/mesh",
+      "/World/CR12Carrier/Collision"
+    ],
+    "articulation_roots": [
+      "/World/CR12/agv"
+    ],
+    "physics_scenes": [
+      "/World/physicsScene"
+    ],
+    "filtered_pairs": {},
+    "objects": {
+      "/World/CR12Carrier": {
+        "path": "/World/CR12Carrier",
+        "type": "Xform",
+        "apis": [
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI",
+          "PhysxContactReportAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:diagonalInertia": [
+            0.009999999776482582,
+            0.009999999776482582,
+            0.009999999776482582
+          ],
+          "physics:kinematicEnabled": true,
+          "physics:mass": 1.0,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:rigidBodyEnabled": true,
+          "physxContactReport:threshold": 0.0,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:translate": [
+            0.0,
+            0.0,
+            0.053
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [
+            "/World/physicsScene"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12Carrier/Collision": {
+        "path": "/World/CR12Carrier/Collision",
+        "type": "Cube",
+        "apis": [
+          "PhysicsCollisionAPI",
+          "PhysxCollisionAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:collisionEnabled": true,
+          "physxCollision:contactOffset": 0.0020000000949949026,
+          "physxCollision:restOffset": 0.0,
+          "size": 0.02,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:translate": [
+            -0.35,
+            0.3,
+            2.0
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.35
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.3
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12CarrierMount": {
+        "path": "/World/CR12CarrierMount",
+        "type": "PhysicsFixedJoint",
+        "apis": [],
+        "active": true,
+        "attributes": {
+          "physics:collisionEnabled": false,
+          "physics:excludeFromArticulation": true,
+          "physics:jointEnabled": true,
+          "physics:localPos0": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12Carrier"
+          ],
+          "physics:body1": [
+            "/World/CR12/agv"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/Ground/CollisionPlane": {
+        "path": "/World/Ground/CollisionPlane",
+        "type": "Plane",
+        "apis": [
+          "PhysicsCollisionAPI",
+          "PhysxCollisionAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "axis": "Z",
+          "physics:collisionEnabled": true,
+          "physxCollision:contactOffset": 0.0020000000949949026,
+          "physxCollision:restOffset": 0.0
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/physicsScene": {
+        "path": "/World/physicsScene",
+        "type": "PhysicsScene",
+        "apis": [
+          "PhysxSceneAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:gravityDirection": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "physics:gravityMagnitude": 9.8100004196167,
+          "physxScene:broadphaseType": "GPU",
+          "physxScene:enableExternalForcesEveryIteration": true,
+          "physxScene:enableGPUDynamics": true,
+          "physxScene:solverType": "TGS",
+          "physxScene:timeStepsPerSecond": 120,
+          "physxScene:updateType": "Asynchronous"
+        },
+        "relationships": {},
+        "pose_w": null
+      },
+      "/World/CR12/agv": {
+        "path": "/World/CR12/agv",
+        "type": "Xform",
+        "apis": [
+          "PhysicsArticulationRootAPI",
+          "PhysxArticulationAPI",
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            0.009847509674727917,
+            0.0006037831190042198,
+            0.6100607514381409
+          ],
+          "physics:diagonalInertia": [
+            11.124029159545898,
+            12.797808647155762,
+            8.160423278808594
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 63.44075012207031,
+          "physics:principalAxes": [
+            0.999445378780365,
+            -0.0021353031042963266,
+            0.03323252871632576,
+            0.0004111964371986687
+          ],
+          "physxArticulation:enabledSelfCollisions": true,
+          "physxArticulation:solverPositionIterationCount": 8,
+          "physxArticulation:solverVelocityIterationCount": 2,
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_1": {
+        "path": "/World/CR12/link_1",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            -8.324000191350933e-06,
+            0.0036242029163986444,
+            0.2838590741157532
+          ],
+          "physics:diagonalInertia": [
+            0.04073140397667885,
+            0.04000239446759224,
+            0.022845592349767685
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 3.440749406814575,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            0.0,
+            1.062000036239624
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            1.115000036239624
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_2": {
+        "path": "/World/CR12/link_2",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            -2.301399945281446e-05,
+            0.19174541532993317,
+            0.3690563142299652
+          ],
+          "physics:diagonalInertia": [
+            0.37951624393463135,
+            0.3797735273838043,
+            0.02845204621553421
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 5.024380683898926,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            0.0,
+            1.412000060081482
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            1.4650000600814819
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_3": {
+        "path": "/World/CR12/link_3",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            -7.246399763971567e-05,
+            0.021512238308787346,
+            0.06499330699443817
+          ],
+          "physics:diagonalInertia": [
+            0.021837733685970306,
+            0.02086571417748928,
+            0.010365227237343788
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 2.439584732055664,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            0.0,
+            2.171999931335449
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.224999931335449
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_4": {
+        "path": "/World/CR12/link_4",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            3.79939992853906e-05,
+            -0.009180898778140545,
+            -0.14190363883972168
+          ],
+          "physics:diagonalInertia": [
+            0.035520706325769424,
+            0.0343233160674572,
+            0.006663129199296236
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 2.439584732055664,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            0.0,
+            2.7119998931884766
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.7649998931884765
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_5": {
+        "path": "/World/CR12/link_5",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            -8.404000254813582e-06,
+            0.01128797885030508,
+            -0.024584511294960976
+          ],
+          "physics:diagonalInertia": [
+            0.01191217452287674,
+            0.011024733074009418,
+            0.005939185153692961
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 2.422757863998413,
+          "physics:principalAxes": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            -0.15000000596046448,
+            2.7119998931884766
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -0.15000000596046448
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.7649998931884765
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_6": {
+        "path": "/World/CR12/link_6",
+        "type": "Xform",
+        "apis": [
+          "PhysxRigidBodyAPI",
+          "PhysxContactReportAPI",
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "active": true,
+        "attributes": {
+          "physics:centerOfMass": [
+            0.060712672770023346,
+            0.060718219727277756,
+            0.11853282898664474
+          ],
+          "physics:diagonalInertia": [
+            0.10060685127973557,
+            0.10674431174993515,
+            0.044211260974407196
+          ],
+          "physics:kinematicEnabled": false,
+          "physics:mass": 3.6525588035583496,
+          "physics:principalAxes": [
+            0.8972057104110718,
+            -0.09120290726423264,
+            0.22044743597507477,
+            0.3716275691986084
+          ],
+          "physxContactReport:threshold": 0.0,
+          "physxRigidBody:disableGravity": false,
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xformOp:translate": [
+            0.10499999672174454,
+            -0.15000000596046448,
+            2.8349997997283936
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient",
+            "xformOp:scale"
+          ]
+        },
+        "relationships": {
+          "physics:simulationOwner": [],
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -0.15000000596046448
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.8879997997283935
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/joints/joint_1": {
+        "path": "/World/CR12/joints/joint_1",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 0.3490658402442932,
+          "drive:angular:physics:maxForce": 20.0,
+          "drive:angular:physics:stiffness": 3.4906585216522217,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Z",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 29.353927612304688,
+          "physics:localPos0": [
+            0.10499999672174454,
+            0.0,
+            1.062000036239624
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -174.9984893798828,
+          "physics:upperLimit": 174.9984893798828,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/agv"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_1"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/joints/joint_2": {
+        "path": "/World/CR12/joints/joint_2",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 9.599310874938965,
+          "drive:angular:physics:maxForce": 60.0,
+          "drive:angular:physics:stiffness": 69.81317138671875,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Y",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 28.176124572753906,
+          "physics:localPos0": [
+            0.0,
+            0.0,
+            0.3499999940395355
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -170.00228881835938,
+          "physics:upperLimit": 170.00228881835938,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/link_1"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_2"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/joints/joint_3": {
+        "path": "/World/CR12/joints/joint_3",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 2.8972465991973877,
+          "drive:angular:physics:maxForce": 30.0,
+          "drive:angular:physics:stiffness": 34.906585693359375,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Y",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 22.789037704467773,
+          "physics:localPos0": [
+            0.0,
+            0.0,
+            0.7599999904632568
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -174.9984893798828,
+          "physics:upperLimit": 174.9984893798828,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/link_2"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_3"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/joints/joint_4": {
+        "path": "/World/CR12/joints/joint_4",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 0.20943951606750488,
+          "drive:angular:physics:maxForce": 10.0,
+          "drive:angular:physics:stiffness": 3.4906585216522217,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Z",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 4.869490623474121,
+          "physics:localPos0": [
+            0.0,
+            0.0,
+            0.5400000214576721
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -174.9984893798828,
+          "physics:upperLimit": 174.9984893798828,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/link_3"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_4"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/joints/joint_5": {
+        "path": "/World/CR12/joints/joint_5",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 0.6457718014717102,
+          "drive:angular:physics:maxForce": 10.0,
+          "drive:angular:physics:stiffness": 17.453292846679688,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Y",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 0.557851254940033,
+          "physics:localPos0": [
+            0.0,
+            -0.15000000596046448,
+            0.0
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -174.9984893798828,
+          "physics:upperLimit": 174.9984893798828,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/link_4"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_5"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/joints/joint_6": {
+        "path": "/World/CR12/joints/joint_6",
+        "type": "PhysicsRevoluteJoint",
+        "apis": [
+          "PhysxJointAPI",
+          "PhysicsJointStateAPI:angular",
+          "PhysicsDriveAPI:angular"
+        ],
+        "active": true,
+        "attributes": {
+          "drive:angular:physics:damping": 0.12217304855585098,
+          "drive:angular:physics:maxForce": 5.0,
+          "drive:angular:physics:stiffness": 2.6179938316345215,
+          "drive:angular:physics:targetPosition": 0.0,
+          "drive:angular:physics:type": "force",
+          "physics:axis": "Z",
+          "physics:breakForce": 3.4028234663852886e+38,
+          "physics:breakTorque": 3.4028234663852886e+38,
+          "physics:collisionEnabled": false,
+          "physics:JointEquivalentInertia": 0.4870436489582062,
+          "physics:localPos0": [
+            0.0,
+            0.0,
+            0.12300000339746475
+          ],
+          "physics:localPos1": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot0": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:localRot1": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physics:lowerLimit": -174.9984893798828,
+          "physics:upperLimit": 174.9984893798828,
+          "physxJoint:maxJointVelocity": 11.459156036376953
+        },
+        "relationships": {
+          "physics:body0": [
+            "/World/CR12/link_5"
+          ],
+          "physics:body1": [
+            "/World/CR12/link_6"
+          ],
+          "proxyPrim": []
+        },
+        "pose_w": null
+      },
+      "/World/CR12/agv/elevate": {
+        "path": "/World/CR12/agv/elevate",
+        "type": "Xform",
+        "apis": [],
+        "active": true,
+        "attributes": {
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:translate": [
+            0.0,
+            0.0,
+            0.314
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.367
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/agv/base_link": {
+        "path": "/World/CR12/agv/base_link",
+        "type": "Xform",
+        "apis": [],
+        "active": true,
+        "attributes": {
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:translate": [
+            0.105,
+            0.0,
+            1.062
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.105
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            1.115
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_6/tool": {
+        "path": "/World/CR12/link_6/tool",
+        "type": "Xform",
+        "apis": [],
+        "active": true,
+        "attributes": {
+          "xformOp:orient": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOp:translate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -0.15000000596046448
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.8879997997283935
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "/World/CR12/link_6/tool/scanner": {
+        "path": "/World/CR12/link_6/tool/scanner",
+        "type": "Xform",
+        "apis": [],
+        "active": true,
+        "attributes": {
+          "xformOp:orient": [
+            0.3826834261417389,
+            0.0,
+            0.0,
+            0.9238795042037964
+          ],
+          "xformOp:translate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "xformOpOrder": [
+            "xformOp:translate",
+            "xformOp:orient"
+          ]
+        },
+        "relationships": {
+          "proxyPrim": []
+        },
+        "pose_w": [
+          [
+            -0.7071067907128405,
+            -0.7071067716602543,
+            0.0,
+            0.10499999672174454
+          ],
+          [
+            0.7071067716602543,
+            -0.7071067907128405,
+            0.0,
+            -0.15000000596046448
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.8879997997283935
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/environments/_cr12_mounted_transfer_scene.py": "16a8c26e43e56f3e8276157eec79bcd5f1d3ac049ee884295c88df5acc444a70",
+    "scripts/environments/_cr12_mounted_transfer_contract.py": "87dc17f2e9268e5f1fb4fc7d662c9c53a86303169c266eb4626bd933920e3f9a",
+    "scripts/environments/_cr12_carrier_transfer_contract.py": "25cd4e5b85c36070c108298142763930a73009faa1aef208257ec702f4dfedc4",
+    "scripts/environments/_cr12_carrier_transfer_scene.py": "34f4bf23fa54c2b91eb07fe6db401176e16594c6ee1981e26ed2e8a4789beaa9",
+    "scripts/environments/_cr12_kinematic_carrier.py": "3fa3b278efe2e5c49549015f4b5719f4fa7a517ce0b685f601c0be48b6f9a34a",
+    "scripts/environments/_cr12_asset_math.py": "7237133060309d03d769317621af20b00ae8ab34196a18169cce3dd28b1dc349",
+    "scripts/environments/_cr12_pose_control.py": "2d3ad0d59a7306b895feb9e16e5981651b42426e9e7b04013a0cc364b3856b1d",
+    "scripts/environments/_cr12_mobile_native.py": "493eb748dfeb5b101a1aa580d472520c68d54274aebf4eb218463cc29dac8122",
+    "scripts/environments/_cr12_runtime_support.py": "dd5f9f75ce54c5c18c04b59476223c8e3feb29bcc21eb04268dc5b9a50c5a465",
+    "scripts/environments/_cr12_transport_envelope.py": "6d24e4f330cdf51dbd1ea149499224ad3c2a044839005ab6e9df02520f117cfd",
+    "scripts/environments/_cr12_transport_envelope_contract.py": "2aa775136cf9d7d605b1fe98eae4fbc1dd44c487725d8d8a2ce077a7610602ec",
+    "source/isaaclab_tasks/test/test_cr12_mounted_transfer_scene.py": "a0ab3416bbb97716f0ec31f25bb867956e3433fbdd5cbf5f2c0f463c495c5c74",
+    "logs/scan_assignment/20261016_cr12_carrier_transfer/repro/run_mounted_transfer_scene_cpu.py": "96507eb1a8e392ba1dac729ff5c1201975ee96118c5248bd006cf3189808cff5",
+    "source/isaaclab_assets/isaaclab_assets/robots/rokea_cr12.py": "f7ab890952aca629473c53888fc7ea11992631f9b420c814d0dc2414e1969dfe",
+    "source/isaaclab/isaaclab/sim/schemas/schemas.py": "21aa7c3771eede83306e2a4c8abc959e909b20aa3fbd3e3b629adcac058400f3"
+  },
+  "asset_sha256": {
+    "E:\\Project\\IsaacLab_HARL\\source\\isaaclab_tasks\\isaaclab_tasks\\direct\\scan_mobile_manipulator\\assets\\rokeaCR12\\derived\\fixed_lift0_v1\\usd\\cr12_fixed_lift0.usd": "c4e055af6761c0320fad4d560b35dd3529d620b86fbb508b0fa7ea18054a2d29",
+    "E:\\Project\\IsaacLab_HARL\\source\\isaaclab_assets\\isaaclab_assets\\robots\\rokea_cr12.py": "f7ab890952aca629473c53888fc7ea11992631f9b420c814d0dc2414e1969dfe",
+    "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261012_cr12_kinematic_carrier_short_motion\\attempt_02\\result.json": "901826c9845c889ab360577ddade1ad1f58f09e89d9370953e973bcdefe5edb3",
+    "E:\\Project\\IsaacLab_HARL\\logs\\scan_assignment\\20261012_cr12_kinematic_carrier_short_motion\\attempt_02\\preflight.json": "74621d45d613f3d2a5080c9f48ba992b01210866137e4cb4dd14e7002f57b8e2"
+  },
+  "evidence_kind": "ACTUAL_CORE_USD_AUTHOR_AND_READBACK_PLUS_FAKE_CURRENT_POSE_PORT_NOT_NATIVE_RUNTIME",
+  "limitations": "Core USD composition only; settings/extension/PhysX ports and native pose tests are explicit CPU fakes"
+}

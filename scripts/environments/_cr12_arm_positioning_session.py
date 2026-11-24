@@ -87,8 +87,8 @@ class ArmPositioningSession:
         require(type(old_controller).__name__ == 'ActualOnlyController', 'Transfer requires original ActualOnly instance')
         self.controller = pc.CommandIntegrator(old_controller.initial_q, limits=old_controller.limits,
             dt=old_controller.dt, profile=old_controller.profile)
-        from _cr12_reselected_control import enabled
-        if enabled(scenario):
+        from _cr12_reselected_control import enabled, training_a2
+        if enabled(scenario) or training_a2(scenario):
             self.controller._previous=old_controller.previous.copy()
             self.controller.generation=old_controller.generation
         require(self.controller is not old_controller and numeric_state(self.controller) == numeric_state(old_controller),

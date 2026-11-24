@@ -234,6 +234,7 @@ class NumericSourceSink:
         self.spatial=[SpatialNumericChecks(c['model']) for c in context['robots']]
         self.routes=[None]*self.M;self.route_base=[None]*self.M;self.stop_base=[None]*self.M
         self.diagnostic_tasks=[None]*self.M
+        self.camera_bindings=[None]*self.M
         self.controls=[None]*self.M;self.first_proposals=[None]*self.M;self.targets=[None]*self.M
         self.getters=[{} for _ in self.robots];self.native_returns=[{} for _ in self.robots];self.slot_checks=[0]*self.M;self.route_rows=[0]*self.M
         self.common_geometry=0;self.acceleration_events=[0]*self.M;self.failure=None;self.last_common_clock=None;self.last_common_q=None
@@ -321,6 +322,8 @@ class NumericSourceSink:
         # BusinessCameraSink independently validates these bindings/retirements.
         if event=='m2_binding':
             self.diagnostic_tasks[r]=row['binding']['task_id'];return
+        if event=='m2_camera_bound':
+            self.camera_bindings[r]=copy.deepcopy(row['binding']);return
         if event=='m2_adapter_retired':
             self.diagnostic_tasks[r]=None;return
         if event=='mounted_native_getter':
@@ -460,7 +463,8 @@ class NumericSourceSink:
             require(old['profile']==motion_for(self.profile,scenario=self.scenario).name,'Fixed motion profile differs from admitted scenario')
             c=pc.CommandIntegrator(old['initial_q'],limits=old['limits'],
                 dt=old['dt'],profile=pc.select_motion_profile(old['profile']))
-            if controlled_enabled(self.scenario):
+            from _cr12_reselected_control import training_a2
+            if controlled_enabled(self.scenario) or training_a2(self.scenario):
                 c._previous=np.asarray(old['previous'],np.float32).copy();c.generation=old['generation']
             self._state(old,c,old['object_id']);self._state(new,c,new['object_id'])
             require(old['object_id']!=new['object_id'] and same(goal,e['fixed_world_goal']), 'Transfer goal/one-way identity differs')
@@ -476,6 +480,17 @@ class NumericSourceSink:
             buffered=self.first_proposals[r];require(buffered is not None,'Transfer lacks its first prepared proposal')
             self.first_proposals[r]=None;self._proposal(r,buffered[0]['evidence']);return
         state=self.controls[r]
+        if event=='m2_arm_started':
+            from _cr12_reselected_control import training_a2
+            if training_a2(self.scenario):
+                from _cr12_single_view_capture import CAPTURE_STEPS, CLOSE_STEPS
+                segment=state['segment']
+                expected=dict(binding=self.camera_bindings[r], positioning_version=self.scenario.positioning_version,
+                              pose_steps=segment.total_steps,total_steps=segment.total_steps+CAPTURE_STEPS+CLOSE_STEPS,start_step=0)
+                require(same(row['clock'],state['segment_clock']) and same(row['request'],state['request'])
+                        and same(row['task_reference'],segment.record()) and same(row['camera_timing'],expected),
+                        'A2 actual-start plan or bound Camera timing differs')
+            return
         if state is None:return
         c=state['controller'];count=self.counts[r]
         if event=='arm_positioning_proposal':self._proposal(r,e);return

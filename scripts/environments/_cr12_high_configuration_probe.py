@@ -135,6 +135,14 @@ class HighConfigurationAdapter(ArmPositioningNumpyAdapter):
             self._emit(dict(event='arm_positioning_transfer',evidence=copy.deepcopy(session.transfer)))
         except Exception as error:session.stop(error);raise
 
+def make_probe_adapter(runtime, *args, **kwargs):
+    spec = getattr(runtime, 'drive_pair', None)
+    if spec is None:
+        return HighConfigurationAdapter(*args, **kwargs)
+    from _cr12_high_configuration_drive_pair import DrivePairAdapter
+    return DrivePairAdapter(*args, drive_pair=spec, **kwargs)
+
+
 class HighConfigurationRuntime(isolated.ProbeRuntime):
     def __init__(self,*,scenario,static_reuse=None,**kwargs):
         super().__init__(vref=np.zeros(6),selected_contract=__import__(__name__),**kwargs)
@@ -234,7 +242,10 @@ class HighConfigurationRuntime(isolated.ProbeRuntime):
         if self.session is not None:
             n=self.session.feedback_count
             self.prefix_feedback=min(n,PREFIX_STEPS);self.decel_feedback=max(0,min(n-PREFIX_STEPS,120));self.hold_feedback=max(0,n-PREFIX_STEPS-120)
-            if n==PREFIX_STEPS and self.session.deceleration is None:self.session.begin_deceleration(sample,self.capture_context())
+            if n==PREFIX_STEPS and self.session.deceleration is None:
+                self.session.begin_deceleration(sample,self.capture_context())
+                if getattr(self,'drive_pair',None) is not None:
+                    a.write_experimental_max_forces_once(self, sample, targets, ref)
             if n==PREFIX_STEPS+360:self.completed=360;self.seal();return
             tx=a.submit_arm(sample,context=self.capture_context(),source_ref=ref,predicted_guard=self.prediction_check)
             self.active=dict(position=tx['model_q'],velocity=tx['model_dq'],commit_clock=list(sample['clock']),generation=tx['generation_after'])

@@ -1,3 +1,79 @@
+# 2026-11-24 · CR12 R1–R8 里程碑收口与手动提交审查
+
+C1 单机 A2 与 PoseMonitor 结论保留，第二次 App 关闭失败单列。15 个长期数据输入归入 configs/pre；隔离 CPU 验证覆盖代表性任务和 R8 新冻结流程。自然 M3/N50 与 HAPPO 留待后续授权。[收口报告](202611/20261124/CR12_R1_R8_MILESTONE_CLOSURE_AND_PERSISTENT_CONFIG_DEPENDENCY_CLEANUP_REPORT.md) · [手动提交清单](202611/20261124/CR12_R1_R8_MANUAL_COMMIT_MANIFEST.md)
+
+# 2026-11-24 · CR12-PHYS-R8 六轴驱动整定完成
+
+C1 使用 maxForce [20,150,60,10,10,5] Nm 和 R7 原 Kp/Kd，完成单机 r1/t13 原 A2。第 8,768 步的 Scanner WORLD 位置误差为 0.00345 mm，稳定 121 个反馈。两次 App 共 1,788.702 s，第二次定位封存后因墙钟清理预留被强制回收，owned 进程全部退出。建议以 C1 返回自然代表性复测。[R8 正式报告与逐步数据](202611/20261124/CR12_GAIN_TUNER_ASSISTED_BOUNDED_FULL_ARM_DRIVE_TUNING_REPORT.md)
+
+# 2026-11-24 · CR12-PHYS-R7 自然执行与独立审阅收尾
+
+11-23 的唯一一次 Headless Native 中，D1+K1 使 r1/t13 越过原 J4 拒绝边界，Physics 4849 的候选间距由 35.002 降至 23.346 mrad。Physics 5098 的 #4074 由 J2 触发原保护（35.049976 mrad），有效反馈累计 4073，Camera、Authority Complete 和完成后下一 OPEN 未达成。独立审阅确认有效前缀，owned job 无残留，App.close 返回未观测。额度恢复后仅核对证据并完成报告，等待 GPT 独立审阅。[R7 正式结果与六轴首错](202611/20261123/CR12_D1_K1_M3N50_R1_T13_NATIVE_COMPLETION_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R6 J4 刚度有界 Native 配对完成
+
+同一受控初态与固定目标下，两个 fresh App 各完成 720 个观察间隔。Native 读回的唯一参数差异为 J4 Kp 200→300 Nm/rad。J4 位置 RMS 下降 33.86%，末秒仍有残余速度，两组 J2 均漂移约 1.03 rad。建议另行授权用 D1+K1 自然验证原 r1/t13。App.close 返回未观测，两组均自然退出。[正式报告、曲线与独立重放](202611/20261123/CR12_J4_STIFFNESS_K0_K1_BOUNDED_NATIVE_RESPONSE_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R5 J4 末段离线归因及姿态复现完成
+
+末 25 个反馈中，J4 活动目标持续向负方向偏移。Physics 4849 的活动目标比名义关节参考低 34.3185 mrad，实际角只比参考高 0.6722 mrad。名义 PD 与静态重力保持估算均约 −7 Nm，实际限幅状态未知。一次停止时间线的 Kit App 复现了 r1 的实际姿态并保存六视图，未推进 Physics。本轮结束，等待独立审阅。[归因报告与姿态截图](202611/20261123/CR12_J4_BOUNDED_OFFLINE_ATTRIBUTION_AND_POSE_RECONSTRUCTION_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R4 代表性 r1/t13 Native 执行结束
+
+三台 CR12 同场，r1 在 Physics 1025 首条 A2 提交前写入 D1 并读回。有效反馈由旧 M2-A 的 3004 增至 3824；Physics 4849 触发原保护，离线复算为 J4。Scanner 未到位，Camera、Authority Complete、退役及完成后下一 OPEN 均未达成。403 个完整 D12，完成数 0。一次 App，独立前缀审阅通过，关闭部分确认。等待 GPT 与用户独立审阅。[本轮报告](202611/20261123/CR12_D1_M3N50_R1_T13_REPRESENTATIVE_NATIVE_COMPLETION_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R3-R2 全新 Native 配对完成
+
+两臂真实限力写后读回匹配。相同 66 步撤速输入下，D1 的 J3 位置 RMS 下降 31.0%，J2 速度误差下降而位置 RMS 略升。B0 在 Physics 4016 触发原保护；D1 完成 120 撤速与 240 保持。两组 App.close 返回未观测。D1 保留实验身份，等待独立审阅。[正式实验报告](202611/20261123/CR12_HIGH_CONFIGURATION_FRESH_B0_D1_NATIVE_PAIR_EXECUTION_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R3-R2-A 全新 B0/D1 准备完成
+
+新 B0 输入已冻结并通过原监督器校验；D1 配置就绪，正式冻结等待本次 fresh B0 的已审阅目标锚。CPU 从子入口确认两臂均选中原 scoped writer。本轮 App=0，等待 GPT 独立审阅和用户运行批准。[正式准备报告](202611/20261123/CR12_HIGH_CONFIGURATION_FRESH_B0_D1_NATIVE_PAIR_PREPARATION_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R3-R1 实验限力接口通过 CPU 分派验证
+
+B0/D1 从同一 Probe 回调在合成 Physics 3950 各调用一次底层替身 setter，各有两次 getter，六轴读回匹配。4 项定向测试、13 项既有回归通过。历史 R3 配对仍无结论，真实动态更新待验证。新双 App 方案等待 GPT 审阅及用户授权。[正式报告](202611/20261123/CR12_HIGH_CONFIGURATION_DRIVE_WRITE_INTERFACE_CPU_REPAIR_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R3 停于 B0 限力写入分派
+
+B0 自然到达 Physics 3950，903 次运输提交及 2,925 个定位反馈经独立审阅。切换前读回原六轴限力，只读适配器拒绝参数写入；撤速和保持均未进入，D1 未启动。PAIR_COMPARISON_INCONCLUSIVE。消耗 1 App、3,951 Physics、689.719 s，所属进程无残留。[正式报告与首错证据](202611/20261123/CR12_HIGH_CONFIGURATION_B0_D1_NATIVE_DRIVE_LIMIT_COMPARISON_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R2 离线候选设计完成
+
+D1 仅调整 J2/J3 仿真限力至 100/48.5 Nm；两轴实际连续能力未知。L1–L5 文件坐标映射有证据，裸腕安装基准未定。优先建议 N30 单机高构型配对，候选均待 Native 验证。App、训练及 Git 写操作为 0。[候选身份、验证与实验成本](202611/20261123/CR12_MANUFACTURER_DRIVE_INERTIA_CANDIDATE_DESIGN_REPORT.md)
+
+# 2026-11-23 · CR12-PHYS-R1 离线审查完成
+
+M2-A Physics 4029 的 J2/J3 静态保持需求绝对值由 62.88/31.92 Nm 升到仅换 5 kg 扫描仪的 80.92/44.01 Nm。候选配置与 CPU 复算已完成，实际饱和未知。底盘只审查，生产驱动保留。本轮 App、Native Physics、训练和 Git 写操作均为 0，等待独立审阅。[正式报告与复算证据](202611/20261123/CR12_AGV_PHYSICAL_PARAMETER_AUDIT_AND_CANDIDATE_REVISION_REPORT.md)
+
+# 2026-11-22 · M2-A B/C 单次 Native 验证已收口
+
+r1/t13 到站并完成 3,004 次 A2 命令反馈。Physics 4029 的 joint_3 候选误差 0.0350056 rad 触发原保护，Native 完成数为 0。独立审阅通过真实前缀，物理停止仍未确认。App 1 次，owned job 已退出。[运行与审阅报告](202611/20261122/M3_N50_M2_A_REPRESENTATIVE_NATIVE_B_C_EXECUTION_AND_REVIEW.md)
+
+# 2026-11-22 · M2-A-R1 物理后端核对
+
+M2-A 场景配置与 N21 的 GPU Dynamics / GPU broadphase / TGS 一致，Tensor 接口使用 NumPy CPU。原冻结命令可以申请单次运行，本次 Native 读回待批准。[核对报告](202611/20261122/M3_N50_M2_A_R1_PHYSICS_BACKEND_CONSISTENCY_REVIEW.md)
+
+# 2026-11-22 · M2-A M3/N50 代表性 Native 单任务准备
+
+r1/t13 的显式配置、当前资产、D12 预算、外部 nearest 与单任务停驻入口已准备。H=11,520，单请求 16,200 s，owned-tree 18,975 s。阶段 A 仅有 CPU 证据，Native 为 NOT_RUN，等待单次启动授权。[准备报告、预算与启动命令](202611/20261122/M3_N50_M2_A_REPRESENTATIVE_NATIVE_EXECUTION_REPORT.md)
+
+# 2026-11-22 · M1-R2-A M3/N50 正式定位与 Camera 计时
+
+显式 Training A2 在 r1/t13 的同一 CPU 业务时钟取得正常完成。实际计划 9241 步，8761 步到位，合成设备通过 fresh/OFF，收据 816 对应同槽奖励 0.9996，双退役后 t13 退出下一 OPEN。r2/t46 到位，r0/t20 保留原限位拒绝。Native 与 B2 待独立批准。[正式报告与证据](202611/20261122/M3_N50_M1_R2_A_FORMAL_A2_CAMERA_TIMING_INTEGRATION_REPORT.md)
+
+# 2026-11-22 · M1-R1 M3/N50 执行可行性补证
+
+r1/t13、r2/t46 获得理想反馈定位见证，r1/t13 全部 8761 条命令的中点与终点几何通过。r1/t13→非零收臂→t41 的连续运动成立。当前 Camera 同钟定位第 3121 步超时，完整双任务收据链仍缺。10 项 CPU 测试通过，等待 GPT 审阅。[正式报告](202611/20261122/M3_N50_M1_R1_EXECUTION_FEASIBILITY_RECOVERY_REPORT.md)
+
+# 2026-11-22 · M1 M3/N50 CPU 任务域
+
+PARTIALLY_VERIFIED。150 对中有 45 条首站几何边，覆盖 34/50 项，11 项可由两机竞争。10 条代表边在正式训练控制的理想反馈复算中均未到位，45 个名义端点均未满足离站运输包络。五项定向 CPU 测试通过。候选 map 保持独立，等待 GPT 审阅。[M1 正式报告](202611/20261122/M3_N50_M1_CPU_DOMAIN_READINESS_REPORT.md)
+
+# 2026-11-22 · M3/N50 任务域与有效 Native 训练设计
+
+已完成现状核实与设计。基线 HEAD 为 `72a261dd`。技术 Pair 仅开放 3/50 任务，P1-B 仅有 4/748 真实 Actor 决策且无完成正奖励。建议先做 Layout-B CPU 候选域与参考排程，并行准备独立 M2/N4 正奖励验证。Native 故障重分配另需验证安全取消与退役接线。当前等待 GPT 和用户审阅，实施及 App 尚未启动。[设计主报告](202611/20261122/M3_N50_TASK_DOMAIN_AND_EFFECTIVE_NATIVE_TRAINING_DESIGN.md)
+
 # 2026-11-22 S3-MILESTONE-GIT-R1 · 正式 PD 配置迁移
 
 SOURCE_AND_CONFIG_COMMIT_READY，81 项候选。18 项 CPU 测试及 39 个子测试通过；完整 Native 运行需用户提供四份 ignored USD。[R1 报告](202611/20261122/S3_MILESTONE_GIT_R1_PD_CONFIGURATION_MIGRATION_AND_COMMIT_READINESS_REPORT.md)

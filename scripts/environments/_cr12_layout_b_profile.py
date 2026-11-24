@@ -129,6 +129,12 @@ class LayoutBTrainingContract(LayoutBExecutionContract):
         self.TASK_EXECUTION_SECONDS = tuple(budget['task_execution_seconds'])
         self.MOBILE_REQUEST_LIMIT = max(self.REQUEST_LIMITS)
         self.ARM_COMMAND_LIMIT = self.ARM_FEEDBACK_LIMIT = max(self.JOINT_LIMITS)
+        from _cr12_reselected_control import training_a2, positioning_cap
+        if training_a2(scenario):
+            from _cr12_pose_control import JOINT_LIMITS
+            from _cr12_single_view_capture import CAPTURE_STEPS, CLOSE_STEPS
+            cap = positioning_cap(JOINT_LIMITS)
+            self.LIMITS.update(positioning_feedback=cap, ordinary_request_ticks=cap+CAPTURE_STEPS+CLOSE_STEPS)
         self.LIMITS.update(arm_commands=self.ARM_COMMAND_LIMIT, arm_feedback=self.ARM_FEEDBACK_LIMIT,
                            joint_position_setters=self.ARM_COMMAND_LIMIT, joint_velocity_setters=self.ARM_COMMAND_LIMIT,
                            controller_commits=self.ARM_COMMAND_LIMIT, joint_target_getters_each=max(self.TARGET_GETTER_LIMITS),
@@ -138,8 +144,24 @@ class LayoutBTrainingContract(LayoutBExecutionContract):
 
     def hold_camera_contract(self):
         value = super().hold_camera_contract()
+        from _cr12_reselected_control import training_a2
+        if training_a2(self.scenario):
+            cap = self.LIMITS['positioning_feedback']
+            value.update(positioning_feedback_limit=cap, ordinary_request_limit=self.LIMITS['ordinary_request_ticks'],
+                         timing='Upper bounds only. The owned request freezes its actual segment at arm takeover.')
         value.update(lifecycle=self.lifecycle_contract(), robot_ids=list(range(self.scenario.robot_count)),
                      task_ids=list(range(self.scenario.task_count)), command_limit=self.ARM_COMMAND_LIMIT)
+        return value
+
+    def motion_contract(self):
+        value = super().motion_contract()
+        from _cr12_reselected_control import training_a2, VERSION, SETTLE_STEPS
+        if training_a2(self.scenario):
+            from _cr12_pose_control import DT
+            cap = self.LIMITS['positioning_feedback']
+            value['arm_positioning'].update(reference=VERSION, reference_seconds=(cap-SETTLE_STEPS)*DT,
+                reference_seconds_is_upper_bound=True, maximum_seconds=cap*DT, maximum_commands=cap,
+                maximum_feedback=cap, local_positioning_limit_each=cap, command_limit_each_robot=self.ARM_COMMAND_LIMIT)
         return value
 
     def execution_conditions(self):

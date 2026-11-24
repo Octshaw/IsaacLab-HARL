@@ -364,7 +364,7 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
         try: write(packet)
         finally: runtime.abort(packet,category='NATIVE_PHYSICS_ERROR',where='physx_error_event')
     resources['physics_errors'] = physx.get_error_event_stream().create_subscription_to_pop(error_event)
-    if not getattr(contract, 'training_horizon', None):
+    if not getattr(contract, 'training_horizon', None) and 'representative' not in frozen:
         import omni.ui
         from omni.kit.viewport.utility import get_active_viewport_and_window
         shared.stage_marker(recorder,resources,'viewport_restore_before',settings)

@@ -1,0 +1,755 @@
+{
+  "id": "cr12_physical_dynamics_candidate_r2_v1",
+  "scope": "OFFLINE_DESIGN_ONLY",
+  "production_default": false,
+  "native_status": "NOT_NATIVE_VERIFIED",
+  "baseline_sha256": {
+    "scripts/environments/configs/cr12_physical_candidate_r1300_v1.json": "988a996b0fd0f58d6ec743d0da269ce82d66438cd15c2bf27e58b516cf3448f5",
+    "scripts/environments/configs/cr12_pd_runtime_reference_v1.json": "e7a60caae79bf5714c6dd617d96bc41cb726a4afb82747bc517ea02a2ba65677",
+    "source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/assets/rokeaCR12/rokea_cr12_7DOF.urdf": "f7830ca8b0974c9c27e2cfda4b0d966674c0cf64a3bb21cfe0ebb9f98ec04c43",
+    "logs/scan_assignment/20261123_cr12_phys_r1/repro/physical_audit.json": "f1a78250a25cce3bce42590ed3ed16b09642c34cd7f629338f92f5381d777761",
+    "logs/scan_assignment/20261122_m3n50_m2_a/preflight/prepared.json": "64835ec903e1818d98460bd20395c061208bb60d723c7ac9ecc77618cae7392b"
+  },
+  "derived_urdf_sha256": "7d634068fe6766828811a69d3741dab7d4be67196be2ae1dac2344b004cb0fc9",
+  "sources": {
+    "early": {
+      "document": "202206261124/V0.1, hardware D, pp.16-17",
+      "url": "https://uploads.unchainedrobotics.de/media/file_upload/xMate%20CR12%20Hardware%20Installation%20Manual-V0.12_b2550d3d.pdf",
+      "reach_mm": 1300
+    },
+    "manual": {
+      "document": "DOC-00001788, sections 4.3.1 and 4.5.1-4.5.4",
+      "url": "https://static.rokae.com/Downloads/Manual/xMate%20CR12%20Hardware%20Installation%20Manual.pdf",
+      "model": "XMC12-R1300-BxxxAx",
+      "reach_mm": 1434
+    },
+    "ros": {
+      "source": "https://github.com/RokaeRobot/rokae_ros2/blob/d6a508c38513d4c39b2f10f14275d0e26df7fb43/rokae_description/urdf/xMateCR12.urdf.xacro",
+      "sha256": "b7147ecde3951763521064dfe5d7f5a48520a0c9ffb82679a9bcb83a9357548a",
+      "commit": "d6a508c38513d4c39b2f10f14275d0e26df7fb43"
+    }
+  },
+  "applicability": "xMate CR12 family reference; site nameplate, material distribution and exact variant unconfirmed",
+  "units": {
+    "mass": "kg",
+    "com": "m in source link coordinates",
+    "inertia3x3": "kg m^2 about component COM in source link axes",
+    "force": "Nm",
+    "kp": "Nm/rad",
+    "kd": "Nm s/rad",
+    "velocity": "rad/s"
+  },
+  "mapping": [
+    {
+      "project": "link_1",
+      "official": "xMateCR12_link1",
+      "project_joint": {
+        "parent": "base_link",
+        "child": "link_1",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -3.0543,
+          3.0543
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_base",
+        "child": "xMateCR12_link1",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -6.2832,
+          6.2832
+        ]
+      },
+      "q_ros_over_project": 1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0
+      ],
+      "official_mass_properties": {
+        "mass": 9.762,
+        "com": [
+          -5.7e-05,
+          0.039543999999999996,
+          0.19659000000000001
+        ],
+        "inertia3x3": [
+          [
+            0.13037779,
+            3.839e-05,
+            0.00015469
+          ],
+          [
+            3.839e-05,
+            0.10332618,
+            0.03481509
+          ],
+          [
+            0.00015469,
+            0.03481509,
+            0.07160903
+          ]
+        ]
+      },
+      "official_mesh_sha256": "7689d7229491b15c3949c7c11eb5fd0d4d060e0ee658a04a026845f05f781391",
+      "geometry_mapping_status": "MAPPED_WITH_EVIDENCE",
+      "use_in_partial_I1": true
+    },
+    {
+      "project": "link_2",
+      "official": "xMateCR12_link2",
+      "project_joint": {
+        "parent": "link_1",
+        "child": "link_2",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.35
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -2.9671,
+          2.9671
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_link1",
+        "child": "xMateCR12_link2",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.35
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -2.9671,
+          2.9671
+        ]
+      },
+      "q_ros_over_project": 1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0
+      ],
+      "official_mass_properties": {
+        "mass": 13.748,
+        "com": [
+          -0.000521,
+          0.171648,
+          0.322684
+        ],
+        "inertia3x3": [
+          [
+            1.45657505,
+            3.009e-05,
+            0.00200615
+          ],
+          [
+            3.009e-05,
+            1.45549299,
+            0.00539027
+          ],
+          [
+            0.00200615,
+            0.00539027,
+            0.05816521
+          ]
+        ]
+      },
+      "official_mesh_sha256": "e8fbd769d653fad162ceff6c3a4b276ca2110f519be4961e08178c5b01058e29",
+      "geometry_mapping_status": "MAPPED_WITH_EVIDENCE",
+      "use_in_partial_I1": true
+    },
+    {
+      "project": "link_3",
+      "official": "xMateCR12_link3",
+      "project_joint": {
+        "parent": "link_2",
+        "child": "link_3",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.76
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -3.0543,
+          3.0543
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_link2",
+        "child": "xMateCR12_link3",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.76
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -6.2832,
+          6.2832
+        ]
+      },
+      "q_ros_over_project": -1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0
+      ],
+      "official_mass_properties": {
+        "mass": 4.659,
+        "com": [
+          -3.4e-05,
+          -0.05076,
+          0.059953000000000006
+        ],
+        "inertia3x3": [
+          [
+            0.05218042,
+            -2.46e-06,
+            1.01e-06
+          ],
+          [
+            -2.46e-06,
+            0.03753873,
+            0.0143612
+          ],
+          [
+            1.01e-06,
+            0.0143612,
+            0.02573444
+          ]
+        ]
+      },
+      "official_mesh_sha256": "81c6c720c4ecc5a96a80bf2c278c70869a0a5df442ea7b77a41ba41197af00d3",
+      "geometry_mapping_status": "MAPPED_WITH_EVIDENCE",
+      "use_in_partial_I1": true
+    },
+    {
+      "project": "link_4",
+      "official": "xMateCR12_link4",
+      "project_joint": {
+        "parent": "link_3",
+        "child": "link_4",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.54
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -3.0543,
+          3.0543
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_link3",
+        "child": "xMateCR12_link4",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.54
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -6.2832,
+          6.2832
+        ]
+      },
+      "q_ros_over_project": 1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0
+      ],
+      "official_mass_properties": {
+        "mass": 4.015,
+        "com": [
+          -7.4e-05,
+          0.012412000000000001,
+          -0.16548400000000002
+        ],
+        "inertia3x3": [
+          [
+            0.09862021,
+            1.912e-05,
+            -3.049e-05
+          ],
+          [
+            1.912e-05,
+            0.0972057,
+            0.00809217
+          ],
+          [
+            -3.049e-05,
+            0.00809217,
+            0.00930672
+          ]
+        ]
+      },
+      "official_mesh_sha256": "e0249c5667c4c4299554fa7413fb29930b38feadc6454d5e8c26ec3fc5950ec6",
+      "geometry_mapping_status": "MAPPED_WITH_EVIDENCE",
+      "use_in_partial_I1": true
+    },
+    {
+      "project": "link_5",
+      "official": "xMateCR12_link5",
+      "project_joint": {
+        "parent": "link_4",
+        "child": "link_5",
+        "xyz_m": [
+          0.0,
+          -0.15,
+          0.0
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -3.0543,
+          3.0543
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_link4",
+        "child": "xMateCR12_link5",
+        "xyz_m": [
+          0.0,
+          -0.15,
+          0.0
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "limits_rad": [
+          -6.2832,
+          6.2832
+        ]
+      },
+      "q_ros_over_project": -1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0
+      ],
+      "official_mass_properties": {
+        "mass": 2.34,
+        "com": [
+          -4.2999999999999995e-05,
+          -0.031099,
+          0.014133
+        ],
+        "inertia3x3": [
+          [
+            0.00953363,
+            -2.82e-06,
+            8.24e-06
+          ],
+          [
+            -2.82e-06,
+            0.00581555,
+            0.00099717
+          ],
+          [
+            8.24e-06,
+            0.00099717,
+            0.00692085
+          ]
+        ]
+      },
+      "official_mesh_sha256": "36b37d6c8a51aa9c4b148b65124810a455ebc2021ca42973cfa7bdac5754cf54",
+      "geometry_mapping_status": "MAPPED_WITH_EVIDENCE",
+      "use_in_partial_I1": true
+    },
+    {
+      "project": "link_6",
+      "official": "xMateCR12_link6",
+      "project_joint": {
+        "parent": "link_5",
+        "child": "link_6",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.123
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -3.0543,
+          3.0543
+        ]
+      },
+      "official_joint": {
+        "parent": "xMateCR12_link5",
+        "child": "xMateCR12_link6",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.127
+        ],
+        "rpy_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "limits_rad": [
+          -6.2832,
+          6.2832
+        ]
+      },
+      "q_ros_over_project": 1,
+      "frame_rotation_rpy_rad": [
+        0,
+        0,
+        0
+      ],
+      "chain_frame_offset_in_project_m": [
+        0,
+        0,
+        0.004
+      ],
+      "official_mass_properties": {
+        "mass": 1.142,
+        "com": [
+          1e-06,
+          -0.000201,
+          -0.049302
+        ],
+        "inertia3x3": [
+          [
+            0.00217743,
+            -1.8e-07,
+            -1.5e-07
+          ],
+          [
+            -1.8e-07,
+            0.0021883,
+            -5.7e-06
+          ],
+          [
+            -1.5e-07,
+            -5.7e-06,
+            0.00125122
+          ]
+        ]
+      },
+      "official_mesh_sha256": "498b45c51581e6fb6f8fdeb9cd3d72d36f82711252717725231faa33577f85f1",
+      "geometry_mapping_status": "MAPPING_UNRESOLVED",
+      "use_in_partial_I1": false
+    }
+  ],
+  "drive_sources": {
+    "manual_joint_overload_limit_nm": [
+      400,
+      400,
+      194,
+      102,
+      60,
+      60
+    ],
+    "ros_effort_nm": [
+      436,
+      436,
+      194,
+      102,
+      66,
+      66
+    ],
+    "project_original_effort_nm": [
+      300,
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "manufacturer_max_speed_deg_s": [
+      120,
+      120,
+      180,
+      234,
+      240,
+      240
+    ],
+    "rated_payload_kg": 12,
+    "hard_continuous_peak_thermal_identification": "CONTINUOUS_TORQUE_UNKNOWN; peak motor and derating curves unavailable",
+    "wrist_allowable_load_torque_nm": [
+      44.3,
+      28.6,
+      30
+    ],
+    "wrist_allowable_load_inertia_kg_m2": [
+      2.82,
+      1.62,
+      1.63
+    ]
+  },
+  "candidates": {
+    "B0": {
+      "scanner": "S0",
+      "inertia": "I0",
+      "drive": "D0",
+      "body_count": 7,
+      "dof_count": 6,
+      "mass_kg": 82.860365324
+    },
+    "D0": {
+      "max_force_nm": [
+        20.0,
+        60.0,
+        30.0,
+        10.0,
+        10.0,
+        5.0
+      ],
+      "kp": [
+        200.0,
+        4000.0,
+        2000.0,
+        200.0,
+        1000.0,
+        150.0
+      ],
+      "kd": [
+        20.0,
+        550.0,
+        166.0,
+        12.0,
+        37.0,
+        7.0
+      ],
+      "max_joint_velocity_rad_s": 0.2,
+      "armature": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "friction": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "classification": "historical 5-degree tuning"
+    },
+    "D1": {
+      "inherits": "B0",
+      "changed_joints": [
+        2,
+        3
+      ],
+      "changed_property": "max_force_nm",
+      "max_force_nm": [
+        20,
+        100,
+        48.5,
+        10,
+        10,
+        5
+      ],
+      "classification": "EXPERIMENTAL_DRIVE_HYPOTHESIS",
+      "fraction_of_lower_reference": 0.25,
+      "rationale": "One common dyadic fraction immediately above both D0/reference ratios; uses the smaller published ROS effort and manual overload reference for each studied axis. Engineering factor only, independent of task outcomes.",
+      "continuous_torque": "UNKNOWN",
+      "complete_numeric": true
+    },
+    "S1": {
+      "inherits": "B0",
+      "r1_config": "cr12_physical_candidate_r1300_v1.json",
+      "replace_component": "scanner",
+      "mass_kg": 5,
+      "scope": "complete numeric R1 scanner-only estimate"
+    },
+    "I1": {
+      "inherits": "B0",
+      "classification": "STUDY_ONLY",
+      "complete_numeric_partial": true,
+      "replace_bare_links": [
+        "link_1",
+        "link_2",
+        "link_3",
+        "link_4",
+        "link_5"
+      ],
+      "retain": [
+        "agv",
+        "link_6 including S0"
+      ],
+      "reason": "File-chain and shape correspondences support L1-L5. Internal build andsite variant unknown. Full six-link substitution unresolved at wrist."
+    },
+    "combined": {
+      "identity": "S1+D1",
+      "status": "DESIGN_ONLY",
+      "enabled": false
+    }
+  },
+  "unresolved": [
+    "site serial and variant",
+    "wrist mesh versus chain origin and flange datum",
+    "base inertial absent in ROS",
+    "scanner assembly measurement and scope",
+    "continuous, peak and thermally derated torque",
+    "actual drive torque and saturation"
+  ],
+  "future_native": {
+    "A": {
+      "entry": "supervise_cr12_isolated_drive_probe.py",
+      "arms": [
+        "B0",
+        "S1"
+      ],
+      "sequence": "N25 original gravity 120/480/120"
+    },
+    "B": {
+      "entry": "supervise_cr12_high_configuration_probe.py",
+      "arms": [
+        "B0",
+        "D1"
+      ],
+      "sequence": "N30 natural transport, takeover, 2925 prefix under D0, matched deceleration120 and hold240; change only J2/J3 force caps at switch"
+    },
+    "approved": false
+  }
+}
