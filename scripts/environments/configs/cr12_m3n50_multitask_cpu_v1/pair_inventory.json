@@ -1,0 +1,2906 @@
+{
+  "schema": "cr12_m3n50_cpu_evidence_inventory_v1",
+  "tasks": 50,
+  "pairs": [
+    {
+      "robot": 0,
+      "task": 0,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 1,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": "N19 Transport completed at Physics 940, later positioning prefix; completion unverified.",
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 0,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 1,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 0,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 1,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.006507128118864,
+        -0.6408779007754863,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 1,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 3,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.01689065144,
+        0.07018164164,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 1,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 3,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -5.01689065144,
+        0.07018164164,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": "N7 base.tasks station: positioning DIVERGENCE at Physics 1397; zero Complete.",
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 1,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 3,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.01689065144,
+        0.07018164164,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 2,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 8,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 2,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 8,
+      "m1_status": "UNKNOWN",
+      "station": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 2,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 8,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        1.8874666590000004,
+        3.06026496654793,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": "N19 Transport prefix 4016 of 5880 targets; completion unverified.",
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 3,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 13,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.0902548900427405,
+        -2.7121229229969943,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 3,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 13,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -1.0902548900427405,
+        -2.7121229229969943,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 3,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 13,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.0902548900427405,
+        -2.7121229229969943,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 4,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 17,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.06784535344,
+        -0.18031059489000012,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 4,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 17,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.06784535344,
+        -0.18031059489000012,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 4,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 17,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.06784535344,
+        -0.18031059489000012,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 5,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 19,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.114700457440001,
+        -0.3017942874,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 5,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 19,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -5.114700457440001,
+        -0.3017942874,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 5,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 19,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.114700457440001,
+        -0.3017942874,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 6,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 22,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.5667768209999995,
+        2.91510107144,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 6,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 23,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.5667768209999995,
+        3.1151010714400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 6,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 22,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -1.5667768209999995,
+        2.91510107144,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 7,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 26,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        1.1826447380000005,
+        -3.13079880244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 7,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 26,
+      "m1_status": "UNKNOWN",
+      "station": [
+        1.1826447380000005,
+        -3.13079880244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 7,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 26,
+      "m1_status": "UNKNOWN",
+      "station": [
+        1.1826447380000005,
+        -3.13079880244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 8,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 28,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        5.10042575744,
+        -0.5138698051000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 8,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 28,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.10042575744,
+        -0.5138698051000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 8,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 28,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.10042575744,
+        -0.5138698051000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 9,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 32,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.198207162439999,
+        -0.1730446615,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 9,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 32,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -5.198207162439999,
+        -0.1730446615,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 9,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 32,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.198207162439999,
+        -0.1730446615,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 10,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 34,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.9121179389999994,
+        2.90744913844,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 10,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 34,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.9121179389999994,
+        2.90744913844,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 10,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 34,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.9121179389999994,
+        2.90744913844,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 11,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 37,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.8690772449999993,
+        -3.08071495044,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 11,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 37,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.8690772449999993,
+        -3.08071495044,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 11,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 37,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.8690772449999993,
+        -3.08071495044,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 12,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 39,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        4.90751226344,
+        -0.44710539660000015,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 12,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 39,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.90751226344,
+        -0.44710539660000015,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 12,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 39,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.90751226344,
+        -0.44710539660000015,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 13,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 42,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 13,
+      "representative_allowed": true,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 42,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": "R2 natural transport, A2 and PoseMonitor at 9793; Camera ON, no receipt.",
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 2,
+      "task": 13,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 42,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 14,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 43,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.5058484617572587,
+        2.697198734996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 14,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 43,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.5058484617572587,
+        2.697198734996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 14,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 43,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -1.5058484617572587,
+        2.697198734996994,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 15,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 47,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.22620139440000045,
+        -2.9256080104400004,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 15,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 47,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.22620139440000045,
+        -2.9256080104400004,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 15,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 47,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.22620139440000045,
+        -2.9256080104400004,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 16,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 48,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        4.7493898179969944,
+        -0.4491930405427409,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 16,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 48,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.7493898179969944,
+        -0.4491930405427409,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 16,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 48,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.7493898179969944,
+        -0.4491930405427409,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 17,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 51,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.742718450996994,
+        -0.13914549585725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 17,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 51,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -4.742718450996994,
+        -0.13914549585725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 17,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 51,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.742718450996994,
+        -0.13914549585725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 18,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 55,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.5841824821999996,
+        2.95883488944,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 18,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 55,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.5841824821999996,
+        2.95883488944,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 18,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 55,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -0.5841824821999996,
+        2.95883488944,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 19,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 58,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        0.43784557380000044,
+        -3.06410747244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 19,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 58,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.43784557380000044,
+        -3.06410747244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 19,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 58,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.43784557380000044,
+        -3.06410747244,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 20,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 61,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        4.93564981644,
+        -0.4704026318000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null,
+      "excluded_branch": "Selected M1 station and seed: A2 q_IK violates hard-limit margin."
+    },
+    {
+      "robot": 1,
+      "task": 20,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 61,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.93564981644,
+        -0.4704026318000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 20,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 61,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.93564981644,
+        -0.4704026318000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 21,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 64,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.13809727344,
+        -0.0925133356,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 21,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 64,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -5.13809727344,
+        -0.0925133356,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 21,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 64,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.13809727344,
+        -0.0925133356,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 22,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 66,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.23065719469000046,
+        2.9238949174399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 22,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 66,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.23065719469000046,
+        2.9238949174399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 22,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 66,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.23065719469000046,
+        2.9238949174399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 23,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 71,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.3813372326952171,
+        -2.5937013450076654,
+        0.053,
+        2.617993877991495
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 23,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 68,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.5163869008999995,
+        -2.88879753444,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 23,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 71,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.3813372326952171,
+        -2.5937013450076654,
+        0.053,
+        2.617993877991495
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 24,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 74,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.25771237344,
+        -0.39379462090000017,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 24,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 74,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.25771237344,
+        -0.39379462090000017,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 24,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 74,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.25771237344,
+        -0.39379462090000017,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 25,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 77,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.225143319440001,
+        0.05311343065999999,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 25,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 77,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -5.225143319440001,
+        0.05311343065999999,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 25,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 77,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.225143319440001,
+        0.05311343065999999,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 26,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 80,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.9607914828000006,
+        3.2252381164400004,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 26,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 80,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.9607914828000006,
+        3.2252381164400004,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 26,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 80,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.9607914828000006,
+        3.2252381164400004,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 27,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 83,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.3920129505000005,
+        -3.31197054644,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 27,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 83,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.3920129505000005,
+        -3.31197054644,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 27,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 83,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.3920129505000005,
+        -3.31197054644,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 28,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 85,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.097133679440001,
+        -0.2916060046000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 28,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 85,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.097133679440001,
+        -0.2916060046000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 28,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 85,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.097133679440001,
+        -0.2916060046000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 29,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 89,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.11877725844,
+        -0.062000948400000006,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 29,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 89,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -5.11877725844,
+        -0.062000948400000006,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": "N19 Transport completed at Physics 905. High-configuration command rejected at Physics 4018.",
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 29,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 89,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.11877725844,
+        -0.062000948400000006,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 30,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 93,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.8892638299999995,
+        3.03564345144,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 30,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 93,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.8892638299999995,
+        3.03564345144,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 30,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 93,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -0.8892638299999995,
+        3.03564345144,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 31,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 97,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.9984927490000007,
+        -3.26188201744,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 31,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 97,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.9984927490000007,
+        -3.26188201744,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 31,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 97,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.9984927490000007,
+        -3.26188201744,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 32,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 99,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        4.917244906440001,
+        -0.45212003960000013,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 32,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 99,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.917244906440001,
+        -0.45212003960000013,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 32,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 99,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.917244906440001,
+        -0.45212003960000013,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 33,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 101,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.98724011844,
+        -0.05993421340000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 33,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 101,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -4.98724011844,
+        -0.05993421340000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 33,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 101,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.98724011844,
+        -0.05993421340000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 34,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 103,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.3191002222427412,
+        2.6387526269969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 34,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 103,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.3191002222427412,
+        2.6387526269969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 34,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 103,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        0.3191002222427412,
+        2.6387526269969945,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 35,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 107,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.6289543933000005,
+        -3.0541827934400008,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 35,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 107,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.6289543933000005,
+        -3.0541827934400008,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 35,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 107,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.6289543933000005,
+        -3.0541827934400008,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 36,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 110,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.22714227044,
+        -0.3414818383000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 36,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 110,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.22714227044,
+        -0.3414818383000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 36,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 110,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.22714227044,
+        -0.3414818383000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 37,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 112,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.96964582644,
+        -0.20730093470000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 37,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 112,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -4.96964582644,
+        -0.20730093470000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 37,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 112,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.96964582644,
+        -0.20730093470000002,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 38,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 115,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 38,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 115,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 2,
+      "task": 38,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 115,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 0,
+      "task": 39,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 118,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.8401346919999995,
+        -3.26871276944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 39,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 118,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -1.8401346919999995,
+        -3.26871276944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 39,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 118,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -1.8401346919999995,
+        -3.26871276944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 40,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 120,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        4.9129970614400005,
+        -0.4091424546000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 40,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 120,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.9129970614400005,
+        -0.4091424546000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 40,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 120,
+      "m1_status": "UNKNOWN",
+      "station": [
+        4.9129970614400005,
+        -0.4091424546000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 41,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 123,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.08819959844,
+        -0.12530411910000003,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 41,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 123,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -5.08819959844,
+        -0.12530411910000003,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 2,
+      "task": 41,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 123,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -5.08819959844,
+        -0.12530411910000003,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 42,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 125,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.9425810871000004,
+        3.02902607544,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 42,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 125,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.9425810871000004,
+        3.02902607544,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 42,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 125,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.9425810871000004,
+        3.02902607544,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 43,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 130,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        0.7856557762152171,
+        -2.695147661007666,
+        0.053,
+        2.617993877991495
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 43,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 128,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.11206835737999946,
+        -3.1902438504400004,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 43,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 130,
+      "m1_status": "UNKNOWN",
+      "station": [
+        0.7856557762152171,
+        -2.695147661007666,
+        0.053,
+        2.617993877991495
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 44,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 132,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.04979817244,
+        -0.5010021889000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 44,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 132,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.04979817244,
+        -0.5010021889000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 44,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 132,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.04979817244,
+        -0.5010021889000001,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 45,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 133,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.747400601996994,
+        -0.03310460825725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 45,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 133,
+      "m1_status": "SUPPORTED_CANDIDATE",
+      "station": [
+        -4.747400601996994,
+        -0.03310460825725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 45,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 133,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.747400601996994,
+        -0.03310460825725922,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": false,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 46,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 137,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 46,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 137,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 46,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 137,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 0,
+      "task": 47,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 140,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.9043704516999995,
+        -3.08523043944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 47,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 140,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -0.9043704516999995,
+        -3.08523043944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 47,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 140,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -0.9043704516999995,
+        -3.08523043944,
+        0.053,
+        1.570796326794897
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 48,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 143,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        5.13827645544,
+        -0.3961124621000002,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": "CPU_MOTION_WITNESS"
+    },
+    {
+      "robot": 1,
+      "task": 48,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 143,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.13827645544,
+        -0.3961124621000002,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 48,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 143,
+      "m1_status": "UNKNOWN",
+      "station": [
+        5.13827645544,
+        -0.3961124621000002,
+        0.053,
+        3.141592653589793
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 0,
+      "task": 49,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 145,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.98668799444,
+        -0.2234515337,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 1,
+      "task": 49,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": true,
+      "selected_m1_trial": 145,
+      "m1_status": "CPU_SUPPORTED",
+      "station": [
+        -4.98668799444,
+        -0.2234515337,
+        0.053,
+        0.0
+      ],
+      "base_screen": true,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    },
+    {
+      "robot": 2,
+      "task": 49,
+      "representative_allowed": false,
+      "first_station_cpu_candidate": false,
+      "selected_m1_trial": 145,
+      "m1_status": "UNKNOWN",
+      "station": [
+        -4.98668799444,
+        -0.2234515337,
+        0.053,
+        0.0
+      ],
+      "base_screen": false,
+      "endpoint_screen": true,
+      "historical_native_prefix": null,
+      "native_complete_verified": false,
+      "current_experiment_role": null
+    }
+  ],
+  "base_map_sha256": "6f0db4adca3985a2fed21b02457f95453358205a1f07ef9f750d8854ffec6b9f",
+  "historical_evidence_sha256": "281a299c58b227c93d77e2d0d8d825b70c28e9841c4ea10f38f2276a01ea59bb",
+  "representative_map_sha256": "49a1ac0da2509b231c084b5bb6319c3a720fb6a4d284770da9207af01ce6ee47",
+  "no_candidate_tasks": [
+    1,
+    3,
+    5,
+    6,
+    8,
+    12,
+    14,
+    16,
+    17,
+    18,
+    19,
+    30,
+    33,
+    34,
+    40,
+    45
+  ],
+  "shared_tasks": [
+    2,
+    11,
+    15,
+    23,
+    27,
+    31,
+    35,
+    38,
+    39,
+    43,
+    47
+  ],
+  "first_station_counts": [
+    20,
+    18,
+    7
+  ],
+  "uncovered_station_search": [
+    {
+      "attempts": 128,
+      "additional_pairs": []
+    },
+    {
+      "attempts": 64,
+      "additional_pairs": []
+    }
+  ]
+}

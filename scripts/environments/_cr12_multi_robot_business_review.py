@@ -16,7 +16,7 @@ import torch
 
 import _cr12_multi_robot_fixture as fixed
 import _cr12_pose_control as pc
-from _cr12_shared_evaluation_provider import ProposalProvider
+from _cr12_shared_evaluation_provider import EXTERNAL_INITIAL, ProposalProvider
 from _cr12_compact_evidence import EvidenceIntegrityError
 
 def _original_nearest_solver():
@@ -63,7 +63,7 @@ def scalar(value):
 
 
 class BusinessCameraSink:
-    def __init__(self, *, require_complete=True, require_source=True, scenario=None, method='nearest', solver_seed=None):
+    def __init__(self, *, require_complete=True, require_source=True, scenario=None, method='nearest', solver_seed=None, initial_task_ids=None, followup_task_ids=None):
         self.require_complete, self.require_source = require_complete, require_source
         self.scenario = scenario
         self.M=2 if scenario is None else scenario.robot_count
@@ -72,6 +72,9 @@ class BusinessCameraSink:
         self.probe=method=='bounded_probe'
         require(not self.probe or getattr(scenario,'probe_only',False), 'Bounded probe requires explicit scenario scope')
         self.collector_commits=[];self.pending_collector=None;self.horizon_acks=0;self.initialized_cameras={};self.probe_proposals=[]
+        self.frame_pose_guard=None
+        self.drawable_sources={}
+        self.latest_mounted={}
         self.camera_installation=None
         self.probe_goal=None;self.probe_goal_sealed=False
         if getattr(scenario,'camera_mount_selection',None) is not None:
@@ -79,7 +82,9 @@ class BusinessCameraSink:
             from _cr12_transport_envelope import DEFAULT_URDF
             self.camera_installation=resolve_scenario_mount(DEFAULT_URDF,scenario)
         self.method = method
-        self.provider = None if method in ('happo','frozen_W1','bounded_probe') else ProposalProvider(method, solver_seed)
+        self.initial_task_ids=initial_task_ids
+        self.followup_task_ids=followup_task_ids
+        self.provider = None if method in ('happo','frozen_W1','bounded_probe') else ProposalProvider('nearest' if method==EXTERNAL_INITIAL else method, solver_seed)
         self.frozen_actors = None
         self.feasible = fixed.FEASIBLE if scenario is None else [[t in scenario.legal_tasks(r) for t in range(self.N)] for r in self.robots]
         self.completed_by_robot = [set() for _ in self.robots]
@@ -134,6 +139,7 @@ class BusinessCameraSink:
                 require(type(row['robot_id']) is int and row['robot_id'] in self.robots, 'actual robot identity')
             if event == 'm2_source': self.observe_source(int(row['robot_id']), row['sample'], ref)
             elif event == 'm2_camera_prepared' and self.camera_installation is not None:
+                self.frame_pose_guard=row.get('frame_pose_guard')
                 config=row['configuration']
                 require(config['name']==self.camera_installation.name
                     and np.array_equal(config['T_SC'],self.camera_installation.t_sc)
@@ -165,7 +171,7 @@ class BusinessCameraSink:
                     self._scenario_ids(binding)
                 self.request_counts[robot]+=1
                 require(sum(self.request_counts)<=(4 if self.scenario is None else sum(self.scenario.request_limit(r) for r in self.robots)), 'Actual task request budget exceeded')
-                self.cameras[robot] = dict(ids=binding, on=None, data=None, off=None,
+                self.cameras[robot] = dict(ids=binding, on=None, data=None, off=None, scan_contract=row.get('scan_contract'),
                     opportunities=0, quiet=0, last_outer=None, last_frame=None, last_unique=None, confirmed=False)
             elif event == 'm2_binding':
                 robot, binding = row['robot_id'], row['binding']
@@ -185,6 +191,17 @@ class BusinessCameraSink:
                 self.last_time = float(row['physics_time'])
                 self.block['start'] = self.origin
             elif event == 'm2_interval': self._interval(row)
+            elif event=='mounted_native_sample' and self.frame_pose_guard:
+                robot=row['robot_id']
+                sample=row['sample']
+                shared=self.sources[robot]
+                require(shared['clock']==sample['clock'] and np.array_equal(shared['link6_world'],sample['body_poses']['link_6']),
+                    'Drawable review source differs from common mounted sample')
+                sequence=ref['journal_sequence']
+                value=(sample['clock'],shared['link6_world'],sample['dq'])
+                self.latest_mounted[robot]=(sequence,value)
+                if robot in self.drawable_sources:
+                    self.drawable_sources[robot][sequence]=value
             elif event == 'm2_camera_graphics':
                 self._camera_count('graphics_queries',row['robot_id'])
                 self._selected_camera_graphics(row)
@@ -193,6 +210,9 @@ class BusinessCameraSink:
                 require(camera['on'] is None and ids_match(camera['ids'], row['ids']), 'ON repeated/foreign request')
                 require(row['evidence'].get('actual') is True, 'ON lacks actual true readback')
                 camera['on'] = row['on_boundary']
+                if self.frame_pose_guard:
+                    camera['on_product']=row['evidence']['render_product_path']
+                    self.drawable_sources[robot]=dict([self.latest_mounted[robot]])
             elif event == 'm2_camera_data': self._data(row)
             elif event == 'm2_camera_off_requested':
                 camera = self.cameras[row['robot_id']]
@@ -337,11 +357,27 @@ class BusinessCameraSink:
                     expected_new.add(winner); effective[0][winner] = task
             require(row['effective'] == effective, 'learned resolver winner/effective differs')
         else:
-            nearest = (self.provider.solve(dict(num_envs=1, num_agents=self.M, num_viewpoints=self.N,
-                available_mask=torch.tensor(available), cost_matrix=torch.tensor(cost))).tolist() if decision.any() else [[-1]*self.M])
+            external=self.method==EXTERNAL_INITIAL
+            if external and self.block_count==0:
+                nearest=[list(self.initial_task_ids)]
+                require(decision.all() and all(available[0,r,t] for r,t in enumerate(nearest[0])),
+                        'Specified initial tasks unavailable in independent OPEN')
+                source='external_task_ids'
+            elif external and self.followup_task_ids is not None:
+                nearest=[[t if t is not None and available[0,r,t] else -1 for r,t in enumerate(self.followup_task_ids)]]
+                source='external_followup' if decision.any() else 'forced'
+            else:
+                nearest = (self.provider.solve(dict(num_envs=1,num_agents=self.M,num_viewpoints=self.N,
+                    available_mask=torch.tensor(available),cost_matrix=torch.tensor(cost))).tolist() if decision.any() else [[-1]*self.M])
+                source='nearest' if decision.any() else 'forced'
             require(nearest == row.get('solver_proposal',row.get('nearest')), 'original solver proposal differs')
             if self.scenario is not None:
-                require(all(row.get(k)==v for k,v in self.provider.identity().items()), 'method/provider/seed differs')
+                identity=self.provider.identity()
+                if external:
+                    identity.update(method=EXTERNAL_INITIAL,proposal_source=source,on_policy=False)
+                    if source!='nearest':
+                        identity.update(provider_version='external_task_ids_v1',solver_measurement=None)
+                require(all(row.get(k)==v for k,v in identity.items()), 'method/provider/seed differs')
             decoded = [[self.active[r]['task_id'] if r in self.active else nearest[0][r] for r in self.robots]]
             require(decoded == row['decoded'] and [[self.N if t < 0 else t for t in decoded[0]]] == row['raw'], 'busy/NO_CLAIM routing differs')
             expected_new = {r for r in self.robots if r not in self.active and decoded[0][r] >= 0}
@@ -460,6 +496,29 @@ class BusinessCameraSink:
         require(data['resolution'] == [640, 480] and row['rgba_shape'] == [480, 640, 4]
             and data['dtype'] == row['rgba_dtype'] == 'uint8' and data['channels'] == 'RGBA', 'RGBA interface shape/type')
         require(isinstance(row['rgba_sha256'], str) and len(row['rgba_sha256']) == 64, 'missing immutable data digest')
+        if camera.get('scan_contract') or 'scan' in data:
+            scan = data.get('scan', {})
+            require(scan.get('contract') == camera.get('scan_contract') == 'rgbd_pointcloud_v1'
+                    and scan.get('depth_shape') == [480, 640] and scan.get('point_count', 0) > 0
+                    and scan.get('rgba_sha256') == row['rgba_sha256']
+                    and all(len(scan.get(k, '')) == 64 for k in ('depth_sha256','xyz_sha256')),
+                    'Current RGB-D scan custody manifest missing or inconsistent')
+            if self.frame_pose_guard:
+                from _cr12_rgbd_scan import verify_mounted_frame
+                check=data['frame_pose_check']
+                source=check['source_ref']
+                clock,link,dq=self.drawable_sources[robot][source['journal_sequence']]
+                require(clock==source['clock'] and np.array_equal(link,check['link6_world']) and np.array_equal(dq,check['dq']),
+                    'Frame qualification differs from actual source during ON')
+                draw=scan['drawable']
+                physical=dict(capture_id=camera['ids']['capture_id'],robot_id=robot,source_clock=clock,source_ref=source,
+                    link6_world=link,dq=dq,fixed_world_goal=self.scenario.world_goal(data['task_id']).tolist())
+                actual=verify_mounted_frame(dict(product=draw['product'],frame=draw['swh_frame'],view=draw['view'],physical_context=physical),
+                    data,(robot,self.camera_installation.t_ec),camera['on_product'],
+                    on_time=on['boundary']['simulation_time'],receive_clock=data['received_context']['source_clock'])
+                require(actual==check,'Frame and native geometry replay differs')
+                del self.drawable_sources[robot]
+            camera['accepted_scan']={k:scan[k] for k in ('contract','point_count','depth_sha256','xyz_sha256','rgba_sha256')}
         camera['data'] = {k: data[k] for k in ('render_product_path', 'source_frame', 'source_time_numerator', 'source_time_denominator')}
         camera['data']['rgba_sha256'] = row['rgba_sha256']
 
@@ -481,6 +540,11 @@ class BusinessCameraSink:
         require(evidence['opportunity_count'] == camera['opportunities'] and evidence['quiet_opportunities'] == camera['quiet'], 'OFF opportunity/quiet arithmetic')
         require(evidence['updates_enabled'] is False, 'OFF enabled readback')
         confirmed = camera['opportunities'] >= 30 and camera['quiet'] >= 6
+        if camera['off'].get('off_policy') == 'accepted_window_v1':
+            require(evidence.get('off_policy') == 'accepted_window_v1' and evidence.get('diagnostic_quiet_confirmed') == confirmed,
+                    'Business OFF quiet diagnostics differ')
+            confirmed = bool(camera['data'] and evidence.get('receiver_stopped') is True
+                             and evidence.get('independent_observer_active') is True)
         require(evidence['confirmed'] == confirmed, 'OFF qualification differs')
         camera['confirmed'] = confirmed
 
@@ -551,6 +615,13 @@ class BusinessCameraSink:
             receipt['facts_consume_token'] == scalar(outcome['facts_consume_token']), 'receipt not exact authority outcome')
         require(receipt['outcome'] == 'completed' and receipt['acquired'] is True, 'receipt result differs')
         require(ids_match(receipt, row['metadata']), 'receipt custody identity differs')
+        camera=self.cameras[robot]
+        if camera.get('scan_contract'):
+            scan=row['metadata'].get('scan',{})
+            require(camera.get('accepted_scan') and all(scan.get(k)==v for k,v in camera['accepted_scan'].items())
+                    and all(row['metadata'].get(k)==camera['data'][k] for k in
+                        ('render_product_path','source_frame','source_time_numerator','source_time_denominator')),
+                    'Delivered scan source or custody differs from accepted frame')
         self.receipts[robot] = receipt
 
     def finish(self):

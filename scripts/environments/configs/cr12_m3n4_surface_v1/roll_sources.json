@@ -1,0 +1,102 @@
+[
+  {
+    "id": 0,
+    "parent": 3,
+    "roll_deg": 0
+  },
+  {
+    "id": 1,
+    "parent": 4,
+    "roll_deg": 0
+  },
+  {
+    "id": 2,
+    "parent": 12,
+    "roll_deg": 0
+  },
+  {
+    "id": 3,
+    "parent": 19,
+    "roll_deg": 0
+  },
+  {
+    "id": 4,
+    "parent": 3,
+    "roll_deg": -35
+  },
+  {
+    "id": 5,
+    "parent": 4,
+    "roll_deg": -35
+  },
+  {
+    "id": 6,
+    "parent": 12,
+    "roll_deg": -35
+  },
+  {
+    "id": 7,
+    "parent": 19,
+    "roll_deg": -35
+  },
+  {
+    "id": 8,
+    "parent": 3,
+    "roll_deg": 35
+  },
+  {
+    "id": 9,
+    "parent": 4,
+    "roll_deg": 35
+  },
+  {
+    "id": 10,
+    "parent": 12,
+    "roll_deg": 35
+  },
+  {
+    "id": 11,
+    "parent": 19,
+    "roll_deg": 35
+  },
+  {
+    "id": 12,
+    "parent": 3,
+    "roll_deg": -90
+  },
+  {
+    "id": 13,
+    "parent": 4,
+    "roll_deg": -90
+  },
+  {
+    "id": 14,
+    "parent": 12,
+    "roll_deg": -90
+  },
+  {
+    "id": 15,
+    "parent": 19,
+    "roll_deg": -90
+  },
+  {
+    "id": 16,
+    "parent": 3,
+    "roll_deg": 90
+  },
+  {
+    "id": 17,
+    "parent": 4,
+    "roll_deg": 90
+  },
+  {
+    "id": 18,
+    "parent": 12,
+    "roll_deg": 90
+  },
+  {
+    "id": 19,
+    "parent": 19,
+    "roll_deg": 90
+  }
+]

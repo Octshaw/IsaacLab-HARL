@@ -500,7 +500,10 @@ class CommandProposal:
 
 
 class CommandIntegrator:
-    def __init__(self, initial_q, limits=JOINT_LIMITS, dt=DT, *, profile=FORMAL_PROFILE):
+    def __init__(self, initial_q, limits=JOINT_LIMITS, dt=DT, *, profile=FORMAL_PROFILE, actual_speed_limit=.25):
+        if not math.isfinite(actual_speed_limit) or actual_speed_limit <= 0:
+            raise ValueError("Expected a positive finite actual joint speed limit")
+        self.actual_speed_limit = actual_speed_limit
         if not isinstance(profile, MotionProfile):
             raise PoseCheckError("SETUP", "Integrator requires a fixed MotionProfile")
         self.profile = profile
@@ -526,8 +529,8 @@ class CommandIntegrator:
     def _check_actual(self, q, dq):
         if np.any(q < self.limits[:, 0] - 1e-3) or np.any(q > self.limits[:, 1] + 1e-3):
             raise PoseCheckError("PHYSICS_GUARD", "Actual joint exceeds hard limit")
-        if float(np.max(np.abs(dq))) > .25:
-            raise PoseCheckError("PHYSICS_GUARD", "Actual joint speed exceeds 0.25 rad/s")
+        if float(np.max(np.abs(dq))) > self.actual_speed_limit:
+            raise PoseCheckError("PHYSICS_GUARD", f"Actual joint speed exceeds {self.actual_speed_limit} rad/s")
         self._trust(q, "actual q")
 
     def check_actual(self, q, dq):
@@ -583,9 +586,22 @@ class CommandIntegrator:
         self.generation += 1
 
 
+def stable_waypoint_sample(start, count, time, final_phase, position, angle, speed):
+    if final_phase and position <= POSITION_TOLERANCE and angle <= ANGLE_TOLERANCE and speed <= .01:
+        start = time if start is None else start
+        count += 1
+    else:
+        start, count = None, 0
+    span = 0.0 if start is None else time - start
+    return start, count, span, count >= 121 and span >= 1.0 - 1e-6
+
+
 class PoseMonitor:
     """Post-step monitor. A latched internal failure can never become POSE_REACHED."""
-    def __init__(self, profile=FORMAL_PROFILE):
+    def __init__(self, profile=FORMAL_PROFILE, *, motion_speed_limit=.25):
+        self.motion_speed_limit=float(motion_speed_limit)
+        if not math.isfinite(self.motion_speed_limit) or self.motion_speed_limit<=0:
+            raise ValueError('Invalid measured motion speed limit')
         if not isinstance(profile, MotionProfile):
             raise PoseCheckError("SETUP", "PoseMonitor requires a fixed MotionProfile")
         self.profile = profile
@@ -612,6 +628,9 @@ class PoseMonitor:
         """Latch an external contact/geometry/root/clock failure before any success is recorded."""
         self._fail(category, message, **details)
 
+    def _tracking_condition(self, category, message, **details):
+        self._fail(category, message, **details)
+
     def observe(self, step, time, actual_scanner, reference, target, dq, guards_passed=True):
         if self.failure is not None:
             raise self.failure
@@ -635,32 +654,25 @@ class PoseMonitor:
             self.last_sample.update(position_error_m=position, orientation_error_rad=angle,
                                     reference_position_error_m=ref_position, reference_orientation_error_rad=ref_angle,
                                     max_abs_dq=speed, rho=rho, guards_passed=bool(guards_passed))
-            if not guards_passed or speed > .25:
+            if not guards_passed or speed > self.motion_speed_limit:
                 self._fail("PHYSICS_GUARD", "A required post-step guard failed")
             self.divergent_count = self.divergent_count + 1 if ref_position > .03 or ref_angle > math.radians(5) else 0
             self.last_sample["divergent_count"] = self.divergent_count
             if self.divergent_count >= 12:
-                self._fail("DIVERGENCE", "Task-reference error exceeds the fixed bound for 12 steps")
+                self._tracking_condition("DIVERGENCE", "Task-reference error exceeds the fixed bound for 12 steps")
             final_phase = time >= self.profile.reference_seconds - 1e-6
-            stable = final_phase and position <= POSITION_TOLERANCE and angle <= ANGLE_TOLERANCE and speed <= .01
-            if stable:
-                if self.stable_start is None:
-                    self.stable_start = time
-                self.stable_count += 1
-            else:
-                self.stable_start = None
-                self.stable_count = 0
-            span = 0.0 if self.stable_start is None else time - self.stable_start
+            self.stable_start, self.stable_count, span, reached = stable_waypoint_sample(
+                self.stable_start, self.stable_count, time, final_phase, position, angle, speed)
             self.last_sample.update(stable_count=self.stable_count, stable_span_s=span, final_phase=final_phase)
             if final_phase:
                 if self.progress_start is None:
                     self.progress_start, self.progress_rho = time, rho
                 elif time - self.progress_start >= 1.0 - 1e-6:
                     if rho > 1 and rho > .9 * self.progress_rho:
-                        self._fail("NO_PROGRESS", "Final-pose error decreases by less than 10 percent in a full second",
+                        self._tracking_condition("NO_PROGRESS", "Final-pose error decreases by less than 10 percent in a full second",
                                    rho_start=self.progress_rho, rho=rho)
                     self.progress_start, self.progress_rho = time, rho
-            if self.stable_count >= 121 and span >= 1.0 - 1e-6:
+            if reached:
                 self.reached = True
                 self.last_sample["status"] = "POSE_REACHED"
             elif step >= self.profile.max_steps or time >= self.profile.max_seconds - 1e-6:

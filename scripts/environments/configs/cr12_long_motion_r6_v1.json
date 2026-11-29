@@ -1,0 +1,8 @@
+{
+  "identity": "cr12_long_motion_r6_v1",
+  "work_profile": "cr12_proposed_work_motion_v1.json",
+  "servo_base": "cr12_shared_joint_servo_r5_v1.json",
+  "joint_acceleration_rad_s2": 0.7,
+  "native_joint_rad_s": 1.92,
+  "actual_joint_guard_rad_s": 2.0
+}

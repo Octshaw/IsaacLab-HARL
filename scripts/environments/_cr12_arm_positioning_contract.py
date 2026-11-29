@@ -89,6 +89,8 @@ def _multi_robot_receipt_metrics(sample,receipt):
         if type(command) is not int or not 1<=command<=maximum or generation!=command:
             raise ValueError('M2 last command/generation differs')
         required=ACTIVE_SOURCE_CHECKS
+        if receipt.get('actuation_mode')=='effort':
+            required=(required-{'native_targets_committed'})|{'native_effort_committed'}
         if phase=='TRANSPORT_JOINT_HOLD':required=(required-{'fixed_station'})|{'geometry_envelope','carrier_response'}
         checks=receipt.get('checks')
         if (not isinstance(checks,(list,tuple)) or len(checks)!=len(set(checks)) or not required<=set(checks)

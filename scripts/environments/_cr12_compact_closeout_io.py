@@ -16,7 +16,15 @@ def atomic_compact_json(path, value):
     data=json.dumps(shared.recording.detached(value),ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n'
     with temporary.open('w',encoding='utf-8',newline='\n') as stream:
         stream.write(data);stream.flush();os.fsync(stream.fileno())
-    os.replace(temporary,path)
+    try:
+        os.replace(temporary,path)
+    except PermissionError as error:
+        # A Windows reader can briefly deny delete sharing. Retry the already
+        # fsynced file once; a persistent denial remains the original failure path.
+        if getattr(error,'winerror',None) not in (5,32,33):
+            raise
+        time.sleep(.02)
+        os.replace(temporary,path)
     return len(data.encode('utf-8'))
 
 

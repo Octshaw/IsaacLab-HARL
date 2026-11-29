@@ -46,9 +46,12 @@ class RepresentativeContract(LayoutBTrainingContract):
             tuple(EntitySlot(f'{taskset}/{key}',i,i) for i,key in enumerate(scale['ordered_task_ids'])),snapshot.identity)
         obs=project_bounded_policy_observation(snapshot=snapshot,actual=actual,capacity=PolicyCapacity(*self.settings['capacity']))
         decision=lift_bounded_policy_decision(observation=obs,decision=bundle)
+        legal=bundle.available_actions_bool[0,:,:self.scenario.task_count]
+        task_evidence=(dict(task13_legal=legal[:,13].tolist()) if self.scenario.task_count>13
+                       else dict(legal_tasks_by_robot=legal.tolist()))
         runtime.event('representative_open', boundary=boundary, actual=[self.scenario.robot_count,self.scenario.task_count],
                       capacity=self.settings['capacity'], mask_shape=list(decision.policy_action_mask.shape),
-                      task13_legal=bundle.available_actions_bool[0,:,13].tolist(),
+                      **task_evidence,
                       source_step=step,on_policy=False)
 
     def initial_open(self,runtime):
@@ -83,9 +86,39 @@ class RepresentativeContract(LayoutBTrainingContract):
         return True
 
 
-def contract_from_record(frozen):
+def contract_from_record(frozen, *, offline_review=False):
+    if frozen.get('representative')=='cr12_layout_b_m3n4_surface_v1':
+        from _cr12_surface_contract import INPUT,UNIFIED,REVIEWED,PREPARED,ROUTED,S2A,S2A_EXTERNAL,S2A_ASSIGNED,R4,R5B,POINT_INPUT,INTEGRATED_INPUT,FORCE_INPUT,STARTUP_INPUT,SurfaceContract,natural_record
+        path={None:INPUT,UNIFIED.name:UNIFIED,REVIEWED.name:REVIEWED,PREPARED.name:PREPARED,ROUTED.name:ROUTED,S2A.name:S2A,S2A_EXTERNAL.name:S2A_EXTERNAL,S2A_ASSIGNED.name:S2A_ASSIGNED,R4.name:R4,R5B.name:R5B,POINT_INPUT.name:POINT_INPUT,INTEGRATED_INPUT.name:INTEGRATED_INPUT,FORCE_INPUT.name:FORCE_INPUT,STARTUP_INPUT.name:STARTUP_INPUT}[frozen.get('surface_input')]
+        budget=frozen['surface_budget']
+        folder=ROOT/frozen['run_group']['output_relative_path']
+        expected=natural_record(path,folder,**budget)
+        if offline_review:
+            # The receipt binds the producer version. An offline consumer may be newer.
+            for name in expected['direct_input_sha256']:
+                if name.endswith('.py') and name in frozen['direct_input_sha256']:
+                    expected['direct_input_sha256'][name]=frozen['direct_input_sha256'][name]
+        if frozen!=json.loads(json.dumps(expected)):
+            raise ValueError('Frozen surface input or runtime selection differs')
+        return SurfaceContract(**budget,input_path=path)
     group = GROUP
-    if 'stiffness_experiment' in frozen:
+    r2 = 'evidence_revision' in frozen
+    if r2 and 'c1_experiment' not in frozen:
+        raise ValueError('R2 requires C1')
+    if 'c1_experiment' in frozen:
+        from _cr12_m2_b_c1 import C1Representative, C1_GROUP, selection
+        if (frozen['c1_experiment'] != selection() or 'drive_experiment' in frozen
+                or 'stiffness_experiment' in frozen):
+            raise ValueError('Ambiguous or changed M2-B C1 selection')
+        contract, group = C1Representative(), C1_GROUP
+        if r2:
+            from _cr12_m2_b_c1 import r2_selection, R2_GROUP
+            if frozen['evidence_revision'] != r2_selection():
+                raise ValueError('Unknown R2 evidence selection')
+            contract.geometry_evidence='compact_pass_v1'
+            contract.owned_plain_rows=True
+            group=R2_GROUP
+    elif 'stiffness_experiment' in frozen:
         from _cr12_r7_d1_k1 import D1K1Representative, R7_GROUP, validate_record
         validate_record(frozen)
         contract, group = D1K1Representative(), R7_GROUP
@@ -100,6 +133,9 @@ def contract_from_record(frozen):
                     limits=contract.LIMITS, nearest_reward_ledger=True,run_group=dict(output_relative_path=group),
                     attempt_index=1,wait_policy='fixed_5s_active_scope_v1',normal_watchdog_s=5.,
                     closeout_contract='failed_closeout_v1')
+    if r2:
+        from _cr12_failure_closeout_contract import W8_POLICY
+        expected.update(wait_policy=W8_POLICY, normal_watchdog_s=8.)
     if any(frozen.get(key) != value for key, value in json.loads(json.dumps(expected)).items()):
         raise ValueError('Representative frozen inputs differ from the selected working tree')
     return contract
@@ -112,16 +148,20 @@ def verify_inputs(frozen):
                 raise ValueError('Representative frozen file changed: '+name)
 
 
-def prepare():
+def prepare(*, c1=False, r2=False):
     """CPU-only source and asset manifest. The future App directory is never created here."""
     import subprocess
     from importlib.metadata import version
     from _cr12_mounted_transfer_scene import selected_configuration, CONFIG, PD_REFERENCE
 
-    contract = RepresentativeContract()
+    c1=c1 or r2
+    if c1:
+        from _cr12_m2_b_c1 import C1Representative, C1_GROUP, CONFIG as C1_CONFIG, selection
+        contract, group = C1Representative(), C1_GROUP
+    else:
+        contract, group = RepresentativeContract(), GROUP
     scene = contract.scenario
     profile = contract.profile_manifest()
-    group = GROUP
     asset_reference = MAP.parent/'pre/representative/asset_reference_v1.json'
     asset_hashes = {str(Path(sys.prefix)/key[4:]) if key.startswith('sdk/') else key: value
                     for key, value in json.loads(asset_reference.read_bytes()).items()}
@@ -146,6 +186,22 @@ def prepare():
     direct.update(p for p in package.glob('assignment_*.py') if any(key in p.stem for key in
         ('bounded_policy','lifecycle','resolver','authority','event_profile','cr12_learning','policy_evidence')))
     direct.add(package/'solvers/nearest_solver.py')
+    if c1:
+        direct.update([C1_CONFIG, scripts/'_cr12_m2_b_c1_review.py',
+                       ROOT/'source/isaaclab_tasks/test/test_cr12_m2_b_c1.py'])
+        direct.update(scripts/(name+'.py') for name in (
+            '_cr12_arm_positioning_adapter', '_cr12_multi_robot_native', '_cr12_mounted_drive_capture',
+            '_cr12_pose_control', '_cr12_demo_spec', '_cr12_mounted_transfer_scene'))
+        direct.update((scripts/'configs/pre/scene').glob('*.json'))
+        direct.update((scripts/'configs/pre/station').glob('*.json'))
+        direct.add(scripts/'configs/pre/station/trajectory.csv')
+    if r2:
+        from _cr12_m2_b_c1 import r2_selection, R2_GROUP
+        from _cr12_failure_closeout_contract import W8_POLICY
+        group=R2_GROUP
+        direct.update(scripts/(name+'.py') for name in ('_cr12_authored_collision_refinement','_cr12_collision_refinement'))
+        direct.update(ROOT/'source/isaaclab_tasks/test'/name for name in
+                      ('test_cr12_m2_b_r2.py','test_cr12_fixed5s_policy_entry.py'))
     paths = sorted({p.resolve().relative_to(ROOT).as_posix() for p in direct})
     frozen = dict(candidate=contract.CANDIDATE, case_id=contract.CASE, representative=SELECTION,
         scenario=scene.identity(), profile=profile, scene_contract=contract.scene_contract(), limits=contract.LIMITS,
@@ -158,12 +214,18 @@ def prepare():
         isaacsim_distribution_version=version('isaacsim'), python=sys.executable,
         pair=json.loads(MAP.read_bytes())['pairs'][0], imaging=scene._imaging['tasks'][13], mount=scene._imaging['mount'],
         execution_budget=scene.execution_contract(), source_scope='current working tree; offline preparation')
+    if c1:
+        frozen.update(c1_experiment=selection(), worktree_status=subprocess.check_output(
+            ['git','status','--porcelain=v1','--untracked-files=all'],cwd=ROOT,text=True).splitlines())
+    if r2:
+        frozen.update(evidence_revision=r2_selection(),wait_policy=W8_POLICY,normal_watchdog_s=8.)
     frozen = json.loads(json.dumps(frozen, allow_nan=False))
     verify_inputs(frozen)
     contract_from_record(frozen)
     output = ROOT/group/'preflight/prepared.json'
     output.parent.mkdir(exist_ok=True, parents=True)
-    output.write_text(json.dumps(frozen,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf8')
+    with output.open('x' if c1 else 'w',encoding='utf8') as stream:
+        stream.write(json.dumps(frozen,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
     return output
 
 
@@ -243,6 +305,11 @@ def review(attempt):
             expected_administrative_budget=budget,
             expected_wait_policy={k:frozen[k] for k in ('wait_policy','normal_watchdog_s')})
         raw = result['raw']
+        if raw.get('surface_delivery') is not None:
+            result['natural_business_reviewed'] = bool(raw['complete'] and raw['surface_delivery']['complete'])
+            output = attempt/'s2_natural_independent_review.json'
+            atomic_compact_json(output,result)
+            return output
         rep = raw['representative']
         captures = []
         for metadata in (folder/'capture').rglob('metadata.json'):
@@ -261,7 +328,7 @@ def review(attempt):
         result['representative_business_reviewed'] = bool(rep.get('completed') and raw['business']['verified']
             and raw['business']['completed_tasks_by_robot']==[[],[13],[]] and raw['business']['retirements']==1
             and len(captures)==1 and captures[0]['verified'])
-    output = attempt/'m2_a_independent_review.json'
+    output = attempt/('m2_b_independent_review.json' if 'c1_experiment' in frozen else 'm2_a_independent_review.json')
     atomic_compact_json(output,result)
     return output
 
@@ -270,5 +337,7 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--review',type=Path)
+    parser.add_argument('--c1',action='store_true',help='Prepare the M2-B r1-only C1 representative run')
+    parser.add_argument('--r2',action='store_true',help='Prepare the W8 and compact C1 retest')
     args = parser.parse_args()
-    print(review(args.review.resolve(strict=True)) if args.review else prepare())
+    print(review(args.review.resolve(strict=True)) if args.review else prepare(c1=args.c1,r2=args.r2))

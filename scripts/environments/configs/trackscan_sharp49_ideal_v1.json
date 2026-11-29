@@ -1,0 +1,51 @@
+{
+  "name": "trackscan_sharp49_ideal_v1",
+  "manufacturer_specification": {
+    "device": "TrackScan-Sharp 49",
+    "source": "https://www.3d-scantech.com.cn/product/trackscan-sharp-series-optical-3d-scanning-system/",
+    "nominal_standoff_m": 0.3,
+    "depth_of_field_m": 0.4,
+    "max_scan_area_mm": [
+      500,
+      600
+    ],
+    "accuracy_mm": 0.025,
+    "highest_resolution_mm": 0.02,
+    "max_measurements_per_second": 2600000
+  },
+  "simulation_assumption": {
+    "depth_coordinate": "visible axial optical Z in metres",
+    "symmetric_depth_of_field": true,
+    "maximum_area_at_far_boundary": true,
+    "horizontal_extent_mm": 600,
+    "vertical_extent_mm": 500,
+    "square_pixels": true,
+    "resolution": [
+      640,
+      480
+    ],
+    "render_clipping_range_m": [
+      0.01,
+      10
+    ]
+  },
+  "derived_simulation_parameter": {
+    "measurement_depth_range_m": [
+      0.1,
+      0.5
+    ],
+    "max_scan_width_m": 0.6,
+    "max_scan_height_m": 0.5,
+    "rendered_far_footprint_m": [
+      0.6,
+      0.45
+    ],
+    "resolution": [
+      640,
+      480
+    ],
+    "horizontal_fov_deg": 61.92751306414704,
+    "vertical_fov_deg": 48.45549063590834,
+    "nominal_focal_px": 533.3333333333334
+  }
+}

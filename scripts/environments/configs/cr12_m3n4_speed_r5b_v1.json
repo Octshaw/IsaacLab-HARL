@@ -1,0 +1,23 @@
+{
+  "identity": "cr12_m3n4_speed_r5b_v1",
+  "servo_base": "cr12_shared_joint_servo_r5b_v1.json",
+  "robot_profile": {
+    "r0": "work",
+    "r1": "work",
+    "r2": "work"
+  },
+  "profiles": {
+    "work": {
+      "joint_reference_rad_s": 1.7453292519943295,
+      "joint_acceleration_rad_s2": 0.7,
+      "native_joint_rad_s": 1.92,
+      "actual_joint_guard_rad_s": 2.0,
+      "carrier_reference_m_s": 3.0,
+      "carrier_acceleration_m_s2": 0.04,
+      "carrier_actual_guard_m_s": 3.0,
+      "yaw_reference_rad_s": 0.15,
+      "yaw_acceleration_rad_s2": 0.3
+    }
+  },
+  "positioning_after_bridge_intervals": 1080
+}

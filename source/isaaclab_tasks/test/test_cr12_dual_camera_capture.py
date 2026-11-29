@@ -370,7 +370,7 @@ class DualPreparationTests(unittest.TestCase):
         runs = [dict(robot_id=i, resources={'capture': owner}, recorder=FakeRecorder()) for i, owner in enumerate(captures)]
         runs.append(dict(robot_id=9, resources={}, recorder=FakeRecorder()))  # Partial setup has no camera.
         context = dict(resources={'runs': runs}, recorder=recorder, failure=primary, cleanup_failure=entry.cleanup_failure,
-            _contact_summary=entry._contact_summary)
+            release_capture_with_record=entry.release_capture_with_record, _contact_summary=entry._contact_summary)
         exec(code, context)
         for capture in captures: capture.release.assert_called_once_with()
         self.assertIs(context['failure'], primary)

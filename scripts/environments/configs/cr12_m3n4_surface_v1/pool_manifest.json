@@ -1,0 +1,3155 @@
+{
+  "mesh_path": "E:\\Project\\IsaacLab_HARL\\source\\isaaclab_tasks\\isaaclab_tasks\\direct\\scan_mobile_manipulator\\Model\\aircraft_skin_with_frame.obj",
+  "mesh_format": "obj",
+  "mesh_unit": "mm",
+  "mesh_scale": [
+    0.001,
+    0.001,
+    0.001
+  ],
+  "mesh_position": [
+    -1.709499729155,
+    -0.830778200625,
+    -3.08981591797
+  ],
+  "mesh_orientation": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mesh_orientation_format": "qwxyz",
+  "align_base_center_to_world_origin": true,
+  "world_origin_convention": "model_base_center",
+  "base_center_before_translation": [
+    1.709499729155,
+    0.830778200625,
+    3.08981591797
+  ],
+  "auto_translation_if_used": [
+    -1.709499729155,
+    -0.830778200625,
+    -3.08981591797
+  ],
+  "world_bounds_m_min": [
+    -1.800000026705,
+    -0.842999997615,
+    0.0
+  ],
+  "world_bounds_m_max": [
+    1.8000000267049998,
+    0.842999997615,
+    2.3649663085899997
+  ],
+  "world_bounds_m_center": [
+    -1.1102230246251565e-16,
+    0.0,
+    1.1824831542949998
+  ],
+  "raw_vertex_count": 26959,
+  "raw_face_count": 60664,
+  "triangulated_face_count": 60664,
+  "num_viewpoints": 24,
+  "placement_mode": "mesh_offset",
+  "sampling_mode": "visible_skin_region",
+  "viewpoint_distance": 0.3,
+  "distance_jitter": 0.0,
+  "surface_jitter": 0.0,
+  "normal_jitter_deg": 0.0,
+  "min_spacing": 0.0,
+  "seed": 7,
+  "normal_mode": "triangle_normal",
+  "component_proxy_center": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "component_proxy_half_extents": [
+    3.0,
+    1.0,
+    1.0
+  ],
+  "min_z": null,
+  "max_z": null,
+  "generated_num_viewpoints": 24,
+  "generation_stats": {
+    "anchor_face": 15840,
+    "anchor_z_m": 0.33071919587519777,
+    "component": 40,
+    "component_face_count": 6676,
+    "component_count": 174,
+    "component_bounds": [
+      [
+        -1.500000034335,
+        -0.422515871525,
+        0.2935363769500001
+      ],
+      [
+        1.500000026705,
+        -0.19275287103499994,
+        2.1455234374999996
+      ]
+    ],
+    "region": {
+      "anchor_origin_world": [
+        0,
+        -0.5267840804138926,
+        1.18
+      ],
+      "anchor_axis_world": [
+        0,
+        1,
+        0
+      ],
+      "xz_bounds_m": [
+        [
+          -1.44,
+          0.7
+        ],
+        [
+          1.44,
+          1.85
+        ]
+      ],
+      "observation_y_signs": [
+        -1,
+        1
+      ]
+    },
+    "rejected_occluded": 7,
+    "candidates": [
+      {
+        "candidate_id": 0,
+        "target_world_m": [
+          1.0142549605543123,
+          -0.2436145298018908,
+          0.7493529649413355
+        ],
+        "face": 15263,
+        "normal_world": [
+          0.0,
+          -0.9775699661899778,
+          0.2106109237511808
+        ],
+        "camera_world_m": [
+          1.0142549605543123,
+          -0.5368855196588842,
+          0.8125362420666897
+        ],
+        "quat_wxyz": [
+          0.703130494,
+          -0.07488329889,
+          0.07488329889,
+          0.703130494
+        ],
+        "center_z_m": 0.2999999999999999,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 15469,
+            "z_m": 0.29587883321990255,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15469,
+            "z_m": 0.29587883321990255,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 15485,
+            "z_m": 0.2959108585635907,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15247,
+            "z_m": 0.29999999999999977,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15263,
+            "z_m": 0.29999999999999977,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15308,
+            "z_m": 0.29991281079381743,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 42872,
+            "z_m": 0.26720473357332475,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 42873,
+            "z_m": 0.26720473393822514,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 42873,
+            "z_m": 0.2672047343031255,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 1,
+        "target_world_m": [
+          1.2064511621314633,
+          -0.20455169100978932,
+          1.4168895959381393
+        ],
+        "face": 18366,
+        "normal_world": [
+          0.00046864010110035984,
+          0.993448393494893,
+          0.11428066257627251
+        ],
+        "camera_world_m": [
+          1.2065917541617934,
+          0.09348282703867855,
+          1.451173794711021
+        ],
+        "quat_wxyz": [
+          0.7057811512,
+          0.04048020044,
+          0.04046110919,
+          -0.7061141683
+        ],
+        "center_z_m": 0.30000000000000054,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 24608,
+            "z_m": 0.26646241396736575,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18528,
+            "z_m": 0.3032058633624213,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18493,
+            "z_m": 0.3032776921699524,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 18366,
+            "z_m": 0.3000000000156534,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 18366,
+            "z_m": 0.3000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 49986,
+            "z_m": 0.30548336589397684,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 18207,
+            "z_m": 0.3056994672230492,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 18207,
+            "z_m": 0.30576157276673854,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 48557,
+            "z_m": 0.3370916168467934,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 2,
+        "target_world_m": [
+          0.35134354608181684,
+          -0.22996432479241635,
+          0.8178765200764287
+        ],
+        "face": 15300,
+        "normal_world": [
+          0.0,
+          -0.9818552990550391,
+          0.1896316738246538
+        ],
+        "camera_world_m": [
+          0.35134354608181684,
+          -0.524520914508928,
+          0.8747660222238249
+        ],
+        "quat_wxyz": [
+          0.7038919127,
+          -0.06735113389,
+          0.06735113389,
+          0.7038919127
+        ],
+        "center_z_m": 0.29999999999999966,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 45708,
+            "z_m": 0.26730688647788947,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 45708,
+            "z_m": 0.2673068186246152,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 45708,
+            "z_m": 0.2673067507713753,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15302,
+            "z_m": 0.2999999999999996,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15300,
+            "z_m": 0.2999999999999996,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15371,
+            "z_m": 0.2999999999999997,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15122,
+            "z_m": 0.29701348819078177,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15184,
+            "z_m": 0.2970134881907818,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15184,
+            "z_m": 0.2970134881907818,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 3,
+        "target_world_m": [
+          -1.168350876706612,
+          -0.22951619242179877,
+          1.585596813780859
+        ],
+        "face": 18389,
+        "normal_world": [
+          0.00032523077224881126,
+          0.982155230878504,
+          0.1880717859832708
+        ],
+        "camera_world_m": [
+          -1.1682533074749373,
+          0.06513037684175244,
+          1.6420183495758403
+        ],
+        "quat_wxyz": [
+          0.7038286216,
+          0.06680311439,
+          0.06678099688,
+          -0.7040617259
+        ],
+        "center_z_m": 0.29999999999999954,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 18555,
+            "z_m": 0.3038909349269749,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18509,
+            "z_m": 0.30395135872759466,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18619,
+            "z_m": 0.30410003458750884,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 18390,
+            "z_m": 0.29995608364957566,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 18389,
+            "z_m": 0.29999999999999943,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 31286,
+            "z_m": 0.27522927289555477,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 49977,
+            "z_m": 0.3356341185903066,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 18171,
+            "z_m": 0.3046807990551607,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 18203,
+            "z_m": 0.30506591115047826,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 4,
+        "target_world_m": [
+          -1.1535127570192067,
+          -0.19604904630631026,
+          1.2262198829356803
+        ],
+        "face": 15721,
+        "normal_world": [
+          -8.17412890852226e-05,
+          -0.9999636461635257,
+          -0.008526410130221092
+        ],
+        "camera_world_m": [
+          -1.1535372794059322,
+          -0.49603814015536796,
+          1.2236619598966139
+        ],
+        "quat_wxyz": [
+          0.7071292553,
+          0.003014445392,
+          -0.003014691816,
+          0.7070714539
+        ],
+        "center_z_m": 0.3,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 15900,
+            "z_m": 0.29472034203744923,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15923,
+            "z_m": 0.2949870844156099,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": null,
+            "z_m": null,
+            "panel": false,
+            "in_range": false
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15722,
+            "z_m": 0.29993114039477387,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15721,
+            "z_m": 0.3,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": null,
+            "z_m": null,
+            "panel": false,
+            "in_range": false
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 47132,
+            "z_m": 0.2681723648970192,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 47132,
+            "z_m": 0.2681851436239982,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 47132,
+            "z_m": 0.2681979235688779,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 5,
+        "target_world_m": [
+          -1.388213578681514,
+          -0.23951325651925215,
+          0.755572094217962
+        ],
+        "face": 17229,
+        "normal_world": [
+          -0.0015336203586711317,
+          0.975560864992687,
+          -0.21972402395576981
+        ],
+        "camera_world_m": [
+          -1.3886736647891154,
+          0.05315500297855397,
+          0.6896548870312311
+        ],
+        "quat_wxyz": [
+          0.7033256231,
+          -0.07810171606,
+          -0.07822459156,
+          -0.7022208364
+        ],
+        "center_z_m": 0.2999999999999998,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 17443,
+            "z_m": 0.3059620611901374,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 32061,
+            "z_m": 0.18968051528753885,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 4577,
+            "z_m": 0.4263389577550089,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 17227,
+            "z_m": 0.3000132468109002,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17229,
+            "z_m": 0.2999999999999998,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 4556,
+            "z_m": 0.42422249026911674,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17140,
+            "z_m": 0.3029569229509333,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17095,
+            "z_m": 0.3029405641643584,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 4536,
+            "z_m": 0.42249448369236736,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 6,
+        "target_world_m": [
+          0.7356902935872762,
+          -0.20701953572281218,
+          0.9782418808610702
+        ],
+        "face": 15597,
+        "normal_world": [
+          0.0,
+          -0.9934348394030089,
+          0.11439938749974989
+        ],
+        "camera_world_m": [
+          0.7356902935872762,
+          -0.5050499875437149,
+          1.0125616971109952
+        ],
+        "quat_wxyz": [
+          0.7059452598,
+          -0.04051283931,
+          0.04051283931,
+          0.7059452598
+        ],
+        "center_z_m": 0.29999999999999966,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 47127,
+            "z_m": 0.2661602200806945,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 47127,
+            "z_m": 0.2661601968787611,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 47127,
+            "z_m": 0.26616017367683165,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15597,
+            "z_m": 0.29999999999999966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15597,
+            "z_m": 0.29999999999999966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15597,
+            "z_m": 0.2999999999999996,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15414,
+            "z_m": 0.2971090991528767,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15414,
+            "z_m": 0.2971090991528767,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15469,
+            "z_m": 0.29710909915287675,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 7,
+        "target_world_m": [
+          -0.11244475247985819,
+          -0.19432622235482455,
+          1.1184801721490962
+        ],
+        "face": 17944,
+        "normal_world": [
+          0.0,
+          0.9992584306541125,
+          -0.03850439931592552
+        ],
+        "camera_world_m": [
+          -0.11244475247985819,
+          0.10545130684140919,
+          1.1069288523543186
+        ],
+        "quat_wxyz": [
+          0.7069756769,
+          -0.01361588545,
+          -0.01361588545,
+          -0.7069756769
+        ],
+        "center_z_m": 0.30000000000000043,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 36633,
+            "z_m": 0.17296627249589755,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18079,
+            "z_m": 0.3046694680045893,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18076,
+            "z_m": 0.3046694680045894,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 17944,
+            "z_m": 0.3000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17944,
+            "z_m": 0.3000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17879,
+            "z_m": 0.3000000000000005,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17724,
+            "z_m": 0.30396093687677345,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17724,
+            "z_m": 0.30396093687677345,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 17724,
+            "z_m": 0.30396093687677345,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 8,
+        "target_world_m": [
+          -0.5712628145532621,
+          -0.21934366978255748,
+          0.882069427597886
+        ],
+        "face": 15345,
+        "normal_world": [
+          0.0,
+          -0.9872502518094944,
+          0.15917581569475292
+        ],
+        "camera_world_m": [
+          -0.5712628145532621,
+          -0.5155187453254058,
+          0.9298221723063118
+        ],
+        "quat_wxyz": [
+          0.7048493193,
+          -0.05645739143,
+          0.05645739143,
+          0.7048493193
+        ],
+        "center_z_m": 0.2999999999999999,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 15474,
+            "z_m": 0.2943683522603871,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15574,
+            "z_m": 0.2943683522603871,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 15574,
+            "z_m": 0.2943683522603871,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15345,
+            "z_m": 0.29999999999999993,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15345,
+            "z_m": 0.29999999999999993,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15345,
+            "z_m": 0.29999999999999993,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15124,
+            "z_m": 0.2972376797227966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15124,
+            "z_m": 0.2972376797227966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15138,
+            "z_m": 0.29723767972279647,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 9,
+        "target_world_m": [
+          0.6436007540534718,
+          -0.2763118965780005,
+          1.781710147030311
+        ],
+        "face": 18856,
+        "normal_world": [
+          0.0,
+          0.9562303618513,
+          0.29261492626612845
+        ],
+        "camera_world_m": [
+          0.6436007540534718,
+          0.010557211977389513,
+          1.8694946249101494
+        ],
+        "quat_wxyz": [
+          0.6993265264,
+          0.1046059728,
+          0.1046059728,
+          -0.6993265264
+        ],
+        "center_z_m": 0.30000000000000043,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 18982,
+            "z_m": 0.3033399360387413,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18980,
+            "z_m": 0.30334048649846845,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18981,
+            "z_m": 0.30334048649846945,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 18856,
+            "z_m": 0.3000000000000003,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 18856,
+            "z_m": 0.3000000000000003,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 18856,
+            "z_m": 0.3000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 18690,
+            "z_m": 0.30667378660421557,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 18634,
+            "z_m": 0.30667378660421557,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 18634,
+            "z_m": 0.30667378660421557,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 10,
+        "target_world_m": [
+          0.5797605188115611,
+          -0.20141041858509023,
+          1.3467427675770645
+        ],
+        "face": 16025,
+        "normal_world": [
+          0.0003423964543893221,
+          -0.9976511057715295,
+          -0.06849929866438274
+        ],
+        "camera_world_m": [
+          0.5798632377478778,
+          -0.5007057503165491,
+          1.3261929779777497
+        ],
+        "quat_wxyz": [
+          0.7065701603,
+          0.02423655091,
+          -0.02422823429,
+          0.7068126986
+        ],
+        "center_z_m": 0.3000000000000001,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 16211,
+            "z_m": 0.2953657714896721,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 16211,
+            "z_m": 0.2953361708583552,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 16211,
+            "z_m": 0.29530657615940853,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 16025,
+            "z_m": 0.2999999999924937,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 16025,
+            "z_m": 0.3,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 16025,
+            "z_m": 0.3000000000075062,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15906,
+            "z_m": 0.29649736049501396,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15906,
+            "z_m": 0.29640749336115224,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15906,
+            "z_m": 0.29631768068750314,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 11,
+        "target_world_m": [
+          -0.6431259976865898,
+          -0.19687097906323103,
+          1.0639691617844336
+        ],
+        "face": 17768,
+        "normal_world": [
+          0.0,
+          0.998205013755183,
+          -0.059889485838622705
+        ],
+        "camera_world_m": [
+          -0.6431259976865898,
+          0.10259052506332383,
+          1.0460023160328467
+        ],
+        "quat_wxyz": [
+          0.7067893982,
+          -0.021183639,
+          -0.021183639,
+          -0.7067893982
+        ],
+        "center_z_m": 0.3000000000000002,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 17970,
+            "z_m": 0.3041867298412334,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 17970,
+            "z_m": 0.3041196398717386,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 17968,
+            "z_m": 0.304122742160454,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 17771,
+            "z_m": 0.30000000000000016,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17768,
+            "z_m": 0.3000000000000001,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17768,
+            "z_m": 0.3000000000000001,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17646,
+            "z_m": 0.30476812535389475,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17593,
+            "z_m": 0.30476812535389464,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 17593,
+            "z_m": 0.30476812535389464,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 12,
+        "target_world_m": [
+          -0.7892516853675514,
+          -0.21577618852207636,
+          1.4832904639745927
+        ],
+        "face": 16152,
+        "normal_world": [
+          -0.00016709745662713959,
+          -0.9895507566328549,
+          -0.1441848540096511
+        ],
+        "camera_world_m": [
+          -0.7893018146045395,
+          -0.5126414155119328,
+          1.4400350077716975
+        ],
+        "quat_wxyz": [
+          0.705316725,
+          0.0511064203,
+          -0.05111505095,
+          0.7051976339
+        ],
+        "center_z_m": 0.2999999999999998,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 16251,
+            "z_m": 0.29674880346674354,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 16251,
+            "z_m": 0.29677772523946977,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 16251,
+            "z_m": 0.2968066526503011,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 16153,
+            "z_m": 0.2999870886113984,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 16152,
+            "z_m": 0.2999999999999998,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 16152,
+            "z_m": 0.30000000000219057,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": null,
+            "z_m": null,
+            "panel": false,
+            "in_range": false
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15955,
+            "z_m": 0.2949607936465922,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15955,
+            "z_m": 0.29493099463756384,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 13,
+        "target_world_m": [
+          -1.2376220942264293,
+          -0.20412663670929154,
+          0.9774185876564112
+        ],
+        "face": 17592,
+        "normal_world": [
+          -0.0001858601136222288,
+          0.9935104518087533,
+          -0.11374070336860537
+        ],
+        "camera_world_m": [
+          -1.237677852260516,
+          0.09392649883333443,
+          0.9432963766458295
+        ],
+        "quat_wxyz": [
+          0.7060246815,
+          -0.04027504433,
+          -0.04028257945,
+          -0.7058926149
+        ],
+        "center_z_m": 0.2999999999999999,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 17818,
+            "z_m": 0.30605284007947653,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 17816,
+            "z_m": 0.30599486525560354,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 17834,
+            "z_m": 0.30613396232230383,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 17594,
+            "z_m": 0.3000017516186182,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17592,
+            "z_m": 0.2999999999999998,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17592,
+            "z_m": 0.30000000000146976,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17441,
+            "z_m": 0.30312303875841284,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17387,
+            "z_m": 0.3031651603948926,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 30563,
+            "z_m": 0.2775977193826229,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 14,
+        "target_world_m": [
+          0.05083041785303499,
+          -0.2258587899932425,
+          0.8416609394083058
+        ],
+        "face": 15346,
+        "normal_world": [
+          0.0,
+          -0.9872502518094944,
+          0.15917581569475292
+        ],
+        "camera_world_m": [
+          0.05083041785303499,
+          -0.5220338655360908,
+          0.8894136841167316
+        ],
+        "quat_wxyz": [
+          0.7048493193,
+          -0.05645739143,
+          0.05645739143,
+          0.7048493193
+        ],
+        "center_z_m": 0.29999999999999954,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 45713,
+            "z_m": 0.2688830004164949,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 45713,
+            "z_m": 0.2688829992859266,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 45713,
+            "z_m": 0.2688829981553585,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15346,
+            "z_m": 0.29999999999999966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15346,
+            "z_m": 0.29999999999999966,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15413,
+            "z_m": 0.29999999999999954,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15122,
+            "z_m": 0.29453676852237526,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15183,
+            "z_m": 0.29453676852237526,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15183,
+            "z_m": 0.29453676852237526,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 15,
+        "target_world_m": [
+          -0.49062631403362045,
+          -0.2467650395289498,
+          1.6675322453033288
+        ],
+        "face": 18565,
+        "normal_world": [
+          0.0,
+          0.9757171469055491,
+          0.21903435628799203
+        ],
+        "camera_world_m": [
+          -0.49062631403362045,
+          0.04595010454271492,
+          1.7332425521897263
+        ],
+        "quat_wxyz": [
+          0.7028010293,
+          0.07791478213,
+          0.07791478213,
+          -0.7028010293
+        ],
+        "center_z_m": 0.30000000000000004,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 18800,
+            "z_m": 0.30528631105466314,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18799,
+            "z_m": 0.3052863110546631,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18695,
+            "z_m": 0.3052863110546631,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 18566,
+            "z_m": 0.2999999999999999,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 18565,
+            "z_m": 0.29999999999999993,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 18565,
+            "z_m": 0.29999999999999993,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 18406,
+            "z_m": 0.3033974985728175,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 18348,
+            "z_m": 0.30339749857281745,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 18346,
+            "z_m": 0.3033974985728175,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 16,
+        "target_world_m": [
+          1.1231212679643328,
+          -0.20543377781564365,
+          0.9946837574254639
+        ],
+        "face": 15703,
+        "normal_world": [
+          6.558705109442925e-05,
+          -0.9964975154298957,
+          0.08362235012473339
+        ],
+        "camera_world_m": [
+          1.1231409440796611,
+          -0.5043830324446124,
+          1.0197704624628838
+        ],
+        "quat_wxyz": [
+          0.7064641026,
+          -0.02959186094,
+          0.02958991334,
+          0.7065106019
+        ],
+        "center_z_m": 0.2999999999999998,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 47133,
+            "z_m": 0.26905028037082146,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 47133,
+            "z_m": 0.269039825786449,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 47133,
+            "z_m": 0.2690293720145203,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15637,
+            "z_m": 0.30000699168074346,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15703,
+            "z_m": 0.2999999999999998,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15703,
+            "z_m": 0.2999999999961979,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15469,
+            "z_m": 0.29414055426103597,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15485,
+            "z_m": 0.2941458518168961,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15485,
+            "z_m": 0.2941742732638406,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 17,
+        "target_world_m": [
+          -0.6231752234453695,
+          -0.19283756778987726,
+          1.1970832309476132
+        ],
+        "face": 17970,
+        "normal_world": [
+          0.00035901334967312996,
+          0.9999711796054062,
+          -0.007583605210409308
+        ],
+        "camera_world_m": [
+          -0.6230675194404676,
+          0.10715378609174459,
+          1.1948081493844904
+        ],
+        "quat_wxyz": [
+          0.7069747533,
+          -0.00268170988,
+          -0.002680747255,
+          -0.7072286195
+        ],
+        "center_z_m": 0.3000000000000009,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 18147,
+            "z_m": 0.3057436874320832,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18147,
+            "z_m": 0.3057466092652492,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 18091,
+            "z_m": 0.3058094296183971,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 17970,
+            "z_m": 0.3000000000135578,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17970,
+            "z_m": 0.3000000000000008,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17968,
+            "z_m": 0.3000006079435893,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17771,
+            "z_m": 0.3031145864330809,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17768,
+            "z_m": 0.303181321839781,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 17768,
+            "z_m": 0.3032480866386349,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 18,
+        "target_world_m": [
+          1.220498053854845,
+          -0.20037559192335275,
+          1.0584649338283398
+        ],
+        "face": 15783,
+        "normal_world": [
+          -0.0013321187139329507,
+          -0.9972701643365101,
+          0.07382712769681782
+        ],
+        "camera_world_m": [
+          1.2200984182406651,
+          -0.49955664122430576,
+          1.0806130721373852
+        ],
+        "quat_wxyz": [
+          0.7070959865,
+          -0.0261022065,
+          0.02613709621,
+          0.7061521032
+        ],
+        "center_z_m": 0.3000000000000003,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": null,
+            "z_m": null,
+            "panel": false,
+            "in_range": false
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15903,
+            "z_m": 0.2948235191319047,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 15903,
+            "z_m": 0.2950455546810909,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15719,
+            "z_m": 0.2999291293604985,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15783,
+            "z_m": 0.30000000000000027,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15783,
+            "z_m": 0.2999999999896884,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 45695,
+            "z_m": 0.2927274901767745,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 45697,
+            "z_m": 0.2929543862748438,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 45313,
+            "z_m": 0.29318166871804135,
+            "panel": false,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 19,
+        "target_world_m": [
+          -1.2118568933668994,
+          -0.2133304235733715,
+          1.4877965605127574
+        ],
+        "face": 18265,
+        "normal_world": [
+          0.00046182155146899233,
+          0.9893208630459247,
+          0.14575327324942458
+        ],
+        "camera_world_m": [
+          -1.2117183469014587,
+          0.08346583534040591,
+          1.531522542487585
+        ],
+        "quat_wxyz": [
+          0.7050518319,
+          0.05168175259,
+          0.05165763284,
+          -0.7053810316
+        ],
+        "center_z_m": 0.2999999999999998,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 18453,
+            "z_m": 0.30334810836972453,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 18470,
+            "z_m": 0.30354229195859495,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 31282,
+            "z_m": 0.2777266306680881,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 18264,
+            "z_m": 0.29997791447078637,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 18265,
+            "z_m": 0.2999999999999998,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 18203,
+            "z_m": 0.3001486080286002,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": null,
+            "z_m": null,
+            "panel": false,
+            "in_range": false
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 18092,
+            "z_m": 0.30540619038523914,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 18092,
+            "z_m": 0.3058378159700775,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 20,
+        "target_world_m": [
+          -0.39397029188441013,
+          -0.2017394171215272,
+          1.0387654778884834
+        ],
+        "face": 15574,
+        "normal_world": [
+          0.0,
+          -0.9964975175528898,
+          0.08362235054653698
+        ],
+        "camera_world_m": [
+          -0.39397029188441013,
+          -0.5006886723873942,
+          1.0638521830524446
+        ],
+        "quat_wxyz": [
+          0.7064873526,
+          -0.02959088731,
+          0.02959088731,
+          0.7064873526
+        ],
+        "center_z_m": 0.3000000000000004,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 15778,
+            "z_m": 0.29460390969189104,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15778,
+            "z_m": 0.29454256634554676,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 15777,
+            "z_m": 0.29452728309665643,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15574,
+            "z_m": 0.3000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15574,
+            "z_m": 0.30000000000000043,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15575,
+            "z_m": 0.30000000000000043,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 15348,
+            "z_m": 0.2971274303605803,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 15359,
+            "z_m": 0.29712743036058026,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 15417,
+            "z_m": 0.29712743036058026,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 21,
+        "target_world_m": [
+          1.1750478147875731,
+          -0.23408761573887515,
+          0.7806419514495395
+        ],
+        "face": 17561,
+        "normal_world": [
+          -0.00040584326988642617,
+          0.9816901991759474,
+          -0.19048408892379737
+        ],
+        "camera_world_m": [
+          1.1749260618066073,
+          0.06041944401390903,
+          0.7234967247724003
+        ],
+        "quat_wxyz": [
+          0.7040080857,
+          -0.0676427148,
+          -0.06767068495,
+          -0.7037171
+        ],
+        "center_z_m": 0.29999999999999977,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 17838,
+            "z_m": 0.303649391741217,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 17727,
+            "z_m": 0.3034276917430278,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 17684,
+            "z_m": 0.3033512322634894,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 25350,
+            "z_m": 0.29542564838698177,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17561,
+            "z_m": 0.29999999999999977,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17560,
+            "z_m": 0.29993968815880345,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 17395,
+            "z_m": 0.3056600244364377,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17395,
+            "z_m": 0.30548385570558745,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 17334,
+            "z_m": 0.3053807867319748,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 22,
+        "target_world_m": [
+          -1.0303989507773916,
+          -0.24958449934020632,
+          0.7232680354389001
+        ],
+        "face": 15020,
+        "normal_world": [
+          0.0,
+          -0.9722828686080192,
+          0.233807663286218
+        ],
+        "camera_world_m": [
+          -1.0303989507773916,
+          -0.541269359922612,
+          0.7934103344247655
+        ],
+        "quat_wxyz": [
+          0.7021899438,
+          -0.08324231405,
+          0.08324231405,
+          0.7021899438
+        ],
+        "center_z_m": 0.30000000000000027,
+        "nominal_standoff_m": 0.3,
+        "side": -1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 15249,
+            "z_m": 0.294537869772273,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 15248,
+            "z_m": 0.29450269174414706,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 15248,
+            "z_m": 0.29450269174414706,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 15035,
+            "z_m": 0.29996856876936984,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 15020,
+            "z_m": 0.30000000000000027,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 15121,
+            "z_m": 0.3000000000000002,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 14813,
+            "z_m": 0.2971423064789009,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 14877,
+            "z_m": 0.2971444167513666,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 14894,
+            "z_m": 0.29714441675136655,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      },
+      {
+        "candidate_id": 23,
+        "target_world_m": [
+          -0.06184187772205174,
+          -0.20676119958612071,
+          0.9542636768750103
+        ],
+        "face": 17724,
+        "normal_world": [
+          0.0,
+          0.993434802506836,
+          -0.11439970790261547
+        ],
+        "camera_world_m": [
+          -0.06184187772205174,
+          0.0912692411659301,
+          0.9199437645042257
+        ],
+        "quat_wxyz": [
+          0.7059452533,
+          -0.04051295315,
+          -0.04051295315,
+          -0.7059452533
+        ],
+        "center_z_m": 0.3,
+        "nominal_standoff_m": 0.3,
+        "side": 1,
+        "rays": [
+          {
+            "offset": [
+              -1,
+              -1
+            ],
+            "face": 33977,
+            "z_m": 0.24512052544943444,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              -1
+            ],
+            "face": 17874,
+            "z_m": 0.30430392773263726,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              -1
+            ],
+            "face": 17878,
+            "z_m": 0.3043039277326372,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              0
+            ],
+            "face": 33991,
+            "z_m": 0.24512052544943444,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              0
+            ],
+            "face": 17724,
+            "z_m": 0.30000000000000004,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              0
+            ],
+            "face": 17644,
+            "z_m": 0.3000000000000001,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              -1,
+              1
+            ],
+            "face": 38251,
+            "z_m": 0.21841212691005002,
+            "panel": false,
+            "in_range": true
+          },
+          {
+            "offset": [
+              0,
+              1
+            ],
+            "face": 17494,
+            "z_m": 0.30432645309592277,
+            "panel": true,
+            "in_range": true
+          },
+          {
+            "offset": [
+              1,
+              1
+            ],
+            "face": 17494,
+            "z_m": 0.30432645309592277,
+            "panel": true,
+            "in_range": true
+          }
+        ],
+        "seed": 7,
+        "measurement_profile": "trackscan_sharp49_ideal_v1"
+      }
+    ]
+  },
+  "csv_format": "scanner_pose_world_quat_wxyz_v1",
+  "output_csv": "source\\isaaclab_tasks\\isaaclab_tasks\\direct\\scan_mobile_manipulator\\configs\\viewpoints\\cr12_skin_pool_v1.csv",
+  "sample": [
+    {
+      "id": 0,
+      "position": [
+        1.014254961,
+        -0.5368855197,
+        0.8125362421
+      ],
+      "target": [
+        1.0142549605543123,
+        -0.2436145298018908,
+        0.7493529649413355
+      ],
+      "direction": [
+        0.0,
+        -0.9775699661899778,
+        0.2106109237511808
+      ],
+      "sampled_distance": 0.3,
+      "side": "-1"
+    },
+    {
+      "id": 1,
+      "position": [
+        1.206591754,
+        0.09348282704,
+        1.451173795
+      ],
+      "target": [
+        1.2064511621314633,
+        -0.20455169100978932,
+        1.4168895959381393
+      ],
+      "direction": [
+        0.00046864010110035984,
+        0.993448393494893,
+        0.11428066257627251
+      ],
+      "sampled_distance": 0.3,
+      "side": "1"
+    },
+    {
+      "id": 2,
+      "position": [
+        0.3513435461,
+        -0.5245209145,
+        0.8747660222
+      ],
+      "target": [
+        0.35134354608181684,
+        -0.22996432479241635,
+        0.8178765200764287
+      ],
+      "direction": [
+        0.0,
+        -0.9818552990550391,
+        0.1896316738246538
+      ],
+      "sampled_distance": 0.3,
+      "side": "-1"
+    },
+    {
+      "id": 3,
+      "position": [
+        -1.168253307,
+        0.06513037684,
+        1.64201835
+      ],
+      "target": [
+        -1.168350876706612,
+        -0.22951619242179877,
+        1.585596813780859
+      ],
+      "direction": [
+        0.00032523077224881126,
+        0.982155230878504,
+        0.1880717859832708
+      ],
+      "sampled_distance": 0.3,
+      "side": "1"
+    },
+    {
+      "id": 4,
+      "position": [
+        -1.153537279,
+        -0.4960381402,
+        1.22366196
+      ],
+      "target": [
+        -1.1535127570192067,
+        -0.19604904630631026,
+        1.2262198829356803
+      ],
+      "direction": [
+        -8.17412890852226e-05,
+        -0.9999636461635257,
+        -0.008526410130221092
+      ],
+      "sampled_distance": 0.3,
+      "side": "-1"
+    }
+  ]
+}

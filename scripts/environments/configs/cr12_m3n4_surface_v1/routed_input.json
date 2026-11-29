@@ -1,0 +1,28 @@
+{
+  "schema": "cr12_surface_routed_s1_r1",
+  "scene": "scene.json",
+  "execution": "routed_execution.json",
+  "actual": [
+    3,
+    4
+  ],
+  "capacity": [
+    10,
+    300
+  ],
+  "method": "nearest",
+  "drive": {
+    "r0": "C1_R8_ISOLATED_A2_VERIFIED",
+    "r1": "C1_R8_ISOLATED_A2_VERIFIED",
+    "r2": "C1_R8_ISOLATED_A2_VERIFIED"
+  },
+  "measurement_profile": "trackscan_sharp49_ideal_v1",
+  "rgb_output": "owned_drawable_rgbd_v1",
+  "scan_contract": "rgbd_pointcloud_v1",
+  "off_policy": "accepted_window_v1",
+  "initial_warmup": "T3",
+  "normal_watchdog_s": 8,
+  "departure_waypoints": "routed_departures.json",
+  "camera_pose_guard": "owned_drawable_physical_hold_v1",
+  "route_config": "route_planner.json"
+}

@@ -13,6 +13,7 @@ PROFILES=(PROFILE,DEMO_PROFILE)
 CLOCK_DOMAIN = 'python.time.monotonic.system_wide'
 ADMIN_SCHEMA = 'cr12_failed_closeout_administrative_budget_v1'
 FIXED_WAIT_POLICY = 'fixed_5s_active_scope_v1'
+W8_POLICY = 'fixed_8s_active_scope_v1'
 CAMERA_STATES = frozenset(('READY_OFF','MOVING_OFF','ARRIVED_HOLD_OFF','CAPTURE_STARTING',
     'WAITING_DATA','DATA_RECEIVED','CAPTURE_CLOSING','CLOSING_AFTER_FAILURE',
     'SUCCEEDED_OFF','FAILED_OFF','STOP_UNCONFIRMED'))
@@ -28,12 +29,12 @@ def validate_wait_policy(wait_policy=None,normal_watchdog_s=None):
                 or not math.isfinite(normal_watchdog_s) or normal_watchdog_s!=1.):
             raise ValueError('Unselected wait policy requires the legacy one-second watchdog')
         return dict(wait_policy=None,normal_watchdog_s=1.)
-    if type(wait_policy) is not str or wait_policy!=FIXED_WAIT_POLICY:
+    if type(wait_policy) is not str or wait_policy not in (FIXED_WAIT_POLICY,W8_POLICY):
         raise ValueError('Unknown explicit normal wait policy')
     if (type(normal_watchdog_s) not in (int,float) or not math.isfinite(normal_watchdog_s)
-            or normal_watchdog_s!=5.):
-        raise ValueError('Fixed-5s wait policy requires an explicit finite numeric five seconds')
-    return dict(wait_policy=FIXED_WAIT_POLICY,normal_watchdog_s=5.)
+            or normal_watchdog_s!=(8. if wait_policy==W8_POLICY else 5.)):
+        raise ValueError('Fixed wait policy requires its exact explicit numeric duration')
+    return dict(wait_policy=wait_policy,normal_watchdog_s=float(normal_watchdog_s))
 
 
 def failed_closeout_manifest(*,wait_policy=None,normal_watchdog_s=None,profile=PROFILE):
@@ -58,26 +59,58 @@ def finite(value,name):
     return float(value)
 
 
+SOFT_PLAN = 'RESOURCE_ESTIMATES_ONLY'
+
+def poll_stop_origin(trace, offset):
+    if not trace.exists():
+        return offset,None
+    import json
+    earliest=None
+    with trace.open('rb') as stream:
+        stream.seek(offset)
+        for line in stream:
+            if not line.endswith(b'\n'):
+                break
+            offset+=len(line)
+            if b'stop_intent' in line:
+                row=json.loads(line)
+                if row.get('phase')=='stop_intent' and row.get('closing_origin_s') is not None:
+                    origin=finite(row['closing_origin_s'],'closing origin')
+                    earliest=origin if earliest is None else min(origin,earliest)
+    return offset,earliest
+
+
+def apply_resource_plan(budget, limits):
+    if limits.get('soft_resource_wall'):
+        budget.update(deadline_kind=SOFT_PLAN, owned_hard_deadline_s=None, cumulative_hard_deadline_s=None)
+    return budget
+
+
 def validate_administrative_budget(value):
     if not isinstance(value,dict):raise ValueError('Original administrative budget object required')
     result=copy.deepcopy(value)
+    soft_plan = result.get('deadline_kind') == SOFT_PLAN
     for key,expected in (('schema',ADMIN_SCHEMA),('closeout_contract',CONTRACT),('candidate',result.get('candidate') if result.get('candidate') in PROFILES else PROFILE),
-            ('deadline_kind','RAW_HARD_NOT_RESERVE_SUBTRACTED'),
+            ('deadline_kind',SOFT_PLAN if soft_plan else 'RAW_HARD_NOT_RESERVE_SUBTRACTED'),
             ('clock_domain',CLOCK_DOMAIN),('source','owned_supervisor_before_resume')):
         if result.get(key)!=expected:raise ValueError('Administrative budget identity differs: '+key)
     for key,expected in (('closing_seconds',60.),('closing_reserve_s',5.),
             ('owned_reserve_s',10.),('cumulative_reserve_s',10.)):
         if finite(result.get(key),key)!=expected:raise ValueError('Original administrative reserve differs: '+key)
-    for key in ('supervisor_started_s','issued_at_s','owned_hard_deadline_s','cumulative_hard_deadline_s',
+    for key in ('supervisor_started_s','issued_at_s',
             'owned_limit_s','cumulative_limit_s','prior_cumulative_s'):
         result[key]=finite(result.get(key),key)
     if (result['issued_at_s']<result['supervisor_started_s'] or result['owned_limit_s']<=0
-            or result['prior_cumulative_s']<0 or result['cumulative_limit_s']<=result['prior_cumulative_s']):
+            or result['prior_cumulative_s']<0 or result['cumulative_limit_s']<=0 or (not soft_plan and result['cumulative_limit_s']<=result['prior_cumulative_s'])):
         raise ValueError('Administrative budget chronology or remaining allocation differs')
     for key,expected in (
         ('owned_hard_deadline_s',result['supervisor_started_s']+result['owned_limit_s']),
         ('cumulative_hard_deadline_s',result['supervisor_started_s']+result['cumulative_limit_s']-result['prior_cumulative_s'])):
-        if abs(result[key]-expected)>1e-6:raise ValueError('Administrative hard deadline mapping differs: '+key)
+        if soft_plan:
+            if key not in result or result[key] is not None or result.get('play_hard_deadline_s') is not None:
+                raise ValueError('Resource estimate has an unexpected hard deadline')
+            continue
+        if abs(finite(result.get(key),key)-expected)>1e-6:raise ValueError('Administrative hard deadline mapping differs: '+key)
     for key in ('earlier_closing_started_s','play_hard_deadline_s'):
         result.setdefault(key,None)
         if result[key] is not None:result[key]=finite(result[key],key)
@@ -93,6 +126,9 @@ def failure_deadlines(budget,failure_at_s,*,previous=None,still_playing=True):
     hard=dict(closing=origin+budget['closing_seconds'],owned=budget['owned_hard_deadline_s'],
         cumulative=budget['cumulative_hard_deadline_s'])
     reserves=dict(closing=budget['closing_reserve_s'],owned=budget['owned_reserve_s'],cumulative=budget['cumulative_reserve_s'])
+    for key in ('owned','cumulative'):
+        if hard[key] is None:
+            del hard[key],reserves[key]
     soft={key:hard[key]-reserves[key] for key in hard}
     if still_playing and budget['play_hard_deadline_s'] is not None:
         hard['PLAY']=budget['play_hard_deadline_s'];reserves['PLAY']=0.;soft['PLAY']=hard['PLAY']
@@ -123,9 +159,11 @@ def active_owner_wait_budget(runtime):
             remaining_s=max(0.,started+limit-now),applicable_reason='CURRENT_ACTIVE_OPERATION',**identity))
     terms.append(dict(scope='NORMAL_ENGINEERING_WATCHDOG',started_at_s=now,deadline_s=now+watchdog,
         remaining_s=watchdog,applicable_reason='ORIGINAL_ONE_SECOND_ADMINISTRATIVE_CAP'
-        if selected['wait_policy'] is None else 'EXPLICIT_FIXED_FIVE_SECOND_ADMINISTRATIVE_CAP'))
+        if selected['wait_policy'] is None else ('EXPLICIT_FIXED_EIGHT_SECOND_ADMINISTRATIVE_CAP'
+        if selected['wait_policy']==W8_POLICY else 'EXPLICIT_FIXED_FIVE_SECOND_ADMINISTRATIVE_CAP')))
     started=getattr(runtime,'original_play_started_at',None)
-    if started is not None:add('PLAY',started,runtime.profile.LIMITS['playing_s'])
+    resource_plan = getattr(getattr(runtime,'profile',None),'LIMITS',{}).get('soft_resource_wall',False)
+    if started is not None and not resource_plan:add('PLAY',started,runtime.profile.LIMITS['playing_s'])
     if not runtime.camera_initialized:
         if runtime.camera_initial_started is not None:
             add('CAMERA_INITIALIZATION',runtime.camera_initial_started,60.)
@@ -138,12 +176,12 @@ def active_owner_wait_budget(runtime):
             ('robot_id','task_id','claim_token','goal_id','attempt_id','capture_id','episode_generation')}
         if binding is not None:
             if slot.requests_started<1:raise ValueError('Active request ordinal missing')
-            add('ACTIVE_TASK',slot.request_started,runtime.profile.TASK_EXECUTION_SECONDS[slot.requests_started-1],
+            if not resource_plan:add('ACTIVE_TASK',slot.request_started,runtime.profile.TASK_EXECUTION_SECONDS[slot.requests_started-1],
                 robot_id=slot.robot,request_ordinal=slot.requests_started,binding=ids)
         tail=getattr(slot,'completion_tail_started',None)
         if tail is not None:
             if binding is None:raise ValueError('Active completion tail has no current binding')
-            add('COMPLETION_TAIL',tail,10.,robot_id=slot.robot,binding=ids)
+            add('COMPLETION_TAIL',tail,getattr(slot,'completion_tail_limit_s',10.),robot_id=slot.robot,binding=ids)
         snapshot=None if runtime.camera_team is None else runtime.camera_team.wait_scope_snapshot(slot.robot)
         if snapshot is None:continue
         state=snapshot['state']

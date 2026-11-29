@@ -17,6 +17,8 @@ from _cr12_native_time import NATIVE_DT
 
 CONFIG_PATH=Path(__file__).parent/'configs/cr12_layout_b_m3n50_probe_v1.json'
 SCENARIO_ID='cr12_layout_b_m3n50_probe_v1'
+SURFACE_ID='cr12_layout_b_m3n4_surface_v1'
+PREPARED_ID='cr12_layout_b_prepared_surface_v1'
 FIRST_REQUEST_ID='cr12_layout_b_m3n50_first_requests_v1'
 FIRST_REQUEST_PATH=CONFIG_PATH.with_name(FIRST_REQUEST_ID+'.json')
 RESELECTED_ID='cr12_layout_b_m3n50_reselected_first_requests_v1'
@@ -93,7 +95,8 @@ class LayoutBScenario(SharedTaskScenario):
         from _cr12_scan_task_input import load_taskset_csv,derive_imaging_execution_targets,TASK_SOURCE
         robots, tasks = value['robots'], value['tasks']
         source=value['task_source']
-        taskset=load_taskset_csv(TASK_SOURCE/source['path'],reference_frame=source['reference_frame'],scanner_frame=source['scanner_frame'])
+        source_root=Path(self.execution_file).parent if value['scenario_id']==PREPARED_ID else TASK_SOURCE
+        taskset=load_taskset_csv(source_root/source['path'],reference_frame=source['reference_frame'],scanner_frame=source['scanner_frame'])
         if taskset.source_sha256!=source['sha256'] or taskset.taskset_sha256!=source['taskset_sha256']:
             raise ValueError('Original N50 source identity changed')
         # Same existing mount; deriving goals does not use this probe authorization.
@@ -101,7 +104,8 @@ class LayoutBScenario(SharedTaskScenario):
         imaging=derive_imaging_execution_targets(taskset,value['registration'],scenario=current_contract('staggered-multidirection-demo').load_scenario())
         goals=tuple(pc._transform(t['execution_scanner_world']).astype('<f8').tobytes() for t in imaging['tasks'])
         for t,row in enumerate(tasks):
-            pc._array(row['station_xyzyaw'],(4,),'station')
+            if value['scenario_id']!=PREPARED_ID:
+                pc._array(row['station_xyzyaw'],(4,),'station')
             if row['world_goal_sha256']!=hashlib.sha256(goals[t]).hexdigest():raise ValueError('Task goal changed')
         initial=tuple(tuple(pc._array(r['initial_station'],(4,),'initial station')) for r in robots)
         for key,val in dict(_goals=goals,_pairs=tuple((r,t,tuple(tasks[t]['station_xyzyaw'])) for r,t in selected),
@@ -112,7 +116,7 @@ class LayoutBScenario(SharedTaskScenario):
 
     def identity(self):
         return dict(scenario_id=self.scenario_id,schema=self.schema_version,file_sha256=self.file_sha256,
-            profile=self.profile,E=1,M=3,N=50,scope='PROBE_ONLY',
+            profile=self.profile,E=1,M=3,N=self.task_count,scope='PROBE_ONLY',
             pair_semantics='probe_request_authorization_not_static_capability',
             task_goal_sha256=list(self._goal_hashes),planning_policy=self.planning_policy.identity(),
             execution_contract_sha256=self.execution_contract_sha256(),root_linear_fd_revision=self.root_linear_fd_revision,
@@ -123,12 +127,12 @@ class LayoutBScenario(SharedTaskScenario):
             **({} if self.probe_completion is None else dict(probe_completion=self.probe_completion)))
 
     def legal_pair(self,robot,task):
-        _index(robot,3);_index(task,50)
+        _index(robot,3);_index(task,self.task_count)
         return (robot,task) in tuple((r,t) for r,t,_ in self._pairs)
 
-    def legal_tasks(self,robot):return tuple(t for t in range(50) if self.legal_pair(robot,t))
+    def legal_tasks(self,robot):return tuple(t for t in range(self.task_count) if self.legal_pair(robot,t))
     def initial_station(self,robot):return self._initial[_index(robot,3)]
-    def world_goal(self,task):return np.frombuffer(self._goals[_index(task,50)],dtype='<f8').reshape(4,4).copy()
+    def world_goal(self,task):return np.frombuffer(self._goals[_index(task,self.task_count)],dtype='<f8').reshape(4,4).copy()
     def task_input(self,robot,task):
         self.require_pair(robot,task);goal=self.world_goal(task)
         return dict(task_id=task,world_goal=goal.tolist(),world_goal_sha256=self._goal_hashes[task],
@@ -236,18 +240,31 @@ class LayoutBTrainingScenario(LayoutBScenario):
     """The original Layout-B world with an independently supplied execution domain."""
     execution_file: str = ""
     horizon: int = 0
+    positioning_contract: str | None = None
+    departure_contract: str | None = None
     probe_only = False
 
     def __post_init__(self):
         from _cr12_scan_task_input import compile_execution_inputs
         value = json.loads(self.raw)
-        if (value['scenario_id'] != SCENARIO_ID or [r['robot_id'] for r in value['robots']] != list(range(3))
-                or [t['task_id'] for t in value['tasks']] != list(range(50))):
+        count={SCENARIO_ID:50,SURFACE_ID:4,PREPARED_ID:len(value['tasks'])}.get(value['scenario_id'])
+        if (count is None or value['N']!=count or [r['robot_id'] for r in value['robots']] != list(range(3))
+                or [t['task_id'] for t in value['tasks']] != list(range(count))):
             raise ValueError('Layout-B geometry source or ordered mapping differs')
+        object.__setattr__(self,'task_count',count)
         if type(self.horizon) is not int or self.horizon <= 0 or self.horizon % 12:
             raise ValueError('Training horizon must contain complete D12 slots')
         taskset = self._load_geometry(value, ())
         execution = json.loads(Path(self.execution_file).read_text(encoding='utf8'))
+        if 'work_motion' in execution:
+            from _cr12_speed_integration import motion_config, MOTION
+            if execution['work_motion'] != MOTION.name:
+                raise ValueError('Unknown work motion selection')
+            object.__setattr__(self,'work_motion',motion_config())
+        if 'route_planner' in execution:
+            from _cr12_point_to_point import settings
+            object.__setattr__(self,'departure_file',execution.get('departure_file'))
+            object.__setattr__(self,'route_planner',settings(json.dumps(execution['route_planner']).encode()))
         compiled = compile_execution_inputs(taskset, self._imaging['execution_registration'], execution)
         if compiled['ordered_robot_ids'] != ('cr12_0', 'cr12_1', 'cr12_2'):
             raise ValueError('Layout-B ordered robot identities differ')
@@ -293,7 +310,7 @@ class LayoutBTrainingScenario(LayoutBScenario):
 
     def fixture_manifest(self):
         return dict(schema='cr12_layout_b_training_inputs_v1', scenario=self.identity(),
-                    ordered_robot_ids=[f'cr12_{r}' for r in range(3)], task_ids=list(range(50)),
+                    ordered_robot_ids=[f'cr12_{r}' for r in range(3)], task_ids=list(range(self.task_count)),
                     pairs=self._pairs, workpiece=copy.deepcopy(self._document['workpiece']))
 
     def request_limit(self, robot):
@@ -311,6 +328,12 @@ class LayoutBTrainingScenario(LayoutBScenario):
         span = float(np.linalg.norm(np.ptp(points[:, :2], axis=0))) + .0005
         route = math.ceil(max(900*NATIVE_DT, 1.875*span/self.planning_policy.planning_v_max,
                               1.875*math.pi/.15)/NATIVE_DT)+3
+        if getattr(self,'route_planner',None):
+            # A simple roadmap path has at most four corners per box plus the final edge.
+            edges=1+4*self.robot_count
+            diagonal=math.sqrt(2)*2*self.coordinate_domain_m
+            route=edges*math.ceil(max(900*NATIVE_DT,1.875*diagonal/self.planning_policy.planning_v_max,
+                                      1.875*math.pi/.15)/NATIVE_DT)+3
         value.update(first_route_cap=route, continuation_route_cap=route, request_limits=[count]*3,
                      business_interval_limit=h, business_transition_limit=count, evaluation_horizon_s=h*NATIVE_DT,
                      physics_limit=h+8, source_limit=h+4, source_robot_rows=3*(h+4),
@@ -329,7 +352,11 @@ def load_training_scenario(execution_file, horizon):
     from _cr12_demo_spec import current_contract
     from _cr12_planning_speed_margin_policy import LAYOUT_B_POLICY
     base = current_contract('staggered-multidirection-demo').load_scenario()
-    return LayoutBTrainingScenario(CONFIG_PATH.read_bytes(), execution_profile=PROFILE,
-        planning_policy=LAYOUT_B_POLICY, root_linear_fd_revision=base.root_linear_fd_revision,
+    execution=Path(execution_file).resolve(strict=True)
+    from _cr12_planning_speed_margin_policy import WORK_POLICY
+    policy = WORK_POLICY if 'work_motion' in json.loads(execution.read_bytes()) else LAYOUT_B_POLICY
+    scene_path=execution.parent/'scene.json' if json.loads(execution.read_bytes())['scene_ref'] in (SURFACE_ID,PREPARED_ID) else CONFIG_PATH
+    return LayoutBTrainingScenario(scene_path.read_bytes(), execution_profile=PROFILE,
+        planning_policy=policy, root_linear_fd_revision=base.root_linear_fd_revision,
         camera_mount_selection=base.camera_mount_selection, camera_optics_representation=base.camera_optics_representation,
         control_revision=base.control_revision, execution_file=str(Path(execution_file).resolve(strict=True)), horizon=horizon)

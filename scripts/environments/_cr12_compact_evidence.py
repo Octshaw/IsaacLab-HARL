@@ -30,6 +30,10 @@ def _plain(value):
     return json.loads(json.dumps(value, ensure_ascii=False, allow_nan=False))
 
 
+class _OwnedPlainRuntimeRow(dict):
+    """Detached ordinary packet from MultiRobotRuntime.emit only."""
+
+
 class TrackedDurableJournal:
     """Synchronous writer with an incremental, acknowledged-byte digest.
 
@@ -70,7 +74,7 @@ class TrackedDurableJournal:
         _require(not self._closed, 'Journal is closed')
         _require(self._failure is None, 'Journal is poisoned after an unacknowledged write')
         try:
-            packet = _plain(row)
+            packet = dict(row) if type(row) is _OwnedPlainRuntimeRow else _plain(row)
             _require(isinstance(packet, dict), 'Journal row must be an object')
             _require('journal_identity' not in packet, 'Journal identity is writer-owned')
             _require(not (packet.get('event') == 'probe_sealed' and self._sealed), 'Duplicate probe seal')

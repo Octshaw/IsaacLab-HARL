@@ -39,7 +39,10 @@ def check_arrived_hold(position_error_m, orientation_error_rad, native_dq):
 class SingleViewRequest:
     """A single request with sticky failure and separate data/save/OFF facts."""
     def __init__(self, goal_id, attempt_id, product_path, capture_id, *, delivery_policy='artifact-required',
-                 execution_profile=None, positioning_version=None):
+                 execution_profile=None, positioning_version=None, scan_contract=None):
+        if scan_contract not in (None, 'rgbd_pointcloud_v1'):
+            raise ValueError('Unknown scan contract')
+        self.scan_contract = scan_contract
         for name, value in (('goal_id', goal_id), ('attempt_id', attempt_id),
                             ('product_path', product_path), ('capture_id', capture_id)):
             if not isinstance(value, str) or not value:
@@ -198,6 +201,8 @@ class SingleViewRequest:
         # The owned backend proves event > ON baseline and copies the same updated
         # Camera frame. Do not substitute receive time for exposure/source time.
         from copy import deepcopy
+        if self.scan_contract and (not self._custody_valid() or self._custody['metadata'] != metadata):
+            self._reject('CUSTODY', 'RGB-D acceptance requires this complete scan packet')
         self.frame = deepcopy(metadata)
         self.acquired = True
         if cancellation_race:
@@ -231,7 +236,12 @@ class SingleViewRequest:
         # A bytes-backed array cannot have WRITEABLE switched back on by a reader.
         # Its independent storage survives camera slot retirement and reuse.
         owned = np.frombuffer(rgba.tobytes(order='C'), dtype=np.uint8).reshape(rgba.shape)
-        self._custody = {'rgba': owned, 'metadata': deepcopy(metadata)}
+        packet = {'rgba': owned, 'metadata': deepcopy(metadata)}
+        if self.scan_contract or 'scan' in metadata:
+            from _cr12_rgbd_scan import immutable, validate_payload
+            validate_payload(snapshot, metadata)
+            packet.update({key: immutable(snapshot[key]) for key in ('depth', 'xyz_world')})
+        self._custody = packet
 
     def _custody_valid(self):
         if self._custody is None:
@@ -249,7 +259,7 @@ class SingleViewRequest:
         from copy import deepcopy
         if not self._custody_valid():
             return None
-        return {'rgba': self._custody['rgba'], 'metadata': deepcopy(self._custody['metadata'])}
+        return {**self._custody, 'metadata': deepcopy(self._custody['metadata'])}
 
     def record_artifact(self, path=None, error=None):
         if not self.acquired:
@@ -286,7 +296,11 @@ class SingleViewRequest:
         self.close_evidence = dict(evidence)
         if evidence.get('confirmed') is True:
             opportunities, quiet = evidence.get('opportunity_count'), evidence.get('quiet_opportunities')
-            if type(opportunities) is not int or type(quiet) is not int or opportunities < 30 or quiet < 6 or quiet > opportunities:
+            if evidence.get('off_policy') == 'accepted_window_v1':
+                if not (self.acquired and self._custody_valid() and self.failure is None
+                        and evidence.get('receiver_stopped') is True and evidence.get('independent_observer_active') is True):
+                    self._reject('OFF_EVIDENCE', 'Business OFF lacks accepted custody or receiver stop')
+            elif type(opportunities) is not int or type(quiet) is not int or opportunities < 30 or quiet < 6 or quiet > opportunities:
                 self._reject('OFF_EVIDENCE', 'OFF confirmation lacks 30 opportunities and six final quiet opportunities')
             self.off_confirmed = True
             if self.failure is None:

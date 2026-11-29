@@ -1151,9 +1151,13 @@ def close_reference(recorder, resources, app, observer, *, retain_app=False):
     if failed_contract:
         if runtime.first_failure is not None:runtime.current_boundary_handoff.close('STOP_OR_FAILURE')
         recorder.emit('simulation_stop_before')
+    if failed_contract and getattr(runtime, 'begin_waypoint_closeout', None):
+        recorder.result['waypoint_closeout'] = runtime.begin_waypoint_closeout()
     def close_work_allowed():
         if not failed_contract:return True
         deadline=(runtime.failed_closeout_deadlines or {}).get('soft_deadline_s')
+        if 'waypoint_closeout' in recorder.result:
+            deadline = recorder.result['waypoint_closeout']['soft_deadline_s']
         return runtime.failed_closeout_owner_idle() and (deadline is None or time.monotonic()<deadline)
     if timeline is not None and close_work_allowed():
         recorder.result['simulation_stop_requested'] = True; closing_save()

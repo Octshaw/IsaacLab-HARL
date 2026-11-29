@@ -1,0 +1,52 @@
+{
+  "identity": "cr12_native_force_arm_gravity_disabled_v1",
+  "labels": [
+    "DIAGNOSTIC_NATIVE_FORCE_GRAVITY_DISABLED_CANDIDATE",
+    "NOT_PRODUCTION_DEPLOYED",
+    "FULL_TASK_POSITIONING_NOT_VALIDATED"
+  ],
+  "joint_names": [
+    "joint_1",
+    "joint_2",
+    "joint_3",
+    "joint_4",
+    "joint_5",
+    "joint_6"
+  ],
+  "drive_type": "force",
+  "kp": [
+    200,
+    4000,
+    2000,
+    300,
+    1000,
+    150
+  ],
+  "kd": [
+    20,
+    550,
+    166,
+    12,
+    37,
+    7
+  ],
+  "effort_limit": [
+    100,
+    300,
+    120,
+    60,
+    30,
+    30
+  ],
+  "max_velocity_rad_s": 1.92,
+  "actual_speed_guard_rad_s": 2,
+  "reference_limit_deg_s": 100,
+  "reference_acceleration_rad_s2": 0.7,
+  "external_effort": "zero",
+  "physical_gravity": true,
+  "gravity_selection": "cr12_r6d_arm_link_gravity_disabled_v1",
+  "gain_units": [
+    "Nm/rad",
+    "Nm s/rad"
+  ]
+}

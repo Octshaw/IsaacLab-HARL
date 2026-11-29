@@ -1,0 +1,8 @@
+{
+  "schema": "cr12_point_to_point_v1",
+  "algorithm": "networkx.dijkstra_path",
+  "networkx_version": "3.4.2",
+  "roadmap_corner_offset_m": 0.35,
+  "yaw": "interpolate shortest station yaw by cumulative path length",
+  "obstacles": "world workpiece bounds and current peer footprints"
+}

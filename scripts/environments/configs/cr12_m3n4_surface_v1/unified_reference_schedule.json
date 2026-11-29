@@ -1,0 +1,567 @@
+{
+  "parallel": {
+    "legs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "sampled_boundaries": 418,
+    "step_stride": 40,
+    "lengths": [
+      16323,
+      11954,
+      10453
+    ],
+    "min_peer_gap_m": 0.2994379921915032,
+    "failures": []
+  },
+  "consecutive": {
+    "leg": [
+      1,
+      2
+    ],
+    "robot": 1,
+    "prior_cpu_endpoint": [
+      0.015691421926021576,
+      1.7192195653915405,
+      0.7340342998504639,
+      0.17169128358364105,
+      -1.858130693435669,
+      0.609908401966095
+    ],
+    "initial_hold": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.658187521436967,
+      "violations": [
+        {
+          "part": "link_3",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.01711295976503478,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.25586665361147465,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.25019812595600266,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.27861693278858213,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.658187521436967,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 2.560998092304216
+    },
+    "waypoint": [
+      0.003317013382911682,
+      0.36342617869377136,
+      0.15516771376132965,
+      0.03629384562373161,
+      -0.3927905559539795,
+      0.12892866134643555
+    ],
+    "stationary_departure": {
+      "reached": true,
+      "steps": 4363,
+      "errors": []
+    },
+    "hold": {
+      "failures": [],
+      "moving_margin_m": 0.0334956199978992,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 2.5903012406864536
+    },
+    "route": {
+      "robot": 1,
+      "task": 2,
+      "first": false,
+      "start": [
+        [
+          0.9659469800347121,
+          -0.2587400853401333,
+          0.0,
+          -2.540619115839961
+        ],
+        [
+          0.2587400853401333,
+          0.9659469800347121,
+          0.0,
+          -0.9691900433347347
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "end": [
+        [
+          0.9658049001411566,
+          0.25926992664659376,
+          0.0,
+          -2.5207464441075733
+        ],
+        [
+          -0.25926992664659376,
+          0.9658049001411566,
+          0.0,
+          0.8749918996056065
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "q_hold": [
+        0.0033170136157423258,
+        0.363426148891449,
+        0.15516772866249084,
+        0.03629385307431221,
+        -0.3927905559539795,
+        0.12892866134643555
+      ],
+      "q_end": [
+        0.0033170136157423258,
+        0.363426148891449,
+        0.15516772866249084,
+        0.03629385307431221,
+        -0.3927905559539795,
+        0.12892866134643555
+      ],
+      "dq_end": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "generation": 9338,
+      "failures": [],
+      "metrics": {
+        "submissions": 4975,
+        "measurements": 4975,
+        "no_submission": 0,
+        "movement_intervals": 4972,
+        "duration_s": 41.43333549425006,
+        "distance_m": 1.8442890394902538,
+        "fixed_station": {
+          "passed": true,
+          "failures": [],
+          "metrics": {
+            "actual_agv_fixed_station_position_m": {
+              "value": 2.7079882016680283e-08,
+              "limit": 0.0005,
+              "margin": 0.0004999729201179833
+            },
+            "actual_agv_fixed_station_rotation_rad": {
+              "value": 9.52271289600404e-09,
+              "limit": 0.001,
+              "margin": 0.000999990477287104
+            }
+          },
+          "position_error_m": 2.7079882016680283e-08,
+          "rotation_error_rad": 9.52271289600404e-09
+        },
+        "witness": {
+          "carrier": {
+            "minimum_projected_linear_mps": 0.08345985279719596,
+            "minimum_world_z_angular_rps": 0.023712041343840598,
+            "linear_margin_mps": 0.05225985285978084,
+            "angular_margin_rps": 0.0025120414064254727,
+            "scope": "DIAGNOSTIC_ONLY_FIXED_DEMO_MOTION_WITNESS_NOT_GENERAL_STATION_ADMISSION"
+          },
+          "agv": {
+            "minimum_projected_linear_mps": 0.08345985225466142,
+            "minimum_world_z_angular_rps": 0.023712041343840598,
+            "linear_margin_mps": 0.052259852317246294,
+            "angular_margin_rps": 0.0025120414064254727,
+            "scope": "DIAGNOSTIC_ONLY_FIXED_DEMO_MOTION_WITNESS_NOT_GENERAL_STATION_ADMISSION"
+          }
+        },
+        "target_sha256": "379f0f2102cfface19f688ccc0997f6f2c09d73e8df4565714055cfc1f236057",
+        "float32_metrics": {
+          "carrier": {
+            "linear_speed": 0.08346060966440043,
+            "angular_speed": 0.023712057753391188,
+            "linear_acceleration": 0.008453341576606956,
+            "angular_acceleration": 0.002347207615651642
+          },
+          "agv": {
+            "linear_speed": 0.08346060912204112,
+            "angular_speed": 0.023712057753391184,
+            "linear_acceleration": 0.008453341559238122,
+            "angular_acceleration": 0.002347207615651538
+          }
+        },
+        "final_repeat_velocity": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "first_no_submission_acceleration": null
+      }
+    },
+    "second_positioning": {
+      "reached": true,
+      "steps": 6413,
+      "errors": []
+    }
+  },
+  "shared": {
+    "task": 2,
+    "previous_robot": 1,
+    "incoming_robot": 2,
+    "departure": {
+      "leg": [
+        2,
+        1
+      ],
+      "robot": 1,
+      "prior_cpu_endpoint": [
+        -0.0038897651247680187,
+        1.2710338830947876,
+        1.1815966367721558,
+        -0.0366080217063427,
+        -1.8273799419403076,
+        -2.0650477409362793
+      ],
+      "initial_hold": {
+        "failures": [
+          "original_envelope_not_contained"
+        ],
+        "moving_margin_m": -0.6650874884322291,
+        "violations": [
+          {
+            "part": "link_4",
+            "axis": "x",
+            "side": "upper",
+            "remaining_margin_m": -0.22610138998586768,
+            "proxy_outside_not_collision_proof": true
+          },
+          {
+            "part": "link_5",
+            "axis": "x",
+            "side": "upper",
+            "remaining_margin_m": -0.2403205982913665,
+            "proxy_outside_not_collision_proof": true
+          },
+          {
+            "part": "link_6",
+            "axis": "x",
+            "side": "upper",
+            "remaining_margin_m": -0.277009663238033,
+            "proxy_outside_not_collision_proof": true
+          },
+          {
+            "part": "scanner",
+            "axis": "y",
+            "side": "lower",
+            "remaining_margin_m": -0.12462856912436475,
+            "proxy_outside_not_collision_proof": true
+          },
+          {
+            "part": "scanner",
+            "axis": "x",
+            "side": "upper",
+            "remaining_margin_m": -0.6650874884322291,
+            "proxy_outside_not_collision_proof": true
+          }
+        ],
+        "contained": false,
+        "peer_gap_m": 0.7459011425974771
+      },
+      "waypoint": [
+        -0.0007330207154154778,
+        0.23952466249465942,
+        0.2226703017950058,
+        -0.006898730527609587,
+        -0.34436723589897156,
+        -0.3891555070877075
+      ],
+      "stationary_departure": {
+        "reached": true,
+        "steps": 4956,
+        "errors": []
+      },
+      "hold": {
+        "failures": [],
+        "moving_margin_m": 0.07544249327430942,
+        "violations": [],
+        "contained": true,
+        "peer_gap_m": 0.9005908021848519
+      },
+      "route": {
+        "robot": 1,
+        "task": 1,
+        "first": false,
+        "start": [
+          [
+            0.9658049026101099,
+            0.25926991744951106,
+            0.0,
+            -2.5207464412457634
+          ],
+          [
+            -0.25926991744951106,
+            0.9658049026101099,
+            -0.0,
+            0.8749919265338455
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            0.053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "end": [
+          [
+            0.9659469775708045,
+            -0.25874009453856905,
+            0.0,
+            -2.5406190970130136
+          ],
+          [
+            0.25874009453856905,
+            0.9659469775708045,
+            0.0,
+            -0.9691900701951793
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "q_hold": [
+          -0.0007330208900384605,
+          0.23952466249465942,
+          0.2226703017950058,
+          -0.006898729596287012,
+          -0.34436720609664917,
+          -0.3891555070877075
+        ],
+        "q_end": [
+          -0.0007330208900384605,
+          0.23952466249465942,
+          0.2226703017950058,
+          -0.006898729596287012,
+          -0.34436720609664917,
+          -0.3891555070877075
+        ],
+        "dq_end": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "generation": 9931,
+        "failures": [],
+        "metrics": {
+          "submissions": 4975,
+          "measurements": 4975,
+          "no_submission": 0,
+          "movement_intervals": 4972,
+          "duration_s": 41.43333549425006,
+          "distance_m": 1.8442890394902538,
+          "fixed_station": {
+            "passed": true,
+            "failures": [],
+            "metrics": {
+              "actual_agv_fixed_station_position_m": {
+                "value": 3.280148534580947e-08,
+                "limit": 0.0005,
+                "margin": 0.0004999671985146542
+              },
+              "actual_agv_fixed_station_rotation_rad": {
+                "value": 9.522712868248462e-09,
+                "limit": 0.001,
+                "margin": 0.0009999904772871318
+              }
+            },
+            "position_error_m": 3.280148534580947e-08,
+            "rotation_error_rad": 9.522712868248462e-09
+          },
+          "witness": {
+            "carrier": {
+              "minimum_projected_linear_mps": 0.08346016107954159,
+              "minimum_world_z_angular_rps": 0.02371204134384309,
+              "linear_margin_mps": 0.05226016114212646,
+              "angular_margin_rps": 0.0025120414064279638,
+              "scope": "DIAGNOSTIC_ONLY_FIXED_DEMO_MOTION_WITNESS_NOT_GENERAL_STATION_ADMISSION"
+            },
+            "agv": {
+              "minimum_projected_linear_mps": 0.0834601602630785,
+              "minimum_world_z_angular_rps": 0.023712041343843096,
+              "linear_margin_mps": 0.05226016032566337,
+              "angular_margin_rps": 0.0025120414064279707,
+              "scope": "DIAGNOSTIC_ONLY_FIXED_DEMO_MOTION_WITNESS_NOT_GENERAL_STATION_ADMISSION"
+            }
+          },
+          "target_sha256": "0acb9b22e3f3a965810f487192753e1ed70ad378019592c79a18d09637186a83",
+          "float32_metrics": {
+            "carrier": {
+              "linear_speed": 0.08346060966440043,
+              "angular_speed": 0.02371205688025651,
+              "linear_acceleration": 0.008453341576606956,
+              "angular_acceleration": 0.002347173546398918
+            },
+            "agv": {
+              "linear_speed": 0.08346060884759791,
+              "angular_speed": 0.023712056880256516,
+              "linear_acceleration": 0.008453341519143717,
+              "angular_acceleration": 0.0023471735459991336
+            }
+          },
+          "final_repeat_velocity": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "first_no_submission_acceleration": null
+        }
+      },
+      "second_positioning": {
+        "reached": true,
+        "steps": 4499,
+        "errors": []
+      },
+      "second_q": [
+        0.015691442415118217,
+        1.71921968460083,
+        0.7340342402458191,
+        0.17169129848480225,
+        -1.858130693435669,
+        0.6099085211753845
+      ]
+    },
+    "occupied": {
+      "sample_count": 265,
+      "failed_samples": 71,
+      "first_failure": {
+        "step": 7680,
+        "message": "Forbidden cross-robot AABB overlap"
+      },
+      "min_passing_gap_m": 0.006122430615913554
+    },
+    "after_departure": {
+      "sample_count": 265,
+      "failed_samples": 0,
+      "first_failure": null,
+      "min_passing_gap_m": 0.2701348051353112
+    }
+  },
+  "first_transport": [
+    {
+      "robot": 0,
+      "task": 0,
+      "samples": 228,
+      "failures": [],
+      "min_peer_gap_m": 2.583863593424458
+    },
+    {
+      "robot": 0,
+      "task": 3,
+      "samples": 171,
+      "failures": [],
+      "min_peer_gap_m": 1.7011647671759773
+    },
+    {
+      "robot": 1,
+      "task": 1,
+      "samples": 161,
+      "failures": [],
+      "min_peer_gap_m": 2.244951863685483
+    },
+    {
+      "robot": 1,
+      "task": 2,
+      "samples": 164,
+      "failures": [],
+      "min_peer_gap_m": 1.2029502695152092
+    },
+    {
+      "robot": 2,
+      "task": 2,
+      "samples": 96,
+      "failures": [],
+      "min_peer_gap_m": 2.5658964659826946
+    },
+    {
+      "robot": 2,
+      "task": 3,
+      "samples": 132,
+      "failures": [],
+      "min_peer_gap_m": 2.4062749020647463
+    }
+  ]
+}

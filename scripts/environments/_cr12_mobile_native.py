@@ -488,12 +488,12 @@ class RootMotionWriter:
         elif acceleration_scope is not None:
             _fail('Legacy/fresh acceleration STOP cannot claim diagnostic scope')
         self._metric('base_linear_speed_mps', metrics['base_linear_speed_mps'],
-            THRESHOLDS['base_linear_speed_mps']+THRESHOLDS['native_linear_velocity_resolution_mps'])
+            getattr(self,'linear_speed_limit',THRESHOLDS['base_linear_speed_mps'])+THRESHOLDS['native_linear_velocity_resolution_mps'])
         self._metric('base_angular_speed_rps', metrics['base_angular_speed_rps'],
             THRESHOLDS['base_angular_speed_rps']+THRESHOLDS['native_angular_velocity_resolution_rps'])
         self.check_counts['base_native_speed'] += 1
         self._metric('base_translation_increment_m', increment_p,
-            THRESHOLDS['base_linear_speed_mps']*self.dt+2*THRESHOLDS['native_pose_resolution_m'])
+            getattr(self,'linear_speed_limit',THRESHOLDS['base_linear_speed_mps'])*self.dt+2*THRESHOLDS['native_pose_resolution_m'])
         self._metric('base_rotation_increment_rad', increment_a,
             THRESHOLDS['base_angular_speed_rps']*self.dt+2*THRESHOLDS['native_rotation_resolution_rad'])
         self.check_counts['base_actual_increment'] += 1

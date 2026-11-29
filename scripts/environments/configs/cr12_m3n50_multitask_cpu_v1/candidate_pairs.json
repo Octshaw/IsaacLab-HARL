@@ -1,0 +1,143 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "scene_ref": "cr12_layout_b_m3n50_probe_v1",
+  "taskset_sha256": "5a50a0ff533ee741936203c80d961af90d0e37d486c696d61256bd0a17813c7e",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "pair_semantics": "complete_allowed_set",
+  "version": "m3n50_multitask_cpu_v1",
+  "feasibility_source": "CPU_MOTION_CANDIDATES_ONLY",
+  "scope": "Independent CPU experiment input. Initial parallel, consecutive and shared selections have separate start conditions; see reference_schedule.json.",
+  "pairs": [
+    {
+      "robot_id": 0,
+      "task_id": 48,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        5.13827645544,
+        -0.3961124621000002,
+        0.053,
+        3.141592653589793
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "ee14f9c151c5665d6803398d6bc5b412cdd673fbab8db2237079f45e1bd33458",
+      "endpoint_seed": [
+        9.613892097846956e-09,
+        1.5090839132104499,
+        1.1792872862678754,
+        3.449195188278152e-15,
+        -2.688371199478325,
+        -0.7853981730113364
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 13,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -4.96794619044,
+        -0.07523257190000002,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "79a44bdf56b840c3f48eb2273f0ef5a0a177189fe7d0b91341ef307a170845ca",
+      "endpoint_seed": [
+        -2.439795747974616e-15,
+        1.3088878949347253,
+        1.719653312867217,
+        2.2280794238265478e-12,
+        -3.028541207801867,
+        -0.7853981633952305
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 38,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4832c1dde4edc48575d7477c98443a25801c248647a5929ff237bd92fd9bc6da",
+      "endpoint_seed": [
+        -1.0331646530621304e-17,
+        1.7335149819007198,
+        0.9370791303275229,
+        6.302518464225379e-16,
+        -2.6705941122282426,
+        -0.7853981633974476
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 41,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -5.08819959844,
+        -0.12530411910000003,
+        0.053,
+        0.0
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "0a32dc9b901bf523334d049ba40ffb4faad4a186f97f4e6edf0e2235c21f2993",
+      "endpoint_seed": [
+        3.4497114635256737e-06,
+        1.1469638246845735,
+        1.8041755271211897,
+        -1.2137037291621682e-05,
+        -2.9511550299234544,
+        -0.7854135306906462
+      ]
+    },
+    {
+      "robot_id": 2,
+      "task_id": 38,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -1.6034780609999995,
+        3.2009685984400003,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(1.1,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "4832c1dde4edc48575d7477c98443a25801c248647a5929ff237bd92fd9bc6da",
+      "endpoint_seed": [
+        -1.0331646530621304e-17,
+        1.7335149819007198,
+        0.9370791303275229,
+        6.302518464225379e-16,
+        -2.6705941122282426,
+        -0.7853981633974476
+      ]
+    },
+    {
+      "robot_id": 2,
+      "task_id": 46,
+      "station_frame": "WORLD / AGV link origin",
+      "station_xyzyaw": [
+        -0.6774857823999996,
+        3.0194697864399997,
+        0.053,
+        -1.570796326794897
+      ],
+      "station_source": "EE_local_xy=(0.9,-0.15);yaw_offset=0.00000000",
+      "world_goal_sha256": "f935420c0d62ac2a0c8546c3f320527d518d55cd785c4aba0a6cfca16d072380",
+      "endpoint_seed": [
+        -4.2462733934629586e-16,
+        2.039786621726176,
+        0.8832917569106334,
+        4.2183268396282744e-14,
+        -2.923078378636809,
+        -0.7853981633974054
+      ]
+    }
+  ],
+  "positioning_version": "layout_b_training_a2_v1"
+}

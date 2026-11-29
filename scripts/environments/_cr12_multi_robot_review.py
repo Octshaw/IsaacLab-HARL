@@ -168,6 +168,18 @@ class PhysicalOwnerSink:
             require(row['Ak_identity']==self.Ak,'Wrong team finalize admission');self.Ak=None;self.final=row['terminal']
         elif event=='m2_adapter_retired':
             require(row['robot_id'] in self.active,'Retirement without active binding');del self.active[row['robot_id']]
+        elif event in ('native_position_proposal','native_position_commit','native_position_failed_write'):
+            owner=self.handoff or self.owner
+            r=row['robot_id']
+            require(getattr(self.contract,'formal_force',False) and owner is not None and self.sealed_at is None
+                and not self.final and row['legacy_owner_token']==owner['owner_token']
+                and self.pre==self.post==row['step'] and self.last_source==row['source_ref']['clock']
+                and row['owner'][1:]==[r,self.active[r]['capture_id'] if r in self.active else None],
+                'Native target lost current physical owner, source or capture')
+            if event=='native_position_proposal' and row['session_command_id'] is not None:
+                self.arm_counts[r]+=1
+                require(self.arm_counts[r]==row['session_command_id']<=self.limits['joint_commands_each_robot'][r],
+                    'Native session command identity or original command budget differs')
         elif event=='m2_carrier_target_before':
             self._write_scope(row);r=row['robot_id'];require(r not in self.carrier_pending,'Repeated pending carrier write')
             require(row['Ak_identity']==self.Ak and row['clock']==[self.post,self.post_time],'Carrier task/Ak clock differs')
@@ -256,7 +268,15 @@ class NativeAndNumericSink:
                             robot['static_obstacle_paths']=(self.scenario.fixture_manifest()['workpiece']['prim_path']+'/Mesh',)
                 from _cr12_authored_collision_refinement import restore_context
                 for robot in robots:restore_context(robot)
-                self.numeric=NumericSourceSink(self.context,preplay=self.preplay,scenario=self.scenario)
+                if getattr(self.contract,'standard_servo',False):
+                    from review_cr12_formal_servo import FormalNumeric
+                    self.numeric=FormalNumeric(self.context,scenario=self.scenario,
+                        force_config=self.contract.servo_settings if getattr(self.contract,'formal_force',False) else None,
+                        startup_linear_budget=getattr(self.contract,'startup_linear_budget',None),
+                        preplay=self.preplay)
+                else:
+                    self.numeric=NumericSourceSink(self.context,preplay=self.preplay,scenario=self.scenario,
+                        geometry_evidence=getattr(self.contract,'geometry_evidence',None))
                 from _cr12_multi_robot_provenance_review import NativeProvenanceSink
                 self.provenance=NativeProvenanceSink(self.context,scenario=self.scenario,source_limit=self.contract.SOURCE_LIMIT,
                     target_getter_limits=self.contract.LIMITS.get('joint_target_getters_each_kind_by_id',(10337,10337)),
@@ -299,7 +319,7 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
             or set(expected_wait_policy)!={'wait_policy','normal_watchdog_s'}):
         raise ValueError('External wait policy must be the exact two-field identity')
     selected_wait_policy=validate_wait_policy(**(expected_wait_policy or {}))
-    record=None
+    record=None;natural_surface=False
     from _cr12_shared_task_scenario import PROFILES
     if identity.get('profile') in PROFILES:
         if identity['profile']=='cr12_task_station_lifecycle_m2n4_shared_eval_v1':
@@ -323,7 +343,12 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
                     direct_input_sha256=record.get('direct_input_sha256'),request_sha256=record.get('request_sha256'))
             except (ValueError,UnicodeError) as error:
                 binding=dict(path=preflight.name,sha256=hashlib.sha256(data).hexdigest(),parse_error=str(error))
-        if record is not None and record.get('profile',{}).get('scenario',{}).get('control_revision') is not None:
+        natural_surface=record is not None and 'surface_budget' in record and record.get('surface_input','').startswith('s2a_')
+        if natural_surface:
+            from _cr12_m2_a_representative import contract_from_record
+            contract=contract_from_record(record,offline_review=True)
+            scenario=contract.scenario
+        elif record is not None and record.get('profile',{}).get('scenario',{}).get('control_revision') is not None:
             from _cr12_demo_spec import contract_from_frozen
             contract=contract_from_frozen(record)
             scenario=contract.load_scenario()
@@ -347,16 +372,23 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
             raise ValueError('Fixed-5s preflight lacks the explicit failed-closeout contract')
     physics=PhysicalOwnerSink(contract=contract);native=NativeAndNumericSink(scenario=scenario,contract=contract)
     business=BusinessCameraSink(require_complete=False,scenario=scenario,
-        method=getattr(contract,'METHOD','nearest'),solver_seed=getattr(contract,'SOLVER_SEED',None))
+        method=getattr(contract,'METHOD','nearest'),solver_seed=getattr(contract,'SOLVER_SEED',None),
+        initial_task_ids=getattr(contract,'settings',{}).get('initial_task_ids'),
+        followup_task_ids=getattr(contract,'settings',{}).get('followup_task_ids'))
     if closeout_contract=='failed_closeout_v1' and expected_administrative_budget is None:
         raise ValueError('Failed-closeout review requires the actual command/entry administrative budget binding')
     handoff=HandoffReviewSink(required=require_handoff,closeout_contract=closeout_contract,
         expected_administrative_budget=expected_administrative_budget,expected_wait_policy=expected_wait_policy,scenario=scenario,contract=contract)
     sinks=(physics,native,business,handoff)+(() if evaluation is None else (evaluation,))
-    representative = record is not None and 'representative' in record
+    representative = record is not None and 'representative' in record and not natural_surface
+    if natural_surface:
+        from _cr12_surface_delivery_review import SurfaceDeliveryReview
+        sinks += (SurfaceDeliveryReview(Path(path).parent,contract),)
     if representative:
         from _cr12_m2_a_representative import RepresentativeEvidence
-        if 'stiffness_experiment' in record:
+        if 'c1_experiment' in record:
+            from _cr12_m2_b_c1_review import C1Evidence as RepresentativeEvidence
+        elif 'stiffness_experiment' in record:
             from _cr12_r7_d1_k1_review import D1K1Evidence as RepresentativeEvidence
         elif 'drive_experiment' in record:
             from _cr12_r4_d1_review import D1Evidence as RepresentativeEvidence
@@ -372,6 +404,8 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
     complete=bool(verified and p['complete'] and n['complete'] and b['tasks']==[0,1,2,3]
         and b['retirements']==4 and b['terminal_acks']==1 and not b['failed_runtime']
         and (not (require_handoff or h['observed']) or h['complete']))
+    surface_review=transport['sinks'][-1] if natural_surface else None
+    if natural_surface:complete=bool(complete and surface_review['complete'])
     probe=getattr(scenario,'probe_only',False)
     if probe:
         # A bounded TIME_LIMIT closes the observed prefix, not all N task requests.
@@ -385,6 +419,7 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
     errors=list(transport['errors'])
     if evaluation_save_error is not None:errors.append(evaluation_save_error)
     for s in (p,n,b,h):errors.extend(s.get('errors',[]))
+    if surface_review:errors.extend(surface_review['errors'])
     if evaluation is not None:errors.extend(evaluation.errors)
     for s in (n.get('numeric'),n.get('provenance')):
         if s and s.get('first_failure'):errors.append(s['first_failure'])
@@ -413,7 +448,7 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
         if getattr(scenario,'probe_completion',None) is not None:
             layers['FINITE_PROBE_GOAL']='PASS' if clean and b['probe_goal_complete'] else 'NOT_ESTABLISHED'
     return dict(schema='cr12_m2_all_event_independent_review_v1',verified=verified,complete=complete,
-        representative=transport['sinks'][-1] if representative else None,
+        surface_delivery=surface_review,representative=transport['sinks'][-1] if representative else None,
         review_scope='REPRESENTATIVE_NATIVE_ONLY' if representative else ('CONTROLLED_FIRST_REQUESTS_PROBE' if getattr(scenario,'probe_completion',None) is not None
             else 'BOUNDED_PROBE_PREFIX') if probe else 'FULL_TASK_DEMO',
         scene_verified=bool(p['scene_verified'] and (n.get('provenance') or {}).get('complete')),

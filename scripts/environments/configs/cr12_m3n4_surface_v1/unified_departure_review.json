@@ -1,0 +1,363 @@
+{
+  "r0_t0": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.5055877771638801,
+      "violations": [
+        {
+          "part": "link_3",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.03520175398155233,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.30328207983504396,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.30468356522970863,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2818393149861136,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "y",
+          "side": "lower",
+          "remaining_margin_m": -0.045018281769712884,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.5055877771638801,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 2.551375031643495
+    },
+    "departure": {
+      "reached": true,
+      "steps": 5635,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.034112256396680155,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 3.0830055280133037
+    }
+  },
+  "r0_t3": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.5758916378608536,
+      "violations": [
+        {
+          "part": "link_3",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.021860534870929742,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.3444963663008218,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.35299101308891,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.3614380308970291,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.5758916378608536,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "y",
+          "side": "upper",
+          "remaining_margin_m": -0.02075899460318113,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 0.912962761301765
+    },
+    "departure": {
+      "reached": true,
+      "steps": 4394,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.04146156382317191,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 1.3305605986702491
+    }
+  },
+  "r1_t1": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.658187521436967,
+      "violations": [
+        {
+          "part": "link_3",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.01711295976503478,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.25586665361147465,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.25019812595600266,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.27861693278858213,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.658187521436967,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 2.560998092304216
+    },
+    "departure": {
+      "reached": true,
+      "steps": 4363,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.0334956199978992,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 2.5903012406864536
+    }
+  },
+  "r1_t2": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.6650874884322291,
+      "violations": [
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.22610138998586768,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2403205982913665,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.277009663238033,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "y",
+          "side": "lower",
+          "remaining_margin_m": -0.12462856912436475,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.6650874884322291,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 0.7459011425974771
+    },
+    "departure": {
+      "reached": true,
+      "steps": 4956,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.07544249327430942,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 0.9005908021848519
+    }
+  },
+  "r2_t2": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.6641428581150697,
+      "violations": [
+        {
+          "part": "link_3",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.0022598829261093294,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2359949982131335,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2899517973767094,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2932451789115331,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.6641428581150697,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 2.565896519225968
+    },
+    "departure": {
+      "reached": true,
+      "steps": 5218,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.06048000935349475,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 2.565896519225968
+    }
+  },
+  "r2_t3": {
+    "original": {
+      "failures": [
+        "original_envelope_not_contained"
+      ],
+      "moving_margin_m": -0.6970105889787401,
+      "violations": [
+        {
+          "part": "link_4",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.27258134889065233,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_5",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.2647032322621281,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "link_6",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.29224524176151845,
+          "proxy_outside_not_collision_proof": true
+        },
+        {
+          "part": "scanner",
+          "axis": "x",
+          "side": "upper",
+          "remaining_margin_m": -0.6970105889787401,
+          "proxy_outside_not_collision_proof": true
+        }
+      ],
+      "contained": false,
+      "peer_gap_m": 2.4062749368395124
+    },
+    "departure": {
+      "reached": true,
+      "steps": 4607,
+      "errors": []
+    },
+    "transport": {
+      "failures": [],
+      "moving_margin_m": 0.06720869621716753,
+      "violations": [],
+      "contained": true,
+      "peer_gap_m": 2.4062749368395124
+    }
+  }
+}

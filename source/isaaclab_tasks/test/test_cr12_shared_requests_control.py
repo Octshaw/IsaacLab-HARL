@@ -19,10 +19,16 @@ from _cr12_native_time import NATIVE_DT
 
 def shared_arm_fixture(robot=1,task=2,*,scenario=None,begin=True):
     scenario=load_scenario() if scenario is None else scenario;f=Fixture();old=f.adapter;f.permutation=None
+    from _cr12_demo_spec import motion_for
+    from _cr12_speed_integration import work_for
+    speed=work_for(scenario,robot)
+    if speed:
+        f.configuration.ACTUAL_JOINT_SPEED_LIMIT=speed['actual_joint_guard_rad_s']
     f.adapter=ArmPositioningNumpyAdapter(f.sim,f.carrier,info=f.fx.info,model=f.fx.model,
         expected_bodies=APPROVED_BODIES,usd_bodies=f.usd_bodies,configuration=f.configuration,
         selected_pd=PD,ground_path=old.ground_path,clock=f.fx.clock,guard=f.guard,record=lambda row:f.rows.append(copy.deepcopy(row)),
-        candidate_profile=scenario.profile,robot_id=robot)
+        candidate_profile=scenario.profile,robot_id=robot,execution_scenario=scenario,
+        motion_profile=motion_for(scenario.profile,scenario=scenario))
     a=f.adapter;a.capture_context=lambda:context(f);f.art.shared_metatype.dof_types=[0]*6
     initial=a.initialize()['first_sample'];a.start_controller(initial);a.provider.read()
     source=source_fixture()

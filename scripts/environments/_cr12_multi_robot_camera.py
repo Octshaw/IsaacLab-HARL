@@ -149,9 +149,11 @@ class MultiRobotCameraTeam:
         self.ids[robot] = ids
         self.requests[robot] = SingleViewRequest(ids['goal_id'], ids['attempt_id'],
             self.owners[robot].product_path, ids['capture_id'], delivery_policy='raw-held-with-custody',
+            scan_contract=getattr(self.owners[robot], 'scan_contract', None),
             positioning_version=getattr(self.scenario, 'positioning_version', None),
             execution_profile=self.scenario.profile if self.scenario is not None and self.scenario.profile=='cr12_task_station_lifecycle_m2n4_integrated_demo_v1' else None)
-        self._emit('m2_camera_bound', robot_id=robot, binding=ids, record=result)
+        self._emit('m2_camera_bound', robot_id=robot, binding=ids, record=result,
+                   **({'scan_contract': self.requests[robot].scan_contract} if self.requests[robot].scan_contract else {}))
         return result
 
     def start_positioning(self, robot, now, *, session=None):
@@ -207,9 +209,11 @@ class MultiRobotCameraTeam:
             rgba_shape=list(snapshot['rgba'].shape), rgba_dtype=str(snapshot['rgba'].dtype))
         return request.peek_custody()
 
-    def request_off(self, robot, now):
+    def request_off(self, robot, now, *, business_off=False):
         self._outside()
-        result = self.owners[robot].request_off(self.requests[robot].request_close(now))
+        request = self.requests[robot]
+        normal = business_off and request.acquired and request.failure is None and request.cancel_requested is None
+        result = self.owners[robot].request_off(request.request_close(now), business_off=normal)
         self._emit('m2_camera_off_requested', robot_id=robot, evidence=result,
             unique_product_events=self.owners[robot]._unique_product_events)
         return result

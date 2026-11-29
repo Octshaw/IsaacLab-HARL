@@ -357,7 +357,7 @@ def source_pose_metrics(sample, *, mount_error=None):
 
 def pair_metrics(previous_sample, sample, *,
         acceleration_policy=acceleration_contract.STOP_ON_MODEL_BUDGET,
-        acceleration_scope=None, acceleration_sink=None,root_linear_fd_revision=None):
+        acceleration_scope=None, acceleration_sink=None,root_linear_fd_revision=None,work=None):
     from _cr12_demo_fd_diagnostic import validate_revision,observation,angular_enabled
     validate_revision(root_linear_fd_revision)
     linear_diagnostics={};angular_diagnostics={}
@@ -394,9 +394,9 @@ def pair_metrics(previous_sample, sample, *,
     pose,twist=current['root'];old_pose,old_twist=prev['root']
     dp,da=pc.pose_error(pose,old_pose);acceleration=(twist-old_twist)/H
     for key,value,limit in (
-        ('base_linear_speed_mps',np.linalg.norm(twist[:3]),t['base_linear_speed_mps']+t['native_linear_velocity_resolution_mps']),
+        ('base_linear_speed_mps',np.linalg.norm(twist[:3]),(work['carrier_actual_guard_m_s'] if work else t['base_linear_speed_mps'])+t['native_linear_velocity_resolution_mps']),
         ('base_angular_speed_rps',np.linalg.norm(twist[3:]),t['base_angular_speed_rps']+t['native_angular_velocity_resolution_rps']),
-        ('base_translation_increment_m',dp,t['base_linear_speed_mps']*pc.DT+2*t['native_pose_resolution_m']),
+        ('base_translation_increment_m',dp,(work['carrier_actual_guard_m_s'] if work else t['base_linear_speed_mps'])*pc.DT+2*t['native_pose_resolution_m']),
         ('base_rotation_increment_rad',da,t['base_angular_speed_rps']*pc.DT+2*t['native_rotation_resolution_rad']),
         ('base_linear_acceleration_mps2',np.linalg.norm(acceleration[:3]),t['base_linear_acceleration_mps2']+t['native_linear_acceleration_allowance_mps2']),
         ('base_angular_acceleration_rps2',np.linalg.norm(acceleration[3:]),t['base_angular_acceleration_rps2']+t['native_angular_acceleration_allowance_rps2'])):

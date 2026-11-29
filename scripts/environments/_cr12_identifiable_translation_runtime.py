@@ -32,7 +32,8 @@ def require(result, category, description):
 
 class TranslationGuardWriter(RootMotionWriter):
     """Original numerical methods separated from the old three-tick write protocol."""
-    def __init__(self, provider):
+    def __init__(self, provider, *, work=None):
+        self.linear_speed_limit = THRESHOLDS['base_linear_speed_mps'] if work is None else work['carrier_actual_guard_m_s']
         self._reference = None
         super().__init__(provider)
         self.measurement_dt = c.H

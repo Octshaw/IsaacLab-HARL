@@ -232,14 +232,18 @@ def _validate_shared_fixture(stage, shared_fixture, config):
 
 def create_camera_only(stage, info, config):
     """Author the original nonphysical child Camera, without a world fixture."""
+    return author_camera(stage, info['body_paths']['link_6'] + '/SingleViewCamera', config.t_ec, config)
+
+
+def author_camera(stage, camera_path, local_world_style_pose, config):
+    """Author a perspective camera once at its explicit parent-relative pose."""
     from pxr import Gf, UsdGeom, UsdPhysics
     if abs(UsdGeom.GetStageMetersPerUnit(stage) - 1.0) > 1e-12:
         raise ValueError('Camera v1 requires the accepted metre stage')
-    camera_path = info['body_paths']['link_6'] + '/SingleViewCamera'
     if stage.GetPrimAtPath(camera_path).IsValid():
         raise ValueError('Camera prim already exists')
     camera = UsdGeom.Camera.Define(stage, camera_path)
-    _author_transform(camera.GetPrim(), usd_camera_transform(config.t_ec))
+    _author_transform(camera.GetPrim(), usd_camera_transform(local_world_style_pose))
     camera.CreateProjectionAttr('perspective')
     # USD focal/aperture attributes are tenths of stage length units.
     raw = config.usd_optics()

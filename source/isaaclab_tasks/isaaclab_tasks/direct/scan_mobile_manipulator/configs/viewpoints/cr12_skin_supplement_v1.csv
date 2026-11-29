@@ -1,0 +1,9 @@
+id,pose_type,coordinate_frame,units,quaternion_order,scanner_forward_axis,scanner_up_axis,viewpoint_quaternion_meaning,x,y,z,qw,qx,qy,qz
+0,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,0.7460063165,-0.5194140826,1.48601776,0.7052082339,0.05178172322,-0.05178172322,0.7052082339
+1,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,1.044713405,0.07222980071,1.603507711,0.7045992479,0.05949705719,0.05949705719,-0.7045992479
+2,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,1.007659906,-0.5444081375,1.610079513,0.7028010704,0.07791441091,-0.07791441091,0.7028010704
+3,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,0.9714191686,-0.007249901484,1.927686129,0.6993265264,0.1046059728,0.1046059728,-0.6993265264
+4,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,1.327876186,-0.5716459798,1.71187628,0.6991187805,0.1046372925,-0.1045751635,0.6995341328
+5,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,1.208639915,0.05385604031,1.697463376,0.7025217366,0.07794570868,0.07788379383,-0.7030802165
+6,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,0.7353621137,-0.5411013317,1.595348842,0.7028010704,0.07791441091,-0.07791441091,0.7028010704
+7,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,0.7434994459,0.04981343712,1.716032833,0.7028010293,0.07791478213,0.07791478213,-0.7028010293

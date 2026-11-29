@@ -19,7 +19,8 @@ class NearestRewardObservation:
         self.error = None
         self.export_error = None
         self.settled = 0
-        self._write('source', dict(policy_source='EXTERNAL_NEAREST', on_policy=False, attempt=self.path.parent.name,
+        from _cr12_shared_evaluation_provider import EXTERNAL_INITIAL
+        self._write('source', dict(policy_source=EXTERNAL_INITIAL if getattr(bridge,'initial_task_ids',None) is not None else 'EXTERNAL_NEAREST', on_policy=False, attempt=self.path.parent.name,
             scenario=bridge.scenario.identity() if bridge.scenario is not None else None,
             actual_robot_ids=list(bridge.robot_ids), actual_task_ids=list(range(bridge.N))))
 

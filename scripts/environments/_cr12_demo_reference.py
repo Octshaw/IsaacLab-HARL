@@ -29,6 +29,7 @@ class TaskJointArcReference:
                 position_residual_m=float(np.linalg.norm(error[:3])),
                 orientation_residual_rad=float(np.linalg.norm(error[3:])),
                 diagnostic_only=True))
+        self.endpoint_solutions=tuple(q.copy() for q in solutions)
         self.selected_seed_index=min(range(len(solutions)),key=lambda i:np.linalg.norm(solutions[i]-self.q0))
         self.q1=solutions[self.selected_seed_index].copy()
         for a in (self.base,self.q0,self.q1,self.goal,self.initial):a.setflags(write=False)
@@ -47,12 +48,46 @@ def make_reference(profile,sample,goal,model,*,scenario=None,request=None,contro
     from _cr12_reselected_control import ActualStartReference, enabled, training_a2, make_reference as actual_reference
     if training_a2(scenario):
         seed = scenario.endpoint_seeds[request['robot_id'], request['task_id']]
-        return ActualStartReference(sample, goal, model, controller.limits, seed)
+        return ActualStartReference(sample, goal, model, controller.limits, seed, scenario=scenario, robot=request['robot_id'])
     if enabled(scenario):return actual_reference(scenario,request,sample,goal,model,controller)
     if profile==PROFILE:return TaskJointArcReference(sample,goal,model)
     from _cr12_pose_continuation import FrozenPoseSegment
     return FrozenPoseSegment(pc.scanner_from_ee(sample['body_poses']['link_6']),goal)
 
-def make_monitor(segment,controller):
-    from _cr12_reselected_control import ActualStartReference,monitor
+POINT_TO_POINT = 'cr12_explicit_point_to_point_v1'
+
+
+class PointToPointMonitor(pc.PoseMonitor):
+    """Only the two empirical trajectory checks are observations in this mode."""
+    contract_id=POINT_TO_POINT
+
+    def _tracking_condition(self, category, message, **details):
+        if category not in ('DIVERGENCE','NO_PROGRESS'):
+            return super()._tracking_condition(category,message,**details)
+        diagnostics=self.last_sample.setdefault('tracking_diagnostics',{})
+        diagnostics[category]=dict(step=self.last_step,**details)
+
+
+def make_monitor(segment,controller,*,positioning_contract=None):
+    from _cr12_reselected_control import ActualStartReference,Timing,monitor
+    if positioning_contract is not None:
+        if positioning_contract != POINT_TO_POINT or not isinstance(segment,ActualStartReference) or not segment.work:
+            raise ValueError('Unsupported point-to-point positioning reference')
+        return PointToPointMonitor(Timing(controller.profile,segment.reference_steps,segment.total_steps),
+                                   motion_speed_limit=segment.work['actual_joint_guard_rad_s'])
     return monitor(segment,controller) if isinstance(segment,ActualStartReference) else pc.PoseMonitor(profile=controller.profile)
+
+
+def feedback_reference(phase, segment, local_step, standard_servo):
+    """WORLD reference at the consumed command index, on the segment's fixed base."""
+    if phase in ('TRANSPORT_JOINT_HOLD', 'IDLE_MAINTENANCE'):
+        return None
+    if standard_servo:
+        return segment.fk(segment.joint(local_step))
+    return segment.reference(local_step * pc.DT)
+
+
+def observe_positioning(monitor, local_step, sample, start_clock, scanner, reference, goal):
+    """Advance the existing post-step monitor after the owner admits actual feedback."""
+    return monitor.observe(local_step, sample['clock'][1] - start_clock[1],
+                           scanner, reference, goal, sample['dq'], guards_passed=True)

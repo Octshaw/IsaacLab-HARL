@@ -1,0 +1,41 @@
+{
+  "schema": "cr12_surface_s2a_v1",
+  "scene": "scene.json",
+  "execution": "s2a_r5b_execution.json",
+  "actual": [
+    3,
+    4
+  ],
+  "capacity": [
+    10,
+    300
+  ],
+  "method": "EXTERNAL_INITIAL_ASSIGNMENT_INTEGRATION",
+  "drive": {
+    "r0": "cr12_shared_j1_damping_r8_v1",
+    "r1": "cr12_shared_j1_damping_r8_v1",
+    "r2": "cr12_shared_j1_damping_r8_v1"
+  },
+  "measurement_profile": "trackscan_sharp49_ideal_v1",
+  "rgb_output": "owned_drawable_rgbd_v1",
+  "scan_contract": "rgbd_pointcloud_v1",
+  "off_policy": "accepted_window_v1",
+  "initial_warmup": "T3",
+  "normal_watchdog_s": 8,
+  "departure_waypoints": "s2a_departures.json",
+  "camera_pose_guard": "owned_drawable_physical_hold_v1",
+  "route_config": "route_planner.json",
+  "initial_task_ids": [
+    0,
+    2,
+    3
+  ],
+  "subsequent_method": "external_task_ids",
+  "followup_task_ids": [
+    null,
+    1,
+    null
+  ],
+  "arm_control": "cr12_shared_j1_damping_r8_v1",
+  "positioning_contract": "cr12_explicit_point_to_point_v1"
+}

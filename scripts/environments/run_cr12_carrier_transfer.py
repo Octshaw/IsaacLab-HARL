@@ -85,7 +85,12 @@ def read_failed_closeout_entry_budget(frozen, *, environ=None, values=None):
             or Path(budget['attempt_path']).resolve()!=output/'attempt_01'
             or budget.get('attempt_index')!=frozen['attempt_index'] or frozen['attempt_index']!=1):
         raise ValueError('Original administrative budget identity differs')
-    for key in ('owned_hard_deadline_s','cumulative_hard_deadline_s','supervisor_started_s','issued_at_s'):
+    from _cr12_failure_closeout_contract import SOFT_PLAN, validate_administrative_budget
+    validate_administrative_budget(budget)
+    soft = bool(frozen['limits'].get('soft_resource_wall'))
+    if soft != (budget['deadline_kind'] == SOFT_PLAN):
+        raise ValueError('Resource deadline mode differs from frozen input')
+    for key in ('supervisor_started_s','issued_at_s'):
         if type(budget.get(key)) not in (int,float) or not math.isfinite(budget[key]):
             raise ValueError('Missing finite administrative time: '+key)
     for key,value in (('closing_seconds',60.),('closing_reserve_s',5.),
@@ -93,7 +98,7 @@ def read_failed_closeout_entry_budget(frozen, *, environ=None, values=None):
         if budget.get(key)!=value:raise ValueError('Original administrative limit/reserve differs: '+key)
     now=time.monotonic()
     if not (budget['supervisor_started_s']<=budget['issued_at_s']<=now
-            and now<min(budget['owned_hard_deadline_s'],budget['cumulative_hard_deadline_s'])):
+            and (soft or now<min(budget['owned_hard_deadline_s'],budget['cumulative_hard_deadline_s']))):
         raise ValueError('Administrative budget is expired or not in the shared monotonic domain')
     return budget
 
@@ -486,8 +491,11 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
     if getattr(contract,'LIFECYCLE_RECONNECTION',False):
         runtime.original_play_started_at = started
     if getattr(runtime,'failed_closeout_enabled',False):
-        runtime.set_closeout_play_deadline(started+limits['playing_s'])
-        recorder.result['failed_closeout_play_hard_deadline_s']=started+limits['playing_s']
+        if not limits.get('soft_resource_wall'):
+            runtime.set_closeout_play_deadline(started+limits['playing_s'])
+        if getattr(runtime, 'begin_waypoint_closeout', None):
+            limits['playing_s'] = runtime.profile.LIMITS['playing_s']
+        recorder.result['failed_closeout_play_hard_deadline_s']=None if limits.get('soft_resource_wall') else started+limits['playing_s']
         recorder.result['failed_closeout_play_started_s']=started
         recorder.save()
     try:
@@ -495,7 +503,7 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
             if main_update_hook is not None and not main_update_hook(runtime):
                 break
             native_check()
-            if recorder.result['playing_outer_updates'] >= limits['playing_updates'] or time.monotonic()-started >= limits['playing_s']:
+            if recorder.result['playing_outer_updates'] >= limits['playing_updates'] or (not limits.get('soft_resource_wall') and time.monotonic()-started >= limits['playing_s']):
                 runtime.abort('PLAY outer-update/time limit',category='BUDGET_OR_CLOSEOUT_FAILURE'); break
             recorder.result['playing_outer_updates'] += 1
             if getattr(contract,'MULTI_ROBOT_BASELINE',False):
@@ -525,7 +533,7 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
         elif getattr(contract,'HOLD_CAMERA',False):runtime.close_camera()
     if compact:recorder.mark('main_stop_received',owner_active=runtime._seq_owner is not None)
     recorder.result['playing_elapsed_s'] = time.monotonic()-started
-    if recorder.result['playing_elapsed_s'] > limits['playing_s']:
+    if not limits.get('soft_resource_wall') and recorder.result['playing_elapsed_s'] > limits['playing_s']:
         runtime.abort('PLAY update returned beyond wall limit',category='BUDGET_OR_CLOSEOUT_FAILURE')
     runtime_result=(runtime.failed_closeout_summary_copy()
         if getattr(runtime,'failed_closeout_enabled',False) and runtime.first_failure is not None else runtime.summary())

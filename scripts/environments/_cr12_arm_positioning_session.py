@@ -57,11 +57,12 @@ def numeric_state(controller):
 
 class ArmPositioningSession:
     def __init__(self, sample, *, profile, model, request, old_controller,
-                 context, source_receipt, baseline_completed, source_ref, record, first_arm_boundary=None, scenario=None):
+                 context, source_receipt, baseline_completed, source_ref, record, first_arm_boundary=None, scenario=None, standard_servo=False):
         require(profile in (PROFILE, HOLD_PROFILE, LIFECYCLE_PROFILE, TWO_TASK_PROFILE,*MULTI_ROBOT_PROFILES), 'Arm session requires an explicitly authorized profile')
         require((scenario is None and profile not in SHARED_MULTI_ROBOT_PROFILES)
             or (scenario is not None and profile in SHARED_MULTI_ROBOT_PROFILES and scenario.profile == profile),
             'Shared arm profile requires its explicit immutable scenario; old profiles retain their original inputs')
+        self.standard_servo = standard_servo
         self.scenario = scenario
         self.profile = profile
         self.continue_after_positioned = profile in (HOLD_PROFILE,LIFECYCLE_PROFILE,TWO_TASK_PROFILE,*MULTI_ROBOT_PROFILES)
@@ -85,10 +86,10 @@ class ArmPositioningSession:
         self.old_controller = old_controller
         self.old_state = controller_state(old_controller)
         require(type(old_controller).__name__ == 'ActualOnlyController', 'Transfer requires original ActualOnly instance')
-        self.controller = pc.CommandIntegrator(old_controller.initial_q, limits=old_controller.limits,
+        self.controller = copy.copy(old_controller) if standard_servo else pc.CommandIntegrator(old_controller.initial_q, limits=old_controller.limits,
             dt=old_controller.dt, profile=old_controller.profile)
         from _cr12_reselected_control import enabled, training_a2
-        if enabled(scenario) or training_a2(scenario):
+        if not standard_servo and (enabled(scenario) or training_a2(scenario)):
             self.controller._previous=old_controller.previous.copy()
             self.controller.generation=old_controller.generation
         require(self.controller is not old_controller and numeric_state(self.controller) == numeric_state(old_controller),
@@ -108,7 +109,8 @@ class ArmPositioningSession:
         self.initial_scanner = pc.scanner_from_ee(sample['body_poses']['link_6'])
         from _cr12_demo_reference import make_reference,make_monitor
         self.segment = make_reference(self.profile,sample,self.goal,self.model,scenario=scenario,request=self.request,controller=self.controller)
-        self.monitor = make_monitor(self.segment,self.controller)
+        self.monitor = make_monitor(self.segment,self.controller,
+            positioning_contract=getattr(scenario,'positioning_contract',None) if standard_servo else None)
         self.phase = 'ARM_POSITIONING'
         self.failure = None
         self.positioned = False

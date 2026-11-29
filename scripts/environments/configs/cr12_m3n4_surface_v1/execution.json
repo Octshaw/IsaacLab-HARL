@@ -1,0 +1,141 @@
+{
+  "schema": "cr12_scan_execution_map_v1",
+  "scene_ref": "cr12_layout_b_m3n4_surface_v1",
+  "taskset_sha256": "c304b4e7a14c24ad0245607ee55f47cd06797b161bb70c3e115b8d7a6a9917ff",
+  "ordered_robot_ids": [
+    "cr12_0",
+    "cr12_1",
+    "cr12_2"
+  ],
+  "pair_semantics": "complete_allowed_set",
+  "feasibility_source": "R6_CPU_FIRST_STATION",
+  "positioning_version": "layout_b_training_a2_v1",
+  "pairs": [
+    {
+      "robot_id": 0,
+      "task_id": 0,
+      "world_goal_sha256": "8a2842aaeed60c76a8ab863274089f0e464fe6cae12795666b552bde59fd3240",
+      "station_xyzyaw": [
+        1.6071437289457415,
+        -1.6951229413714755,
+        0.053,
+        2.443460952792061
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        -0.013842412610543198,
+        1.5998187449029622,
+        0.7595669961730015,
+        -0.17387011627263071,
+        -2.448095577467006,
+        -1.773142711971554
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 1,
+      "world_goal_sha256": "14e6176c47ea01e2aaeba5a92079274c1795ddab5c2b59308eee6018a8da8882",
+      "station_xyzyaw": [
+        -2.540619115839961,
+        -0.9691900433347347,
+        0.053,
+        0.2617176435330828
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        0.015691424478502684,
+        1.7192198357801005,
+        0.7340343306137197,
+        0.17169129940879643,
+        -1.8581308365846243,
+        0.609908538882287
+      ]
+    },
+    {
+      "robot_id": 1,
+      "task_id": 2,
+      "world_goal_sha256": "0210734a6f953b69f4aec377d29e9e7d1945eae00200f6e8e04dc5d37c7e7d28",
+      "station_xyzyaw": [
+        -2.5207464412457634,
+        0.8749919265338455,
+        0.053,
+        -0.26226619441153876
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        -0.0038897654407344397,
+        1.2710340921240386,
+        1.1815968343174352,
+        -0.03660802769412469,
+        -1.8273800280367327,
+        -2.0650481461916015
+      ]
+    },
+    {
+      "robot_id": 2,
+      "task_id": 2,
+      "world_goal_sha256": "0210734a6f953b69f4aec377d29e9e7d1945eae00200f6e8e04dc5d37c7e7d28",
+      "station_xyzyaw": [
+        -1.2017973086993887,
+        1.655963637148369,
+        0.053,
+        -1.571263133407286
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        -0.10531169117341704,
+        1.3306259907471816,
+        1.1784176336794263,
+        -0.8364744434660788,
+        -2.238341522278561,
+        -1.2581613806914436
+      ]
+    },
+    {
+      "robot_id": 0,
+      "task_id": 3,
+      "world_goal_sha256": "ff9cda1d99aaaa6f5b9695577257b3055a1f18ae523de671033a28bba3ade5ce",
+      "station_xyzyaw": [
+        1.937481830229638,
+        1.6016478805412488,
+        0.053,
+        -2.00792328847798
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        -0.009490434942129242,
+        1.4492163304141819,
+        0.43775750902364297,
+        -0.09522850737712735,
+        -1.6866115377049997,
+        -0.36010250186071163
+      ]
+    },
+    {
+      "robot_id": 2,
+      "task_id": 3,
+      "world_goal_sha256": "ff9cda1d99aaaa6f5b9695577257b3055a1f18ae523de671033a28bba3ade5ce",
+      "station_xyzyaw": [
+        1.3599056891101409,
+        1.64666870223805,
+        0.053,
+        -1.5715909754793977
+      ],
+      "station_frame": "WORLD / AGV link origin",
+      "station_source": "R6 source geometry and direct first-route screen",
+      "endpoint_seed": [
+        -1.2283233586810635e-12,
+        1.1863031684532785,
+        1.0829607138192792,
+        -1.2873998531160042e-11,
+        -2.0484392681199624,
+        -0.7853981634021675
+      ]
+    }
+  ]
+}

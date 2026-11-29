@@ -88,7 +88,7 @@ class ArmPositioningNumpyAdapter(TaskStationPlanarNumpyAdapter):
         return actual
 
     def begin_arm(self, sample, *, profile, request, context, source_receipt,
-                  baseline_completed, predicted_guard, source_ref, first_arm_boundary=None, scenario=None):
+                  baseline_completed, predicted_guard, source_ref, first_arm_boundary=None, scenario=None, standard_servo=False):
         self._validate_sample(sample)
         self.check_passive(sample)
         self._arm_context(context)
@@ -104,13 +104,14 @@ class ArmPositioningNumpyAdapter(TaskStationPlanarNumpyAdapter):
         session = factory(sample, profile=profile, model=self.model, request=request,
             old_controller=self.controller, context=context, source_receipt=source_receipt,
             baseline_completed=baseline_completed, source_ref=source_ref, record=self._emit,
-            first_arm_boundary=first_arm_boundary,scenario=scenario)
+            first_arm_boundary=first_arm_boundary,scenario=scenario,standard_servo=standard_servo)
         self.arm_session = session
         try:
             # Compute and validate the first proposal before publishing a usable
             # transferred capability. No target is written by begin_arm.
-            command = session.prepare(sample, context=context, source_ref=source_ref)
-            predicted_guard(sample, command['proposal'].q)
+            if not standard_servo:
+                command = session.prepare(sample, context=context, source_ref=source_ref)
+                predicted_guard(sample, command['proposal'].q)
             self._arm_context(context)
             self._emit(dict(event='arm_positioning_transfer', evidence=copy.deepcopy(session.transfer)))
             return copy.deepcopy(session.transfer)

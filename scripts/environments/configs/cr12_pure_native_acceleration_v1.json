@@ -1,0 +1,42 @@
+{
+  "identity": "cr12_pure_native_acceleration_v1",
+  "joint_names": [
+    "joint_1",
+    "joint_2",
+    "joint_3",
+    "joint_4",
+    "joint_5",
+    "joint_6"
+  ],
+  "drive_type": "acceleration",
+  "kp": [
+    144,
+    144,
+    144,
+    144,
+    144,
+    144
+  ],
+  "kd": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+  ],
+  "effort_limit": [
+    100,
+    300,
+    120,
+    60,
+    30,
+    30
+  ],
+  "max_velocity_rad_s": 1.92,
+  "reference_limit_deg_s": 100,
+  "reference_acceleration_rad_s2": 0.7,
+  "actual_speed_guard_rad_s": 2,
+  "external_effort": "zero",
+  "physical_gravity": true
+}

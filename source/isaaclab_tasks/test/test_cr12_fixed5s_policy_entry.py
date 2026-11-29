@@ -97,7 +97,8 @@ class Fixed5sPolicyEntryTests(unittest.TestCase):
             if isinstance(getattr(module,'__file__',None),str) and Path(module.__file__).suffix=='.py'
             and Path(module.__file__).resolve().is_relative_to(ROOT) and Path(module.__file__).is_file()})
         paths=sorted(set(paths)|{str(ROOT/'scripts/environments'/name) for name in
-            ('_cr12_multi_robot_provenance_review.py','_cr12_shared_evaluation_stream.py')})
+            ('_cr12_multi_robot_provenance_review.py','_cr12_shared_evaluation_stream.py',
+             '_cr12_authored_collision_refinement.py','_cr12_collision_refinement.py')})
         child_request=dict(exported['request'],source_paths=paths)
         request_path=directory/'fresh_review_request.json'
         request_path.write_text(json.dumps(child_request),encoding='utf-8')

@@ -693,9 +693,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--sampling_mode",
-        choices=("area_random", "proxy_side_balanced"),
+        choices=("area_random", "proxy_side_balanced", "visible_skin_region"),
         default="area_random",
-        help="area_random samples all OBJ triangles by area; proxy_side_balanced cycles viewpoints across +/-X and +/-Y.",
+        help="Sample all triangles, cycle proxy sides, or sample the visible panel selected by skin_region.",
     )
     parser.add_argument("--viewpoint_distance", type=float, default=0.8)
     parser.add_argument("--distance_jitter", type=float, default=0.12)
@@ -756,25 +756,30 @@ def main() -> None:
         args.component_proxy_half_extents,
         label="component_proxy_half_extents",
     )
-    generated, stats = _generate_viewpoints(
-        triangles=triangles,
-        mesh_center=mesh_center,
-        num_viewpoints=int(args.num_viewpoints),
-        placement_mode=str(args.placement_mode),
-        sampling_mode=str(args.sampling_mode),
-        viewpoint_distance=float(args.viewpoint_distance),
-        distance_jitter=float(args.distance_jitter),
-        surface_jitter=float(args.surface_jitter),
-        normal_jitter_deg=float(args.normal_jitter_deg),
-        min_spacing=float(args.min_spacing),
-        seed=int(args.seed),
-        normal_mode=str(args.normal_mode),
-        component_proxy_center=component_proxy_center,
-        component_proxy_half_extents=component_proxy_half_extents,
-        min_z=args.min_z,
-        max_z=args.max_z,
-        max_attempts_multiplier=int(args.max_attempts_multiplier),
-    )
+    if args.sampling_mode == "visible_skin_region":
+        from _cr12_surface_viewpoints import generate
+        generated, stats = generate(world_vertices, mesh.faces, scenario_config["skin_region"],
+            int(args.num_viewpoints), int(args.seed), float(args.viewpoint_distance), _append_viewpoint_row, args.min_spacing)
+    else:
+        generated, stats = _generate_viewpoints(
+            triangles=triangles,
+            mesh_center=mesh_center,
+            num_viewpoints=int(args.num_viewpoints),
+            placement_mode=str(args.placement_mode),
+            sampling_mode=str(args.sampling_mode),
+            viewpoint_distance=float(args.viewpoint_distance),
+            distance_jitter=float(args.distance_jitter),
+            surface_jitter=float(args.surface_jitter),
+            normal_jitter_deg=float(args.normal_jitter_deg),
+            min_spacing=float(args.min_spacing),
+            seed=int(args.seed),
+            normal_mode=str(args.normal_mode),
+            component_proxy_center=component_proxy_center,
+            component_proxy_half_extents=component_proxy_half_extents,
+            min_z=args.min_z,
+            max_z=args.max_z,
+            max_attempts_multiplier=int(args.max_attempts_multiplier),
+        )
 
     output_csv = Path(args.output_csv)
     _write_csv(output_csv, [item.row for item in generated])
@@ -856,7 +861,7 @@ def main() -> None:
         f"count={len(generated)} distance={args.viewpoint_distance} "
         f"distance_jitter={args.distance_jitter} surface_jitter={args.surface_jitter} "
         f"normal_jitter_deg={args.normal_jitter_deg} min_spacing={args.min_spacing} "
-        f"stats={stats}"
+        f"stats={dict((k,v) for k,v in stats.items() if k!='candidates')}"
     )
     print(f"[OK] wrote {output_csv}")
 

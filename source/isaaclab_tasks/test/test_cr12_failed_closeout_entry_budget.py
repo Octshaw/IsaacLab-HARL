@@ -70,9 +70,9 @@ class EntryBudgetTests(unittest.TestCase):
             copied=copy.deepcopy(packet)
             copied.update(run_group=str(directory),attempt_path=str(attempt))
             def save(name,value):(attempt/name).write_text(json.dumps(value),encoding='utf-8')
-            small=dict(closeout_contract=contract.CONTRACT,failed_closeout_administrative_budget=copied,
+            small=dict(candidate=copied['candidate'],closeout_contract=contract.CONTRACT,failed_closeout_administrative_budget=copied,
                 failed_closeout_play_hard_deadline_s=154.)
-            save('preflight.json',dict(closeout_contract=contract.CONTRACT))
+            save('preflight.json',dict(candidate=copied['candidate'],closeout_contract=contract.CONTRACT))
             save('command.json',small);save('supervisor_result.json',small)
             expected,source_binding=expected_closeout_administrative_budget(small,attempt)
             save('supervisor_result.json',dict(small,offline_postprocess='SYNTHETIC_ADDED_LATER'))

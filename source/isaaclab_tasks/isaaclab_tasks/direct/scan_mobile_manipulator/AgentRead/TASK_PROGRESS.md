@@ -1,3 +1,187 @@
+# 2026-11-29 · S2-B-R6-H-R2 完整 Native 验收通过，S2 执行层收口
+
+正常 M3/N4 指定分配完成、真实扫描、OFF、交付及双退役各 4/4，ACK=1。业务 makespan 53.6 s，奖励 3.7856。修复后的离线消费者在同一原始 Journal 上完成数值封口。登记 R1 Force 方案，保留 R4，等待人工提交。[完整验收](202611/20261129/M3_N4_S2_B_R6_H_R2_NATIVE_FORCE_DRIVE_FULL_REVALIDATION_ACCEPTANCE_REPORT.md) · [阶段收口及人工提交清单](202611/20261129/S2_EXECUTION_LAYER_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)
+
+# 2026-11-29 · S2-B-R6-H-R1 Carrier 起步预算已完成 CPU 修复
+
+原首错 0.10713991983 m/s² 精确复现。拆分首笔身份包与全路线线性预算后，r1/t2 为 0.08874100030，三机 CPU 首运通过，真实超限负例仍拒绝。保持 R4 基线，完整验收候选已独立冻结，Native=0。[核查与修复报告](202611/20261129/M3_N4_S2_B_R6_H_R1_CARRIER_STARTUP_ACCELERATION_BUDGET_ASSESSMENT_AND_MINIMAL_CORRECTION_REPORT.md)
+
+# 2026-11-29 · S2-B-R6-H 完整 Native 验收未通过
+
+三机完成首轮 Claim。Physics 2 上 r1/t2 原起步预算 0.107139920 m/s² 超过 0.100000000 m/s²，0/4 完成，ACK=0。独立审阅覆盖实际完整前缀。保留 R4，S2 未收口，等待人工审阅。[验收报告](202611/20261129/M3_N4_S2_B_R6_H_NATIVE_FORCE_DRIVE_FULL_INTEGRATION_ACCEPTANCE_REPORT.md) · [阶段状态与提交清单](202611/20261129/S2_EXECUTION_LAYER_MILESTONE_CLOSURE_AND_COMMIT_READINESS_REPORT.md)
+
+# 2026-11-29 · S2-B-R6-G 正式 Force 集成准备完成
+
+生产 CLI、静态缓存重建、三机组合 Stage、双目标 owner 和独立消费者通过 CPU 核对。五段名义弧 2464 个构型通过新增工件形状对检查，保留 H=12000、计划余量 984 拍。FORMAL_INTEGRATION_READY_FOR_NATIVE。本轮 App=0；正式并发及 4/4 交付待另行授权实测。[报告与冻结入口](202611/20261129/M3_N4_S2_B_R6_G_NATIVE_IMPLICIT_FORCE_DRIVE_FORMAL_RUNTIME_INTEGRATION_READINESS_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-F 完整 r1/t1 局部定位通过
+
+冻结 R6-E Force 候选在 5.541667 s 完成原 121 样本窗口，R4 为 37.500 s。425 拍运动弧，峰差 8.576 mm / 0.541°，原生禁止接触 0 N。结论 A，具备正式 Runtime 集成准备依据。[报告与轨迹](202611/20261128/M3_N4_S2_B_R6_F_NATIVE_IMPLICIT_FORCE_DRIVE_FULL_R1_T1_TARGETED_POSITIONING_VALIDATION_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-E 无臂节重力的纯原生 Force Drive
+
+一次同参考 Native 核实三机 18 轴 Force 与 mounted C1 增益，540 拍完整封口。第二周期 Scanner 位置 RMS 由 32.847 降至 6.302 mm，末拍为 0.639 mm / 0.075°。结论 A，作为另行授权的完整 r1/t1 唯一候选，R4 保留。[报告与响应图](202611/20261128/M3_N4_S2_B_R6_E_NATIVE_IMPLICIT_FORCE_DRIVE_ARM_GRAVITY_DISABLED_RESPONSE_COMPARISON_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-D 臂节关闭重力的受控对照
+
+一次 Native 保持 576/72，仅关闭三机 18 个运动刚体的重力，完成与 R6-C 相同的 540 拍。持姿末段 Scanner 位置 RMS 从 293.881 降到 0.00423 mm；正弦第二周期仍为 32.85 mm，J3 滞后 128.07°。结论 B，保留 R4，未进入完整定位。[报告与响应图](202611/20261128/M3_N4_S2_B_R6_D_ARM_GRAVITY_DISABLED_NATIVE_ACCELERATION_RESPONSE_COMPARISON_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-C 原生加速度驱动有限整定
+
+按同一 540 拍参考比较 144/24、576/48 和 576/72。两组新候选的动态段跟踪改善，持姿末段 Scanner 位置 RMS 仍为 279.72 和 293.88 mm。结论 B，保留 R4，单份重力补偿留待单独评估。4 个 App（含一次创建对象失败），3 个有效窗口，无完整定位或部署。[报告与实测曲线](202611/20261128/M3_N4_S2_B_R6_C_MANUFACTURER_INFORMED_GAIN_TUNER_ASSISTED_NATIVE_ACCELERATION_TUNING_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-B 纯原生加速度驱动局部验证
+
+工件几何遗漏已修复，历史快速轨迹回放在源 6930 的下一笔提交前被阻断。一次新的 r1/t1 局部 Native 核实 18/18 个 Acceleration Drive 与零外部 effort。4,872/4,872 笔提交完成反馈配对，原生禁止接触 0 N。424 拍参考后保持 10 s，k=1624 超时，目标仍差 398.519 mm / 49.712°。选择 C，保留 R4 低速 4/4 基线。[报告与复算证据](202611/20261128/M3_N4_S2_B_R6_B_PURE_NATIVE_IMPLICIT_ACCELERATION_DRIVE_INTEGRATION_AND_TARGETED_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-28 · S2-B-R6-A 原生隐式伺服离线评估
+
+推荐一套 Acceleration Drive 公共初值供后续 r1/t1 局部定位评估。三个匿名资产引用共 18 个角驱动完成属性写读，原四层 USD 哈希一致；已分配单份重力预算，并给出补齐工件形状对的接入设计。Native 0 次，候选未部署，R4 继续作为 4/4 对照。[评估报告与草案](202611/20261128/M3_N4_S2_B_R6_A_NATIVE_IMPLICIT_JOINT_SERVO_ASSESSMENT_AND_MINIMAL_INTEGRATION_DESIGN_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B-R5 r1/t1 接触离线诊断
+
+两条名义路径最大位置差 0.824 mm。源 6932 快速名义 Scanner 外壳距工件 46.168 mm，低速相近进度实测为 46.672 mm，快速实测和一步预测的源几何均相交。正式提交前几何检查遗漏静态工件形状对，原生 0.1 N 保护在源 6933 生效。建议优先修复该覆盖缺口，保留 R4 基线。Native 0 次。[诊断报告与复算证据](202611/20261128/M3_N4_S2_B_R5_B_R5_R1_T1_CONTACT_DIAGNOSIS_AND_CONSERVATIVE_MOTION_ASSESSMENT_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B-R4 完整 Native 验收未通过
+
+首次 App 暴露 Native 工厂丢失 ARM/离站合同。修复后从正常初态独立复测，完成三项扫描、交付和双退役。第四项 r1/t1 定位时，源 6933 的 link_6 与工件 Mesh 接触力为 276.547 N，触发原 0.1 N 保护。577 个 D12、奖励 2.7692、Terminal ACK=0。保留 R4 已验收低速基线，执行层未收口。[正式报告与原始证据](202611/20261128/M3_N4_S2_B_R5_B_R4_FULL_INTEGRATED_NATIVE_ACCEPTANCE_AND_EXECUTION_LAYER_CLOSURE_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B-R3 正式合同接入准备
+
+四次正式定位和 r1 非零离站已通过 CPU 正式入口及独立消费核对。离站保留原窗口与额度，以同一合格末源接续运输。H=12000 已计入离站；集成候选等待完整 Native 授权，本轮 App 0 次。[报告与 CPU 证据](202611/20261128/M3_N4_S2_B_R5_B_R3_FORMAL_CONTRACT_COVERAGE_AND_INTEGRATION_READINESS_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B-R2 点到点定位合同
+
+r2/t3 局部 Native 在第 1334 拍建立原 121 样本窗口，历时 11.116667 s。运动参考峰值偏差 160.566 mm、14.001°；三机 4002 笔写入全部配对。本轮保留 R4 默认。[报告与证据](202611/20261128/M3_N4_S2_B_R5_B_R2_POINT_TO_POINT_POSITIONING_CONTRACT_AND_TARGETED_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B-R1 正式失跟复现与局部检查对齐
+
+D 源 2189 的 43.26757 mm 位置跟踪误差逐拍复现，提交关节 FK 与 monitor 参考仅差 0.00000202 mm。以相同门控回放 R8、A 分别在源 314、344 首错。局部 waypoint 已复用正式定位反馈检查，CPU 验证通过，本轮 Native 0 次。[报告与逐拍证据](202611/20261128/M3_N4_S2_B_R5_B_R1_FORMAL_MOTION_GUARD_AND_JOINT_REFERENCE_ALIGNMENT_REPORT.md)
+
+# 2026-11-28 · S2-B-R5-B 公共伺服与 Carrier 工作档集成验收
+
+A 复现 R5 原短弧，从运动入口到原稳定窗口用时 8.550 s。B 走完 t2→t1，Carrier 实测峰速 0.21193 m/s，停后观察 120 拍通过。C 完成正式候选接入与三机同步 CPU 筛查。D 从正常初态执行一次指定分配；r2/t3 首轮定位在源 2189 触发原 DIVERGENCE，交付 0/4、Terminal ACK 0。保留 R4 的 4/4 恢复基线。[本批报告及证据](202611/20261128/M3_N4_S2_B_R5_B_SHARED_SERVO_REGRESSION_CARRIER_SPEED_AND_FULL_NATIVE_ACCEPTANCE_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R8 公共 J1 阻尼通过 R6 同参考长弧
+
+一次 Native。三机共享 R7 候选，r1/t2 从运动入口至完成原窗口用时 11.19167 s，源 1464–1584 连续合格；4749 笔请求全部取得下一拍反馈。R8 端点瞬时误差较大，但 J1/J4 后段回摆减弱；范围限本长弧及两台同参停放机，R4 正式默认配置保留。[报告与同区间对照图](202611/20261127/M3_N4_S2_B_R5_A_R8_SHARED_J1_DAMPING_SAME_REFERENCE_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R7 公共伺服覆盖离线复核
+
+R6 实测 J1 同向负峰相隔 4.633 s，与长弧末段局部模型的 0.211–0.221 Hz 慢模态相近。仅建议将三机公共 J1 Kd 调至 15.669083617937714 Nm·s/rad，保留 R6 的 0.7 时间律。候选已独立落盘，未部署、未 Native 验证；R5 的短弧通过和 R6 的长弧右截尾仍是实测边界。[报告、数值与待审候选](202611/20261127/M3_N4_S2_B_R5_A_R7_SHARED_SERVO_COVERAGE_REVIEW_AND_NEXT_CANDIDATE_PREPARATION_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R6 完整定位关节弧已执行，终点观察右截尾
+
+一次 Native 执行 r1/t2 原关节弧，三机共用 R5 增益。J6 实测峰速 59.767°/s，实际几何及 5088 笔 effort 配对通过。参考运动 4.13333 s；终点后观察 8 s，三项同时合格 0 拍，末帧仍差 20.903 mm、1.611°。R4 保留为正式基线，100°/s 工作范围仍未验证。[报告与六轴结果](202611/20261127/M3_N4_S2_B_R5_A_R6_SHARED_SERVO_LONG_MOTION_LOCAL_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R5 公共伺服候选通过固定代表子弧
+
+只改公共 J3/J4 阻尼，保留 R2 原 502 拍参考。J6 实测 29.531°/s，源 1151–1271 连续 121 拍合格，从运动开始至完成稳定窗口共 8.58333 s。三机 3810 笔 effort 全部配对，无软件裁剪。一次 App 后停止，100°/s 与 Carrier 3 m/s 档位仅作配置准备。[参数、实测与独立审阅](202611/20261127/M3_N4_S2_B_R5_A_R5_SHARED_SERVO_CANDIDATE_PREPARATION_AND_FIXED_REFERENCE_LOCAL_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R4 候选 T 局部 Native 验证
+
+T 与 R2 的运动起点 q/dq 和 WORLD 基座一致。697 拍运动、960 拍末端保持完整，三机 5691 笔 effort 全部配对。J6 实测 21.105°/s，J3 运动峰值误差绝对值降至 0.06730 rad。最长连续合格 48/121 个样本，8 秒窗内未达稳，运动加停稳总时间未知。一次 Native 已结束。[候选 T 结果与独立审阅](202611/20261127/M3_N4_S2_B_R5_A_R4_CANDIDATE_T_BOUNDED_NATIVE_TRACKING_AND_SETTLING_VALIDATION_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R3 时间律与增益依据离线决定
+
+决定 A，优先建议短测候选 T。完整精度配置与历史逐轴自由响应惯量最小值推导一致。只将参考加速度上限从 0.4 降至 0.2 rad/s²，纯 CPU 得到 697 拍、5.80833 s、J6 参考峰速 21.5833°/s。现有证据不足以指定统一新增益。本轮 Native 0 次，候选未部署，R4 保留为对照。[依据、数值与评价口径](202611/20261127/M3_N4_S2_B_R5_A_R3_BOUNDED_TIME_LAW_AND_GAIN_BASIS_REVIEW_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R2 离站跟踪与末端停稳观察
+
+一次局部 Native 完成 502 拍原运动参考和 960 拍末端保持，三机 5106 笔 effort 全部取得本 App 下一拍反馈。J6 实测峰值 30.202°/s，8 秒内无同时满足三项稳定阈值的样本；实际末态运输几何包络通过。软预计后继续运行，Timeline.stop 已返回，App.close 已调用，Python 返回未观测。整树 2602.359 s，已结束。[跟踪、停稳与收尾报告](202611/20261127/M3_N4_S2_B_R5_A_R2_TRACKING_DIAGNOSIS_HOLD_OBSERVATION_AND_CLOSEOUT_REPAIR_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A-R1 代表性关节速度 Native 复测
+
+r1 固定底座的 502 拍关节运动全部取得下一拍反馈。J6 实测峰值 29.71°/s，参考 29.97°/s。末端保持取得 112/120 个完整反馈，PLAY 墙钟在第 640 拍交接时到期。一次 App 占用 962.016 s，B 交付 0.34 m 片段的逐包 CPU 核对。[运动证据、限制来源与关闭记录](202611/20261127/M3_N4_S2_B_R5_A_R1_SPEED_LIMIT_CONSISTENCY_AND_REPRESENTATIVE_SHORT_NATIVE_RETEST_REPORT.md)
+
+# 2026-11-27 · S2-B-R5-A 工作速度配置与局部 Native 检查
+
+定向 CPU 与三机 18 轴原生 0.8 rad/s 读回通过。两次 App 共占用 41.844 s，唯一复测在第 5 拍因初始化计数交接遗漏停止。静止保持 12 笔提交有 9 笔下一拍反馈，A/B 实际运动均为 0 拍。计数修复通过 CPU 回归；完整 M3/N4 和训练均未启动。[本轮参数、首错与审阅](202611/20261127/M3_N4_S2_B_R5_A_SPEED_CONFIGURATION_AND_BOUNDED_NATIVE_MOTION_CHECK_REPORT.md)
+
+# 2026-11-27 · S2-B-R4 方案 C 正式 Runtime 与 M3/N4 指定分配验收
+
+单次正常初态 Native 完成并精确交付 4/4。r1 完成 t2 后接续 t1，完成非零离站、第二段运输与扫描。独立复算三机各 27,109 次 effort 提交及下一拍反馈，四套 WORLD 点云逐点重建通过，2,259 个 D12 块总奖励 3.0964，Terminal ACK 为 1，HAPPO 更新为 0。Camera release、source cleanup、Timeline.stop 和 STOPPED 已观察，App.close 返回为 NOT_OBSERVED。当前推荐正式对照输入为 `s2a_r4_standard_servo_input.json`，适用范围为本次指定分配和固定参数。[验收报告、四套扫描与恢复包](202611/20261127/M3_N4_S2_B_R4_STANDARD_SERVO_RUNTIME_INTEGRATION_AND_NATIVE_ACCEPTANCE_REPORT.md)
+
+# 2026-11-26 · S2-B-R3-R1 动态相机跟随及第二条完整轨迹
+
+r1/t2 从 k=5300 实测末段恢复，交付 283,201 个 WORLD 点。r0/t1 从受控运输持姿完成 5228 拍关节弧，原 PoseMonitor 到位误差 0.09694 mm、0.00835°，交付 262,412 个 WORLD 点。两次独立采集、逐点复算、业务 OFF 和设备 release 均通过。基础 App 2 次，复测 0，R4 未启动。[正式报告与扫描文件](202611/20261126/M3_N4_S2_B_R3_R1_DYNAMIC_CAMERA_FOLLOW_AND_SECOND_FULL_TRAJECTORY_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-26 · S2-B-R3 标准关节伺服隔离 Native 验证
+
+方案 C 完成 r1/t2 高负载 600 拍和完整定位，到位误差 0.04366 mm、0.003265°，原稳定窗口通过。相机仍从初态取景，85 个 drawable 未形成合格点云或正常 OFF。最后一次隔离 App 在 PLAY 前遇到 Carrier 图层错误，最终修正已通过实际资产的离线回归。隔离 4/4，正式集成 0/1，保留 A2 默认路径。[正式报告与独立证据](202611/20261126/M3_N4_S2_B_R3_STANDARD_JOINT_SERVO_ISOLATED_NATIVE_VALIDATION_REPORT.md)
+
+# 2026-11-25 · S2-B-R2 标准控制器与六轴驱动评估
+
+基于三条历史 Native 反馈和 12 个 robot/task 配对的代表性关节弧，J4 模型静载峰值 11.063 Nm，J2 为 142.158 Nm。建议隔离验证标准关节轨迹、显式 PD 与官方重力前馈的组合，以 A2 为唯一对照。已给出六轴候选、35 mrad 迁移判断及最多四次隔离 App 的对照计划。本轮 Native 0 次，停在方案审阅。[正式报告及逐轴依据](202611/20261125/M3_N4_S2_B_R2_STANDARD_CONTROLLER_REUSE_AND_DRIVE_CONFIGURATION_ASSESSMENT_REPORT.md)
+
+# 2026-11-25 · S2-B-R1 长程 A2 跟踪诊断
+
+离线对齐 7,824 个 A2 提交及其下一反馈。r1/t2 最后 20 步 J4 活动目标移动 −0.580 mrad，实际反向移动 +1.109 mrad。末帧模型抗重力需求 −10.076 Nm，活动双目标线性 PD 估计 −10.958 Nm。J4 力矩余量是首要验证因素，实际饱和未知。提出下一轮 10/11 Nm 配对短窗，本轮 Native 0 次。[诊断报告、六张图与原始对齐数据](202611/20261125/M3_N4_S2_B_R1_LONG_HORIZON_A2_TRACKING_DIAGNOSIS_REPORT.md)
+
+# 2026-11-25 · S2-B 完整自然多任务执行集成验证
+
+唯一一次 Native 合法分配 [0,2,3]，三机并行，r1/t2 与 r2/t3 完成运输并进入 A2。Physics 9836，r1/t2 的 joint_4 候选间隙 35.060576 mrad，触发全队停止。0/4 交付，819 个 D12 奖励合计 −0.3276。完整 Journal 已单遍独立审阅，确认有效执行前缀。[正式报告、首错复算及资源账本](202611/20261125/M3_N4_S2_B_FULL_NATIVE_MULTI_TASK_EXECUTION_INTEGRATION_REPORT.md)
+
+# 2026-11-25 · S2-A 自然执行准备与系统集成
+
+r0/t3 新 Station/IK 在 Physics 242 到位，得到 307,200 个真实 WORLD 点并正常 OFF。实际 nearest 在 CPU 第 5,580 步触发 r0/r2 车体几何拒绝。外部首轮 [0,2,3] 通过 477 个同步边界抽样；恢复 nearest 会让 r2 在 t1 目标占位处受阻。建议完整诊断明确指定 r1 接续 t1。正常 App 1 次、319.328 s，备用未用，四任务自然 Native 待审。[正式报告、失败传播表与实验预算](202611/20261125/M3_N4_S2_A_NATURAL_EXECUTION_READINESS_AND_INTEGRATION_REPORT.md)
+
+# 2026-11-25 · S1-R1 点到点路径规划与自然执行准备
+
+r2/t3 取得 307,200 个有效 WORLD 点；r0/t3 第 9 步触发原 35 mrad 保护。r0 双向 4.313105 m 绕行和后续 A2 通过 CPU 核查。新域 12/12 边，nearest 首轮 [3,2,0]；同步轨迹在第 5,320 步首次出现 r0/r2 几何拒绝。正常 App 2 次，共 320.094 s。[正式报告与证据](202611/20261125/M3_N4_S1_R1_POINT_TO_POINT_ROUTE_INTEGRATION_AND_EXECUTION_READINESS_REPORT.md)
+
+# 2026-11-25 · S1 / M2-B-R6-R3 自动执行准备与剩余 Pair 恢复
+
+CSV 自动准备及复用已通过 CPU 验证。r0/t0 实际扫描 307,200 点并正常 OFF；r2/t3 最终新方案仅 CPU。nearest 初始分配后，r0/t3→t0 接续在工件几何受阻。正常 3 次、工程备用 1 次，合计 341.297 s。[正式报告与实测文件](202611/20261125/M3_N4_M2_B_R6_R3_AUTOMATED_EXECUTION_PREPARATION_AND_REMAINING_PAIR_RECOVERY_REPORT.md)
+
+# 2026-11-25 · M2-B-R6-R2 执行保护审查与定向 Native 恢复
+
+r1/t2 真实 mounted RGB-D 产生 283,214 个有效 WORLD 点，独立 custody 后正常 OFF。r0/t0、r2/t3 保留 35 mrad 保护。r1/t1→t2 的非零离站独立回放通过 CPU 验证。本轮正常 App 1 次，241.203 s。[正式报告与实测文件](202611/20261125/M3_N4_M2_B_R6_R2_EXECUTION_GUARD_REVIEW_AND_TARGETED_NATIVE_RECOVERY_REPORT.md)
+
+# 2026-11-25 · M2-B-R6-R1 统一 C1 与执行可行性恢复
+
+三台 mounted CR12 读回同一 C1。r1/t2 两次稳定保持，Camera WORLD 检查均在 ON 前停止；r0/t0 与 r2/t3 各触发命令间隙保护。6 条 CPU 候选中仅替换 r0/t3。4 次 App 共 547.390 s，真实扫描 0/3。[正式报告与原始证据](202611/20261125/M3_N4_M2_B_R6_R1_UNIFIED_DRIVE_CONFIGURATION_AND_EXECUTION_FEASIBILITY_RECOVERY_REPORT.md)
+
+# 2026-11-25 · M2-B-R6 实际蒙皮 M3/N4 执行域
+
+32 个候选中心在 0.300 m 首交原蒙皮，冻结四任务、六条 CPU 许可边。两次 mounted r1 保持分别在 Physics 25 和 122 停止，未进入业务采集。正常 App 2 次，共 127.655 s，备用 0 次。自然入口的 M3/N4 OPEN 和相机绑定通过 CPU 检查，近距受载姿态仍待解决。[正式报告、WORLD 图和配置](202611/20261125/M3_N4_M2_B_R6_MEASUREMENT_CONSISTENT_VIEWPOINT_SET_AND_EXECUTION_DOMAIN_PREPARATION_REPORT.md)
+
+# 2026-11-25 · M2-B-R5 扫描测量模型与视点几何
+
+原三机 Layout-B 中的独立固定参考相机使用新版测量模型，取得 307,200 个有效 WORLD 点并正常 OFF。全量几何盘点显示，原 N50 的 50 个视点均超出 0.5 m；历史 r1/t13 中心光轴在 2.729337 m 命中。下一项等待与原工件和测量范围一致的代表视点输入。[正式报告、全量盘点与实际扫描文件](202611/20261125/M3_N50_M2_B_R5_SCANNER_MEASUREMENT_MODEL_AND_VIEWPOINT_CONSISTENCY_REPORT.md)
+
+# 2026-11-25 · M2-B-R3-R4 原三机隔离扫描通过
+
+r1/t13 在 Physics 122 达到稳定保持，专属 drawable 交付同帧 RGBA 与米制光轴深度；115,342 个 WORLD XYZ 已独立核验，Physics 125 完成 accepted_window_v1 正常业务 OFF。标准 SDK getter 在预热后仍为空。3 次正常 App 共 460.922 s，备用未用。Camera 专项停止；下一步待授权接入自然 r1/t13 任务入口。[正式报告、实图、深度和 PLY](202611/20261125/M3_N50_M2_B_R3_R4_HEADLESS_SCAN_READBACK_RECOVERY_REPORT.md)
+
+# 2026-11-25 · M2-B-R3-R3 Headless RGB-D 与点云
+
+标准场景在同产品重绑 annotator 后取得新帧 23，导出 30,276 个 WORLD XYZ。原三机 I1 稳定保持后取得 51 个专属产品新帧，RGB 均为空；I2 在 PLAY 前遇到 Windows 文件替换拒绝。新版扫描包在 CPU 通过原交付、一次奖励和退役。四次 Native 共 291.296 s；下一项为单次三机隔离读回与正常业务 OFF 复测，待另行授权。[正式报告及原始 RGB-D 文件](202611/20261125/M3_N50_M2_B_R3_R3_HEADLESS_RGBD_AND_POINT_CLOUD_ACQUISITION_REPORT.md)
+
+# 2026-11-25 · Headless 像素定位与多任务 CPU 准备
+
+短 App 4 次，owned-tree 共 657.531 s。标准 Camera 取得 frame 18。原 r1/t13 三次均到位，专属产品 SDK buffer 均为空，未触发正常 OFF 或完整自然复测。r1/t13→t41 非零姿态离站、r0/t48＋r1/t13＋r2/t46 并行及共享 t38 均已形成 CPU 候选。复核 150 对及 192 个补充站位，首站覆盖仍为 34/50。[采集报告](202611/20261125/M3_N50_M2_B_R3_R2_HEADLESS_RGB_OUTPUT_RECOVERY_REPORT.md) · [CPU 准备报告](202611/20261125/M3_N50_MULTI_TASK_EXECUTION_CPU_PREPARATION_REPORT.md)
+
+# 2026-11-24 · M2-B-R3-R1 隔离采集续接
+
+两次实验均在 Physics 122 达到真实稳定窗口。Headless 的 54 次 SDK 更新返回空 RGB buffer；GUI 在 frame 409 取得 640×480 RGBA，真实 OFF 回读后同边界完成新版业务关闭。累计 owned-tree 403.578 s。下一缺项为 Headless 颜色 RenderVar 到 host buffer 的输出。[正式报告、原图及独立审阅](202611/20261124/M3_N50_M2_B_R3_R1_ISOLATED_CAMERA_CONTINUATION_AND_ACQUISITION_CONTRACT_SIMPLIFICATION_REPORT.md)
+
+# 2026-11-24 · M2-B-R3 Camera 采集诊断
+
+R2 的 43 次 graphics 中，1 次在 ON 前，42 次在 ON 后；窗口内专属产品新帧与 getter 结果 UNKNOWN。两次 Headless 隔离均在 Camera ON 前停止，累计 owned-tree 52.079 s。第二次在 Physics 5 触发夹具初始化计数保护，后续修正仅经 CPU 复核。判定为 CONTROLLED_HOLD_NOT_ESTABLISHED。[正式报告与独立复算](202611/20261124/M3_N50_M2_B_R3_CAMERA_ACQUISITION_DIAGNOSIS_AND_ISOLATED_NATIVE_COMPARISON_REPORT.md)
+
+# 2026-11-24 · M2-B-R2 自然代表性复测
+
+r1/t13 于 Physics 9793 通过原 PoseMonitor。Camera ON 后有 43 次 graphics 查询，9836 的 W8 受 ACTIVE_CAPTURE 剩余 1.125 s 裁剪并超时，0/50 完成。单遍审阅验证 9836 步有效前缀，同一 7089 READY 的 Journal 减少 33.29%，墙钟增加 16.49%。一次 App，资源 CLOSEOUT_PARTIAL。[正式报告、等待分布与首错](202611/20261124/M3_N50_M2_B_R2_HANDOFF_BUDGET_EVIDENCE_COMPACTION_AND_NATIVE_RETEST_REPORT.md)
+
+# 2026-11-24 · M2-B-R1 交接预算与证据精简审查
+
+Physics 7090 的 entry→capture 为 4.203 s，相邻 7089 为 0.687 s；owner 迟到释放，未取得正常交接。建议下一轮显式采用固定 8 s、离线统计超过 5 s 的等待，去掉普通行重复编码，并缩减成功几何记录。未实施、未启动 App。等待 GPT 和用户审阅。[时序、成本与实施方案](202611/20261124/M3_N50_M2_B_R1_RUNTIME_CRITICAL_PATH_AND_EVIDENCE_SIMPLIFICATION_REVIEW.md)
+
+# 2026-11-24 · M2-B C1 代表性 Native 执行
+
+C1 在 r1 自然停车和 A2 首次提交前保持 150/60 Nm 与 J4 Kp 300。6065 条已提交命令取得真实反馈，峰值 32.780 mrad。Physics 7090 的 5 s owner 交接超时，#6066 未提交，完成 0/50。单遍审阅验证到该边界。一次 App，CLOSEOUT_PARTIAL；等待 GPT 和用户审阅。[正式报告与首错证据](202611/20261124/M3_N50_M2_B_C1_REPRESENTATIVE_NATIVE_TASK_COMPLETION_REPORT.md)
+
 # 2026-11-24 · CR12 R1–R8 里程碑收口与手动提交审查
 
 C1 单机 A2 与 PoseMonitor 结论保留，第二次 App 关闭失败单列。15 个长期数据输入归入 configs/pre；隔离 CPU 验证覆盖代表性任务和 R8 新冻结流程。自然 M3/N50 与 HAPPO 留待后续授权。[收口报告](202611/20261124/CR12_R1_R8_MILESTONE_CLOSURE_AND_PERSISTENT_CONFIG_DEPENDENCY_CLEANUP_REPORT.md) · [手动提交清单](202611/20261124/CR12_R1_R8_MANUAL_COMMIT_MANIFEST.md)

@@ -1,0 +1,13 @@
+{
+  "identity": "cr12_bounded_motion_speed_v1",
+  "servo_base": "cr12_standard_joint_servo_v1.json",
+  "robot_ids": [0, 1, 2],
+  "carrier_reference_m_s": 1.0,
+  "carrier_acceleration_m_s2": 0.04,
+  "yaw_reference_rad_s": 0.15,
+  "yaw_acceleration_rad_s2": 0.3,
+  "joint_reference_rad_s": 0.5235987755982988,
+  "joint_acceleration_rad_s2": 0.4,
+  "native_joint_rad_s": 0.8,
+  "actual_joint_guard_rad_s": 0.85
+}

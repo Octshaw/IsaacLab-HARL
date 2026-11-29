@@ -1,0 +1,5 @@
+id,pose_type,coordinate_frame,units,quaternion_order,scanner_forward_axis,scanner_up_axis,viewpoint_quaternion_meaning,x,y,z,qw,qx,qy,qz
+0,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,0.7460063165,-0.5194140826,1.48601776,0.7052082339,0.05178172322,-0.05178172322,0.7052082339
+1,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,-1.153537279,-0.4960381402,1.22366196,0.673494695982,0.215512795749,0.209745324179,0.675252566332
+2,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,-1.211718347,0.08346583534,1.531522542,0.687960885976,-0.162723411315,0.261378927139,-0.657200096793
+3,scanner_pose_in_world,world,meters,"qw,qx,qy,qz",+X,+Z,scanner_frame_orientation_in_world,1.208639915,0.05385604031,1.697463376,0.7025217366,0.07794570868,0.07788379383,-0.7030802165

@@ -31,7 +31,7 @@ def digest(path):
 
 
 class Study:
-    def __init__(self, robot):
+    def __init__(self, robot, scene=None):
         from _cr12_collision_refinement import load_accepted_inputs
         from _cr12_layout_b_scenario import load_training_scenario
         from _cr12_multi_robot_fixture import paths
@@ -39,7 +39,7 @@ class Study:
         from _cr12_transport_envelope import DEFAULT_URDF
 
         self.robot = robot
-        self.scene = load_training_scenario(M1 / m1.MAP_NAME, 120)
+        self.scene = scene or load_training_scenario(M1 / m1.MAP_NAME, 120)
         self.model = pc.KinematicModel.from_derived_urdf(DEFAULT_URDF)
         src = load_accepted_inputs(DEFAULT_URDF)
         self.guard = m1.source_context(src)
@@ -86,14 +86,14 @@ class Study:
         return pc.CommandIntegrator(np.zeros(6), profile=motion_for(self.scene.profile,scenario=self.scene))
 
 
-def replay(study, task, mode, output, *, controller=None, start_dq=None, endpoint=None, base_override=None):
+def replay(study, task, mode, output, *, controller=None, start_q=None, start_dq=None, endpoint=None, base_override=None):
     """Recompute each float32 command. Geometry results are independent observations."""
     station = study.scene.station(study.robot,task)
     base = se2_pose(*station) if base_override is None else base_override
     if base_override is not None:
         station = [*base[:3,3], math.atan2(base[1,0],base[0,0])]
     ctrl = controller if controller is not None else study.controller()
-    q = ctrl.previous.astype(float)
+    q = ctrl.previous.astype(float) if start_q is None else np.array(start_q, dtype=float)
     dq = np.zeros(6) if start_dq is None else np.array(start_dq)
     q0, dq0 = q.copy(), dq.copy()
     start_generation = ctrl.generation
@@ -245,30 +245,39 @@ def audit(study,output):
     m1.save(output/"station_audit.json",dict(envelope=manifest,b1=branches,missing_tasks=empty))
 
 
-def carrier_segment(study,start,task,first,ctrl,dq):
+def carrier_segment(study,start,task,first,ctrl,dq,*,agv_start=None):
     from _cr12_task_station_planar_contract import compile_trajectory
 
     xyz,quat=pc.pose_to_wxyz(start)
     packet=np.asarray([*xyz,*quat[1:],quat[0]],dtype=np.float32).astype(float)
-    plan=compile_trajectory(packet,start,profile=study.scene.profile,robot_id=study.robot,task_id=task,
+    extra={}
+    if getattr(study.scene,'route_planner',None):
+        from _cr12_point_to_point import peer_disks
+        extra['peer_footprints']=peer_disks(study.parked,study.robot)
+    plan=compile_trajectory(packet,start if agv_start is None else agv_start,**extra,profile=study.scene.profile,robot_id=study.robot,task_id=task,
           first_route=first,scenario=study.scene,planning_policy=study.scene.planning_policy)
     q=ctrl.previous.astype(float)
     qhold=q.copy()
     failures=[]
     poses=plan["A"]
+    indices={len(poses)-1,*range(0,len(poses),40)}
+    if "point_to_point" in plan:
+        from _cr12_point_to_point import geometry_indices
+        indices=geometry_indices(len(poses),plan["point_to_point"])
     for i,base in enumerate(poses):
         if not first:
             cmd=ctrl.propose(q,dq,qhold)
             ctrl.commit(cmd,cmd.q,cmd.dq)
             q,dq=cmd.q.astype(float),cmd.dq.astype(float)
-        if i%40==0 or i==len(poses)-1:
+        if i in indices:
             station=[*base[:3,3], math.atan2(base[1,0],base[0,0])]
             check=study.geometry(station,q,"PASSIVE" if first else "TRANSPORT_JOINT_HOLD")
             if check["failures"]:
                 failures.append(dict(index=i,problems=check["failures"]))
     return dict(robot=study.robot,task=task,first=first,start=start.tolist(),end=poses[-1].tolist(),
+                **({"path":plan["point_to_point"]} if "point_to_point" in plan else {}),
                 q_hold=qhold.tolist(),q_end=q.tolist(),dq_end=np.asarray(dq).tolist(),generation=ctrl.generation,
-                failures=failures,metrics=plan["metrics"])
+                failures=failures,geometry_samples=len(indices),metrics=plan["metrics"])
 
 
 def chain(study,output):

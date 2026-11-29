@@ -45,7 +45,10 @@ def author_mounted_scene(stage, *, scenario=None):
     if getattr(scenario,'layout_b_workpiece',False):
         from _cr12_layout_b_workpiece import author
         context['workpiece']=author(stage,scenario)
-        for robot in robots:robot['workpiece']=context['workpiece']
+        from _cr12_workpiece_pairs import KEY
+        for robot in robots:
+            robot['workpiece']=context['workpiece']
+            robot['geometry'][KEY]=context['workpiece']
         context['demo_surfaces']=[]
     else:
         from _cr12_demo_surfaces import author as author_demo_surfaces
@@ -161,6 +164,36 @@ def cross_geometry(context,samples):
     return dict(result,carrier_cross_pairs=21,carrier_min_axis_gap_m=min(gaps),
         logical_shape_pairs=121,contact_proven=False)
 
+GEOMETRY_SUMMARY_FIELDS=('status','configurations_checked','shape_pairs_each','evidence_kind','physics_operations')
+
+
+def geometry_record(result, phases, clock):
+    """Project only the complete success shape returned by validate_team_candidates."""
+    m=len(phases)
+    pairs=9*m*(m-1)//2
+    local=result.get('local')
+    cross=result.get('cross')
+    if (set(result)==set(GEOMETRY_SUMMARY_FIELDS).union(('clock','phases','local','cross')) and result['status']=='PASS'
+            and result.get('clock')==clock and result.get('phases')==phases
+            and result['configurations_checked']==pairs and result['shape_pairs_each']==121
+            and isinstance(local,list) and len(local)==m
+            and all(isinstance(group,list) and len(group)==3 and all(
+                isinstance(check,dict) and check.get('status')=='PASS' and isinstance(check.get('evidence'),dict)
+                and {'carrier_geometry','original_collision','original_envelope'}<=check['evidence'].keys()
+                and {'physics_operations','original_numeric_guards_relaxed'}<=check.keys()
+                and check.get('problems')==[] for check in group) for group in local)
+            and isinstance(cross,list) and len(cross)==pairs and all(isinstance(check,dict)
+                and check.get('logical_shape_pairs')==121 and {'robot_pair','left','right','logical_pairs','coarse_tests','coarse_separated','fine_pairs_checked',
+                     'minimum_axis_gap_m','gap_basis','roots','carrier_cross_pairs','carrier_min_axis_gap_m','contact_proven'}<=check.keys()
+                for check in cross)):
+        summary=dict(geometry_evidence='compact_pass_v1',result={k:result[k] for k in GEOMETRY_SUMMARY_FIELDS})
+        from _cr12_workpiece_pairs import KEY
+        if KEY in local[0][0]['evidence']:
+            summary[KEY]=[[row['evidence'][KEY] for row in group] for group in local]
+        return summary
+    return dict(geometry_evidence='full_diagnostic_v1',result=result)
+
+
 def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,phases=('PASSIVE','PASSIVE')):
     """Both actuals, simultaneous FK mid/end, and all mixed slot combinations.
 
@@ -191,6 +224,10 @@ def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,
             v.update(q=q.copy(),root_pose=base.copy(),body_poses=ctx['model'].forward(q,base))
             v['carrier']['pose']=c.copy();rows.append(v)
         checks=[validate_slot_geometry(ctx,v,phase=phases[r]) for v in rows]
+        from _cr12_workpiece_pairs import KEY, require_pairs
+        if KEY in ctx.get('geometry',{}):
+            for variant,check in zip(rows,checks):
+                check['evidence'][KEY]=require_pairs(ctx,variant['body_poses']['link_6'])
         if any(x['status']!='PASS' for x in checks):
             raise ValueError('Robot local candidate geometry failed: '+str(dict(robot_id=r,checks=checks)))
         variants.append(rows);local_results.append(checks)

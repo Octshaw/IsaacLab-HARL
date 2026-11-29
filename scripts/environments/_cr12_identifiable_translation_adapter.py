@@ -58,6 +58,7 @@ class IdentifiableTranslationNumpyAdapter(DriveEvidenceNumpyAdapter):
             self._reject('Controller must be initialized once at the first fresh sample')
         from _cr12_demo_spec import motion_for
         self.controller = ActualOnlyController(sample['q'],
+            actual_speed_limit=getattr(self.configuration,'ACTUAL_JOINT_SPEED_LIMIT',.25),
             limits=self.parameter_admission['joints']['get_dof_limits'],
             profile=motion_for(self.candidate_profile) if getattr(self,'motion_profile',None) is None else self.motion_profile)
         self._controller_id = id(self.controller)

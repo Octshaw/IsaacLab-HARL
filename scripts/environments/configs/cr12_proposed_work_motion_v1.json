@@ -1,0 +1,24 @@
+{
+  "identity": "cr12_proposed_work_motion_v1",
+  "status": "PROPOSED_NOT_NATIVE_VALIDATED",
+  "profiles": {
+    "work": {
+      "arm_joint_reference_limit_rad_s": [
+        1.7453292519943295,
+        1.7453292519943295,
+        1.7453292519943295,
+        1.7453292519943295,
+        1.7453292519943295,
+        1.7453292519943295
+      ],
+      "carrier_reference_limit_m_s": 3.0
+    }
+  },
+  "robot_profile": {
+    "r0": "work",
+    "r1": "work",
+    "r2": "work"
+  },
+  "carrier_design_limit_m_s_user_supplied": 5.0,
+  "carrier_long_distance_experience_m_s_user_reported": 3.0
+}

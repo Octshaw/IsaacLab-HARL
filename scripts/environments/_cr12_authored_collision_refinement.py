@@ -18,7 +18,7 @@ VERSION = 'authored_body_vertex_support_v1'
 PROVIDER = 'current_hull_normals_then_world_cube_support_lp_v1'
 RESELECTED_ID = 'cr12_layout_b_m3n50_reselected_first_requests_v1'
 CONTROLLED_ID='cr12_layout_b_m3n50_controlled_first_requests_v1'
-LAYOUT_B_IDS = ('cr12_layout_b_m3n50_probe_v1', 'cr12_layout_b_m3n50_first_requests_v1', RESELECTED_ID, CONTROLLED_ID)
+LAYOUT_B_IDS = ('cr12_layout_b_m3n50_probe_v1', 'cr12_layout_b_m3n4_surface_v1', 'cr12_layout_b_m3n50_first_requests_v1', RESELECTED_ID, CONTROLLED_ID)
 
 
 def digest(value):

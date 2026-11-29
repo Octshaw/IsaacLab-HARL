@@ -269,7 +269,11 @@ def child(attempt):
         status.update(app_attempts=1, phase='constructor_begin', kit_args=args.kit_args)
         persist()
         started = time.perf_counter()
-        launcher = AppLauncher(args, fast_shutdown=True)
+        launcher_type=AppLauncher
+        if hasattr(contract,'warmup_natural_cameras'):
+            from run_cr12_isolated_camera import single_stage_launcher
+            launcher_type=single_stage_launcher(AppLauncher)
+        launcher = launcher_type(args, fast_shutdown=True)
         app = launcher.app
         import carb
         import omni.kit.app
@@ -288,6 +292,8 @@ def child(attempt):
         if representative:
             runtime = host.start_episode()
             phase = 'representative_parked' if runtime.bounded_parked else 'representative_time_limit'
+            if getattr(contract,'natural_terminal',False) and runtime._complete:
+                phase = 'natural_terminal_complete'
             status.update(phase=phase,update_count=0,clock=runtime.clock(),
                           counts=dict(runtime.bridge.counts),ledger=runtime.bridge.nearest_reward.summary())
         else:
@@ -355,7 +361,7 @@ def supervise(attempt, run=None, *, representative_record=None):
     result = dict(forced=False, app_launch_commands=0)
     if representative_record is not None:
         result['administrative_budget'] = budget
-    deadline = budget['owned_hard_deadline_s']
+    deadline = budget['owned_hard_deadline_s'] if budget['owned_hard_deadline_s'] is not None else float('inf')
     try:
         with (attempt/'console.txt').open('xb') as log:
             process = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', '-u', str(Path(__file__).resolve()),
@@ -364,8 +370,13 @@ def supervise(attempt, run=None, *, representative_record=None):
             job.assign(process)
             job.resume(process)
             result.update(app_launch_commands=1, pid=process.pid)
+            from _cr12_failure_closeout_contract import poll_stop_origin
+            trace_offset=0
             constructor_deadline = None
             while job.pids():
+                if limits.get('soft_resource_wall'):
+                    trace_offset,stop=poll_stop_origin(attempt/'episode_000/entry_trace.jsonl',trace_offset)
+                    if stop is not None:deadline=min(deadline,stop+limits['closing_s'])
                 if (attempt/'native.json').exists():
                     snapshot = json.loads((attempt/'native.json').read_text(encoding='utf8'))
                     if snapshot['phase'] == 'constructor_begin':
@@ -396,7 +407,11 @@ def supervise(attempt, run=None, *, representative_record=None):
     status_path = attempt/'native.json'
     status = json.loads(status_path.read_bytes()) if status_path.exists() else {}
     if representative_record is not None:
-        return 0 if status.get('phase')=='representative_parked' and status.get('close_call_returned') and not result['forced'] else 1
+        expected_phase=('natural_terminal_complete' if frozen.get('surface_input','').startswith('s2a_') else 'representative_parked')
+        if frozen['limits'].get('soft_resource_wall'):
+            # The owned tree can exit inside App.close. Its Python return remains a separate receipt.
+            return 0 if status.get('phase')==expected_phase and status.get('close_started') and not result['forced'] and not result['remaining'] else 1
+        return 0 if status.get('phase')==expected_phase and status.get('close_call_returned') and not result['forced'] else 1
     return 0 if status.get('phase') in ('updates_completed','two_updates_completed') else 1
 
 
@@ -409,8 +424,19 @@ if __name__ == '__main__':
         parser.add_argument("--config", type=Path, default=PILOT)
         parser.add_argument("--execution-file", type=Path, help="Versioned Layout-B allowed pairs and stations")
         parser.add_argument("--representative-preflight", type=Path, help="Frozen external-nearest M2-A verification")
+        parser.add_argument("--surface-input", type=Path, help="M3/N4 versioned natural execution input, no policy update")
+        parser.add_argument("--surface-horizon",type=int)
+        parser.add_argument("--surface-request-wall-s",type=float)
+        parser.add_argument("--surface-owned-wall-s",type=float)
         args = parser.parse_args()
         from dataclasses import replace
+        if args.surface_input:
+            from _cr12_surface_contract import natural_record
+            if None in (args.surface_horizon,args.surface_request_wall_s,args.surface_owned_wall_s):
+                parser.error('Surface execution requires explicit horizon, request wall and owned-tree wall')
+            record=natural_record(args.surface_input,args.attempt.resolve().parent,args.surface_horizon,
+                                  args.surface_request_wall_s,args.surface_owned_wall_s)
+            raise SystemExit(supervise(args.attempt.resolve(),representative_record=record))
         if args.representative_preflight:
             raise SystemExit(supervise(args.attempt.resolve(),representative_record=json.loads(args.representative_preflight.read_bytes())))
         run = TrainingConfig.read(args.config)

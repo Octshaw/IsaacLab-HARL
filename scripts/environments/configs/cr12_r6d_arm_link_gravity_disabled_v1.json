@@ -1,0 +1,35 @@
+{
+  "identity": "cr12_r6d_arm_link_gravity_disabled_v1",
+  "labels": [
+    "DIAGNOSTIC_GRAVITY_DISABLED_CANDIDATE",
+    "NOT_PRODUCTION_DEPLOYED",
+    "FULL_TASK_POSITIONING_NOT_VALIDATED"
+  ],
+  "parent": "cr12_pure_native_acceleration_v1",
+  "shared_robots": [
+    0,
+    1,
+    2
+  ],
+  "joints": [
+    "joint_1",
+    "joint_2",
+    "joint_3",
+    "joint_4",
+    "joint_5",
+    "joint_6"
+  ],
+  "gravity_scope": "revolute joint body1; fixed Scanner lumped in link_6",
+  "stiffness": 576,
+  "damping": 72,
+  "reference": "logs/scan_assignment/s2_b_r6_c_native_acceleration_gain_tuning/w24_z15/paired.npz",
+  "effort_limits_Nm": [
+    100,
+    300,
+    120,
+    60,
+    30,
+    30
+  ],
+  "external_effort": 0
+}

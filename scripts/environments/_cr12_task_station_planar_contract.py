@@ -477,7 +477,7 @@ def station_metrics(actual_agv, station=None, *, profile=None, scenario=None, ro
     return _result(failures, metrics=metrics, position_error_m=pe, rotation_error_rad=ae)
 
 
-def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_id=None, first_route=None, scenario=None, planning_policy=None):
+def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_id=None, first_route=None, scenario=None, planning_policy=None, peer_footprints=None):
     """Compile fresh input once. Original source/mount checks precede admission."""
     if A0_pose is None and isinstance(B0_xyzw, dict):
         sample = B0_xyzw
@@ -541,24 +541,60 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
     general_station=bool(shared and scenario.allow_station_translation_without_yaw)
     if not general_station and (distance <= 0 or (not multi and abs(dyaw-math.pi/12) > .001) or (multi and abs(dyaw)<=1e-12)):
         raise ValueError('Fresh route is outside approved task direction/yaw domain')
+    route_record=None
+    legs=[(A0[:3,3].copy(),0.,delta,dyaw)]
+    chord_length=distance
+    if getattr(scenario,'route_planner',None):
+        from _cr12_point_to_point import RouteUnavailable,select
+        if peer_footprints is None:
+            raise ValueError('Point-to-point transport requires current peer footprints')
+        start=[*A0[:3,3],math.atan2(A0[1,0],A0[0,0])]
+        route_record=select(start,end_station,scenario._document['workpiece']['expected_world_bounds'],
+                            peer_footprints,scenario.route_planner,coordinate_domain)
+        if not route_record['waypoints']:
+            raise RouteUnavailable(route_record)
+        if route_record['selection']=='detour':
+            legs=[]
+            angle=0.
+            for source,target in zip(route_record['waypoints'],route_record['waypoints'][1:]):
+                turn=(target[3]-source[3]+math.pi)%(2*math.pi)-math.pi
+                offset=np.array([target[0]-source[0],target[1]-source[1],0.])
+                legs.append((np.array([*source[:2],A0[2,3]]),angle,offset,turn))
+                angle+=turn
+            distance=route_record['length_m']
     if multi:
         planning_v_max=.1 if planning_policy is None else planning_policy.planning_v_max
         if planning_policy is not None:
             policy_domain=planning_policy.validate_domain(lever_m=float(np.linalg.norm(M0[:3,3])),
                 h_native=H,coordinate_domain_m=coordinate_domain)
-        n=max(900,math.ceil(max(900*H,1.875*distance/planning_v_max,1.875*abs(dyaw)/.15)/H))
+        intervals=[max(900,math.ceil(max(900*H,1.875*float(np.linalg.norm(offset))/planning_v_max,
+                                        1.875*abs(turn)/.15)/H)) for _,_,offset,turn in legs]
+        from _cr12_speed_integration import work_for
+        work=work_for(scenario,robot_id)
+        if work is not None:
+            from _cr12_bounded_motion import duration
+            intervals=[max(1,math.ceil(max(
+                duration(float(np.linalg.norm(offset)),min(planning_v_max,work['carrier_reference_m_s']),
+                         work['carrier_acceleration_m_s2']),
+                duration(abs(turn),work['yaw_reference_rad_s'],work['yaw_acceleration_rad_s2']))/H))
+                       for _,_,offset,turn in legs]
+        n=sum(intervals)
         target_count=n+3;central_targets=tuple(n//2+i for i in (-1,0,1,2))
         route_cap=(scenario.first_route_cap if first_route else scenario.continuation_route_cap) if shared else (1042 if first_route else 903)
         if target_count>route_cap:
             raise ValueError('Compiled M2 route exceeds its approved first/continuation target budget')
     A = []; C = []
-    for index in range(target_count):
-        u = min(index, n)/n
-        s = 10*u**3-15*u**4+6*u**5
-        pose = A0.copy()
-        pose[:3, 3] = A0[:3, 3]+s*delta
-        pose[:3, :3] = pc.rotation_axis_angle([0, 0, 1], s*dyaw)@A0[:3, :3]
-        A.append(pose); C.append(pose@pc.inverse_pose(M0))
+    intervals=intervals if multi else [n]
+    for leg,(origin,angle,offset,turn) in enumerate(legs):
+        steps=intervals[leg]
+        for index in range(0 if leg==0 else 1,steps+1):
+            u=index/steps
+            s=10*u**3-15*u**4+6*u**5
+            pose=A0.copy()
+            pose[:3,3]=origin+s*offset
+            pose[:3,:3]=pc.rotation_axis_angle([0,0,1],angle+s*turn)@A0[:3,:3]
+            A.append(pose); C.append(pose@pc.inverse_pose(M0))
+    A.extend([A[-1]]*2); C.extend([C[-1]]*2)
     targets = np.asarray([_packet(pose) for pose in C], dtype=np.float32)
     targets[0] = B0
     for index in range(1, target_count):
@@ -581,7 +617,8 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
     wq = max(ci['angular_acceleration'], ai['angular_acceleration'])+4*1.001*etheta/H**2
     if max(ci['angular_speed'], c['angular_speed'])*H+2*etheta >= .1:
         raise ValueError('SO(3) relative rotation exceeds the approved Log domain')
-    if (max(c['linear_speed'], a['linear_speed']) > .1 or max(c['angular_speed'], a['angular_speed']) > .15
+    linear_command_limit = work['carrier_reference_m_s'] if multi and work else .1
+    if (max(c['linear_speed'], a['linear_speed']) > linear_command_limit or max(c['angular_speed'], a['angular_speed']) > .15
             or not max(c['linear_acceleration'], a['linear_acceleration']) <= aq <= .1
             or not max(c['angular_acceleration'], a['angular_acceleration']) <= wq <= .3):
         raise ValueError('Fresh float32 command exceeds original input speed/acceleration budget')
@@ -589,7 +626,7 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
             or not np.array_equal(targets[n], targets[n+1]) or not np.array_equal(targets[n+1], targets[n+2])
             or np.any(c['velocity'][n+2:]) or np.any(c['acceleration'][n+2:])):
         raise ValueError('Identity, exact final repeats or true-stop transition changed')
-    direction = delta/distance if distance>0 else np.zeros(3)
+    direction = delta/chord_length if chord_length>0 else np.zeros(3)
     witness = {}
     for name, series in (('carrier', c), ('agv', a)):
         linear = min(float(series['velocity'][i, :3]@direction) for i in central_targets)
@@ -633,6 +670,8 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
             first_no_submission_acceleration=c['acceleration'][n+3].tolist() if observe else None),
         error_budget=dict(four_end_position_allowance_m=20e-6, full_M0_translation_norm_m=lever,
             rotation_lever_allowance_m=rotation_budget, remaining_propagation_budget_m=remaining))
+    if route_record is not None:
+        result['point_to_point']=dict(route_record,segment_intervals=intervals)
     if shared: result['scenario']=scenario.identity()
     if planning_policy is not None:
         result.update(planning_policy=planning_policy.manifest(),planning_policy_input_domain=policy_domain,
@@ -640,6 +679,13 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
     if not multi:
         for key in ('route_steps','target_count','central_rows','endpoint_rows','robot_id'):result.pop(key)
     return result
+
+
+def work_for_plan(plan):
+    if not plan or plan.get('planning_policy',{}).get('policy_id')!='layout_b_r5b_work_margin_v1':
+        return None
+    from _cr12_speed_integration import work_for
+    return work_for(validate_plan_execution_identity(plan),plan['robot_id'])
 
 
 def validate_plan_execution_identity(plan):
@@ -670,27 +716,48 @@ def validate_plan_execution_identity(plan):
     return None
 
 
-def residual_budget(sample, plan):
+STARTUP_LINEAR_BUDGET = 'identity_boundary_and_route_v1'
+
+
+def residual_budget(sample, plan, *, startup_linear_budget=None):
     failures = []; budgets = {}; q = plan['quantization']
     aq, wq = float(q['linear_Aq_mps2']), float(q['angular_Aq_rps2'])
     if not math.isfinite(aq+wq) or not 0 <= aq <= .1 or not 0 <= wq <= .3:
         raise ValueError('Invalid fresh command quantization budget')
     for name, raw in (('carrier', sample['carrier']['link_velocity_w']), ('agv', sample['body_link_velocity_w'][0])):
         twist = _array(raw, (6,), name+' world link-origin twist')
-        linear = aq+float(np.linalg.norm(twist[:3]))/H+2*5e-6/H
+        allowance = 2*5e-6/H
+        components = {}
+        if startup_linear_budget == STARTUP_LINEAR_BUDGET:
+            # The first setter repeats B0. Only this transition has the
+            # measured link velocity as its predecessor. Later differences
+            # already include float32 rounding and the fixed mount in Aq.
+            poses, origin = ('C', 'B0_pose') if name == 'carrier' else ('A', 'A0_pose')
+            initial = np.asarray(plan[origin])[:3, 3]
+            first = np.asarray(plan[poses][0])[:3, 3]
+            command_velocity = (first-initial)/H
+            boundary = float(np.linalg.norm(command_velocity-twist[:3]))/H
+            linear = max(boundary, aq)+allowance
+            components = dict(startup_linear_budget=startup_linear_budget,
+                first_command_velocity_world_mps=command_velocity.tolist(),
+                boundary_linear_mps2=boundary, velocity_allowance_mps2=allowance)
+        elif startup_linear_budget is None:
+            linear = aq+float(np.linalg.norm(twist[:3]))/H+allowance
+        else:
+            raise ValueError('Unknown startup linear budget')
         angular = wq+float(np.linalg.norm(twist[3:]))/H+2*5e-6/H
         budgets[name] = dict(actual_twist_world_link=twist.tolist(), linear_total_mps2=linear,
             angular_total_rps2=angular, linear_margin_mps2=.1-linear, angular_margin_rps2=.3-angular,
-            fresh_command_Aq_mps2=aq, fresh_command_Wq_rps2=wq)
+            fresh_command_Aq_mps2=aq, fresh_command_Wq_rps2=wq, **components)
         if linear > .1: failures.append(dict(gate=name+'_start_linear_budget', value=linear, limit=.1))
         if angular > .3: failures.append(dict(gate=name+'_start_angular_budget', value=angular, limit=.3))
     return _result(failures, budgets=budgets)
 
 
-def admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan=None):
+def admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan=None, startup_linear_budget=None):
     """Original team/single-device fresh initialization; global b=2..4."""
     return _admission_metrics(previous_sample, sample, previous_receipt=previous_receipt,
-        current_receipt=current_receipt, plan=plan, team_origin=None)
+        current_receipt=current_receipt, plan=plan, team_origin=None, startup_linear_budget=startup_linear_budget)
 
 
 SHARED_FIRST_ROUTE_ADMISSION = 'shared_current_state_first_route_v1'
@@ -716,7 +783,7 @@ def shared_first_route_admission_metrics(previous_sample, sample, *, previous_re
         current_receipt=current_receipt, plan=plan, team_origin=team_origin)
 
 
-def _admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan, team_origin):
+def _admission_metrics(previous_sample, sample, *, previous_receipt, current_receipt, plan, team_origin, startup_linear_budget=None):
     from _cr12_demo_fd_diagnostic import for_scenario
     fd_revision=for_scenario(validate_plan_execution_identity(plan)) if plan is not None else None
     failures = list(source_receipt_metrics(sample, current_receipt)['failures'])
@@ -731,7 +798,7 @@ def _admission_metrics(previous_sample, sample, *, previous_receipt, current_rec
                 and type(previous_receipt.get('owner_token')) is int and type(current_receipt.get('owner_token')) is int
                 and current_receipt['owner_token'] <= previous_receipt['owner_token']):
             failures.append(dict(gate='pair_owner_sequence', value=current_receipt['owner_token'], limit='strictly increasing'))
-        pair = pair_metrics(previous_sample, sample,root_linear_fd_revision=fd_revision); failures.extend(pair['failures'])
+        pair = pair_metrics(previous_sample, sample,root_linear_fd_revision=fd_revision,work=work_for_plan(plan)); failures.extend(pair['failures'])
     step, _ = _sample_clock(sample)
     if team_origin is None and not 2 <= step <= 4:
         failures.append(dict(gate='fresh_baseline_index', value=step, limit=[2, 4]))
@@ -742,7 +809,8 @@ def _admission_metrics(previous_sample, sample, *, previous_receipt, current_rec
             validate_plan_execution_identity(plan)
             _same(failures, 'fresh_plan_B0', plan['B0_xyzw'], sample['carrier']['pose_xyzw'])
             _same(failures, 'fresh_plan_A0', plan['A0_pose'], sample['body_poses']['agv'])
-            budget = residual_budget(sample, plan); failures.extend(budget['failures'])
+            budget = residual_budget(sample, plan, startup_linear_budget=startup_linear_budget)
+            failures.extend(budget['failures'])
         except (KeyError, TypeError, ValueError) as exc:
             failures.append(dict(gate='fresh_trajectory_compile', value=str(exc), limit='complete approved input domain'))
     return _result(failures, admissible=not failures, pair=pair,
@@ -830,7 +898,7 @@ def _response_metrics(baseline, previous_sample, sample, *, row, plan, stop_base
     scenario=validate_plan_execution_identity(plan)
     fd_revision=for_scenario(scenario)
     pair = (pair_metrics(previous_sample, sample, acceleration_policy=acceleration_policy,
-        acceleration_scope=acceleration_scope,root_linear_fd_revision=fd_revision) if source_pair is None else source_pair)
+        acceleration_scope=acceleration_scope,root_linear_fd_revision=fd_revision,work=work_for_plan(plan)) if source_pair is None else source_pair)
     failures.extend(pair['failures'])
     _same(failures, 'baseline_articulation_identity', sample['identity'], baseline['identity'])
     _same(failures, 'baseline_carrier_identity', sample['carrier']['identity'], baseline['carrier']['identity'])

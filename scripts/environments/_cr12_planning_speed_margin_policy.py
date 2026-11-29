@@ -96,13 +96,14 @@ POLICY = PlanningSpeedMarginPolicy()
 
 
 def require_policy(policy, profile):
-    if profile not in PROFILES or type(policy) not in (PlanningSpeedMarginPolicy,LayoutBPlanningPolicy):
+    if profile not in PROFILES or type(policy) not in (PlanningSpeedMarginPolicy,LayoutBPlanningPolicy,LayoutBWorkPolicy):
         raise ValueError('Explicit speed-margin profile and immutable planning policy required together')
     policy.__post_init__()
     return policy
 
 
 def policy_from_identity(identity):
+    if identity==WORK_POLICY.identity():return WORK_POLICY
     if identity==LAYOUT_B_POLICY.identity():return LAYOUT_B_POLICY
     if identity!=POLICY.identity():
         raise ValueError('Planning policy identity/hash/profile differs')
@@ -142,3 +143,26 @@ class LayoutBPlanningPolicy(PlanningSpeedMarginPolicy):
             h_native=H_NATIVE,coordinate_domain_m=8.,qualification='INPUT_DOMAIN_ONLY; native guards unchanged')
 
 LAYOUT_B_POLICY=LayoutBPlanningPolicy()
+
+
+@dataclass(frozen=True)
+class LayoutBWorkPolicy(LayoutBPlanningPolicy):
+    policy_id: str = 'layout_b_r5b_work_margin_v1'
+    planning_v_max: float = LAYOUT_B_POLICY.planning_v_max + (3.0 - 0.1)
+
+    def __post_init__(self):
+        expected = dict(LAYOUT_B_POLICY.__dict__,policy_id='layout_b_r5b_work_margin_v1',
+                        planning_v_max=LAYOUT_B_POLICY.planning_v_max + (3.0 - 0.1))
+        if self.__dict__ != expected:
+            raise ValueError('Unexpected work speed margin')
+
+    def manifest(self):
+        value=super().manifest()
+        value.pop('policy_sha256')
+        value.update(formula='3.0 + resolution - FD bound - 2*(E_obs + e_q)/H',
+                     N_rule='rest-to-rest quintic; each leg limited by translation and yaw speed and acceleration',
+                     actual_native_speed_comparison='3 m/s plus original velocity resolution')
+        return dict(value,policy_sha256=_hash(value))
+
+
+WORK_POLICY=LayoutBWorkPolicy()

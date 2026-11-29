@@ -1,0 +1,195 @@
+{
+  "schema": "cr12_layout_b_surface_tasks_v1",
+  "scenario_id": "cr12_layout_b_m3n4_surface_v1",
+  "E": 1,
+  "M": 3,
+  "N": 4,
+  "robots": [
+    {
+      "robot_id": 0,
+      "initial_station": [
+        4.727599330996995,
+        -0.43497703531120246,
+        0.053,
+        3.141592653589793
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    },
+    {
+      "robot_id": 1,
+      "initial_station": [
+        -4.72893981915084,
+        -0.08516060375725922,
+        0.053,
+        0.0
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    },
+    {
+      "robot_id": 2,
+      "initial_station": [
+        -0.2633309557580921,
+        2.703824482663661,
+        0.053,
+        -1.570796326794897
+      ],
+      "capability": "identical_CR12_default",
+      "station_frame": "WORLD / AGV link origin"
+    }
+  ],
+  "workpiece": {
+    "path": "Model/aircraft_skin_with_frame.obj",
+    "sha256": "9e779f2cfddbb2e9a60691217d2abb7bb780ecb2f5661c666397c55bf6119dc7",
+    "prim_path": "/World/Workpieces/AircraftSkinWithFrame",
+    "scale": [
+      0.001,
+      0.001,
+      0.001
+    ],
+    "rotation_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "translation": [
+      -1.709499729155,
+      -0.830778200625,
+      -3.08981591797
+    ],
+    "expected_world_bounds": [
+      [
+        -1.800000026705,
+        -0.842999997615,
+        0.0
+      ],
+      [
+        1.8000000267049998,
+        0.842999997615,
+        2.3649663085899997
+      ]
+    ],
+    "collision": "static_triangle_mesh",
+    "contact_offset_m": 0.002,
+    "rest_offset_m": 0.0
+  },
+  "registration": {
+    "schema": "cr12_imaging_frame_registration_v1",
+    "taskset_sha256": "c304b4e7a14c24ad0245607ee55f47cd06797b161bb70c3e115b8d7a6a9917ff",
+    "reference_frame": "component-generation-world",
+    "scanner_frame": "virtual-scanner-look-at",
+    "source_pose_semantics": "virtual_scanner_look_at_pose_in_source_world",
+    "target_semantics": "camera_world_axes_pose",
+    "scene_ref": "cr12_layout_b_m3n4_surface_v1",
+    "native_world_frame": "Stage World",
+    "native_scanner_frame": "CR12-scanner",
+    "registration_source": "Authorized Layout-B historical OBJ placement and explicit T_WF=T_VC=I",
+    "T_WF": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_VC": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": 0,
+      "candidate": "supplement/0",
+      "world_goal_sha256": "8a2842aaeed60c76a8ab863274089f0e464fe6cae12795666b552bde59fd3240",
+      "station_xyzyaw": [
+        1.6071437289457415,
+        -1.6951229413714755,
+        0.053,
+        2.443460952792061
+      ]
+    },
+    {
+      "task_id": 1,
+      "candidate": "roll/9",
+      "world_goal_sha256": "14e6176c47ea01e2aaeba5a92079274c1795ddab5c2b59308eee6018a8da8882",
+      "station_xyzyaw": [
+        -2.2334898094022857,
+        -1.382739922528701,
+        0.053,
+        0.6980499565316652
+      ]
+    },
+    {
+      "task_id": 2,
+      "candidate": "roll/7",
+      "world_goal_sha256": "0210734a6f953b69f4aec377d29e9e7d1945eae00200f6e8e04dc5d37c7e7d28",
+      "station_xyzyaw": [
+        -1.2017973086993887,
+        1.655963637148369,
+        0.053,
+        -1.571263133407286
+      ]
+    },
+    {
+      "task_id": 3,
+      "candidate": "supplement/5",
+      "world_goal_sha256": "ff9cda1d99aaaa6f5b9695577257b3055a1f18ae523de671033a28bba3ade5ce",
+      "station_xyzyaw": [
+        1.3599056891101409,
+        1.64666870223805,
+        0.053,
+        -1.5715909754793977
+      ]
+    }
+  ],
+  "task_source": {
+    "path": "configs/viewpoints/cr12_skin_n4_v1.csv",
+    "sha256": "627b19df0364a8824c49c71bf91a7e9a73122d5aad3641171fae66214de4853c",
+    "taskset_sha256": "c304b4e7a14c24ad0245607ee55f47cd06797b161bb70c3e115b8d7a6a9917ff",
+    "reference_frame": "component-generation-world",
+    "scanner_frame": "virtual-scanner-look-at"
+  }
+}

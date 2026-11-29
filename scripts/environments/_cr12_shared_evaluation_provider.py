@@ -10,6 +10,7 @@ import time
 import torch
 
 VERSION = 'cr12_original_solver_provider_v1'
+EXTERNAL_INITIAL = 'EXTERNAL_INITIAL_ASSIGNMENT_INTEGRATION'
 _RNG_LOCK = threading.RLock()
 
 

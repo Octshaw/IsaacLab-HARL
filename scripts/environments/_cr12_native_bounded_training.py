@@ -78,6 +78,10 @@ class NativeTrainingHost:
             if runtime.bounded_parked:
                 return runtime
         runtime = self.resources['runtime']
+        if (getattr(getattr(self,'contract',None),'natural_terminal',False) and runtime.first_failure is None
+                and runtime._complete and runtime.sealed_probe is not None and runtime.bridge.finished
+                and runtime.bridge.counts['completion_count']==self.contract.scenario.task_count):
+            return runtime
         if ('representative' in getattr(self, 'frozen', {}) and runtime.first_failure is None
                 and runtime.bridge is not None and runtime.bridge.administrative_horizon is not None):
             return runtime

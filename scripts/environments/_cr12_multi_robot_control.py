@@ -13,7 +13,7 @@ from _cr12_acceleration_diagnostic_contract import MULTI_ROBOT_PROFILE
 from _cr12_multi_robot_fixture import validate_request
 
 from _cr12_demo_spec import positioning_limit,request_limit
-from _cr12_demo_reference import make_reference,make_monitor
+from _cr12_demo_reference import feedback_reference, make_reference, make_monitor, observe_positioning
 from _cr12_reselected_control import ActualStartReference,propose as controlled_propose
 MAX_COMMANDS=4653
 
@@ -54,8 +54,9 @@ def validate_slot_source(sample,previous,*,robot_id,phase,plan=None,route_baseli
     if previous is not None:
         policy=acceleration.STOP_ON_MODEL_BUDGET if acceleration_scope is None else acceleration.RECORD_MODEL_BUDGET_EVENT
         from _cr12_demo_fd_diagnostic import for_scenario
+        from _cr12_speed_integration import work_for
         pair=original.pair_metrics(previous,sample,acceleration_policy=policy,acceleration_scope=acceleration_scope,
-            root_linear_fd_revision=for_scenario(scenario))
+            root_linear_fd_revision=for_scenario(scenario),work=work_for(scenario,robot_id))
         failures.extend(pair['failures'])
     route=None;station=None
     if route_row is not None:
@@ -76,7 +77,20 @@ def validate_slot_source(sample,previous,*,robot_id,phase,plan=None,route_baseli
         require(session.robot_id==robot_id and controller_state(session.controller)==session.expected_controller,
             'M2 source controller ownership/state changed')
         session.controller.check_actual(sample['q'],sample['dq'])
-        if session.last_committed is not None:
+        if getattr(session,'standard_servo',False) and session.last_committed is not None:
+            last=session.last_committed
+            if last.get('mode')=='native_position_velocity':
+                calls=drive_targets['target_calls']
+                require([item['suffix'] for item in calls]==['position_targets','velocity_targets']
+                    and all(np.array_equal(item['getter'],last[key]) for item,key in zip(calls,('q_ref','dq_ref')))
+                    and drive_targets['owner']==last['owner'] and drive_targets['command_id']==last['native_command_id'],
+                    'Native target pair differs from the session commit')
+            else:
+                require(np.array_equal(drive_targets['getter'],last['getter']),'Effort getter differs from commit')
+            require(drive_targets['step']==sample['clock'][0]-1 and last['clock'][0]==drive_targets['step']
+                and session.commits==last['command_id'],'Effort source differs from the committed interval')
+            targets=dict(command_id=session.commits,mode=last.get('mode','effort'),passed=True)
+        elif session.last_committed is not None:
             require(isinstance(drive_targets,dict) and drive_targets.get('status')=='COMPLETE'
                 and drive_targets.get('clock')==list(sample['clock']) and drive_targets.get('expected_command')==session.last_committed,
                 'M2 source target evidence must bind current sample and last command')
@@ -96,6 +110,7 @@ def validate_slot_source(sample,previous,*,robot_id,phase,plan=None,route_baseli
 
 
 class MultiRobotArmSession(ArmPositioningSession):
+    standard_servo=False
     def __init__(self,*args,**kwargs):
         require(kwargs.get('profile') in MULTI_ROBOT_PROFILES,'M2 session profile required')
         super().__init__(*args,**kwargs)
@@ -154,6 +169,13 @@ class MultiRobotArmSession(ArmPositioningSession):
         if self.phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
             limit=request_limit(self.profile,self.phase=='COMPLETION_BLOCK_HOLD',segment=self.segment)
             require(n-self.request_arm_start_command_id<=limit,'Request ordinary/terminal-tail budget exhausted')
+        if self.standard_servo:
+            if self.phase=='TRANSPORT_JOINT_HOLD':
+                return self.transport_q_hold,np.zeros(6)
+            if self.phase=='IDLE_MAINTENANCE':
+                return self.idle_q_reference,np.zeros(6)
+            from _cr12_standard_joint_servo import reference as joint_reference
+            return joint_reference(self.segment,local_n)
         if self.command is not None:
             self.validate_command(self.command,sample,context);return self.command
         if self.phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
@@ -190,7 +212,7 @@ class MultiRobotArmSession(ArmPositioningSession):
             and abs(sample['clock'][1]-clock[1]-NATIVE_DT)<=1e-12,'M2 feedback must be the next actual global interval')
         phase=self.phase;local_n=n-self.segment_start_command_id;context_before=self.phase_context()
         scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        reference=None if phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE') else self.segment.reference(local_n*pc.DT)
+        reference=feedback_reference(phase,self.segment,local_n,self.standard_servo)
         row=plain(dict(command_id=n,clock=sample['clock'],source_ref=source_ref,
             status='OBSERVED_AFTER_ONE_PHYSICS_INTERVAL',q=sample['q'],dq=sample['dq'],scanner=scanner,
             reference=reference,q_change=np.asarray(sample['q'])-self._last_actual['q'],
@@ -204,9 +226,12 @@ class MultiRobotArmSession(ArmPositioningSession):
                 row['joint_reference_hold']=plain(dict(reference=reference_q,q_error=np.asarray(sample['q'])-reference_q,
                     world_goal_tracking=False))
                 if phase=='IDLE_MAINTENANCE':self.maintenance_feedback+=1
+            elif self.segment_kind=='DEPARTURE':
+                row['departure_monitor']=observe_positioning(self.monitor,local_n,sample,self.segment_start_clock,
+                    scanner,reference,self.segment.goal)
             elif not self.historical_positioned:
-                row['monitor']=self.monitor.observe(local_n,sample['clock'][1]-self.segment_start_clock[1],
-                    scanner,reference,self.goal,sample['dq'],guards_passed=True)
+                row['monitor']=observe_positioning(self.monitor,local_n,sample,self.segment_start_clock,
+                    scanner,reference,self.goal)
                 self.positioned=self.monitor.reached
                 if self.positioned:
                     self.historical_positioned=True;self.positioned_at=n;self.phase='HOLD_CAPTURE'
@@ -222,6 +247,8 @@ class MultiRobotArmSession(ArmPositioningSession):
                 if n==self.positioned_at:self.positioned_feedback=copy.deepcopy(row)
                 if phase=='COMPLETION_BLOCK_HOLD' and n==self.completion_feedback_command_id:self.phase='STOPPED'
         except Exception as exc:
+            if getattr(self.scenario,'departure_contract',None) and self.monitor.failure is exc:
+                row['positioning_failure']=dict(self.monitor.last_sample)
             self.last_feedback=copy.deepcopy(row);self.stop(exc);self._emit('feedback',evidence=row);raise
         self.last_feedback=copy.deepcopy(row)
         try:self._emit('feedback',evidence=row)
@@ -257,7 +284,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         require(self.phase=='REQUEST_COMPLETE' and self.pending is None and self.command is None
             and self.last_feedback['clock']==list(sample['clock']) and isinstance(retirement_record,dict)
             and retirement_record,'Idle needs current final feedback and actual receipt/retirement record')
-        self.idle_q_reference=np.array(self.last_committed['q_cmd'],dtype=np.float64,copy=True)
+        self.idle_q_reference=np.array(self.last_committed['q_ref' if self.standard_servo else 'q_cmd'],dtype=np.float64,copy=True)
         self.idle_q_reference.setflags(write=False)
         self.idle_reference_digest=digest(dict(robot_id=self.robot_id,q_ref=self.idle_q_reference,
             last_committed=self.last_committed,last_feedback_clock=self.last_feedback['clock']))
@@ -273,7 +300,8 @@ class MultiRobotArmSession(ArmPositioningSession):
         require(self.phase in ('REQUEST_COMPLETE','IDLE_MAINTENANCE') and self.pending is None and self.command is None
             and self.request_index+1<self.request_limit and self.last_feedback['clock']==list(sample['clock']),
             'M2 new request requires current own feedback and completed prior request')
-        require(type(route_targets) is int and 1<=route_targets<=self.continuation_route_cap
+        require(((route_targets is None and getattr(self.scenario,"route_planner",None))
+                 or (type(route_targets) is int and 1<=route_targets<=self.continuation_route_cap))
             and isinstance(completion_record,dict) and completion_record,'M2 continuation route/receipt required')
         goal=validate_request(request,self.model,scenario=self.scenario) if self.scenario is not None else validate_request(request,self.model)
         require(request['robot_id']==self.robot_id and request['task_id'] not in self.used_task_ids,'M2 request must belong to same robot and a new unconsumed task')
@@ -302,10 +330,37 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.segment_kind='ARM';self.segment_start_command_id=self.commits;self.segment_start_clock=list(sample['clock'])
         self.request_arm_start_command_id=self.commits
         self.initial_scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        self.segment=make_reference(self.profile,sample,self.goal,self.model,scenario=self.scenario,request=self.request,controller=self.controller);self.monitor=make_monitor(self.segment,self.controller);self.phase='ARM_POSITIONING'
+        self.segment=make_reference(self.profile,sample,self.goal,self.model,scenario=self.scenario,request=self.request,controller=self.controller)
+        self.monitor=make_monitor(self.segment,self.controller,
+            positioning_contract=getattr(self.scenario,'positioning_contract',None) if self.standard_servo else None)
+        self.phase='ARM_POSITIONING'
         self._emit('task_retarget',clock=sample['clock'],source_ref=source_ref,initial_scanner=self.initial_scanner,
             fixed_world_goal=self.goal,controller=controller_state(self.controller),phase_context=self.phase_context())
         return self.phase_context()
+
+    def start_departure(self,sample,waypoint):
+        """The new request already owns this controller. Keep its task goal and camera pending."""
+        require(self.phase=='TRANSPORT_JOINT_HOLD' and self.segment_start_command_id==self.commits
+                and self.pending is None and self.command is None,'Departure must precede the first transport target')
+        fk=self.model.forward(waypoint,sample['body_poses']['agv'])
+        self.segment=ActualStartReference(sample,pc.scanner_from_ee(fk['link_6']),self.model,self.controller.limits,waypoint,scenario=self.scenario,robot=self.robot_id)
+        self.monitor=make_monitor(self.segment,self.controller,
+            positioning_contract=getattr(self.scenario,'departure_contract',None) if getattr(self,'standard_servo',False) else None)
+        self.segment_kind='DEPARTURE'
+        self.request_arm_start_command_id=self.commits
+        self.phase='ARM_POSITIONING'
+
+    def resume_transport(self,sample,count):
+        require(self.segment_kind=='DEPARTURE' and self.monitor.reached and self.pending is None
+                and self.command is None and self.last_feedback['clock']==list(sample['clock']),
+                'Transport requires the measured departure endpoint at this boundary')
+        self.segment_kind='TRANSPORT'
+        self.segment_start_command_id=self.commits
+        self.segment_start_clock=list(sample['clock'])
+        self.transport_target_count=count
+        self.transport_q_hold=np.array(sample['q'],dtype=float,copy=True)
+        self.transport_q_hold.setflags(write=False)
+        self.phase='TRANSPORT_JOINT_HOLD'
 
     def summary(self):
         result=super().summary();result.update(robot_id=self.robot_id,task_id=self.task_id,request_index=self.request_index,

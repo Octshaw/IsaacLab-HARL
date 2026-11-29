@@ -10,7 +10,7 @@ import copy
 import math
 from collections import deque
 from _cr12_compact_evidence import EvidenceIntegrityError, PREFIX_SCHEMA
-from _cr12_failure_closeout_contract import validate_wait_policy
+from _cr12_failure_closeout_contract import validate_wait_policy, W8_POLICY
 
 
 def require(value, message):
@@ -42,6 +42,8 @@ class HandoffReviewSink:
         if contract is not None and (expected_administrative_budget or {}).get('administrative_budget'):
             from _cr12_failure_closeout_contract import validate_administrative_budget
             administrative=validate_administrative_budget(expected_administrative_budget['administrative_budget'])
+            require(bool(contract.LIMITS.get('soft_resource_wall'))==(administrative['deadline_kind']=='RESOURCE_ESTIMATES_ONLY'),
+                    'Supervisor and replay selected different resource deadline modes')
             require(administrative['owned_limit_s']==contract.LIMITS['owned_tree_s']
                 and administrative['cumulative_limit_s']==contract.LIMITS['cumulative_tree_s'],
                 'Owned/cumulative allocation differs from the frozen execution contract')
@@ -55,7 +57,11 @@ class HandoffReviewSink:
         self.current_interval_phase=None
         self.probe_goal=None;self.probe_collector_commits=0
         self.representative_paused=False
+        self.tail_remaining={}
         self.wait_outcomes={};self.ready_over_one_count=0;self.ready_over_one_by_phase={}
+        self.w8=self.expected_wait_policy['wait_policy']==W8_POLICY
+        self.ready_seconds=[];self.over_five_phases={}
+        self.first_callback_entry=None;self.phase_totals={};self.prefix_7089=None;self.outer_ref=None
         self.ready_over_one_examples=deque(maxlen=48)
 
     def consume(self,row,ref):
@@ -79,6 +85,22 @@ class HandoffReviewSink:
                     'release_shared_writer_counters')
                     if key in row['exit']}
             self.tail.append(projected)
+        if self.w8 and event=='m2_outer_enter':
+            self.outer_ref=ref
+        if self.w8 and event=='m2_callback_released':
+            timing=row['exit'].get('callback_timing',{})
+            if self.first_callback_entry is None:self.first_callback_entry=timing.get('callback_entry_at_s')
+            phase=timing.get('interval_phases',{}).get('1','UNKNOWN')
+            stats=self.phase_totals.setdefault(phase,dict(callbacks=0,timed=0,source_capture_s=0.,owner_release_s=0.,
+                outer_to_release_rows=0,outer_to_release_bytes=0))
+            stats['callbacks']+=1
+            if self.outer_ref and 'byte_end' in ref:
+                stats['outer_to_release_rows']+=ref['journal_sequence']-self.outer_ref['journal_sequence']+1
+                stats['outer_to_release_bytes']+=ref['byte_end']-self.outer_ref['byte_begin']
+            if all(k in timing for k in ('callback_entry_at_s','source_capture_completed_at_s','owner_released_at_s')):
+                stats['timed']+=1
+                stats['source_capture_s']+=timing['source_capture_completed_at_s']-timing['callback_entry_at_s']
+                stats['owner_release_s']+=timing['owner_released_at_s']-timing['callback_entry_at_s']
         if self.errors:return
         try:
             require(ref['journal_sequence']>self.sequence,'Event sequence did not increase')
@@ -116,6 +138,10 @@ class HandoffReviewSink:
         elapsed=self._finite(row['waited_seconds']);outcome=row['outcome']
         aggregate=self.wait_outcomes.setdefault(outcome,dict(count=0,sum_s=0.,max_s=0.))
         aggregate['count']+=1;aggregate['sum_s']+=elapsed;aggregate['max_s']=max(aggregate['max_s'],elapsed)
+        if self.w8 and outcome=='READY':
+            self.ready_seconds.append(elapsed)
+            if row['target_pre']==7089:
+                self.prefix_7089=dict(ref,decision_at_s=row.get('decision_at_s'),phase=self.current_interval_phase)
         if outcome!='READY' or elapsed<=1.:return
         self.ready_over_one_count+=1
         source=self.current_interval_phase
@@ -126,6 +152,7 @@ class HandoffReviewSink:
         key=';'.join(str(robot)+'='+str(phase) for robot,phase in sorted(phases.items()))
         if key not in self.ready_over_one_by_phase and len(self.ready_over_one_by_phase)>=64:
             key='OTHER_PHASE_COMBINATIONS_AFTER_64_GROUPS'
+        if self.w8 and elapsed>5.:self.over_five_phases[key]=self.over_five_phases.get(key,0)+1
         self.ready_over_one_by_phase[key]=self.ready_over_one_by_phase.get(key,0)+1
         self.ready_over_one_examples.append(dict(outer_id=row['outer_id'],elapsed_s=elapsed,
             target_source_step=row['target_pre'],phases=copy.deepcopy(phases),
@@ -161,6 +188,8 @@ class HandoffReviewSink:
             scope=term['scope'];require(scope in limits,'Unknown active wait scope')
             key=(scope,term.get('robot_id'));require(key not in seen,'Duplicate scope identity');seen.add(key)
             duration=limits[scope]
+            if scope=='COMPLETION_TAIL' and getattr(self.contract,'post_off_d12_budget',False):
+                duration+=watchdog*self.tail_remaining[term['robot_id']]
             if scope=='ACTIVE_TASK' and task_limits is not None:
                 robot=term['robot_id'];camera=self.camera_bindings.get(robot,{})
                 binding=self.active_bindings.get(robot,{})
@@ -189,7 +218,10 @@ class HandoffReviewSink:
                 require(term['state'] in expected and term['retired'] is False,'Inactive Camera scope counted as active')
                 require(self.camera_phases.get(robot) in (('CAPTURE',) if scope=='ACTIVE_CAPTURE' else ('CLOSING',)),
                     'Camera scope contradicts actual ON/OFF events')
-        require(tasks==set(self.active_bindings),'Budget omitted a current active task')
+        if getattr(self.contract,'LIMITS',{}).get('soft_resource_wall'):
+            require(not tasks and ('PLAY',None) not in seen,'Resource ETA clipped current handoff')
+        else:
+            require(tasks==set(self.active_bindings),'Budget omitted a current active task')
         if (self.expected_administrative_budget is not None
                 and self.expected_administrative_budget.get('play_hard_deadline_s') is not None):
             require(('PLAY',None) in seen,'Budget omitted the actual PLAY scope')
@@ -225,17 +257,22 @@ class HandoffReviewSink:
         d=row['deadlines'];hard=d['hard_deadlines_s'];reserves=d['reserves_s'];soft=d['soft_terms_s']
         require(d['continuation_allowed'] is False,'Failure deadline restored continuation')
         require(set(hard)==set(reserves)==set(soft),'Deadline scopes differ')
-        require(set(hard) in ({'closing','owned','cumulative'},{'closing','owned','cumulative','PLAY'}),
+        soft_plan=getattr(self.contract,'LIMITS',{}).get('soft_resource_wall',False)
+        require(set(hard)=={'closing'} if soft_plan else set(hard) in ({'closing','owned','cumulative'},{'closing','owned','cumulative','PLAY'}),
             'Unknown or missing failure administrative scope')
-        require(reserves==dict(closing=5.,owned=10.,cumulative=10.,**({'PLAY':0.} if 'PLAY' in hard else {})),
+        require(reserves==(dict(closing=5.) if soft_plan else dict(closing=5.,owned=10.,cumulative=10.,**({'PLAY':0.} if 'PLAY' in hard else {}))),
             'Original reserves omitted or changed')
         self._same_time(hard['closing'],d['closing_origin_s']+60.)
         require(d['closing_origin_s']<=d['failure_at_s'],'Closing origin moved after failure')
         if self.failure_at_s is not None:self._same_time(d['failure_at_s'],self.failure_at_s)
         if self.expected_administrative_budget is not None:
             expected=self.expected_administrative_budget;administrative=expected['administrative_budget']
-            self._same_time(hard['owned'],administrative['owned_hard_deadline_s'])
-            self._same_time(hard['cumulative'],administrative['cumulative_hard_deadline_s'])
+            if not soft_plan:
+                self._same_time(hard['owned'],administrative['owned_hard_deadline_s'])
+                self._same_time(hard['cumulative'],administrative['cumulative_hard_deadline_s'])
+            else:
+                require(administrative['owned_hard_deadline_s'] is administrative['cumulative_hard_deadline_s'] is None,
+                        'Unexpected owned resource deadline')
             require(d['clock_domain']==administrative['clock_domain'] and d['source']==administrative['source'],
                 'Failure deadline is not the actual supervisor time domain/source')
             if 'PLAY' in hard:self._same_time(hard['PLAY'],expected['play_hard_deadline_s'])
@@ -277,7 +314,13 @@ class HandoffReviewSink:
                 require(self.observed_wait_configuration is None,'Duplicate wait policy execution configuration')
             self.observed_wait_configuration=self._check_wait_identity(row['configuration'])
         if event=='m2_binding':self.active_bindings[row['robot_id']]=copy.deepcopy(row['binding'])
-        elif event=='m2_adapter_retired':self.active_bindings.pop(row['robot_id'],None)
+        elif event=='m2_adapter_retired':
+            self.active_bindings.pop(row['robot_id'],None)
+            self.tail_remaining.pop(row['robot_id'],None)
+        elif event=='m2_completion_tail' and getattr(self.contract,'post_off_d12_budget',False):
+            remaining=12-self.collected
+            require(row['remaining_intervals']==remaining,'Post-OFF budget differs from the current D12')
+            self.tail_remaining[row['robot_id']]=remaining
         if event=='m2_handoff_budget':self._review_budget(row);return
         if event=='m2_failed_closeout_begin':self._review_closeout(row);return
         if event=='m2_failed_closeout_end':
@@ -536,6 +579,15 @@ class HandoffReviewSink:
         self.verified=not self.errors
 
     def summary(self):
+        w8={}
+        if self.w8:
+            import numpy as np
+            samples=self.ready_seconds
+            slow=sum(self.over_five_phases.values())
+            w8=dict(ready_count=len(samples),timeout_count=self.wait_outcomes.get('TIMEOUT',{}).get('count',0),
+                quantiles_s=dict(zip(('median','p95','p99','max'),map(float,np.percentile(samples,[50,95,99,100])))) if samples else {},
+                over_five_count=slow,over_five_fraction=slow/len(samples) if samples else None,
+                over_five_by_phase=self.over_five_phases,first_callback_entry_s=self.first_callback_entry,phase_timings=self.phase_totals,prefix_7089_ready=self.prefix_7089)
         return dict(name='m2_current_boundary_handoff',schema='cr12_m2_current_boundary_handoff_review_v1',
             required=self.required,observed=self.enabled,verified=self.verified,errors=self.errors,
             complete=bool(self.enabled and self.verified and not self.failed and
@@ -544,6 +596,7 @@ class HandoffReviewSink:
             probe_goal_complete=self.probe_goal is not None,
             outers=self.outer,physics_pre=self.pre,physics_post=self.post,intervals=self.intervals,
             finalized=self.finalized,event_counts=self.counts,boundary_tail=list(self.tail),
+            **({'w8_observations':w8} if self.w8 else {}),
             closeout_contract=self.closeout_contract,active_scope_budgets=self.counts.get('m2_handoff_budget',0),
             selected_scope_counts=self.scope_selections,retired_camera_exclusions=self.retired_exclusions,
             last_budget=self.last_budget,wait_elapsed_tail_s=self.wait_elapsed,

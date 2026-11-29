@@ -1,0 +1,8 @@
+{
+  "identity": "cr12_bounded_carrier_intermediate_v1",
+  "scope": "offline_local_carrier_packet_review",
+  "base": "cr12_bounded_motion_speed_v1.json",
+  "carrier_reference_m_s": 0.13,
+  "carrier_acceleration_m_s2": 0.08,
+  "actual_carrier_linear_m_s": 0.15
+}

@@ -202,6 +202,11 @@ def _camera_subclass(base_class):
                     # Do not read another product's buffer or relabel its event.
                     if evidence is None:
                         return
+                    warmup=getattr(owner,'_initial_scan_warmup',None)
+                    if warmup is not None:
+                        super()._data_acquisition_callback(event)
+                        warmup(evidence,self.get_current_frame(clone=False))
+                        return
                     if not owner._claim_camera_event(evidence):
                         return
                     super()._data_acquisition_callback(event)
@@ -741,6 +746,25 @@ class OwnedCameraCapture:
         self._lifecycle["initialize_calls"] += 1
         self._camera.initialize(physics_sim_view=physics_sim_view)
         self._camera.pause()
+        if getattr(self, 'scan_contract', None) == 'rgbd_pointcloud_v1':
+            self._camera.add_distance_to_image_plane_to_frame()
+            if getattr(self,'rgb_output',None)=='owned_drawable_rgbd_v1':
+                from _cr12_drawable_scan import DrawableScan
+                self._drawable_scan=DrawableScan(self)
+        output = getattr(self, 'rgb_output', None)
+        if output in ('rgb_device_buffer_v1', 'ldr_color_v1'):
+            # Replicator 1.11 chooses hostPtr/buffPtr when attaching, not
+            # when reading. Preserve Camera's same-event ReferenceTime read.
+            from functools import partial
+            from omni.replicator.core import AnnotatorRegistry
+            if output == 'ldr_color_v1':
+                rgb = AnnotatorRegistry.get_annotator('LdrColor', device='cpu')
+            else:
+                rgb = AnnotatorRegistry.get_annotator('rgb', device='cuda')
+                rgb.get_data = partial(rgb.get_data, device='cpu', do_array_copy=True)
+            self._camera._rgb_annotator.detach([self.product_path])
+            self._camera._rgb_annotator = rgb
+            rgb.attach([self.product_path])
         self._set_updates(False, "initialized_off")
         self._verify_product_binding()
         if self._camera.get_render_product_path() != self.product_path or self._camera._render_product is not None:
@@ -839,7 +863,16 @@ class OwnedCameraCapture:
             if self._camera.is_paused() or self._camera.get_frequency() != -1:
                 raise CameraCaptureError("camera_receiver", "Every-frame receiver is not ready")
             self._request["receiver_subscription_id"] = id(self._camera._acquisition_callback)
-            return self._set_updates(True, "capture_on")
+            evidence = self._set_updates(True, "capture_on")
+            if getattr(self, 'scan_contract', None) == 'rgbd_pointcloud_v1':
+                # Isaac 4.5: reactivate the same export graphs after the Hydra
+                # product resumes. Keep ReferenceTime and the receiver intact.
+                annotators = (self._camera._rgb_annotator, self._camera._custom_annotators['distance_to_image_plane'])
+                for annotator in annotators:
+                    annotator.detach([self.product_path])
+                for annotator in annotators:
+                    annotator.attach([self.product_path])
+            return evidence
         except Exception as exc:
             self._record_error("camera_begin", exc)
             raise
@@ -865,7 +898,15 @@ class OwnedCameraCapture:
             self._reject_frame(reason, evidence)
             return
         # Called immediately after Camera's own update, within this exact callback.
-        frame = camera.get_current_frame(clone=True)
+        reader=getattr(self,'_drawable_scan',None)
+        if reader is not None:
+            frame=camera.get_current_frame(clone=False)
+            reader.note_event(evidence,frame,getattr(self._ingress_local,'envelope',None))
+            if not getattr(self,'readback_observation_only',False):
+                return
+        self._accept_scan_frame(camera.get_current_frame(clone=True),evidence,camera)
+
+    def _accept_scan_frame(self,frame,evidence,camera,*,drawable=None,envelope=None):
         def retain_copy(rgba):
             rgba.setflags(write=False)
             self._publish_retained_copy({"rgba": rgba, "metadata": {
@@ -887,7 +928,27 @@ class OwnedCameraCapture:
                 + ("source time strictly after ON" if self._max_requests > 1 or self._integration_mode else "source time at/after ON")
                 + "; post-super clone"),
             "data_received_count": 1})
-        self._publish_validated_snapshot({"rgba": rgba, "metadata": metadata}, evidence['source_frame'])
+        snapshot = {"rgba": rgba, "metadata": metadata}
+        if getattr(self, 'scan_contract', None) == 'rgbd_pointcloud_v1':
+            from pxr import UsdGeom
+            from _cr12_rgbd_scan import reconstruct
+            packet = reconstruct(camera, frame, rgba, UsdGeom.GetStageMetersPerUnit(camera.prim.GetStage()),
+                                 drawable=drawable, mounted=True, measurement_profile=getattr(self,'measurement_profile',None))
+            if packet is None:
+                self._reject_frame("depth_or_cloud_not_ready", evidence)
+                return
+            if getattr(self,'frame_mount',None) is not None:
+                from _cr12_rgbd_scan import verify_mounted_frame
+                metadata['frame_pose_check']=verify_mounted_frame(drawable,metadata,self.frame_mount,self.product_path,
+                    on_time=self._request['boundary']['simulation_time'],receive_clock=metadata['received_context']['source_clock'])
+            arrays, metadata['scan'] = packet
+            snapshot.update(arrays)
+            if drawable is not None:
+                metadata['scan']['drawable']=dict(result_handle=drawable['handle'],swh_frame=drawable['frame'],
+                    renderer_frame=drawable['renderer_frame'],product=drawable['product'],view=drawable['view'].tolist(),
+                    projection=drawable['projection'].tolist(),generation=drawable['generation'],depth_source=drawable['depth_source'])
+                metadata['freshness_basis']='owned drawable SWH matched product NEW_FRAME, SDK ReferenceTime and original ingress window'
+        self._publish_validated_snapshot(snapshot, evidence['source_frame'],envelope=envelope)
 
     @_evidence_publication
     def _publish_retained_copy(self, snapshot):
@@ -895,9 +956,9 @@ class OwnedCameraCapture:
             self._raw_snapshot = snapshot
 
     @_evidence_publication
-    def _publish_validated_snapshot(self, snapshot, source_frame):
+    def _publish_validated_snapshot(self, snapshot, source_frame, *, envelope=None):
         if self._mobile_request_limit is not None:
-            envelope = getattr(self._ingress_local, 'envelope', None)
+            if envelope is None:envelope = getattr(self._ingress_local, 'envelope', None)
             self.recheck_ingress_envelope(envelope)
             snapshot['metadata'].update(project_request_generation=envelope.lease.generation_at_entry,
                 project_ingress_serial=envelope.lease.serial,
@@ -936,6 +997,18 @@ class OwnedCameraCapture:
             self._last_ingress = envelope
             self._ingress_count += 1
             self._evidence_revision += 1
+            if len(windows) == 1 and windows[0].get('business_off') and generation != self._active_generation:
+                # An unseen completion can arrive after rearm on the same
+                # product. Its rational source time is in the closed window.
+                if (lease is None or lease.owner_id != id(self) or lease.device_ids != self._project_device_ids()
+                        or lease.product != envelope.product or lease.stage_id != envelope.stage_id):
+                    raise CameraCaptureError('camera_event_attribution', 'Foreign late completion')
+                for history in (self._event_history, self._camera_event_history):
+                    if frame in history and history[frame] != source:
+                        raise CameraCaptureError('camera_event_identity', 'Late frame changed its source time')
+                self._event_history[frame] = source
+                self._old_duplicate_ingress_count += int(frame in self._camera_event_history)
+                return False
             # Initialization notifications are retained by the original observer
             # and later excluded by the actual ON baseline, never acquired.
             if not self._request_windows and not self._begin_in_progress and self._active_generation is None:
@@ -984,6 +1057,9 @@ class OwnedCameraCapture:
                 evidence = event_evidence(event, self._camera._sdg_interface.parse_rendered_simulation_event, self.product_path)
             if evidence is None:
                 return
+            if getattr(self,'_warmup_before_first_request',False) and not self._request_windows:
+                self._highest_source_frame=max(self._highest_source_frame,evidence['source_frame'])
+                return
             if self._mobile_request_limit is not None and not self._validate_owned_ingress(evidence):
                 return
             self._product_events += 1
@@ -1005,7 +1081,7 @@ class OwnedCameraCapture:
             if self._off is not None:
                 self._off["in_flight_event_count"] += 1
                 self._off["last_in_flight_event"] = copy.deepcopy(self._last_event)
-                if self._off["confirmed"]:
+                if self._off["confirmed"] and not self._off.get("business_off"):
                     self._after_confirmed_off_events += 1
                     raise CameraCaptureError("camera_output_after_confirmed_off", "New product completion after confirmed OFF", **evidence)
                 if _source_fraction(evidence) > self._off_source_time:
@@ -1015,6 +1091,17 @@ class OwnedCameraCapture:
 
     def poll_snapshot(self):
         self._check_error()
+        reader=getattr(self,'_drawable_scan',None)
+        if reader is not None and not getattr(self,'readback_observation_only',False) and self._accepting and self._snapshot is None:
+            ready=reader.take()
+            if ready is not None:
+                slot,(evidence,sim_time,envelope)=ready
+                self.recheck_ingress_envelope(envelope)
+                buffers=slot['buffers']
+                frame=dict(rgba=buffers['LdrColor'],distance_to_image_plane=buffers['DistanceToImagePlaneSD'],
+                    rendering_frame=slot['frame'],rendering_time=sim_time)
+                with self._evidence_activity_scope():
+                    self._accept_scan_frame(frame,evidence,self._camera,drawable=slot,envelope=envelope)
         # The result owns a copy independent of the Camera. It is never overwritten.
         return self._snapshot
 
@@ -1026,7 +1113,7 @@ class OwnedCameraCapture:
         """
         snapshot = self._snapshot if self._snapshot is not None else self._raw_snapshot
         return {"snapshot": None if snapshot is None else {
-                    "rgba": snapshot["rgba"], "metadata": copy.deepcopy(snapshot["metadata"])},
+                    **snapshot, "metadata": copy.deepcopy(snapshot["metadata"])},
                 "raw_copy_present": snapshot is not None,
                 "fresh_identity_validated": self._fresh_identity_validated,
                 "fsm_acquired_accepted": self._fsm_acquired_accepted,
@@ -1127,11 +1214,14 @@ class OwnedCameraCapture:
             return copy.deepcopy(record)
 
     @_evidence_activity()
-    def request_off(self, boundary=None):
+    def request_off(self, boundary=None, *, business_off=False):
         if self._off is not None:
             return copy.deepcopy(self._off)
         if self._released:
             raise CameraCaptureError("camera_close_state", "Cannot request OFF after final resource release")
+        if business_off and (self._mobile_request_limit is None or not self._request_windows
+                or not self._fresh_identity_validated or not self._fsm_acquired_accepted or self._snapshot is None):
+            raise CameraCaptureError("camera_close_state", "Business OFF requires window-bound accepted data")
         self._accepting = False
         self._lifecycle["off_requests"] += 1
         switch = self._set_updates(False, "capture_off")
@@ -1142,6 +1232,7 @@ class OwnedCameraCapture:
             with self._evidence_lock:
                 if self._request_windows and self._request_windows[-1]['off'] is None:
                     self._request_windows[-1]['off'] = self._off_source_time
+                    self._request_windows[-1]['business_off'] = business_off
                     self._evidence_revision += 1
         self._off = {"requested": True, "confirmed": False, "updates_enabled": switch["actual"],
             "boundary": copy.deepcopy(boundary), "requested_wall_time": switch["wall_time"],
@@ -1151,6 +1242,9 @@ class OwnedCameraCapture:
             "product_event_count": self._product_events, "in_flight_event_count": 0,
             "last_in_flight_event": None, "independent_observer_active": self._observer is not None}
         self._close_event_baseline = self._unique_product_events
+        if business_off:
+            self._off.update(business_off=True, off_policy='accepted_window_v1',
+                             receiver_stopped=not self._accepting, diagnostic_quiet_confirmed=False)
         if self._global_render is not None:
             self._check_global_stage()
             highest = self._global_render['highest']
@@ -1257,8 +1351,12 @@ class OwnedCameraCapture:
             self._close_event_baseline = self._unique_product_events
         self._off["product_event_count"] = self._product_events
         self._off["global_event_count"] = self._global_events
-        self._off["confirmed"] = bool(not self._close_errors and self._off["opportunity_count"] >= 30
-                                     and self._off["quiet_opportunities"] >= 6)
+        diagnostic = self._off["opportunity_count"] >= 30 and self._off["quiet_opportunities"] >= 6
+        if self._off.get("business_off"):
+            self._off["diagnostic_quiet_confirmed"] = diagnostic and not self._close_errors
+            self._off["confirmed"] = not self._accepting and not self._errors and not self._close_errors
+        else:
+            self._off["confirmed"] = diagnostic and not self._close_errors
         if self._off["confirmed"]:
             self._off.setdefault("confirmed_wall_time", time.time())
             if self._request is not None and not any(row["request"]["capture_id"] == self._request["capture_id"] for row in self._request_history):
@@ -1330,7 +1428,12 @@ class OwnedCameraCapture:
                 annotator = getattr(self._camera, name, None)
                 if annotator is not None:
                     attempt("detach_" + name, lambda a=annotator: a.detach([self.product_path]))
+            if getattr(self,'scan_contract',None)=='rgbd_pointcloud_v1':
+                attempt('detach_axial_depth',lambda: self._camera.remove_distance_to_image_plane_from_frame())
         self._observer = None
+        if getattr(self,'_drawable_scan',None) is not None:
+            self._drawable_scan.subscription=None
+            self._drawable_scan=None
         if self._product is not None:
             attempt("destroy_owned_product", self._product.destroy)
         self._released = True

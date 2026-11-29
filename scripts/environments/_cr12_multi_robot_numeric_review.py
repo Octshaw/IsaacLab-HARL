@@ -4,6 +4,7 @@ Only two adjacent source pairs, current routes and outstanding commands are
 retained. This reader creates no native objects and grants no write authority.
 """
 from __future__ import annotations
+from pathlib import Path
 import copy
 import math
 from types import SimpleNamespace
@@ -105,6 +106,9 @@ class RouteMotionDiagnostics:
                 active_intervals=0,premises_pass=0,premises_fail=0,premises_unknown=0,
                 outside_active_sources=0,premise_maxima={},premise_limits={},premise_min_margins={},
                 first_premise_failure=None,last_observed=None)
+            if 'point_to_point' in plan:
+                state.update(waypoints=plan['point_to_point']['waypoints'],selection=plan['point_to_point']['selection'],
+                    observed_agv_path_m=0.,observed_transport_time_s=0.)
             self.routes.append(state)
             self.active[r]=dict(report=state,targets=targets,M0=np.asarray(plan['M0'],dtype=float),last=None,pending=None)
         elif event=='m2_source_boundary':
@@ -147,7 +151,14 @@ class RouteMotionDiagnostics:
         report=active['report'];local=current['clock'][0]-report['baseline_clock'][0]
         if local<1:return
         scope='ACTIVE_TARGET_CONSUMPTION' if local<=report['target_count'] else 'OUTSIDE_ACTIVE_CONSUMPTION'
-        speed=float(np.linalg.norm(current['velocity'][:3]));limit=native.THRESHOLDS['base_linear_speed_mps']+native.THRESHOLDS['native_linear_velocity_resolution_mps']
+        if scope=='ACTIVE_TARGET_CONSUMPTION' and previous is not None and 'observed_agv_path_m' in report:
+            report['observed_agv_path_m']+=float(np.linalg.norm(current['agv'][:2,3]-previous['agv'][:2,3]))
+            report['observed_transport_time_s']+=float(current['clock'][1]-previous['clock'][1])
+        speed=float(np.linalg.norm(current['velocity'][:3]))
+        from _cr12_speed_integration import work_for
+        work=work_for(self.scenario,report['robot_id'])
+        speed_cap=work['carrier_actual_guard_m_s'] if work else native.THRESHOLDS['base_linear_speed_mps']
+        limit=speed_cap+native.THRESHOLDS['native_linear_velocity_resolution_mps']
         value=dict(clock=current['clock'],source_reference=copy.deepcopy(ref),route_row=local,
             speed_mps=speed,actual_limit_mps=limit,actual_margin_mps=limit-speed,scope=scope,
             runtime_source_accepted=False,runtime_phase='NOT_OBSERVED_AT_THIS_BOUNDARY',
@@ -204,7 +215,11 @@ class RouteMotionDiagnostics:
 
 
 class NumericSourceSink:
-    def __init__(self,context,*,preplay=None,scenario=None):
+    def __init__(self,context,*,preplay=None,scenario=None,geometry_evidence=None):
+        require(geometry_evidence in (None,'compact_pass_v1'),'Unknown frozen geometry representation')
+        self.geometry_evidence=geometry_evidence
+        self.geometry_counts={}
+        self.geometry_bytes=0
         require(isinstance(context,dict), 'Actual authored numeric context required')
         if scenario is not None:
             from _cr12_shared_task_scenario import require_scenario
@@ -234,6 +249,11 @@ class NumericSourceSink:
         self.spatial=[SpatialNumericChecks(c['model']) for c in context['robots']]
         self.routes=[None]*self.M;self.route_base=[None]*self.M;self.stop_base=[None]*self.M
         self.diagnostic_tasks=[None]*self.M
+        self.departures=[]
+        self.mounted_refs=[None]*self.M
+        self.execution_bindings=[None]*self.M
+        self.retired_receipts=[None]*self.M
+        self.adapter_retired=[False]*self.M
         self.camera_bindings=[None]*self.M
         self.controls=[None]*self.M;self.first_proposals=[None]*self.M;self.targets=[None]*self.M
         self.getters=[{} for _ in self.robots];self.native_returns=[{} for _ in self.robots];self.slot_checks=[0]*self.M;self.route_rows=[0]*self.M
@@ -262,6 +282,12 @@ class NumericSourceSink:
         sample=self.sources[r]
         require(sample is not None and same(sample['clock'],clock),'Event does not bind current own copied source')
         return sample
+
+    def _route_arguments(self,r):
+        if not getattr(self.scenario,'route_planner',None):
+            return {}
+        from _cr12_point_to_point import peer_disks
+        return dict(peer_footprints=peer_disks(self.sources,r))
 
     def _state(self,saved,c,identity):
         require(saved.get('object_id')==identity and same({k:v for k,v in saved.items() if k!='object_id'},numeric_state(c)),
@@ -310,9 +336,28 @@ class NumericSourceSink:
         if r not in self.robots:
             if event=='m2_common_geometry':
                 require(same(row['clock'],self.sources[0]['clock']),'Common geometry source clock differs')
+                mode=row.get('geometry_evidence')
+                if self.geometry_evidence:
+                    require(mode in ('compact_pass_v1','full_diagnostic_v1') and all(
+                        isinstance(row.get(k),list) and len(row[k])==self.M for k in ('q_commands','carrier_poses','phases')),
+                        'Geometry mode or independent reconstruction inputs missing')
+                else:
+                    require(mode is None,'Geometry mode differs from full frozen selection')
                 checked=scene.validate_team_candidates(self.context,self.sources,row.get('q_commands'),
                     row.get('carrier_poses'),row['phases'])
-                require(same(checked,row['result']),'Independent actual/mixed geometry differs')
+                if mode=='compact_pass_v1':
+                    expected={k:checked[k] for k in scene.GEOMETRY_SUMMARY_FIELDS}
+                    require(checked['status']=='PASS' and same(expected,row['result']),
+                        'Independent actual/mixed geometry summary differs')
+                    from _cr12_workpiece_pairs import KEY
+                    projected=scene.geometry_record(checked,row['phases'],checked['clock'])
+                    require(same(projected.get(KEY),row.get(KEY)),'End-link/workpiece shape evidence differs')
+                    verification='INDEPENDENT_GEOMETRY_RECOMPUTATION_AND_SUMMARY_MATCH'
+                else:
+                    require(same(checked,row['result']),'Independent actual/mixed geometry differs')
+                    verification='FULL_RESULT_EQUALITY'
+                self.geometry_counts[verification]=self.geometry_counts.get(verification,0)+1
+                self.geometry_bytes+=ref.get('byte_end',0)-ref.get('byte_begin',0)
                 self.common_geometry+=1;self.last_common_clock=list(row['clock'])
                 self.last_common_q=copy.deepcopy(row.get('q_commands'))
                 self.last_common_carriers=copy.deepcopy(row.get('carrier_poses'))
@@ -320,11 +365,26 @@ class NumericSourceSink:
         # A lifecycle binding precedes route construction, and may be replaced
         # while the previous compiled route remains cached. Use its real events.
         # BusinessCameraSink independently validates these bindings/retirements.
+        if event=='mounted_native_sample':
+            self.mounted_refs[r]=dict(event=event,journal_sequence=ref['journal_sequence'],robot_id=r,
+                physics_step=row['sample']['clock'][0],clock=row['sample']['clock'])
+            return
+        if event=='m2_camera_retired':
+            self.retired_receipts[r]=row['receipt']
+            self.adapter_retired[r]=False
+            return
+        if event=='m3n4_departure_start':
+            self._departure_start(r,row)
+            return
+        if event in ('m2_camera_on','m2_camera_data','m2_receipt') and (self.controls[r] or {}).get('departing'):
+            require(False,'Business scan or delivery during stationary departure')
         if event=='m2_binding':
+            self.execution_bindings[r]=copy.deepcopy(row['binding'])
             self.diagnostic_tasks[r]=row['binding']['task_id'];return
         if event=='m2_camera_bound':
             self.camera_bindings[r]=copy.deepcopy(row['binding']);return
         if event=='m2_adapter_retired':
+            self.adapter_retired[r]=self.retired_receipts[r] is not None and same(row.get('receipt'),self.retired_receipts[r])
             self.diagnostic_tasks[r]=None;return
         if event=='mounted_native_getter':
             self.getters[r][row['scope']+'.'+row['api']]=copy.deepcopy(row);return
@@ -352,12 +412,23 @@ class NumericSourceSink:
                 and not self.route_history[r] and self.controls[r] is None,
                 'Delayed admission lacks original team origin or replaces an existing route')
             plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=self.diagnostic_tasks[r],
-                first_route=True,scenario=self.scenario,planning_policy=self.scenario.planning_policy)
+                first_route=True,scenario=self.scenario,planning_policy=self.scenario.planning_policy,**self._route_arguments(r))
             checked=planar.shared_first_route_admission_metrics(self.previous[r],sample,
                 previous_receipt=self.previous_receipts[r],current_receipt=self.source_receipts[r],
                 plan=plan,team_origin=self.baseline)
             require(checked['passed'] and same(checked,e),'Independent delayed first-route admission differs')
             self.delayed_admissions[r]=dict(clock=list(row['clock']),task=self.diagnostic_tasks[r]);return
+        if event=='m2_route_unavailable':
+            from _cr12_point_to_point import select
+            sample=self._source(r,row['source_ref']['clock'])
+            base=np.asarray(sample['body_poses']['agv'])
+            start=[*base[:3,3],math.atan2(base[1,0],base[0,0])]
+            route=select(start,self.scenario.station(r,row['task_id']),self.scenario._document['workpiece']['expected_world_bounds'],
+                self._route_arguments(r)['peer_footprints'],self.scenario.route_planner,self.scenario.coordinate_domain_m)
+            require(not route['waypoints'] and same(row['route'],route) and same(row['binding'],self.execution_bindings[r])
+                and row['task_id']==self.diagnostic_tasks[r] and same(self.mounted_refs[r],row['source_ref']),
+                'Unmatched route failure or current binding/source')
+            return
         if event=='m2_route_begin':
             sample=self._source(r,row['clock'])
             if row.get('admission_kind') is not None:
@@ -366,7 +437,7 @@ class NumericSourceSink:
                     and same(self.delayed_admissions[r],dict(clock=list(row['clock']),task=row['task_id'])),
                     'Route lacks matching independently recomputed delayed admission')
             plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=row['task_id'],first_route=row['first_route'],scenario=self.scenario,
-                **({} if self.scenario is None else dict(planning_policy=self.scenario.planning_policy)))
+                **({} if self.scenario is None else dict(planning_policy=self.scenario.planning_policy)),**self._route_arguments(r))
             require(same(plan,row['plan']),'Independent compiled route differs')
             history=self.route_history[r]
             require(len(history)<self.request_limits[r] and row['first_route']==(not history),'Route order/first flag differs')
@@ -374,6 +445,23 @@ class NumericSourceSink:
                 require(self.route_rows[r]==self.routes[r]['metrics']['measurements'] and self.carrier_pending[r] is None,
                     'New route discarded prior actual consumption/observation')
                 require(row['task_id'] not in [h['task_id'] for h in history],'Same task route repeated')
+            departing=(self.controls[r] or {}).get('departing')
+            if departing or row.get('transport_admission')=='measured_envelope':
+                state=self.controls[r]
+                require(state and not row['first_route'] and state['delivered_before_handoff']
+                    and same(row['source_ref'],self.mounted_refs[r]) and same(row['request'],state['request']),
+                    'Transport admission lacks new binding and current source')
+                envelope=scene.validate_slot_geometry(self.context['robots'][r],sample,phase='TRANSPORT_JOINT_HOLD')
+                require(envelope['status']=='PASS','Transport starts outside measured envelope')
+            if departing:
+                state=self.controls[r]
+                require(state['monitor'].reached and state['pending'] is None
+                    and same(row['source_ref'],self.mounted_refs[r]) and same(state['last_feedback']['clock'],sample['clock'])
+                    and same(row['request'],state['request']) and not row['first_route'],
+                    'Departure route lacks current stable feedback and bound request')
+                state['departure_record'].update(route_clock=list(sample['clock']),route_targets=plan['target_count'])
+                state.update(departing=False,phase='TRANSPORT_JOINT_HOLD',segment_start=state['controller'].generation,
+                    segment_clock=list(sample['clock']),transport_targets=plan['target_count'],reference=sample['q'].copy())
             history.append(dict(task_id=row['task_id'],first_route=row['first_route'],clock=list(row['clock']),
                 target_count=plan['target_count'],measurement_count=plan['metrics']['measurements'],attempts=0,returns=0,complete=False))
             self.routes[r]=plan;self.route_base[r]=copy.deepcopy(sample);self.stop_base[r]=None;self.route_rows[r]=0;return
@@ -575,12 +663,15 @@ class NumericSourceSink:
             goal=validate_request(row['request'],self.context['robots'][r]['model'],scenario=self.scenario);ctx=row['phase_context']
             require(state['request_index']+1<self.request_limits[r] and row['request']['robot_id']==r
                 and row['request']['task_id']!=state['request']['task_id'], 'Next fixed request identity/quota differs')
-            require(1<=ctx['transport_target_count']<=(903 if self.scenario is None else self.scenario.continuation_route_cap),
+            require((ctx['transport_target_count'] is None and getattr(self.scenario,'route_planner',None))
+                or (type(ctx['transport_target_count']) is int and 1<=ctx['transport_target_count']<=(903 if self.scenario is None else self.scenario.continuation_route_cap)),
                 'Transport target scope differs')
             require(same(row['q_hold'],sample['q']) and ctx['segment_start_command_id']==c.generation,'Transport reference/history differs')
+            state['previous_task']=state['request']['task_id']
+            state['delivered_before_handoff']=self.adapter_retired[r] and self.retired_receipts[r].get('task_id')==state['previous_task'] and same(row.get('completion_record'),self.retired_receipts[r])
             state.update(request=copy.deepcopy(row['request']),goal=goal,reference=sample['q'].copy(),phase='TRANSPORT_JOINT_HOLD',
                 request_index=state['request_index']+1,segment_start=c.generation,segment_clock=list(row['clock']),positioned=None,off=None,tail=None,
-                transport_targets=ctx['transport_target_count']);return
+                transport_targets=ctx['transport_target_count']);self.adapter_retired[r]=False;return
         if event=='arm_positioning_task_retarget':
             sample=self._source(r,row['clock']);require(state['phase']=='TRANSPORT_JOINT_HOLD' and state['pending'] is None
                 and c.generation-state['segment_start']==state['transport_targets'],'Retarget skipped own route feedback')
@@ -588,6 +679,38 @@ class NumericSourceSink:
             segment=make_reference(self.profile,sample,state['goal'],self.context['robots'][r]['model'],scenario=self.scenario,request=state['request'],controller=c)
             state.update(segment=segment,monitor=make_monitor(segment,c),phase='ARM_POSITIONING',
                 segment_start=c.generation,segment_clock=list(row['clock']),arm_start=c.generation,reference=None);return
+
+    def _departure_start(self,r,row):
+        from _cr12_surface_contract import CONFIG
+        import json
+        state=self.controls[r]
+        source=row['source_ref']
+        sample=self._source(r,source['clock'])
+        binding=row['binding']
+        require(same(source,self.mounted_refs[r]) and state['phase']=='TRANSPORT_JOINT_HOLD'
+            and state['segment_start']==state['controller'].generation and state['pending'] is None
+            and same(state['segment_clock'],sample['clock']) and state['delivered_before_handoff']
+            and state['previous_task']==row['from_task'] and state['request']['task_id']==row['task_id']
+            and binding['robot_id']==r and binding['task_id']==self.diagnostic_tasks[r]==row['task_id']
+            and same(binding,self.execution_bindings[r])
+            and all(self.camera_bindings[r].get(k)==binding[k] for k in ('robot_id','task_id','capture_id','claim_token','attempt_id','goal_id')),
+            'Departure lacks current source, prior retirement or new binding')
+        require(self.scenario.scenario_id=='cr12_layout_b_m3n4_surface_v1','Unexpected departure scenario')
+        name=getattr(self.scenario,'departure_file',None) or ('prepared_departures.json'
+                if Path(self.scenario.execution_file).name=='prepared_execution.json' else 'departure_waypoints.json')
+        waypoint=json.loads((CONFIG/name).read_bytes())[f"r{r}_t{row['from_task']}"]
+        require(same(waypoint,row['waypoint']),'Departure waypoint differs from selected station')
+        envelope=scene.validate_slot_geometry(self.context['robots'][r],sample,phase='TRANSPORT_JOINT_HOLD')
+        require(envelope['problems']==['original_envelope_not_contained'],'Departure lacks original envelope reason')
+        model=self.context['robots'][r]['model']
+        endpoint=model.forward(waypoint,sample['body_poses']['agv'])['link_6']
+        segment=ActualStartReference(sample,pc.scanner_from_ee(endpoint),model,state['controller'].limits,waypoint)
+        require(same(segment.record(),row['segment']),'Departure actual-start reference differs')
+        record=dict(robot_id=r,from_task=row['from_task'],task_id=row['task_id'],start=sample['clock'],
+                    feedback=0,stable=False,route_clock=None)
+        self.departures.append(record)
+        state.update(segment=segment,monitor=make_monitor(segment,state['controller']),phase='ARM_POSITIONING',
+            arm_start=state['controller'].generation,departing=True,departure_record=record)
 
     def _proposal(self,r,e):
         state=self.controls[r];c=state['controller'];sample=self._source(r,e['clock']);n=c.generation+1
@@ -599,6 +722,8 @@ class NumericSourceSink:
             and ctx['execution_phase']==phase and ctx['robot_id']==r and ctx['task_id']==state['request']['task_id']
             and ctx['segment_start_command_id']==state['segment_start'] and same(ctx['segment_start_clock'],state['segment_clock']),
             'Proposal source/controller/global/request/segment clock differs')
+        if state.get('departing'):
+            require(same(e['source_ref'],self.mounted_refs[r]),'Departure proposal lost its mounted source')
         if phase=='ARM_POSITIONING':require(local<=positioning_limit(self.profile,segment=state['segment']),'Positioning budget exceeded')
         elif phase=='TRANSPORT_JOINT_HOLD':require(local<=state['transport_targets'],'Transport budget exceeded')
         elif phase=='HOLD_CAPTURE':require(n<=state['positioned']+601,'Capture budget exceeded')
@@ -657,7 +782,14 @@ class NumericSourceSink:
                 and same(e['joint_reference_hold']['q_error'],sample['q']-state['reference']),'Joint hold reference changed')
         else:
             reference=state['segment'].reference(local*pc.DT);require(same(e['reference'],reference),'Feedback reference differs')
-            if state['positioned'] is None:
+            if state.get('departing'):
+                require(same(e['source_ref'],self.mounted_refs[r]),'Departure feedback lost its mounted source')
+                monitor=state['monitor'].observe(local,sample['clock'][1]-state['segment_clock'][1],scanner,
+                    reference,state['segment'].goal,sample['dq'],guards_passed=True)
+                require(same(e.get('departure_monitor'),monitor) and e.get('monitor') is None
+                    and not e.get('historical_positioned'),'Departure monitor or task arrival differs')
+                state['departure_record'].update(feedback=local,stable=state['monitor'].reached)
+            elif state['positioned'] is None:
                 monitor=state['monitor'].observe(local,sample['clock'][1]-state['segment_clock'][1],scanner,reference,state['goal'],sample['dq'],guards_passed=True)
                 require(same(e['monitor'],monitor),'Original PoseMonitor replay differs')
                 if state['monitor'].reached:state['positioned']=n;state['phase']='HOLD_CAPTURE'
@@ -739,11 +871,11 @@ class NumericSourceSink:
     def summary(self):
         return plain(dict(schema='cr12_m2_numeric_incremental_review_v1',independently_recomputed=self.failure is None,
             root_linear_fd_diagnostics=self.root_linear_fd_summary.result(),
-            root_fd_statistics_verified=self.root_fd_statistics_verified,
+            root_fd_statistics_verified=self.root_fd_statistics_verified,departure_segments=self.departures,
             verified=self.verified,prefix_verified=self.finished and self.failure is None,complete=self.complete,
             first_failure=self.failure,last_sequence=self.last_sequence,baseline_clock=self.baseline,
             source_boundaries=self.source_count,slot_source_checks=self.slot_checks,route_rows=self.route_rows,
-            common_geometry=self.common_geometry,counts=self.counts,acceleration_deviations=self.acceleration_events,
+            common_geometry=self.common_geometry,geometry_verification=self.geometry_counts,geometry_bytes=self.geometry_bytes,counts=self.counts,acceleration_deviations=self.acceleration_events,
             authored_target_comparisons=self.authored_checks,carrier_counts=self.carrier_counts,route_history=self.route_history,
             pending=[None if s is None else s['pending'] for s in self.controls],
             phases=[None if s is None else s['phase'] for s in self.controls],

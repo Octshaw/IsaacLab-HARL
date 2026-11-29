@@ -25,7 +25,7 @@ from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_termi
 from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_policy_evidence as PE
 from isaaclab_tasks.direct.scan_mobile_manipulator import assignment_event_policy_decision as PD
 from isaaclab_tasks.direct.scan_mobile_manipulator.solvers.nearest_solver import NearestAssignmentSolver
-from _cr12_shared_evaluation_provider import ProposalProvider
+from _cr12_shared_evaluation_provider import EXTERNAL_INITIAL, ProposalProvider
 
 
 def _i(value): return torch.tensor(value, dtype=torch.int64, device='cpu')
@@ -53,7 +53,7 @@ class MultiRobotLifecycleBridge:
     def __init__(self, *, run_instance_id, problem_provider, camera_team,
                  on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
                  scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None, learning=None,
-                 frozen_policy=None, episode_horizon=None, nearest_reward_path=None):
+                 frozen_policy=None, episode_horizon=None, nearest_reward_path=None, initial_task_ids=None, followup_task_ids=None):
         if not callable(problem_provider) or not callable(on_new_binding):
             raise TypeError('Actual problem provider and binding consumer are required')
         if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
@@ -82,8 +82,9 @@ class MultiRobotLifecycleBridge:
             P.AssignmentProfileResolutionOrigin.FORMAL_ENTRYPOINT)
         self.domain = D._EventProfileLifecycleRuntimeDomain(D._EventProfileLifecycleDomainSpec(
             self.profile, device=torch.device('cpu'), env_ids=_i([0]), num_robots=self.M, num_tasks=self.N))
+        profiles={(2,4):'dual_m2n4',(3,4):'shared_m3n4',(3,50):'shared_m3n50'}
         self.adapter = A.Cr12ExecutionAdapter(current_read_port=self.domain.current_read_port,
-            run_instance_id=run_instance_id, execution_profile='shared_m3n50' if self.M==3 else 'dual_m2n4')
+            run_instance_id=run_instance_id, execution_profile=profiles[self.M,self.N])
         self.validation, self.port = self.domain.environment_admission_validation_port, self.domain.environment_port
         self.runtime = S.EventProfileSynchronousRuntimeCoordinator(environment=self,
             current_read_port=self.domain.current_read_port, production_claim_port=self.domain.production_claim_port,
@@ -106,9 +107,24 @@ class MultiRobotLifecycleBridge:
             from _cr12_layout_b_collection import LayoutBProbeCollection
             if learning is not None or frozen_policy is not None:raise ValueError('Probe is separate from formal learning/evaluation')
             self.probe_collection=LayoutBProbeCollection(self)
+        self.initial_task_ids=None
+        self.followup_task_ids=None
+        if proposal_method==EXTERNAL_INITIAL:
+            if (scenario is None or self.probe_collection is not None or learning is not None or frozen_policy is not None
+                    or solver_seed is not None or not isinstance(initial_task_ids,(list,tuple))
+                    or len(initial_task_ids)!=self.M or len(set(initial_task_ids))!=self.M
+                    or any(type(t) is not int or not 0<=t<self.N for t in initial_task_ids)):
+                raise ValueError('External initial assignments require distinct actual tasks for this integration run')
+            self.initial_task_ids=tuple(initial_task_ids)
+            if followup_task_ids is not None:
+                if len(followup_task_ids)!=self.M or any(t is not None and (type(t) is not int or not 0<=t<self.N) for t in followup_task_ids):
+                    raise ValueError('Invalid external follow-up task IDs')
+                self.followup_task_ids=tuple(followup_task_ids)
+        elif initial_task_ids is not None or followup_task_ids is not None:
+            raise ValueError('Initial tasks supplied outside external integration mode')
         self.solver = self.probe_collection
         if self.solver is None and learning is None and frozen_policy is None and proposal_method != 'bounded_happo':
-            self.solver = NearestAssignmentSolver() if scenario is None else ProposalProvider(proposal_method, solver_seed)
+            self.solver = NearestAssignmentSolver() if scenario is None else ProposalProvider('nearest' if self.initial_task_ids is not None else proposal_method, solver_seed)
         self.collection = self.probe_collection
         self.nearest_reward = None
         if nearest_reward_path is not None:
@@ -281,8 +297,17 @@ class MultiRobotLifecycleBridge:
                 decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
                     cost_matrix=problem['cost_matrix'], available_mask=available)
             else:
-                proposal = self.solver.solve(dict(problem, available_mask=available)) if bool(rows.any()) else _i([[-1]*self.M])
-                self.counts['baseline_calls'] += int(bool(rows.any()))
+                external_first=self.initial_task_ids is not None and not self.blocks
+                if external_first:
+                    proposal=_i([self.initial_task_ids])
+                    if not bool(rows.all()) or not bool(available.gather(2,proposal.unsqueeze(-1)).all()):
+                        raise ValueError('Specified initial task unavailable in the actual OPEN mask')
+                elif self.followup_task_ids is not None:
+                    proposal=_i([[t if t is not None and available[0,r,t] else -1
+                                  for r,t in enumerate(self.followup_task_ids)]])
+                else:
+                    proposal = self.solver.solve(dict(problem, available_mask=available)) if bool(rows.any()) else _i([[-1]*self.M])
+                    self.counts['baseline_calls'] += int(bool(rows.any()))
                 raw = torch.where(rows, torch.where(proposal < 0, self.N, proposal), bundle.forced_action_id[..., 0])
                 decoded = torch.where(raw == self.N, -1, raw)
                 decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
@@ -343,6 +368,11 @@ class MultiRobotLifecycleBridge:
                     **(self.frozen_policy.identity() if self.frozen_policy is not None else self.solver.identity() if self.learning is None else dict(method='happo', solver_seed=None,
                         provider='canonical_event_actor_collection', policy_seed=20261114)),
                     solver_measurement=copy.deepcopy(self.solver.last_call) if self.solver is not None and bool(rows.any()) else None)
+                if self.initial_task_ids is not None:
+                    row.update(method=EXTERNAL_INITIAL,proposal_source='external_task_ids' if external_first
+                        else 'forced' if not bool(rows.any()) else 'external_followup' if self.followup_task_ids is not None else 'nearest',on_policy=False)
+                    if row['proposal_source']!='nearest':
+                        row.update(provider_version='external_task_ids_v1',solver_measurement=None)
                 if envelope is not None:
                     row.update(behavior_logprob=plain(envelope.action_logprobs),
                         actor_observation=plain(bundle.evidence_snapshot.actor_obs), actor_selection='stochastic')
@@ -482,7 +512,8 @@ class MultiRobotLifecycleBridge:
             if robot in complete:
                 if binding is None: raise RuntimeError('Completion without claim')
                 custody = prepared[robot]['custody']
-                data[robot] = A.RawCaptureCustody(rgba=custody['rgba'], metadata=custody['metadata'])
+                data[robot] = A.RawCaptureCustody(rgba=custody['rgba'], metadata=custody['metadata'],
+                    depth=custody.get('depth'), xyz_world=custody.get('xyz_world'))
         physical = TS.capture_pre_reset_critic_physical_snapshot_v2(assignment_problem=self.assignment_problem(),
             episode_progress_steps=_i([len(self.blocks)+1]), scale_contract=self.scale,
             physical_problem_source='copied current two-robot D12 native boundary')

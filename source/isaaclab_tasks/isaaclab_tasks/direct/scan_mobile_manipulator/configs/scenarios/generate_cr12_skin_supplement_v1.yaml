@@ -1,0 +1,29 @@
+scenario_name: generate_cr12_skin_region_v1
+component_mesh:
+  path: source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/Model/aircraft_skin_with_frame.obj
+  format: obj
+  unit: mm
+  scale: [0.001, 0.001, 0.001]
+  orientation: [1, 0, 0, 0]
+  orientation_format: qwxyz
+  align_base_center_to_world_origin: true
+mesh_viewpoint_generation:
+  num_viewpoints: 8
+  placement_mode: mesh_offset
+  sampling_mode: visible_skin_region
+  viewpoint_distance: 0.300
+  seed: 17
+  distance_jitter: 0
+  normal_jitter_deg: 0
+  surface_jitter: 0
+  min_spacing: 0
+  normal_mode: triangle_normal
+skin_region:
+  anchor_origin_world: [0, -0.5267840804138926, 1.18]
+  anchor_axis_world: [0, 1, 0]
+  xz_bounds_m: [[0.68, 1.48], [1.44, 1.85]]
+  observation_y_signs: [-1, 1]
+output:
+  csv_path: source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator/configs/viewpoints/cr12_skin_supplement_v1.csv
+  json_path: scripts/environments/configs/cr12_m3n4_surface_v1/supplement_manifest.json
+

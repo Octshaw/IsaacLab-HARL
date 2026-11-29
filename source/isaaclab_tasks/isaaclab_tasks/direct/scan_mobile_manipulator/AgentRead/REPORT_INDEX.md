@@ -1,3 +1,187 @@
+## S2 执行层正式收口 · S2-B-R6-H-R2
+
+完整 4/4 Native、修正后的首运预算、扫描点云独立复算、末笔反馈及 R4 对照；包含离线消费者修复前后证据和人工提交边界。[完整验收](202611/20261129/M3_N4_S2_B_R6_H_R2_NATIVE_FORCE_DRIVE_FULL_REVALIDATION_ACCEPTANCE_REPORT.md) · [阶段收口及人工提交清单](202611/20261129/S2_EXECUTION_LAYER_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)
+
+## S2-B-R6-H-R1 · Carrier 起步预算
+
+含 0.1 m/s² 设计依据、float32 路线量化与 P0 边界推导、三机 CPU 重放、历史余量、负例及独立冻结身份。[核查与修复报告](202611/20261129/M3_N4_S2_B_R6_H_R1_CARRIER_STARTUP_ACCELERATION_BUDGET_ASSESSMENT_AND_MINIMAL_CORRECTION_REPORT.md)
+
+## S2-B-R6-H · 完整 Force Drive 集成验收与阶段状态
+
+记录首运准入首错、三机配置与实际反馈、关闭回执、R4 对照及人工提交边界。[完整验收报告](202611/20261129/M3_N4_S2_B_R6_H_NATIVE_FORCE_DRIVE_FULL_INTEGRATION_ACCEPTANCE_REPORT.md) · [阶段状态与 Git 清单](202611/20261129/S2_EXECUTION_LAYER_MILESTONE_CLOSURE_AND_COMMIT_READINESS_REPORT.md)
+
+## S2-B-R6-G · 原生隐式 Force Drive 正式 Runtime 集成准备
+
+含逐阶段实际消费表、18 轴及 18 臂节读回、真实工厂 CPU 回归、部分 setter 与末笔反馈、独立冻结清单和一次完整验收的资源估算。[报告与冻结入口](202611/20261129/M3_N4_S2_B_R6_G_NATIVE_IMPLICIT_FORCE_DRIVE_FORMAL_RUNTIME_INTEGRATION_READINESS_REPORT.md)
+
+## S2-B-R6-F · 原生 Force 完整 r1/t1 定位与净空
+
+同历史站位全弧实测，1,995 笔双目标配对，k=545–665 达稳，Scanner 离散采样最小净空约 19.448 mm。含四方案对照、端点与关闭证据。[报告与轨迹](202611/20261128/M3_N4_S2_B_R6_F_NATIVE_IMPLICIT_FORCE_DRIVE_FULL_R1_T1_TARGETED_POSITIONING_VALIDATION_REPORT.md)
+
+## S2-B-R6-E · Force 与 Acceleration 的无臂节重力 Native 对照
+
+含历史 C1 增益来源、18 轴实际加载、1,620 笔配对、J2/J3 幅相、固定轴摆动与资源关闭。结论 A，局部动态响应改善，J1 摆幅增加。[报告与响应图](202611/20261128/M3_N4_S2_B_R6_E_NATIVE_IMPLICIT_FORCE_DRIVE_ARM_GRAVITY_DISABLED_RESPONSE_COMPARISON_REPORT.md)
+
+## S2-B-R6-D · 臂节重力开关的同参考 Native 对照
+
+含三机逐 link 重力 getter、21 个刚体质量惯量对照、1,620 笔双目标配对、正弦幅相与封口账本。结论 B，固定持姿偏差基本消失，小幅动态仍有明显滞后和残余。[报告与响应图](202611/20261128/M3_N4_S2_B_R6_D_ARM_GRAVITY_DISABLED_NATIVE_ACCELERATION_RESPONSE_COMPARISON_REPORT.md)
+
+## S2-B-R6-C · 厂家参数核对与 Gain Tuner 辅助 Native 整定
+
+核对两种厂家手册、Scanner 合并惯量、三机 18 轴读回及 4,860 笔双目标配对。两组新增益均保留明显受载偏差，结论 B，推荐纯原生公共增益为 NONE。含同参考数值、响应图及四次 App 账本。[报告与实测曲线](202611/20261128/M3_N4_S2_B_R6_C_MANUFACTURER_INFORMED_GAIN_TUNER_ASSISTED_NATIVE_ACCELERATION_TUNING_REPORT.md)
+
+## S2-B-R6-B · 纯原生 Acceleration Drive 接入与 r1/t1 定位超时
+
+含正式与局部工件几何回归、一次实际 Native 的 18 轴参数及双目标、三组共同进度对照、稳定窗口与资源关闭证据。共同前缀 Scanner 峰差 1154.725 mm / 90.580°，结论 C。[报告、图与数据](202611/20261128/M3_N4_S2_B_R6_B_PURE_NATIVE_IMPLICIT_ACCELERATION_DRIVE_INTEGRATION_AND_TARGETED_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R6-A · 原生隐式驱动评估与最小接入设计
+
+含历史 Force/A2 范围、4.5 本机接口与角度单位、Acceleration 公共初值、重力与驱动力矩预算、源 6683 局部验法。仅完成 CPU/OpenUSD 核查。[报告、参数草案与离线回执](202611/20261128/M3_N4_S2_B_R6_A_NATIVE_IMPLICIT_JOINT_SERVO_ASSESSMENT_AND_MINIMAL_INTEGRATION_DESIGN_REPORT.md)
+
+## S2-B-R5-B-R5 · r1/t1 接触原因与公共运动候选评估
+
+两条真实入口、归一化名义轨迹、外壳与工件距离、故障拍部分原生 getter 和原检查逐项对照。选择 B，优先补齐已确认的形状对遗漏。[报告、图及复算入口](202611/20261128/M3_N4_S2_B_R5_B_R5_R1_T1_CONTACT_DIAGNOSIS_AND_CONSERVATIVE_MOTION_ASSESSMENT_REPORT.md)
+
+## S2-B-R5-B-R4 · 完整 Native 验收与执行层状态
+
+3/4 完成，r1/t1 的 link_6 与工件发生禁止接触。含工厂接线修复、两次实际运行身份、三份 WORLD 扫描、奖励复算与故障关闭记录。[验收报告](202611/20261128/M3_N4_S2_B_R5_B_R4_FULL_INTEGRATED_NATIVE_ACCEPTANCE_AND_EXECUTION_LAYER_CLOSURE_REPORT.md)
+
+## S2-B-R5-B-R3 · 正式合同覆盖与集成准备
+
+收录逐阶段实际消费表、离站参考与时序对照、同源运输接管、旧 D 原始反馈复核和完整候选输入。[报告与 CPU 证据](202611/20261128/M3_N4_S2_B_R5_B_R3_FORMAL_CONTRACT_COVERAGE_AND_INTEGRATION_READINESS_REPORT.md)
+
+## S2-B-R5-B-R2 · 点到点定位合同与受控局部 Native
+
+两项旧判据的直接依赖、R8/A/D 历史回放、r2/t3 的新入口与实测跟踪峰值、原窗口成功及独立关闭回执。[报告与证据](202611/20261128/M3_N4_S2_B_R5_B_R2_POINT_TO_POINT_POSITIONING_CONTRACT_AND_TARGETED_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R5-B-R1 · 正式运动门控与关节参考对齐
+
+D 已提交命令、实测 Scanner 与两类参考的逐拍分解，R8/A 的正式判据反事实首错，局部共享接入及 CPU 边界核验。[主报告、源码身份与复算入口](202611/20261128/M3_N4_S2_B_R5_B_R1_FORMAL_MOTION_GUARD_AND_JOINT_REFERENCE_ALIGNMENT_REPORT.md)
+
+## S2-B-R5-B · 短弧回归、Carrier 实测起停与四任务集成结果
+
+收录公共 R8 增益、A/B 实测、C 时钟与四任务同步检查、D 正式首错及关闭回执。D 第 2178–2189 源连续越过 30 mm 运动失跟界，本次 0/4。[主报告、逐拍首错与独立审阅](202611/20261128/M3_N4_S2_B_R5_B_SHARED_SERVO_REGRESSION_CARRIER_SPEED_AND_FULL_NATIVE_ACCEPTANCE_REPORT.md)
+
+## S2-B-R5-A-R8 · 公共 J1 阻尼的同参考 Native 长弧停稳
+
+R6 原参考数组逐值复用。含真实入口、六轴实测、源 1584 完成的 121 样本窗口、共同观察区间和关闭账本。[主报告与独立审阅](202611/20261127/M3_N4_S2_B_R5_A_R8_SHARED_J1_DAMPING_SAME_REFERENCE_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R5-A-R7 · 公共伺服覆盖、末端误差与 J1 阻尼草案
+
+R5/R6 保持实测、逐轴 FK 敏感性、五点离散模态与同路径 0.4/0.7 时间律对照。唯一建议为公共 J1 阻尼草案，Native 验证尚未开展。[离线报告与全精度候选](202611/20261127/M3_N4_S2_B_R5_A_R7_SHARED_SERVO_COVERAGE_REVIEW_AND_NEXT_CANDIDATE_PREPARATION_REPORT.md)
+
+## S2-B-R5-A-R6 · 三机公共伺服的完整定位关节弧与停稳边界
+
+r1/t2 较长关节动作局部验证。含工作档与实测速范围、实际几何、连续窗口右截尾、单遍独立审阅及 App 关闭记录。[主报告与白底曲线](202611/20261127/M3_N4_S2_B_R5_A_R6_SHARED_SERVO_LONG_MOTION_LOCAL_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R5-A-R5 · 三机共享伺服候选与原 502 拍固定参考验证
+
+含增益依据、独立运动档位、起点残余差异、六轴速度及误差、8.58333 s 局部稳定结果与关闭账本。[报告与白底对照图](202611/20261127/M3_N4_S2_B_R5_A_R5_SHARED_SERVO_CANDIDATE_PREPARATION_AND_FIXED_REFERENCE_LOCAL_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R5-A-R4 · 候选 T 的局部跟踪与停稳实测
+
+同起点下六轴运动误差峰值均降低；终点后首次形成 48 个连续合格样本，未完成原稳定窗口。含参考与实测峰速、两种时钟下的回摆、末笔反馈及关闭账本。[Native 报告与对照图](202611/20261127/M3_N4_S2_B_R5_A_R4_CANDIDATE_T_BOUNDED_NATIVE_TRACKING_AND_SETTLING_VALIDATION_REPORT.md)
+
+## S2-B-R5-A-R3 · 时间律与伺服增益依据的有界离线评估
+
+追溯 free_min 和完整精度 Kp/Kd，在三个构型复核 J3 模型惯量，并列出原 502 拍与候选 T 的六轴参考峰值。推荐优先评估 T，真实运动加停稳时间待验证。[离线决策报告](202611/20261127/M3_N4_S2_B_R5_A_R3_BOUNDED_TIME_LAW_AND_GAIN_BASIS_REVIEW_REPORT.md)
+
+## S2-B-R5-A-R2 · 固定离站目标的 8 秒停稳观察
+
+含 R1 的 J3 有符号误差诊断、R2 六轴对照、完整 5106 笔反馈、实测运输包络，以及软预计、独立清理预算与实际调用。J6 达到 30.202°/s，诊断 waypoint 在观察窗内未稳定。[报告与对齐曲线](202611/20261127/M3_N4_S2_B_R5_A_R2_TRACKING_DIAGNOSIS_HOLD_OBSERVATION_AND_CLOSEOUT_REPAIR_REPORT.md)
+
+## S2-B-R5-A-R1 · 速度限制一致性与代表性关节运动
+
+含 J6 接近 30°/s 的实测证据、运动与末端误差、末笔缺失反馈，以及 Carrier 工程限值与 float32 包误差复算。[本轮报告](202611/20261127/M3_N4_S2_B_R5_A_R1_SPEED_LIMIT_CONSISTENCY_AND_REPRESENTATIVE_SHORT_NATIVE_RETEST_REPORT.md)
+
+## S2-B-R5-A · 工作速度配置、CPU 与受控运动前缀
+
+含三机原生速度读回、两个局部参考峰值、静止保持的 effort 配对与两次 App 收尾。第 5 拍计数首错及修复后 CPU 回归均已归档，A/B 运动段待实测。[报告与短日志](202611/20261127/M3_N4_S2_B_R5_A_SPEED_CONFIGURATION_AND_BOUNDED_NATIVE_MOTION_CHECK_REPORT.md)
+
+## S2-B-R4 · 标准伺服正式 Runtime 接入与 M3/N4 Native 指定分配验收
+
+三机四任务交付 4/4，含 r1 的 t2→t1 非零离站、运输、实测起点再定位及扫描。附四套原件、单遍独立审阅、奖励与关闭账本，以及修改前、启动和正式验收快照。[正式报告与证据](202611/20261127/M3_N4_S2_B_R4_STANDARD_SERVO_RUNTIME_INTEGRATION_AND_NATIVE_ACCEPTANCE_REPORT.md)
+
+## S2-B-R3-R1 · 动态 mounted Camera 与第二条完整 Native 轨迹
+
+含两条独立扫描的 RGB、深度、WORLD 点云、同帧挂载位姿复算、完整 r0/t1 控制曲线、两次进程及资源收尾账本。[正式报告与扫描文件](202611/20261126/M3_N4_S2_B_R3_R1_DYNAMIC_CAMERA_FOLLOW_AND_SECOND_FULL_TRAJECTORY_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R3 · 标准关节伺服隔离 Native 验证
+
+含浮基重力映射、六轴实际 effort、J4 历史失败窗口对照、完整 r1/t2 到位、相机冻结位姿诊断、四次 App 回执与最终 CPU 图层回归。[正式报告、曲线与原始回执](202611/20261126/M3_N4_S2_B_R3_STANDARD_JOINT_SERVO_ISOLATED_NATIVE_VALIDATION_REPORT.md)
+
+## S2-B-R2 · 标准控制器复用与统一驱动配置评估
+
+含厂家手册与本机 4.5 接口核查、六轴驱动候选、控制器成本与模块迁移三张对照表，以及局部受载区和完整关节弧验证设计。[评估报告与 CPU 数据](202611/20261125/M3_N4_S2_B_R2_STANDARD_CONTROLLER_REUSE_AND_DRIVE_CONFIGURATION_ASSESSMENT_REPORT.md)
+
+## S2-B-R1 · 长程 A2 关节跟踪诊断
+
+r1/t2 的活动与候选间隙、逐步位移分解、实测构型静载、r2 与历史 C1 对照、末边界双机复算及单变量短窗设计。[正式报告与诊断曲线](202611/20261125/M3_N4_S2_B_R1_LONG_HORIZON_A2_TRACKING_DIAGNOSIS_REPORT.md)
+
+## S2-B · 完整自然多任务执行集成验证
+
+含正常 OFF 至 D12 的预算修复、一次 Native 三机自然分配、两条到站路线、r1/t2 首拒的数值复算、819 个 D12 的奖励及完整 Journal 的独立前缀审阅。[正式报告与实验数据](202611/20261125/M3_N4_S2_B_FULL_NATIVE_MULTI_TASK_EXECUTION_INTEGRATION_REPORT.md)
+
+## S2-A · 自然执行准备与系统集成
+
+含新 r0/t3 受控扫描、双向接续、共享 t3 占位、actual nearest 几何首拒、两种外部接续的真实 Claim 和 S2-B 推荐配置。[报告、原始数据及决策表](202611/20261125/M3_N4_S2_A_NATURAL_EXECUTION_READINESS_AND_INTEGRATION_REPORT.md)
+
+## S1-R1 · 点到点路径规划与自然执行准备
+
+含 r2/t3 真实扫描文件、r0/t3 物理首错、双向绕行、固定候选对照、12 边自然输入及首轮并行几何拒绝。[正式报告与证据](202611/20261125/M3_N4_S1_R1_POINT_TO_POINT_ROUTE_INTEGRATION_AND_EXECUTION_READINESS_REPORT.md)
+
+## S1 / M2-B-R6-R3 · 自动离线执行准备与剩余 Pair 恢复
+
+含通用 CSV 准备命令、五个额外视点、12 对证据、r0 扫描文件、r2 首错、实际 nearest 分配和连续路线复核。[正式报告与实测文件](202611/20261125/M3_N4_M2_B_R6_R3_AUTOMATED_EXECUTION_PREPARATION_AND_REMAINING_PAIR_RECOVERY_REPORT.md)
+
+## M2-B-R6-R2 · 执行保护审查与定向 Native 恢复
+
+含两项门控决策、活动目标及未提交提案的原始反馈、离站数值回放、r1/t2 的扫描文件与独立几何核对。[正式报告与实测文件](202611/20261125/M3_N4_M2_B_R6_R2_EXECUTION_GUARD_REVIEW_AND_TARGETED_NATIVE_RECOVERY_REPORT.md)
+
+## M2-B-R6-R1 · 三机统一驱动与执行可行性恢复
+
+含固定保持及实际 A2 逐帧复核、12 对执行盘点、离站接入、自然配置和四次资源账本。[正式报告与原始证据](202611/20261125/M3_N4_M2_B_R6_R1_UNIFIED_DRIVE_CONFIGURATION_AND_EXECUTION_FEASIBILITY_RECOVERY_REPORT.md)
+
+## M2-B-R6 · 测量一致的视点与四任务执行域
+
+完整 32 点 CSV、4 个正式目标、12 对盘点、三机并行与共享占位、两次近距保持实测、自然输入和预算依据。[报告与文件入口](202611/20261125/M3_N4_M2_B_R6_MEASUREMENT_CONSISTENT_VIEWPOINT_SET_AND_EXECUTION_DOMAIN_PREPARATION_REPORT.md)
+
+## M2-B-R5 · TrackScan-Sharp 49 理想测量模型与 N50 盘点
+
+含规格与仿真假设、实际投影、50 行几何数据、r1/t13 深度归因、固定参考位姿真实 RGB-D/PLY、custody、OFF 和单次 App 账本。[报告与数据入口](202611/20261125/M3_N50_M2_B_R5_SCANNER_MEASUREMENT_MODEL_AND_VIEWPOINT_CONSISTENCY_REPORT.md)
+
+## M2-B-R3-R4 · 原三机 Headless 扫描读回恢复
+
+飞机蒙皮 r1/t13 的真实 RGBA、原深度、WORLD PLY、蒙皮几何复核及正常业务 OFF；含标准 SDK 预热对照与三次 App 账本。[正式报告与可打开的扫描文件](202611/20261125/M3_N50_M2_B_R3_R4_HEADLESS_SCAN_READBACK_RECOVERY_REPORT.md)
+
+## M2-B-R3-R3 · Headless RGB-D 与 WORLD 点云
+
+标准 Camera 连续及 OFF→ON 的真实 PNG、Depth、PLY 和重投影复算；原三机独立证据、业务扫描合同与 CPU 交付。[数据、实验账本与正式报告](202611/20261125/M3_N50_M2_B_R3_R3_HEADLESS_RGBD_AND_POINT_CLOUD_ACQUISITION_REPORT.md)
+
+## M2-B-R3-R2 与 M3/N50 多任务 CPU 准备
+
+官方 Headless 场景取得原图。原三机专属纹理已有颜色 AOV，三种读取/更新路径均未取得业务像素。六对 A2 候选、实际扫描初态的离站回放、同步三机抽样及共享 t38 记录在独立配置中。[Headless 实测及 App 账本](202611/20261125/M3_N50_M2_B_R3_R2_HEADLESS_RGB_OUTPUT_RECOVERY_REPORT.md) · [任务域与参考排程](202611/20261125/M3_N50_MULTI_TASK_EXECUTION_CPU_PREPARATION_REPORT.md)
+
+## M2-B-R3-R1 · Headless/GUI 实测与正常采集 OFF 精简
+
+真实保持窗口、Headless 空 RGB buffer、GUI frame 409 原图与 custody、新版正常 OFF 及历史 30/6 诊断的证据边界。[正式报告](202611/20261124/M3_N50_M2_B_R3_R1_ISOLATED_CAMERA_CONTINUATION_AND_ACQUISITION_CONTRACT_SIMPLIFICATION_REPORT.md)
+
+## M2-B-R3 · Camera 采集故障诊断与隔离式 Native 对照
+
+R2 的逐查询时序、GUI 历史原图与 Headless 证据、两次受控初态实测、夹具首错和 CPU 修正。[正式报告](202611/20261124/M3_N50_M2_B_R3_CAMERA_ACQUISITION_DIAGNOSIS_AND_ISOLATED_NATIVE_COMPARISON_REPORT.md)
+
+## M2-B-R2 · W8、成功几何精简与自然 Native 复测
+
+三机实际参数、A2 原稳定窗口、Camera WAITING_DATA 与活动期限首错，包含共同前缀成本、独立复算和资源关闭证据。[正式报告](202611/20261124/M3_N50_M2_B_R2_HANDOFF_BUDGET_EVIDENCE_COMPACTION_AND_NATIVE_RETEST_REPORT.md)
+
+## M2-B-R1 · 运行关键路径与证据精简
+
+W1/W5 的历史依据、7089/7090 的同钟交接、九项旧候选的现状、实际记录量和下一次代表性复测的最小修改集合。[正式审查报告](202611/20261124/M3_N50_M2_B_R1_RUNTIME_CRITICAL_PATH_AND_EVIDENCE_SIMPLIFICATION_REVIEW.md)
+
+## M2-B · C1 下的 M3/N50 自然扫描任务
+
+三机原生参数、r1/t13 Claim 与停车、6065 个 A2 反馈、Physics 7090 owner 交接首错、奖励前缀与独立资源关闭判定。[正式报告](202611/20261124/M3_N50_M2_B_C1_REPRESENTATIVE_NATIVE_TASK_COMPLETION_REPORT.md)
+
 ## CR12 R1–R8 · 长期配置依赖与提交清单
 
 长期输入的来源、保留的历史审阅依赖、无历史日志准备检查，以及按路径区分的里程碑和前置改动。[收口报告](202611/20261124/CR12_R1_R8_MILESTONE_CLOSURE_AND_PERSISTENT_CONFIG_DEPENDENCY_CLEANUP_REPORT.md) · [手动提交清单](202611/20261124/CR12_R1_R8_MANUAL_COMMIT_MANIFEST.md)

@@ -1,0 +1,131 @@
+{
+  "schema": "cr12_m3n50_multitask_cpu_schedule_v1",
+  "candidate_map": "candidate_pairs.json",
+  "assumptions": "Ideal feedback after the first measurement. No Native device, receipt, D12 admission or policy update.",
+  "consecutive": {
+    "robot": 1,
+    "tasks": [
+      13,
+      41
+    ],
+    "start": "r2_scan_reference.json",
+    "depart_at_station": true,
+    "transport_q": [
+      -1.901126200909431e-10,
+      0.2133924961090088,
+      0.28036102652549744,
+      -2.6380536210374173e-12,
+      -0.4937533438205719,
+      -0.1280461698770523
+    ],
+    "start_transport_margin_m": -0.2724823366844149,
+    "after_departure_transport_margin_m": 0.12650833102063366,
+    "departure_steps": 7372,
+    "depart_route": {
+      "submissions": 903,
+      "measurements": 903,
+      "distance_m": 0.13025915960069107,
+      "target_sha256": "be6b90e3c82f6d7e492879ffc17435c80ee9663bb20f8fe2cde95709da953dff"
+    },
+    "destination_a2_steps": 7154,
+    "destination_scan_transport_margin_m": -0.27247766563287024
+  },
+  "parallel": {
+    "initial_tasks": [
+      {
+        "robot": 0,
+        "task": 48,
+        "route": {
+          "submissions": 1116,
+          "measurements": 1236,
+          "distance_m": 0.4125120066030373,
+          "target_sha256": "3d25729d9e7ac5e5af83ef8d4a1bca7b28d3529a0ff5136b2c43afb48dbae185"
+        },
+        "scan_steps": 7804,
+        "trace_sha256": "ada4606c86c0882458ea14b8c9c8e285caeac6d9889cefb940a5227241f2260f",
+        "nominal_to_compiled_station_m": 0.0
+      },
+      {
+        "robot": 1,
+        "task": 13,
+        "route": {
+          "submissions": 903,
+          "measurements": 1023,
+          "distance_m": 0.23921248155848937,
+          "target_sha256": "9cea0e0be1e1074f451e07d9e44021580ab7b2e0ae31cb6a4eb17c2c26e48d20"
+        },
+        "scan_steps": 8761,
+        "trace_sha256": "35e06e00af74184d6e024e2b64a37bb25e48e64c847b2035f7602da5cb08fe16",
+        "nominal_to_compiled_station_m": 1.480311942022286e-07
+      },
+      {
+        "robot": 2,
+        "task": 46,
+        "route": {
+          "submissions": 1407,
+          "measurements": 1527,
+          "distance_m": 0.5207265868254142,
+          "target_sha256": "79767fda8d9192f284cdb405851c347a32e9752d4f2edcd03ff1e45ebf1b3771"
+        },
+        "scan_steps": 8465,
+        "trace_sha256": "60261b4863c49574afb21523daae5cc431fd78e55d1d90482f0225d7c9cc7699",
+        "nominal_to_compiled_station_m": 9.059696019194892e-08
+      }
+    ],
+    "aligned_start": true,
+    "sampled_boundaries": 258,
+    "stride": 40,
+    "final_motion_indices": [
+      9040,
+      9784,
+      9992
+    ],
+    "minimum_axis_gaps_m": {
+      "[0, 1]": 6.864248638300609,
+      "[0, 2]": 3.70624098694136,
+      "[1, 2]": 2.2938672651722296
+    }
+  },
+  "shared": {
+    "task": 38,
+    "options": [
+      {
+        "robot": 1,
+        "route": {
+          "submissions": 12229,
+          "measurements": 12349,
+          "distance_m": 4.535102681880195,
+          "target_sha256": "9553637e315d10a5b9f96ac1a199e955ed3773be1d9cb24aeba9678cf4ba975c"
+        },
+        "scan_steps": 7754
+      },
+      {
+        "robot": 2,
+        "route": {
+          "submissions": 3857,
+          "measurements": 3977,
+          "distance_m": 1.4293867690514355,
+          "target_sha256": "bea85df2caa181ba349407f91cbdc4200d8318a49e5bda5d1108e006e2888f02"
+        },
+        "scan_steps": 7754
+      }
+    ],
+    "assumption": "Each starts separately at its original station with parked peers. Route vacancy after Release is untested."
+  },
+  "analysis": "scripts/environments/analyze_cr12_m3n50_multitask.py",
+  "input_sha256": {
+    "scripts/environments/configs/cr12_layout_b_m3n50_m2_a_r1_t13_native_v1.json": "49a1ac0da2509b231c084b5bb6319c3a720fb6a4d284770da9207af01ce6ee47",
+    "scripts/environments/configs/cr12_m3n50_m1_cpu_v1/reference_schedule.json": "78da31a6b19815eff4908c5d7d39477165ee0bd8d491267222674d773e62669f",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/r0_t48_A2.json": "d4915e9fa06750df0c2b8e6ae29d81ae3804fd38a788eb2fedc21c0d577fc559",
+    "logs/scan_assignment/20261122_m3n50_m1_r1_recovery/attempt_01/r1_t13_A2.json": "ac93e3c291d716c80cfd3f157e373be848dcbf2df3627cbc3a4d3c44b5c6f299",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/r1_t41_SECOND.json": "29fddeb4737857eecda3981fcd5e40321e99aeae5c9d81e84faff50944561c11",
+    "logs/scan_assignment/20261122_m3n50_m1_r1_recovery/attempt_01/r2_t46_A2.json": "89b7eeb87044059d0137c9b23fa91227e1be2adff3fbd459769d75e899aeb690",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/r1_t38_A2.json": "301309acf6539551f45161e43d3155a83d981ee32a61d49aae9e96becec70d70",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/r2_t38_A2.json": "690e32b7d2c2ab010855a49bbd6a2ff1795fae1dd58ff7cf86675097157dac89",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/parallel.json": "e3dd188f854c00e4fbcc05d1c989f69dd6f1dc2370cee1fa442a42871ce33a97",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/consecutive.json": "8febd6573a16c20fc3fdc85ae534e5707d0ca033e5fc9444997d2b4bf809c0ef",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/shared.json": "349e07e08f4d2450ad5d3c8b7e8ce1415f278eb30640d59d0fb3e83e891512fd",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/coverage.json": "6d9cd63fd1df5d2c4d9acfecf4f0d9e607afba73f139d2487d1ab20053a0a9cf",
+    "logs/scan_assignment/20261125_m3n50_multitask_cpu/attempt_01/coverage_closer.json": "881e0857c62d27fcf7ba76e7dd9dc3b84dd9d3200d304b84fd8c54b3011df91f"
+  }
+}

@@ -62,7 +62,7 @@ class Timing(pc.MotionProfile):
     def max_steps(self):return self.total_steps
 
 class ActualStartReference:
-    def __init__(self,sample,goal,model,limits,seed):
+    def __init__(self,sample,goal,model,limits,seed,*,scenario=None,robot=None):
         self.model=model;self.base=pc._transform(sample['body_poses']['agv']).copy()
         self.q0=pc._array(sample['q'],(6,),'actual q0');self.goal=pc._transform(goal).copy()
         self.initial=pc.scanner_from_ee(sample['body_poses']['link_6'])
@@ -77,7 +77,17 @@ class ActualStartReference:
         if self.endpoint_error[0]>pc.POSITION_TOLERANCE or self.endpoint_error[1]>pc.ANGLE_TOLERANCE:
             raise pc.PoseCheckError('COMMAND_REJECTED','Selected endpoint does not recover original goal',endpoint_error=self.endpoint_error)
         self.arc_steps=arc_steps(self.q0,self.q1)
-        self.reference_steps=self.arc_steps+BRIDGE_STEPS;self.total_steps=self.reference_steps+SETTLE_STEPS
+        from _cr12_speed_integration import work_for
+        self.work=work_for(scenario,robot)
+        allowance=SETTLE_STEPS
+        if self.work:
+            from _cr12_bounded_motion import duration
+            travel=float(np.max(abs(self.q1-self.q0)))
+            self.arc_steps=max(1,math.ceil(duration(travel,self.work['joint_reference_rad_s'],
+                                 self.work['joint_acceleration_rad_s2'])/pc.DT))
+            allowance=scenario.work_motion['positioning_after_bridge_intervals']
+        self.reference_steps=self.arc_steps+BRIDGE_STEPS
+        self.total_steps=self.reference_steps+allowance
         self.nfev=int(solved.nfev);self.domain=(lo,hi)
         for a in (self.base,self.q0,self.q1,self.goal,self.initial,self.endpoint):a.setflags(write=False)
     def fk(self,q):return pc.scanner_from_ee(self.model.forward(q,self.base)['link_6'])
@@ -100,7 +110,7 @@ class ActualStartReference:
             planning_lower=self.domain[0].tolist(),planning_upper=self.domain[1].tolist(),
             arc_steps=self.arc_steps,bridge_steps=BRIDGE_STEPS,reference_steps=self.reference_steps,positioning_steps=self.total_steps,
             reference_seconds=self.reference_steps*pc.DT,positioning_total_seconds=self.total_steps*pc.DT,
-            timing='dynamic actual-start plan; five seconds are positioning allowance, not Camera capture')
+            timing=('R5-B actual-start arc + 120 WORLD bridge + 1080 positioning allowance' if self.work else 'dynamic actual-start plan; five seconds are positioning allowance, not Camera capture'))
 
 def propose(controller,sample,reference,n):
     qcorr,dls=numpy_dls_actual(sample,reference.pose(n-1),reference.model)
@@ -121,7 +131,9 @@ def make_reference(scenario,request,sample,goal,model,controller):
     choice=next(x for x in chosen if (x['robot_id'],x['task_id'])==(request['robot_id'],request['task_id']))
     return ActualStartReference(sample,goal,model,controller.limits,choice['endpoint_seed'])
 
-def monitor(reference,controller):return pc.PoseMonitor(profile=Timing(controller.profile,reference.reference_steps,reference.total_steps))
+def monitor(reference,controller):
+    return pc.PoseMonitor(profile=Timing(controller.profile,reference.reference_steps,reference.total_steps),
+                          motion_speed_limit=reference.work['actual_joint_guard_rad_s'] if reference.work else .25)
 
 def request_limit(reference,tail=False):return reference.total_steps+(852 if tail else 841)
 

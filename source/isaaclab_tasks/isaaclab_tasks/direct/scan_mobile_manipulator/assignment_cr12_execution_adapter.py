@@ -72,8 +72,10 @@ class RawCaptureCustody:
     """Independent RGBA on immutable bytes storage, retained past retire/reset."""
     rgba: np.ndarray = field(repr=False)
     metadata: Mapping = field(repr=False)
+    depth: np.ndarray | None = field(repr=False)
+    xyz_world: np.ndarray | None = field(repr=False)
 
-    def __init__(self, *, rgba: np.ndarray, metadata: Mapping):
+    def __init__(self, *, rgba: np.ndarray, metadata: Mapping, depth=None, xyz_world=None):
         _require(isinstance(rgba, np.ndarray) and rgba.dtype == np.uint8
             and rgba.ndim == 3 and rgba.shape[2] == 4 and rgba.size > 0,
             "custody_rgba", "Actual nonempty uint8 RGBA is required")
@@ -86,6 +88,21 @@ class RawCaptureCustody:
             "custody_frame", "Source and RGBA must have the same accepted frame")
         copied = np.frombuffer(rgba.tobytes(order="C"), dtype=np.uint8).reshape(rgba.shape)
         object.__setattr__(self, "rgba", copied)
+        if "scan" in metadata or depth is not None or xyz_world is not None:
+            import hashlib
+            scan = metadata.get("scan", {})
+            _require(scan.get("contract") == "rgbd_pointcloud_v1" and isinstance(depth, np.ndarray)
+                     and depth.shape == rgba.shape[:2] and depth.dtype == np.float32
+                     and isinstance(xyz_world, np.ndarray) and xyz_world.dtype == np.float32
+                     and xyz_world.shape == (scan.get("point_count"), 3) and xyz_world.size > 0
+                     and np.isfinite(xyz_world).all(), "custody_scan", "Complete depth and WORLD XYZ required")
+            for key, value in (("rgba", copied), ("depth", depth), ("xyz", xyz_world)):
+                _require(hashlib.sha256(value.tobytes()).hexdigest() == scan.get(key+"_sha256"),
+                         "custody_scan", "Scan digest differs: "+key)
+            depth = np.frombuffer(depth.tobytes(), dtype=np.float32).reshape(depth.shape)
+            xyz_world = np.frombuffer(xyz_world.tobytes(), dtype=np.float32).reshape(xyz_world.shape)
+        object.__setattr__(self, "depth", depth)
+        object.__setattr__(self, "xyz_world", xyz_world)
         object.__setattr__(self, "metadata", _freeze(metadata))
 
 
@@ -192,7 +209,7 @@ class Cr12ExecutionAdapter:
             "read_port", "A real retained-domain current read port is required")
         _require(type(run_instance_id) is str and bool(run_instance_id), "run_identity", "Nonempty run identity required")
         profiles = {"single_m1n2": (1, 1, 2), "dual_m2n4": (1, 2, 4), "shared_m2n1": (1, 2, 1),
-                    "mobile_m1n1": (1, 1, 1), "shared_m3n50": (1, 3, 50)}
+                    "mobile_m1n1": (1, 1, 1), "shared_m3n4": (1, 3, 4), "shared_m3n50": (1, 3, 50)}
         _require(type(execution_profile) is str and execution_profile in profiles,
             "integration_scale", "Only the fixed CR12 execution profiles are supported")
         identity = current_read_port._domain.identity

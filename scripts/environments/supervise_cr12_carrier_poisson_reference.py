@@ -776,13 +776,14 @@ def build_failed_closeout_administrative_budget(frozen, *, started, prior_cumula
         from _cr12_demo_spec import contract_from_frozen
         expected=contract_from_frozen(frozen).LIMITS['owned_tree_s']
     if (owned_limit!=expected or cumulative_limit_s!=expected or closing!=60 or
-            prior_cumulative_s<0 or prior_cumulative_s>=cumulative_limit_s or issued_at_s<started):
+            prior_cumulative_s<0 or (not limits.get('soft_resource_wall') and prior_cumulative_s>=cumulative_limit_s) or issued_at_s<started):
         raise ValueError('Original one-attempt hard administrative limits required')
     attempt=Path(attempt).resolve()
     if (frozen.get('attempt_index')!=1 or attempt.name!='attempt_01' or
             attempt.parent!=ROOT/frozen['run_group']['output_relative_path']):
         raise ValueError('Budget must bind the exact fresh owned attempt')
-    return dict(schema='cr12_failed_closeout_administrative_budget_v1',
+    from _cr12_failure_closeout_contract import apply_resource_plan
+    return apply_resource_plan(dict(schema='cr12_failed_closeout_administrative_budget_v1',
         closeout_contract='failed_closeout_v1',candidate=frozen['candidate'],
         clock_domain='python.time.monotonic.system_wide',source='owned_supervisor_before_resume',
         clock_implementation=time.get_clock_info('monotonic').implementation,
@@ -793,7 +794,7 @@ def build_failed_closeout_administrative_budget(frozen, *, started, prior_cumula
         cumulative_hard_deadline_s=started+cumulative_limit_s-prior_cumulative_s,
         closing_seconds=closing,closing_reserve_s=5.,owned_reserve_s=10.,cumulative_reserve_s=10.,
         earlier_closing_started_s=None,play_hard_deadline_s=None,
-        deadline_kind='RAW_HARD_NOT_RESERVE_SUBTRACTED')
+        deadline_kind='RAW_HARD_NOT_RESERVE_SUBTRACTED'),limits)
 
 
 def build_child_environment(frozen, inherited=None, *, attempt=None,administrative_budget=None):

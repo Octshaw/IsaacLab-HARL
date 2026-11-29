@@ -1,0 +1,48 @@
+{
+  "identity": "cr12_shared_joint_servo_r5_v1",
+  "joint_names": [
+    "joint_1",
+    "joint_2",
+    "joint_3",
+    "joint_4",
+    "joint_5",
+    "joint_6"
+  ],
+  "kp": [
+    26.084718629749077,
+    240.57827901865772,
+    22.456407025714103,
+    4.081577298760923,
+    15.945169210865568,
+    2.947366632046302
+  ],
+  "kd": [
+    4.34745310495818,
+    40.096379836442956,
+    17.77666116060451,
+    1.6012308502769204,
+    2.657528201810928,
+    0.49122777200771706
+  ],
+  "effort_limit": [
+    100,
+    300,
+    120,
+    60,
+    30,
+    30
+  ],
+  "drive_type": "force",
+  "implicit_stiffness": 0,
+  "implicit_damping": 0,
+  "actuator": "IdealPDActuator",
+  "gravity_compensation": "one_native_joint_vector_before_total_clamp",
+  "control_hz": 120,
+  "units": {
+    "q": "rad",
+    "dq": "rad/s",
+    "kp": "Nm/rad",
+    "kd": "Nm*s/rad",
+    "effort_limit": "Nm"
+  }
+}

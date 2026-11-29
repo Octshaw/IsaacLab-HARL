@@ -18,6 +18,37 @@ def read(name):
     return json.loads((DATA / name).read_bytes())
 
 
+def test_multitask_candidate_schedule_uses_original_goals_and_separate_permissions():
+    from _cr12_m2_a_representative import MAP
+    from _cr12_mobile_base import se2_pose
+    from _cr12_pose_control import KinematicModel, pose_error, scanner_from_ee
+    from _cr12_transport_envelope import DEFAULT_URDF
+
+    folder = CONFIG / "cr12_m3n50_multitask_cpu_v1"
+    schedule = json.loads((folder / "reference_schedule.json").read_bytes())
+    scene = load_training_scenario(folder / schedule["candidate_map"], 120)
+    representative = load_training_scenario(MAP, 120)
+    parallel = {(v["robot"], v["task"]) for v in schedule["parallel"]["initial_tasks"]}
+    consecutive = {(schedule["consecutive"]["robot"], t) for t in schedule["consecutive"]["tasks"]}
+    shared = {(v["robot"], schedule["shared"]["task"]) for v in schedule["shared"]["options"]}
+    assert set(scene.endpoint_seeds) == parallel | consecutive | shared
+    assert [representative.legal_tasks(r) for r in range(3)] == [(), (13,), ()]
+    model = KinematicModel.from_derived_urdf(DEFAULT_URDF)
+    for (r, t), seed in scene.endpoint_seeds.items():
+        assert scene.legal_pair(r, t)
+        assert np.array_equal(scene.world_goal(t), representative.world_goal(t))
+        pose = model.forward(np.asarray(seed), se2_pose(*scene.station(r, t)))["link_6"]
+        position, angle = pose_error(scanner_from_ee(pose), scene.world_goal(t))
+        assert position <= .002 and angle <= np.deg2rad(.25)
+    inventory = json.loads((folder / "pair_inventory.json").read_bytes())
+    assert {(v["robot"], v["task"]) for v in inventory["pairs"]} == {
+        (r, t) for r in range(3) for t in range(50)}
+    src = json.loads((folder / schedule["consecutive"]["start"]).read_bytes())
+    assert src["clock"][0] == 9793 and src["previous_commit"]["clock"][0] == 9792
+    assert np.array_equal(src["q_target"], src["previous_commit"]["model_q"])
+    assert not np.array_equal(src["q"], src["q_target"])
+
+
 def test_original_ids_goals_and_evidence_membership():
     candidate = read(MAP_NAME)
     study = read("pair_evidence.json")
