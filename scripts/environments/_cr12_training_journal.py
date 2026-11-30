@@ -148,10 +148,21 @@ class TrainingJournal:
         return f'training_rollout_{self.index:06d}.json'
 
     @optional_export
+    def committed_lightweight_slot(self, row, physical, history):
+        # Called only after the actual bounded Collector appended this transition.
+        physical['critic_value']=history.critic_buffer.value_preds[row.rollout_slot].reshape(-1).tolist()
+        self.slot(row,physical)
+        self.flush()
+
+    @optional_export
     def slot(self, row, physical):
         receipt = row.reward.ledger_receipt
         decision = row.effective.resolver_result.receipt.sample.decision
-        self.write('slots', dict(rollout=self.index, slot=row.rollout_slot,
+        experiment={}
+        if 'experiment_prefix' in physical:
+            experiment=dict(experiment_prefix=physical['experiment_prefix'],episode_folder=physical['episode_folder'],
+                behavior=physical['behavior'],dvm=physical['dvm'],critic_slots=1,critic_value=physical['critic_value'])
+        self.write('slots', dict(**experiment,rollout=self.index, slot=row.rollout_slot,
             global_d12=self.base+row.rollout_slot+1, namespace=row.source_namespace,
             next_namespace=row.next_source_namespace, transition=row.transition_keys[0],
             behavior_version=row.behavior_policy_version, behavior_digest=physical['behavior_digest'],
@@ -192,7 +203,8 @@ class TrainingJournal:
             checkpoint['output'] = directory_stats(checkpoint['path'])
             self.latest_checkpoint = checkpoint
         business = sum(r.reward.ledger_receipt.delta_seconds for r in rows)
-        self.write('updates', dict(update=self.index, rollout=self.index,
+        learning=update.get('recorded_learning_metrics',{})
+        self.write('updates', dict(**learning,update=self.index, rollout=self.index,
             global_d12=[self.base+1,state.metadata['consumed_d12']],
             namespaces=list(dict.fromkeys(r.source_namespace for r in rows)),
             samples=samples, skipped=len(update['factor']['skipped']), factor=update['factor'],

@@ -155,6 +155,10 @@ class LayoutBTrainingContract(LayoutBExecutionContract):
 
     def motion_contract(self):
         value = super().motion_contract()
+        if getattr(self.scenario, 'carrier_profile_bytes', None):
+            value.update(carrier_profile=json.loads(self.scenario.carrier_profile_bytes),
+                         abs_target_coordinate_domain_m=self.scenario.coordinate_domain_m,
+                         linear_command_admission='D', fresh_linear_boundary='measured_jump_plus_resolution')
         from _cr12_reselected_control import training_a2, VERSION, SETTLE_STEPS
         if training_a2(self.scenario):
             from _cr12_pose_control import DT

@@ -1,3 +1,25 @@
+## S4 执行效率与训练吞吐量
+
+**当前长期技术入口。** S4-C-R3 已获 GPT REVIEW PASS / NATIVE VERIFIED，S4-C 已关闭。保留现有 Carrier 架构，冻结 0.20 m/s²、0.35 rad/s 仿真工作档，结束 S4 技术开发。资产、六轴 Force、运输、扫描交付、故障排查与 45 个建议手动提交路径均已归入 [CR12 运动执行系统长期技术参考与 S4 Final Closure](202611/20261130/LIFECYCLE_MRTA_CR12_MOTION_EXECUTION_AND_S4_FINAL_CLOSURE_MAINTENANCE_GUIDE.md)。综合手册及提交范围待 GPT 审阅。
+
+R2 已获 GPT REVIEW PASS。R3 用 1 次 Lightweight Native 完成 4/4、一次无数据释放及跨机接手；5532 拍、46.1 s，owned 3303.016 s，FD 无越限。建议冻结当前仿真工作档，S4-C 待 GPT 审阅收口。[S4-C-R3 新运动档 Native 验证](202611/20261130/LIFECYCLE_MRTA_S4_C_R3_CARRIER_MOTION_PROFILE_NATIVE_VERIFICATION_REPORT.md)
+
+R1 已获 GPT 审阅通过。R2 完成共享运输工作档和确定包准入的生产接入，五路 CPU 最大线性输入需求 0.208121 m/s²；待 GPT 审阅，Native 尚未运行。[S4-C-R2 运输合同与 CPU 验证](202611/20261130/LIFECYCLE_MRTA_S4_C_R2_CARRIER_MOTION_CONTRACT_REFACTORING_AND_CPU_VERIFICATION_REPORT.md)
+
+S4-C 与 Q1 已获 GPT 审阅通过。R1 比较现行 Carrier 调参、局部重构、平面虚拟关节和浮动根速度控制，给出短路线联合提速的 CPU 估算与迁移代价，待 GPT 审阅。[S4-C-R1 架构与重构可行性评估](202611/20261130/LIFECYCLE_MRTA_S4_C_R1_CARRIER_ARCHITECTURE_AND_REFACTORING_FEASIBILITY_ASSESSMENT_REPORT.md)
+
+S4-C 调查已获 GPT 审阅通过。S4-C-Q1 已复现历史起步拒绝，比较了三种线性量化预算及五路八档 CPU 结果，核对了 setter 身份和团队条件收益。正式选择待讨论。[S4-C-Q1 量化与运动准入评估](202611/20261130/LIFECYCLE_MRTA_S4_C_Q1_CARRIER_QUANTIZATION_AND_MOTION_ADMISSION_ASSESSMENT_REPORT.md)
+
+S4-B（含 S4-B-V）已通过 GPT 审阅并关闭。S4-C 离线调查已完成，待 GPT 审阅。五条运输路线的编译、首运预算、绕行与离站证据，以及团队 makespan 的条件估算见主报告。[S4-C Carrier 运动效率评估](202611/20261130/LIFECYCLE_MRTA_S4_C_CARRIER_MOTION_EFFICIENCY_ASSESSMENT_REPORT.md)
+
+S4-B 实现与 CPU 证据已获 GPT 接受。S4-B-V 用 2/2 次 Native App 完成 Full 双时钟复算和 Lightweight 四任务恢复。完整回合 owned 9388.453→5404.750 s，788 块及封口已核验，等待 GPT 审阅。[S4-B-V Native 性能与轻量动态恢复](202611/20261130/LIFECYCLE_MRTA_S4_B_V_NATIVE_COMPUTATION_AND_LIGHTWEIGHT_VERIFICATION_REPORT.md)
+
+S4-A/P1 已通过 GPT 审阅并关闭。S4-B 几何、Full 双时钟及 Lightweight 记录已完成 CPU 等价与性能验证，当前等待 GPT 审阅。[S4-B 单环境计算与轻量记录优化](202611/20261130/LIFECYCLE_MRTA_S4_B_COMPUTATION_AND_LIGHTWEIGHT_RECORDING_OPTIMIZATION_REPORT.md)
+
+S4-A 已通过 GPT 审阅。补充测量 S4-A-P1 定位了三机首运的几何、逐行持久化和源守卫成本，附探针扰动、行政结束收据与更新后的优化机会，待 GPT 审阅。[S4-A-P1 短 Native 性能报告](202611/20261130/LIFECYCLE_MRTA_S4_A_P1_SHORT_NATIVE_PERFORMANCE_PROFILING_REPORT.md)
+
+S4-A 汇总 Native 回调成本、有效决策密度、CPU 局部对照、轻量论文数据合同与 Carrier 运动效率。[S4-A 性能评估与优化机会](202611/20261130/LIFECYCLE_MRTA_S4_A_INDEPENDENT_PERFORMANCE_ASSESSMENT_AND_OPTIMIZATION_OPPORTUNITIES_REPORT.md)
+
 ## 生命周期 MRTA · 执行失败、释放与跨机器人接手
 
 **S3: COMPLETE / GPT REVIEW PASS / CLOSED**。三阶段均已通过 GPT 审阅。最终报告列出 31 个建议提交路径、外部资产和 S4 实测对照。以下各阶段条目保留形成时状态。[S3 最终收口与人工提交清单](202611/20261130/LIFECYCLE_MRTA_S3_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)

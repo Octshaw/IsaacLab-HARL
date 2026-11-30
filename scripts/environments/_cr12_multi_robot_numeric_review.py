@@ -61,6 +61,34 @@ class SpatialNumericChecks:
         native.RootMotionWriter._check_spatial(self,sample)
 
 
+def review_direct_packets(plan, source, profile):
+    """Independent translation differences of the recorded setter payload at both origins."""
+    import hashlib
+    packets = np.asarray(plan['targets_xyzw'], dtype=np.float32)
+    metrics = plan['metrics']
+    require(hashlib.sha256(packets.tobytes()).hexdigest() == metrics['target_sha256'], 'Carrier packet digest differs')
+    require(np.array_equal(packets[0], source['carrier']['pose_xyzw']), 'Carrier first packet/source differs')
+    mount = pc.inverse_pose(planar._xyzw(packets[0])) @ source['body_poses']['agv']
+    require(np.allclose(mount, plan['M0'], rtol=0, atol=1e-12), 'Carrier mount/source differs')
+    xyz = packets[:, :3].astype(float)
+    quat = packets[:, 3:].astype(float)
+    quat /= np.linalg.norm(quat, axis=1)[:, None]
+    lever = mount[:3, 3]
+    cross = np.cross(quat[:, :3], lever)
+    agv = xyz + lever + 2*(quat[:, 3:] * cross + np.cross(quat[:, :3], cross))
+    peaks = []
+    for name, positions in (('carrier', xyz), ('agv', agv)):
+        speeds = np.diff(positions, prepend=positions[:1], axis=0)/NATIVE_DT
+        accel = np.diff(speeds, prepend=speeds[:1], axis=0)/NATIVE_DT
+        peak = float(np.max(np.linalg.norm(accel, axis=1)))
+        require(math.isclose(peak, metrics['float32_metrics'][name]['linear_acceleration'],
+                             abs_tol=1e-9), 'Carrier decoded acceleration differs')
+        peaks.extend((peak, metrics['carrier_input']['nominal'][name]['linear_acceleration']))
+    demand = max(peaks)
+    require(math.isclose(demand, metrics['carrier_input']['linear_d_mps2'], abs_tol=1e-9)
+            and demand <= profile['input_linear_acceleration_m_s2'] + 1e-9, 'Carrier D demand differs')
+
+
 class RouteMotionDiagnostics:
     """Small offline reductions of copied source; never a runtime receipt.
 
@@ -439,6 +467,8 @@ class NumericSourceSink:
             plan=planar.compile_trajectory(sample,profile=self.profile,robot_id=r,task_id=row['task_id'],first_route=row['first_route'],scenario=self.scenario,
                 **({} if self.scenario is None else dict(planning_policy=self.scenario.planning_policy)),**self._route_arguments(r))
             require(same(plan,row['plan']),'Independent compiled route differs')
+            if 'carrier_input' in plan['metrics']:
+                review_direct_packets(row['plan'], sample, plan['scenario']['carrier_profile'])
             history=self.route_history[r]
             require(len(history)<self.request_limits[r] and row['first_route']==(not history),'Route order/first flag differs')
             if history:

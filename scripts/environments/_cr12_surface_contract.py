@@ -33,13 +33,13 @@ REFERENCE=CONFIG.parent/'pre/representative/r4_reference.json'
 
 
 class SurfaceContract(C1Representative):
-    def __init__(self,horizon,*,task_wall=None,owned_wall=None,input_path=INPUT):
+    def __init__(self,horizon,*,task_wall=None,owned_wall=None,input_path=INPUT,carrier_profile=None):
         self.input_path=Path(input_path).resolve()
         if self.input_path not in (INPUT.resolve(),UNIFIED.resolve(),REVIEWED.resolve(),PREPARED.resolve(),ROUTED.resolve(),S2A.resolve(),S2A_EXTERNAL.resolve(),S2A_ASSIGNED.resolve(),R4.resolve(),R5B.resolve(),*POINT_INPUTS):
             raise ValueError('Unknown versioned surface input')
         settings=json.loads(self.input_path.read_bytes())
         self.c1_robots=(0,1,2) if self.input_path!=INPUT.resolve() else (1,)
-        scene=load_training_scenario(CONFIG/settings['execution'],horizon)
+        scene=load_training_scenario(CONFIG/settings['execution'],horizon,carrier_profile)
         if scene.scenario_id!=SURFACE_ID or settings['actual']!=[scene.robot_count,scene.task_count]:
             raise ValueError('Surface task dimensions or identity differ')
         if 'route_config' in settings:
@@ -202,13 +202,39 @@ def controlled_initial(task,robot=1,execution='execution.json'):
         static_hold_torque_Nm=tau.tolist(),root=base.tolist(),carrier=base.tolist(),agv=base.tolist())
 
 
-def natural_record(path,folder,horizon,task_wall,owned_wall):
+def select_recording(record, selection):
+    from _cr12_lightweight_recording import mode
+    record['recording_mode'] = mode(selection)
+    for name in ('_cr12_lightweight_recording.py','_cr12_runtime_support.py','_cr12_multi_robot_scene.py',
+                 '_cr12_multi_robot_runtime.py','_cr12_multi_robot_bridge.py','run_cr12_carrier_transfer.py',
+                 '_cr12_camera_capture.py','_cr12_multi_robot_camera.py','review_cr12_formal_servo.py'):
+        source = Path(__file__).with_name(name)
+        record['direct_input_sha256'][source.relative_to(ROOT).as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
+
+
+def select_s4_p1_profile(record):
+    """Freeze the optional measuring tool alongside the unchanged S3 surface inputs."""
+    if (record.get('surface_input') != RECOVERY_INPUT.name
+            or record['surface_budget']['horizon'] != 120):
+        raise ValueError('S4-A-P1 requires the S3 recovery surface and 120 business intervals')
+    source = Path(__file__).with_name('_cr12_s4_p1_profiler.py')
+    record['direct_input_sha256'][source.relative_to(ROOT).as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
+    record['s4_native_profile'] = 's4_a_p1_first_transport_v1'
+
+
+def natural_record(path,folder,horizon,task_wall,owned_wall,carrier_profile=None):
     if not all(np.isfinite(v) and v>0 for v in (task_wall,owned_wall)) or owned_wall<=120:
         raise ValueError('Supply the request wall and an App wall including closeout time')
-    c=SurfaceContract(horizon,task_wall=task_wall,owned_wall=owned_wall,input_path=path)
+    c=SurfaceContract(horizon,task_wall=task_wall,owned_wall=owned_wall,input_path=path,carrier_profile=carrier_profile)
     record=frozen(c,folder)
     record.update(surface_budget=dict(horizon=horizon,task_wall=task_wall,owned_wall=owned_wall),
         nearest_reward_ledger=True)
+    if carrier_profile is not None:
+        record['surface_budget']['carrier_profile'] = json.loads(c.scenario.carrier_profile_bytes)
+        for name in ('_cr12_layout_b_profile.py', '_cr12_shared_task_scenario.py',
+                     '_cr12_identifiable_translation_contract.py', '_cr12_bounded_training_config.py'):
+            source = Path(__file__).with_name(name)
+            record['direct_input_sha256'][source.relative_to(ROOT).as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if c.input_path in (S2A.resolve(),S2A_EXTERNAL.resolve(),S2A_ASSIGNED.resolve(),R4.resolve(),R5B.resolve(),*POINT_INPUTS):
         for name in ('_cr12_surface_delivery_review.py','_cr12_multi_robot_review.py','_cr12_shared_evaluation_provider.py','_cr12_nearest_reward.py'):
             source=Path(__file__).with_name(name)

@@ -93,6 +93,12 @@ def contract_from_record(frozen, *, offline_review=False):
         budget=frozen['surface_budget']
         folder=ROOT/frozen['run_group']['output_relative_path']
         expected=natural_record(path,folder,**budget)
+        if 'recording_mode' in frozen:
+            from _cr12_surface_contract import select_recording
+            select_recording(expected, frozen['recording_mode'])
+        if 's4_native_profile' in frozen:
+            from _cr12_surface_contract import select_s4_p1_profile
+            select_s4_p1_profile(expected)
         if offline_review:
             # The receipt binds the producer version. An offline consumer may be newer.
             for name in expected['direct_input_sha256']:
@@ -100,7 +106,9 @@ def contract_from_record(frozen, *, offline_review=False):
                     expected['direct_input_sha256'][name]=frozen['direct_input_sha256'][name]
         if frozen!=json.loads(json.dumps(expected)):
             raise ValueError('Frozen surface input or runtime selection differs')
-        return SurfaceContract(**budget,input_path=path)
+        contract=SurfaceContract(**budget,input_path=path)
+        contract.recording_mode=frozen.get('recording_mode','full')
+        return contract
     group = GROUP
     r2 = 'evidence_revision' in frozen
     if r2 and 'c1_experiment' not in frozen:

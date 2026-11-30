@@ -126,7 +126,8 @@ def test_rgbd_through_representative_delivery(tmp_path,monkeypatch):
         fixture.close()
 
 
-def test_two_scan_requests_keep_separate_clouds_and_close(monkeypatch,tmp_path):
+@pytest.mark.parametrize('lightweight',[False,True])
+def test_two_scan_requests_keep_separate_clouds_and_close(monkeypatch,tmp_path,lightweight):
     from test_cr12_shared_requests_camera import SharedCameraFixture
     from run_cr12_isolated_camera import CameraRuntime
 
@@ -145,17 +146,31 @@ def test_two_scan_requests_keep_separate_clouds_and_close(monkeypatch,tmp_path):
         f.team.request_off(1,f.wall,business_off=True)
         f.team.observe_outer(1,f.wall)
         f.intervals()
-        f.finish((1,))
+        from _cr12_multi_robot_runtime import MultiRobotRuntime,Slot
+        entries=[]
+        host=SimpleNamespace(slots=[Slot(0),Slot(1)],lightweight=lightweight,camera_team=f.team,
+            output_dir=tmp_path,artifacts=[],profile=SimpleNamespace(measurement_profile=True),
+            event=lambda event,**fields:entries.append((event,fields)),_check_task_wall=lambda s:None)
+        host.slots[1].sample=f.samples(f.bridge._last_step)[1]
+        f.team.lightweight=owner.lightweight=lightweight
+        f.finish((1,),on_delivery=lambda r,receipt:MultiRobotRuntime._save_delivery(host,r,receipt))
+        assert entries[-1][0]==('m2_scan_delivery' if lightweight else 'm2_artifact_saved')
+        assert entries[-1][1]['metadata']['scan']['point_count']==1
+        assert bool(list(tmp_path.rglob('*.ply'))) is (not lightweight)
+        assert bool(list(tmp_path.rglob('*.png'))) is (not lightweight)
+        assert len(owner._retired_snapshots)==int(not lightweight)
+        assert len(owner.retired_captures())==1
         events=dict((name,row) for name,row in f.events if row.get('robot_id')==1)
         receipt_row=events['m2_receipt']
         receipt=receipt_row['receipt']
         sink=BusinessCameraSink(scenario=f.scenario)
         sink.active[1]=receipt
         sink.cameras[1]=dict(ids=receipt,on=events['m2_camera_on']['on_boundary'],data=None,scan_contract=CONTRACT)
-        sink._last_completion=dict(robots={1},outcome={k:receipt[k] for k in ('authority_receipt_id','facts_consume_token')})
+        sink._last_completion=dict(robots={1},receipts={1:receipt},cancelled=set(),outcome={k:receipt[k] for k in ('authority_receipt_id','facts_consume_token')})
         sink._data(events['m2_camera_data'])
         sink._receipt(receipt_row)
         tampered=dict(receipt_row['metadata'],scan={**receipt_row['metadata']['scan'],'xyz_sha256':'0'*64})
+        sink._last_completion['receipts']={1:receipt}
         with pytest.raises((ValueError,RuntimeError,AssertionError)):
             sink._receipt(dict(receipt_row,metadata=tampered))
         f.begin()

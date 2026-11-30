@@ -264,6 +264,29 @@ def run_candidate(*args, **kwargs):
         pass
 
 
+def create_execution_journal(args, frozen, contract):
+    """Construct the same execution writer in the child and CPU integration tests."""
+    from _cr12_carrier_reference_runtime import DurableJournal
+    from _cr12_lightweight_recording import selected
+    compact = bool(getattr(contract,'COMPACT_RUNTIME_EVIDENCE',False))
+    if selected(frozen,contract) == 'lightweight':
+        compact = True
+        from _cr12_lightweight_recording import LightweightJournal
+        import platform
+        journal = LightweightJournal(args.output_dir/'experiment',
+            identity=dict(mode='lightweight', episode=str(args.output_dir.resolve()), frozen=frozen,
+                          python=platform.python_version(), platform=platform.platform(),
+                          trajectory='WORLD AGV and carrier 3x4 row-major metres; actual q rad, dq rad/s; carrier WORLD twist'))
+    elif compact:
+        from _cr12_compact_evidence import TrackedDurableJournal
+        journal = TrackedDurableJournal(args.output_dir/'probe_trace.jsonl',
+            identity=dict(attempt=str(args.output_dir.resolve()),attempt_index=frozen['attempt_index'],
+                profile=contract.CANDIDATE,case_id=args.case_id))
+    else:
+        journal = DurableJournal(args.output_dir/'probe_trace.jsonl')
+    return compact, journal
+
+
 def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_contract=contract,
                   candidate_scene=scene, runtime_class=None, source_class_factory=make_source_class,
                   preplay_hook=None, main_update_hook=None):
@@ -275,7 +298,6 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
     import omni.timeline
     import omni.physx
     from omni.physx.bindings._physx import SimulationEvent
-    from _cr12_carrier_reference_runtime import DurableJournal
     from _cr12_carrier_transfer_runtime import CarrierTransferRuntime, build_carrier_demo
     runtime_class = CarrierTransferRuntime if runtime_class is None else runtime_class
     settings = carb.settings.get_settings()
@@ -283,14 +305,8 @@ def candidate_outer_steps(args, frozen, recorder, app, resources, *, candidate_c
     timeline = resources['timeline'] = omni.timeline.get_timeline_interface()
     if timeline.is_playing(): raise CarrierConfigurationError('Unexpected pre-existing PLAY')
     physx = omni.physx.get_physx_interface()
-    compact = bool(getattr(contract,'COMPACT_RUNTIME_EVIDENCE',False))
-    if compact:
-        from _cr12_compact_evidence import TrackedDurableJournal
-        journal = resources['journal'] = TrackedDurableJournal(args.output_dir/'probe_trace.jsonl',
-            identity=dict(attempt=str(args.output_dir.resolve()),attempt_index=frozen['attempt_index'],
-                profile=contract.CANDIDATE,case_id=args.case_id))
-    else:
-        journal = resources['journal'] = DurableJournal(args.output_dir/'probe_trace.jsonl')
+    compact, journal = create_execution_journal(args, frozen, contract)
+    resources['journal'] = journal
     stop = resources['stop_request'] = threading.Event()
     started = time.monotonic()
     limits = contract.limits(args.case_id)

@@ -578,7 +578,7 @@ class ReferenceRuntime:
             packet = self.summary()
         try:
             receipt = self.emit(dict(event='probe_sealed', probe=packet))
-            if isinstance(receipt, dict) and receipt.get('schema') == 'cr12_atomic_probe_seal_receipt_v1':
+            if isinstance(receipt, dict) and receipt.get('schema') in ('cr12_atomic_probe_seal_receipt_v1','cr12_lightweight_seal_v1'):
                 packet = receipt['sealed_probe']
             with self._lock:
                 if self.sealed_probe is None:

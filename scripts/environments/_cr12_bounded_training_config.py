@@ -28,6 +28,8 @@ class TrainingConfig:
     append_evidence: bool = False
     checkpoint_interval: int = 1
     purpose: str | None = None
+    recording_mode: str = "full"
+    carrier_profile: dict | None = None
 
     @classmethod
     def read(cls, path):
@@ -39,6 +41,13 @@ class TrainingConfig:
         return cls(**values)
 
     def __post_init__(self):
+        from _cr12_lightweight_recording import mode
+        mode(self.recording_mode)
+        if self.carrier_profile is not None:
+            from _cr12_speed_integration import freeze_carrier
+            freeze_carrier(self.carrier_profile)
+            if self.scenario != "layout-b-training":
+                raise ValueError("Carrier profile requires Layout-B training")
         if type(self.append_evidence) is not bool:
             raise ValueError("Append evidence selection must be boolean")
         if type(self.checkpoint_interval) is not int or self.checkpoint_interval < 1:
@@ -59,7 +68,7 @@ class TrainingConfig:
         if self.scenario == "layout-b-training":
             from _cr12_layout_b_profile import LayoutBTrainingContract
             from _cr12_layout_b_scenario import load_training_scenario
-            contract = LayoutBTrainingContract(load_training_scenario(self.execution_file, self.horizon))
+            contract = LayoutBTrainingContract(load_training_scenario(self.execution_file, self.horizon, self.carrier_profile))
         elif self.scenario == "staggered-multidirection-demo" and self.execution_file is None:
             from _cr12_demo_spec import current_contract
             contract = current_contract(self.scenario)
@@ -77,6 +86,7 @@ class TrainingConfig:
         if taskset != self.taskset_sha256:
             raise ValueError("Configured taskset identity differs from scene input")
         contract.training_taskset_id = taskset
+        contract.recording_mode = self.recording_mode
         contract.training_horizon = self.horizon
         if frozen is not None and (frozen['observation_selection'] != self.scenario
                                    or frozen['candidate'] != contract.CANDIDATE
@@ -87,7 +97,7 @@ class TrainingConfig:
 
     def record(self):
         values = asdict(self)
-        for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None)):
+        for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None), ('recording_mode', 'full'), ('carrier_profile', None)):
             if values[key] == default:
                 del values[key]
         return values

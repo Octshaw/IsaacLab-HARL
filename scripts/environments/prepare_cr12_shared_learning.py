@@ -15,7 +15,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def prepare(group, *, recovery=False, lifecycle=False, frozen_eval=False):
+def prepare(group, *, recovery=False, lifecycle=False, frozen_eval=False, recording_mode=None):
     from _cr12_gui_preparation import build, exclusive, module_sources, relative, sha
     from _cr12_shared_learning_profile import SharedLearningExecutionContract, SOURCES, TESTS
     if frozen_eval:
@@ -49,6 +49,8 @@ def prepare(group, *, recovery=False, lifecycle=False, frozen_eval=False):
     registered = review.required_cpu_inputs(dict(observation_selection=selection,
         candidate=contract.CANDIDATE, closeout_contract='failed_closeout_v1',
         wait_policy='fixed_5s_active_scope_v1', gui_observation=manifest(contract.CANDIDATE))) | SOURCES | TESTS
+    if recording_mode is not None:
+        registered.add('scripts/environments/_cr12_lightweight_recording.py')
     paths = module_sources() | {ROOT/p for p in registered}
     before = {relative(p):sha(p) for p in sorted(paths)}
     for path in paths: ast.parse(path.read_text(encoding='utf-8-sig'))
@@ -96,6 +98,9 @@ def prepare(group, *, recovery=False, lifecycle=False, frozen_eval=False):
             semantic_impact='Original lifecycle, Resolver and execution controls; no learner or training transaction')
     frozen['installed_model_source_sha256'] = {str(Path(m.__file__).resolve()):sha(m.__file__)
         for name,m in tuple(sys.modules.items()) if name.startswith('harl.') and getattr(m,'__file__', '').endswith('.py')}
+    if recording_mode is not None:
+        from _cr12_surface_contract import select_recording
+        select_recording(frozen,recording_mode)
     review.validate_frozen(frozen, index=1)
     exclusive(group/'repro/preflight_input.json', frozen)
     print('A_PASS_FROZEN_INPUT '+str(group/'repro/preflight_input.json'), flush=True)
@@ -107,6 +112,7 @@ if __name__ == '__main__':
     parser.add_argument('--recovery', action='store_true', help='Run targeted fresh/delayed first-route and NO_CLAIM CPU regressions')
     parser.add_argument('--lifecycle', action='store_true', help='Run the shared learned lifecycle/collector suite only')
     parser.add_argument('--frozen-w1', action='store_true', help='Run targeted frozen B-W1 deployment checks only')
+    parser.add_argument('--recording-mode',choices=('full','lightweight'))
     args = parser.parse_args()
     group = args.run_group.resolve()
     group.mkdir(exist_ok=False)
@@ -119,4 +125,4 @@ if __name__ == '__main__':
             'User A+B attachment; exactly one fresh App/episode/update, no C'),
         initialization_seed=20261114, order_seed=20261114,
         created_at=datetime.now().astimezone().isoformat()))
-    prepare(group, recovery=args.recovery, lifecycle=args.lifecycle, frozen_eval=args.frozen_w1)
+    prepare(group, recovery=args.recovery, lifecycle=args.lifecycle, frozen_eval=args.frozen_w1,recording_mode=args.recording_mode)

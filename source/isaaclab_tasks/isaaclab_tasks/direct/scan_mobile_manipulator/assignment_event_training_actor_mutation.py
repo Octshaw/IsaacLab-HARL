@@ -21,6 +21,8 @@ if __name__ != CANONICAL_ASSIGNMENT_EVENT_TRAINING_ACTOR_MUTATION_MODULE:
     )
 
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 import math
 from typing import Mapping, Sequence
@@ -650,6 +652,20 @@ def _evaluate_factor_logprob_v1(
     return full, indices
 
 
+_entropy_samples = ContextVar("bounded_actor_entropy_samples", default=None)
+
+
+@contextmanager
+def record_actor_entropy():
+    """Observe already evaluated minibatch entropies in this training context."""
+    samples = {}
+    token = _entropy_samples.set(samples)
+    try:
+        yield samples
+    finally:
+        _entropy_samples.reset(token)
+
+
 def _actor_loss_v1(
     *,
     actor: object,
@@ -682,6 +698,9 @@ def _actor_loss_v1(
     policy_loss = -(
         factor_batch * torch.minimum(surrogate_one, surrogate_two)
     ).sum() / float(len(loss_indices))
+    samples = _entropy_samples.get()
+    if samples is not None:
+        samples.setdefault(id(actor), []).append(float(entropy.detach().item()))
     return policy_loss - entropy * float(actor.entropy_coef)
 
 

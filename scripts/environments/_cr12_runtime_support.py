@@ -517,32 +517,44 @@ def _check_native_instance(scene):
             "object_id": id(robot), "view_object_id": id(view), "verified": True}
 
 
-def check_cross_geometry(scene0, poses0, scene1, poses1):
-    """Fresh cross-robot AABBs; all 100 shape pairs, without adjacency exceptions."""
+def _mesh_side_boxes(scene, poses):
     import numpy as np
     from _cr12_asset_math import BODY_NAMES
+    items = scene["info"]["colliders"]
+    offset = float(scene["configuration"].CONTACT_OFFSET)
+    if (len(items) != 10 or {item["body"] for item in items} != set(BODY_NAMES)
+            or not math.isfinite(offset) or offset != .002 or len({i["path"] for i in items}) != 10):
+        raise DriveCheckError("cross_geometry", "Cross check requires all ten colliders and original .002 margin")
+    boxes = []
+    for item in items:
+        lo = np.asarray(item["local_bbox_min"], dtype=np.float64)
+        hi = np.asarray(item["local_bbox_max"], dtype=np.float64)
+        pose = np.asarray(poses[item["body"]], dtype=np.float64)
+        if (not item["path"].startswith(scene["prim_path"]+"/") or lo.shape != (3,) or hi.shape != (3,)
+                or pose.shape != (4, 4) or not np.isfinite([lo, hi]).all() or not np.isfinite(pose).all()
+                or np.any(hi <= lo)):
+            raise DriveCheckError("cross_geometry", "Invalid cross-instance collision enclosure", path=item["path"])
+        corners = np.asarray(list(itertools.product(*zip(lo, hi))))
+        world = corners @ pose[:3, :3].T + pose[:3, 3]
+        boxes.append((item, world.min(axis=0)-offset, world.max(axis=0)+offset))
+    return boxes
+
+
+def check_cross_geometry(scene0, poses0, scene1, poses1, *, side_cache=None):
+    """Fresh cross-robot AABBs; all 100 shape pairs, without adjacency exceptions."""
+    import numpy as np
 
     if scene0 is scene1 or scene0["prim_path"] == scene1["prim_path"]:
         raise DriveCheckError("cross_geometry", "Cross check requires two different physical instances")
     sets = []
     for scene, poses in ((scene0, poses0), (scene1, poses1)):
-        items = scene["info"]["colliders"]
-        offset = float(scene["configuration"].CONTACT_OFFSET)
-        if (len(items) != 10 or {item["body"] for item in items} != set(BODY_NAMES)
-                or not math.isfinite(offset) or offset != .002 or len({i["path"] for i in items}) != 10):
-            raise DriveCheckError("cross_geometry", "Cross check requires all ten colliders and original .002 margin")
-        boxes = []
-        for item in items:
-            lo = np.asarray(item["local_bbox_min"], dtype=np.float64)
-            hi = np.asarray(item["local_bbox_max"], dtype=np.float64)
-            pose = np.asarray(poses[item["body"]], dtype=np.float64)
-            if (not item["path"].startswith(scene["prim_path"]+"/") or lo.shape != (3,) or hi.shape != (3,)
-                    or pose.shape != (4, 4) or not np.isfinite([lo, hi]).all() or not np.isfinite(pose).all()
-                    or np.any(hi <= lo)):
-                raise DriveCheckError("cross_geometry", "Invalid cross-instance collision enclosure", path=item["path"])
-            corners = np.asarray(list(itertools.product(*zip(lo, hi))))
-            world = corners @ pose[:3, :3].T + pose[:3, 3]
-            boxes.append((item, world.min(axis=0)-offset, world.max(axis=0)+offset))
+        key = (scene["prim_path"], id(poses))
+        if side_cache is None:
+            boxes = _mesh_side_boxes(scene, poses)
+        else:
+            if key not in side_cache:
+                side_cache[key] = _mesh_side_boxes(scene, poses)
+            boxes = side_cache[key]
         sets.append(boxes)
     def gap(lo0, hi0, lo1, hi1):
         return float(np.max(np.maximum(lo1-hi0, lo0-hi1)))

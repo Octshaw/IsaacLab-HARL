@@ -1,3 +1,43 @@
+# 2026-11-30 · CR12 运动执行系统长期参考与 S4 工程收口
+
+S4-C-R3 已获 GPT REVIEW PASS / NATIVE VERIFIED，S4-C 已关闭。保留现有 Carrier 架构，冻结 0.20 m/s²、0.35 rad/s 仿真工作档，结束 S4 技术开发。资产、六轴 Force、运输、扫描交付、故障排查与 45 个建议手动提交路径均已归入 [CR12 运动执行系统长期技术参考与 S4 Final Closure](202611/20261130/LIFECYCLE_MRTA_CR12_MOTION_EXECUTION_AND_S4_FINAL_CLOSURE_MAINTENANCE_GUIDE.md)。综合手册及提交范围待 GPT 审阅。
+
+# 2026-11-30 · S4-C-R3 新运动档完整 Native 验证完成，待 GPT 审阅
+
+R2 已获 GPT REVIEW PASS。R3 用 1 次 Lightweight Native 完成 4/4、一次无数据释放及跨机接手；5532 拍、46.1 s，owned 3303.016 s，FD 无越限。建议冻结当前仿真工作档，S4-C 待 GPT 审阅收口。[S4-C-R3 新运动档 Native 验证](202611/20261130/LIFECYCLE_MRTA_S4_C_R3_CARRIER_MOTION_PROFILE_NATIVE_VERIFICATION_REPORT.md)
+
+# 2026-11-30 · S4-C-R2 正式工作档接入与 CPU 验证完成，待 GPT 审阅
+
+R1 已获 GPT REVIEW PASS。共享 D 档 0.20 m/s²、0.35 rad/s 已接入；五路目标包、三首运、两接续历史源及 M3/M10 配置检查通过。真实运动与 FD 待一次后续授权的 Native 验证。[S4-C-R2 运输合同与 CPU 验证](202611/20261130/LIFECYCLE_MRTA_S4_C_R2_CARRIER_MOTION_CONTRACT_REFACTORING_AND_CPU_VERIFICATION_REPORT.md)
+
+# 2026-11-30 · S4-C-R1 Carrier 架构评估完成，待 GPT 审阅
+
+S4-C 与 Q1 均已通过 GPT 审阅。R1 建议保留现有物理挂载，局部重构运输工作档与输入检查。0.20 m/s²、0.35 rad/s 的五路条件估计为 5544 拍、46.2 s；高档输入和实际响应待验证。正式选型、工作档和 Native 授权待共同决定。[S4-C-R1 架构与重构可行性评估](202611/20261130/LIFECYCLE_MRTA_S4_C_R1_CARRIER_ARCHITECTURE_AND_REFACTORING_FEASIBILITY_ASSESSMENT_REPORT.md)
+
+# 2026-11-30 · S4-C-Q1 数值准入调查完成，待 GPT 审阅
+
+S4-C 调查已通过 GPT 审阅。Q1 在五条原路线比较了严格坐标域、逐拍半 ULP 和实际解码序列。严格域候选配 0.070 m/s² 通过五条路线编译及三条首运 CPU 准入，团队条件估计 7992 拍、66.6 s。原 0.1 预算与真实起步保护保留；正式方案待共同选择，本轮 Native 为零。[S4-C-Q1 量化与运动准入评估](202611/20261130/LIFECYCLE_MRTA_S4_C_Q1_CARRIER_QUANTIZATION_AND_MOTION_ADMISSION_ASSESSMENT_REPORT.md)
+
+# 2026-11-30 · S4-C Carrier 运动效率调查完成，待 GPT 审阅
+
+S4-B（含 S4-B-V）已通过 GPT 审阅并关闭。S4-C 在 CPU 上逐包复现五条历史路线；0.045 / 0.050 m/s² 均通过三机原首运准入，固定其他时序时预计少 396 / 744 个团队拍。报告比较了角点选路、时间律、离站及预算边界。正式配置待共同选择，本轮 Native 与训练均为零。[S4-C Carrier 运动效率评估](202611/20261130/LIFECYCLE_MRTA_S4_C_CARRIER_MOTION_EFFICIENCY_ASSESSMENT_REPORT.md)
+
+# 2026-11-30 · S4-B-V 两次 Native 验证完成，待 GPT 审阅
+
+S4-B 实现与 CPU 证据已获 GPT 接受。S4-B-V 用 2/2 次 Native App 完成 Full 双时钟复算和 Lightweight 四任务恢复。完整回合 owned 9388.453→5404.750 s，788 块及封口已核验，等待 GPT 审阅。[S4-B-V Native 性能与轻量动态恢复](202611/20261130/LIFECYCLE_MRTA_S4_B_V_NATIVE_COMPUTATION_AND_LIGHTWEIGHT_VERIFICATION_REPORT.md)
+
+# 2026-11-30 · S4-B 生产接入与 CPU 验证完成，待 GPT 审阅
+
+三机每类几何侧输入构建 54→9。Full measured 成功行缩至 6.2–6.4 kB；P1 三机 120 拍的轻量 CPU 回放占 180,736 B。混合恢复事务与采样槽获得定向 CPU 验证。S4-A/P1 已关闭；本轮 Native、训练更新及正式 checkpoint 写入均为零。[S4-B 单环境计算与轻量记录优化](202611/20261130/LIFECYCLE_MRTA_S4_B_COMPUTATION_AND_LIGHTWEIGHT_RECORDING_OPTIMIZATION_REPORT.md)
+
+# 2026-11-30 · S4-A-P1 短 Native 性能测量完成，待 GPT 审阅
+
+S4-A 已通过 GPT 审阅。唯一一次 Native App 完成 120 个业务拍及 10 个 D12，TIME_LIMIT 保留三组绑定，owned 143.609 s。24 拍详细窗内回调均值 809.70 ms，联合几何 425.79 ms、Full 记录 204.61 ms。后续可讨论几何等价原型与记录合同，实施顺序待定。[S4-A-P1 实测与优化候选](202611/20261130/LIFECYCLE_MRTA_S4_A_P1_SHORT_NATIVE_PERFORMANCE_PROFILING_REPORT.md)
+
+# 2026-11-30 · S4-A 独立性能评估完成，待 GPT 审阅
+
+已核对 S3 实际提交；S3-C 历史回调耗时、DVM 有效行与本轮同源几何/写盘测量已归档。两种记录模式、Carrier 灵敏度、优化选项及最小 Native profiling 预算待讨论。本轮 Native 与训练均为零。[S4-A 性能评估与优化机会](202611/20261130/LIFECYCLE_MRTA_S4_A_INDEPENDENT_PERFORMANCE_ASSESSMENT_AND_OPTIMIZATION_OPPORTUNITIES_REPORT.md)
+
 # 2026-11-30 · S3: COMPLETE / GPT REVIEW PASS / CLOSED
 
 S3-A 接口评估、S3-B CPU 验证与 S3-C 完整 Native 动态恢复均已通过 GPT 审阅。建议一次人工提交 31 个文件；原始实验组与五资产恢复包继续本地保留。S4 尚未启动。[S3 最终收口与人工提交清单](202611/20261130/LIFECYCLE_MRTA_S3_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)

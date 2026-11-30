@@ -567,8 +567,6 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
         if planning_policy is not None:
             policy_domain=planning_policy.validate_domain(lever_m=float(np.linalg.norm(M0[:3,3])),
                 h_native=H,coordinate_domain_m=coordinate_domain)
-        intervals=[max(900,math.ceil(max(900*H,1.875*float(np.linalg.norm(offset))/planning_v_max,
-                                        1.875*abs(turn)/.15)/H)) for _,_,offset,turn in legs]
         from _cr12_speed_integration import work_for
         work=work_for(scenario,robot_id)
         if work is not None:
@@ -578,6 +576,9 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
                          work['carrier_acceleration_m_s2']),
                 duration(abs(turn),work['yaw_reference_rad_s'],work['yaw_acceleration_rad_s2']))/H))
                        for _,_,offset,turn in legs]
+        else:
+            intervals=[max(900,math.ceil(max(900*H,1.875*float(np.linalg.norm(offset))/planning_v_max,
+                                            1.875*abs(turn)/.15)/H)) for _,_,offset,turn in legs]
         n=sum(intervals)
         target_count=n+3;central_targets=tuple(n//2+i for i in (-1,0,1,2))
         route_cap=(scenario.first_route_cap if first_route else scenario.continuation_route_cap) if shared else (1042 if first_route else 903)
@@ -617,11 +618,22 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
     wq = max(ci['angular_acceleration'], ai['angular_acceleration'])+4*1.001*etheta/H**2
     if max(ci['angular_speed'], c['angular_speed'])*H+2*etheta >= .1:
         raise ValueError('SO(3) relative rotation exceeds the approved Log domain')
-    linear_command_limit = work['carrier_reference_m_s'] if multi and work else .1
-    if (max(c['linear_speed'], a['linear_speed']) > linear_command_limit or max(c['angular_speed'], a['angular_speed']) > .15
-            or not max(c['linear_acceleration'], a['linear_acceleration']) <= aq <= .1
-            or not max(c['angular_acceleration'], a['angular_acceleration']) <= wq <= .3):
-        raise ValueError('Fresh float32 command exceeds original input speed/acceleration budget')
+    direct = work if getattr(scenario, 'carrier_profile_bytes', None) else {}
+    linear_command_limit = direct.get('input_linear_speed_m_s', work['carrier_reference_m_s'] if multi and work else .1)
+    decoded = max(c['linear_acceleration'], a['linear_acceleration'])
+    nominal = max(ci['linear_acceleration'], ai['linear_acceleration'])
+    global_bound = aq
+    if direct:
+        aq = max(nominal, decoded)
+        # Immutable backing also prevents setflags(write=True) after admission.
+        targets = np.frombuffer(targets.tobytes(), dtype=np.float32).reshape(targets.shape)
+    speed_sources = (c, a, ci, ai) if direct else (c, a)
+    if (max(v['linear_speed'] for v in speed_sources) > linear_command_limit
+            or max(v['angular_speed'] for v in speed_sources) > direct.get('input_yaw_speed_rad_s', .15)
+            or not decoded <= global_bound or not 0 <= aq <= direct.get('input_linear_acceleration_m_s2', .1)
+            or not max(c['angular_acceleration'], a['angular_acceleration']) <= wq <= direct.get('input_angular_acceleration_rad_s2', .3)):
+        raise ValueError('Fresh float32 command exceeds original input speed/acceleration budget' if not direct
+                         else 'Fresh float32 command exceeds direct profile input budget')
     if (not np.array_equal(targets[0], B0.astype(np.float32))
             or not np.array_equal(targets[n], targets[n+1]) or not np.array_equal(targets[n+1], targets[n+2])
             or np.any(c['velocity'][n+2:]) or np.any(c['acceleration'][n+2:])):
@@ -670,6 +682,11 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
             first_no_submission_acceleration=c['acceleration'][n+3].tolist() if observe else None),
         error_budget=dict(four_end_position_allowance_m=20e-6, full_M0_translation_norm_m=lever,
             rotation_lever_allowance_m=rotation_budget, remaining_propagation_budget_m=remaining))
+    if direct:
+        result['metrics']['carrier_input'] = dict(
+            method='D', nominal={name: {k: v for k, v in series.items() if k not in ('velocity', 'acceleration')}
+                                 for name, series in (('carrier', ci), ('agv', ai))},
+            linear_d_mps2=aq, representation_g_mps2=global_bound, angular_wq_rps2=wq)
     if route_record is not None:
         result['point_to_point']=dict(route_record,segment_intervals=intervals)
     if shared: result['scenario']=scenario.identity()
@@ -722,13 +739,18 @@ STARTUP_LINEAR_BUDGET = 'identity_boundary_and_route_v1'
 def residual_budget(sample, plan, *, startup_linear_budget=None):
     failures = []; budgets = {}; q = plan['quantization']
     aq, wq = float(q['linear_Aq_mps2']), float(q['angular_Aq_rps2'])
-    if not math.isfinite(aq+wq) or not 0 <= aq <= .1 or not 0 <= wq <= .3:
+    direct = plan.get('scenario', {}).get('carrier_profile', {})
+    if direct and startup_linear_budget not in (None, STARTUP_LINEAR_BUDGET):
+        raise ValueError('Unknown startup linear budget')
+    if (not math.isfinite(aq+wq) or not 0 <= aq <= direct.get('input_linear_acceleration_m_s2', .1)
+            or not 0 <= wq <= direct.get('input_angular_acceleration_rad_s2', .3)):
         raise ValueError('Invalid fresh command quantization budget')
     for name, raw in (('carrier', sample['carrier']['link_velocity_w']), ('agv', sample['body_link_velocity_w'][0])):
         twist = _array(raw, (6,), name+' world link-origin twist')
-        allowance = 2*5e-6/H
+        allowance = 2*native.THRESHOLDS['native_linear_velocity_resolution_mps']/H
+        angular_allowance = 2*native.THRESHOLDS['native_angular_velocity_resolution_rps']/H
         components = {}
-        if startup_linear_budget == STARTUP_LINEAR_BUDGET:
+        if direct or startup_linear_budget == STARTUP_LINEAR_BUDGET:
             # The first setter repeats B0. Only this transition has the
             # measured link velocity as its predecessor. Later differences
             # already include float32 rounding and the fixed mount in Aq.
@@ -737,7 +759,7 @@ def residual_budget(sample, plan, *, startup_linear_budget=None):
             first = np.asarray(plan[poses][0])[:3, 3]
             command_velocity = (first-initial)/H
             boundary = float(np.linalg.norm(command_velocity-twist[:3]))/H
-            linear = max(boundary, aq)+allowance
+            linear = (boundary if direct else max(boundary, aq))+allowance
             components = dict(startup_linear_budget=startup_linear_budget,
                 first_command_velocity_world_mps=command_velocity.tolist(),
                 boundary_linear_mps2=boundary, velocity_allowance_mps2=allowance)
@@ -745,7 +767,7 @@ def residual_budget(sample, plan, *, startup_linear_budget=None):
             linear = aq+float(np.linalg.norm(twist[:3]))/H+allowance
         else:
             raise ValueError('Unknown startup linear budget')
-        angular = wq+float(np.linalg.norm(twist[3:]))/H+2*5e-6/H
+        angular = wq+float(np.linalg.norm(twist[3:]))/H+angular_allowance
         budgets[name] = dict(actual_twist_world_link=twist.tolist(), linear_total_mps2=linear,
             angular_total_rps2=angular, linear_margin_mps2=.1-linear, angular_margin_rps2=.3-angular,
             fresh_command_Aq_mps2=aq, fresh_command_Wq_rps2=wq, **components)

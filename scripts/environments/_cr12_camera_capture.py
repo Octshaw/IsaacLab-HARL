@@ -1207,7 +1207,8 @@ class OwnedCameraCapture:
             record = {"request": dict(eligibility["request"]), "has_data": eligibility["has_data"],
                       "receipt_type": type(authority_receipt).__name__, "receipt_object_id": id(authority_receipt),
                       "authority_receipt_validated": True, "eligibility": eligibility}
-            self._retired_snapshots.append(self._snapshot if self._snapshot is not None else self._raw_snapshot)
+            if not getattr(self,'lightweight',False):
+                self._retired_snapshots.append(self._snapshot if self._snapshot is not None else self._raw_snapshot)
             self._retirements.append(copy.deepcopy(record))
             self._retirement_receipt, self._request_retired = authority_receipt, True
             self._lifecycle["retire_effective_count"] += 1

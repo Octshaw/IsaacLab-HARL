@@ -244,6 +244,7 @@ class LayoutBTrainingScenario(LayoutBScenario):
     departure_contract: str | None = None
     execution_recovery: str | None = None
     fixed_entry_reference_pair: tuple | None = None
+    carrier_profile_bytes: bytes | None = None
     probe_only = False
 
     def __post_init__(self):
@@ -262,7 +263,11 @@ class LayoutBTrainingScenario(LayoutBScenario):
             from _cr12_speed_integration import motion_config, MOTION
             if execution['work_motion'] != MOTION.name:
                 raise ValueError('Unknown work motion selection')
-            object.__setattr__(self,'work_motion',motion_config())
+            object.__setattr__(self,'work_motion',motion_config(self.carrier_profile_bytes) if self.carrier_profile_bytes else motion_config())
+        if self.carrier_profile_bytes is not None:
+            if not hasattr(self, 'work_motion'):
+                raise ValueError('Shared Carrier selection requires a work-motion execution')
+            object.__setattr__(self, 'shared_work_items', tuple(self.work_motion['profiles']['work'].items()))
         if 'route_planner' in execution:
             from _cr12_point_to_point import settings
             object.__setattr__(self,'departure_file',execution.get('departure_file'))
@@ -297,6 +302,8 @@ class LayoutBTrainingScenario(LayoutBScenario):
 
     def identity(self):
         result = super().identity()
+        if self.carrier_profile_bytes is not None:
+            result['carrier_profile'] = json.loads(self.carrier_profile_bytes)
         if hasattr(self, 'positioning_version'):
             result['positioning_version'] = self.positioning_version
         result.update(scope='BOUNDED_TRAINING', pair_semantics='complete_allowed_set',
@@ -336,6 +343,15 @@ class LayoutBTrainingScenario(LayoutBScenario):
             diagonal=math.sqrt(2)*2*self.coordinate_domain_m
             route=edges*math.ceil(max(900*NATIVE_DT,1.875*diagonal/self.planning_policy.planning_v_max,
                                       1.875*math.pi/.15)/NATIVE_DT)+3
+        if self.carrier_profile_bytes:
+            from _cr12_bounded_motion import duration
+            work = dict(self.shared_work_items)
+            edges = 1 + 4*self.robot_count if getattr(self, 'route_planner', None) else 1
+            distance = 2*math.sqrt(2)*self.coordinate_domain_m if edges > 1 else span
+            edge_time = max(duration(distance, min(self.planning_policy.planning_v_max, work['carrier_reference_m_s']),
+                                     work['carrier_acceleration_m_s2']),
+                            duration(math.pi, work['yaw_reference_rad_s'], work['yaw_acceleration_rad_s2']))
+            route = 3 + edges*max(1, math.ceil(edge_time/NATIVE_DT))
         value.update(first_route_cap=route, continuation_route_cap=route, request_limits=[count]*3,
                      business_interval_limit=h, business_transition_limit=count, evaluation_horizon_s=h*NATIVE_DT,
                      physics_limit=h+8, source_limit=h+4, source_robot_rows=3*(h+4),
@@ -348,7 +364,8 @@ class LayoutBTrainingScenario(LayoutBScenario):
         return value
 
 
-def load_training_scenario(execution_file, horizon):
+def load_training_scenario(execution_file, horizon, carrier_profile=None):
+    from _cr12_speed_integration import freeze_carrier
     if not execution_file:
         raise ValueError('Layout-B training requires an explicit Pair/Station execution file')
     from _cr12_demo_spec import current_contract
@@ -361,4 +378,5 @@ def load_training_scenario(execution_file, horizon):
     return LayoutBTrainingScenario(scene_path.read_bytes(), execution_profile=PROFILE,
         planning_policy=policy, root_linear_fd_revision=base.root_linear_fd_revision,
         camera_mount_selection=base.camera_mount_selection, camera_optics_representation=base.camera_optics_representation,
-        control_revision=base.control_revision, execution_file=str(Path(execution_file).resolve(strict=True)), horizon=horizon)
+        control_revision=base.control_revision, execution_file=str(execution), horizon=horizon,
+        carrier_profile_bytes=freeze_carrier(carrier_profile))

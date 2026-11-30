@@ -33,10 +33,13 @@ def require(result, category, description):
 class TranslationGuardWriter(RootMotionWriter):
     """Original numerical methods separated from the old three-tick write protocol."""
     def __init__(self, provider, *, work=None):
+        self.angular_speed_limit = (work or {}).get('actual_yaw_guard_rad_s', THRESHOLDS['base_angular_speed_rps'])
         self.linear_speed_limit = THRESHOLDS['base_linear_speed_mps'] if work is None else work['carrier_actual_guard_m_s']
         self._reference = None
         super().__init__(provider)
         self.measurement_dt = c.H
+        if work and work.get('schema') == 'cr12_carrier_direct_v1':
+            self.increment_dt = self.measurement_dt
 
     def _check_spatial(self, sample):
         RootMotionWriter._check_spatial(self, sample)

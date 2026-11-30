@@ -277,7 +277,7 @@ def _scenario_from_identity_uncached(identity):
         raise ValueError('Unknown shared scenario execution identity')
     if identity.get('scope') == 'BOUNDED_TRAINING':
         from _cr12_layout_b_scenario import load_training_scenario
-        scene = load_training_scenario(identity['execution_file'], identity['horizon'])
+        scene = load_training_scenario(identity['execution_file'], identity['horizon'], identity.get('carrier_profile'))
         if scene.identity() != identity:
             raise ValueError('Layout-B training identity differs')
         return scene

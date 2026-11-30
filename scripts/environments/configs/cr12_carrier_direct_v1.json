@@ -1,0 +1,12 @@
+{
+  "schema": "cr12_carrier_direct_v1",
+  "carrier_reference_m_s": 3.0,
+  "carrier_acceleration_m_s2": 0.2,
+  "yaw_reference_rad_s": 0.35,
+  "yaw_acceleration_rad_s2": 0.3,
+  "input_linear_speed_m_s": 3.0,
+  "input_linear_acceleration_m_s2": 0.22,
+  "input_yaw_speed_rad_s": 0.35,
+  "input_angular_acceleration_rad_s2": 0.3,
+  "actual_yaw_guard_rad_s": 0.35
+}

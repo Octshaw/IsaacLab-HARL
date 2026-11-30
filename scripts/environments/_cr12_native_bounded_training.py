@@ -127,6 +127,9 @@ class NativeTrainingHost:
                                terminal_history=terminal, ack=episode.bridge.counts['terminal_ack_count'],
                                dvm=sample.decision.decision_valid_mask.flatten().tolist(),
                                behavior_digest=behavior_digest(sample), clock=runtime.clock()))
+        if getattr(runtime,'lightweight',False):
+            self.slots[-1]['experiment_prefix']=runtime._evidence_prefix()
+            self.slots[-1]['episode_folder']=runtime.output_dir.name
         self.last_boundary = self.stamp()
         self.save()
 

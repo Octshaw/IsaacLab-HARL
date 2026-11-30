@@ -124,10 +124,12 @@ class Slot:
 
 class MultiRobotRuntime(CarrierTransferRuntime):
     servo_team=None
+    lightweight=False
     profile=profile
     scenario=None
     def __init__(self,*,execution_case,run_role,output_dir,evidence_prefix,stop_intent,lifecycle_mark,candidate_contract=profile,nearest_reward_path=None,**kwargs):
         self.profile=candidate_contract
+        self.lightweight=getattr(candidate_contract,'recording_mode','full')=='lightweight'
         self.nearest_reward_path = nearest_reward_path
         self.scenario=self.profile.load_scenario() if getattr(self.profile,"SHARED_TASK_EVALUATION",False) else None
         from _cr12_demo_fd_diagnostic import Summary,for_scenario
@@ -187,17 +189,26 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if self.failed_closeout_enabled and row.get('event') in ('m2_source_boundary','m2_interval'):
             key='source_record_started_at_s' if row['event']=='m2_source_boundary' else 'control_interval_record_started_at_s'
             self._last_callback_timing[key]=self._now();packet[key]=self._last_callback_timing[key]
-        receipt=self._journal(owned_runtime_packet(packet) if getattr(self.profile,'owned_plain_rows',False) else plain(packet));returned_at=self._now() if self.failed_closeout_enabled else None
+        if self.lightweight:
+            evidence=packet
+        elif getattr(self.profile,'owned_plain_rows',False):
+            evidence=owned_runtime_packet(packet)
+        else:
+            evidence=plain(packet)
+        receipt=self._journal(evidence)
+        returned_at=self._now() if self.failed_closeout_enabled else None
         if self.failed_closeout_enabled and row.get('event')=='m2_source_boundary':
             self._last_callback_timing['source_record_returned_at_s']=returned_at
         if self.failed_closeout_enabled and row.get('event')=='m2_interval':
             self._last_callback_timing['control_interval_record_returned_at_s']=returned_at
         self._raw_prefix=plain(self._evidence_prefix())
-        require(self._raw_prefix.get('failure') is None,'Durable M2 journal incomplete','EVIDENCE_SEAL_INCOMPLETE')
+        if not self.lightweight:
+            require(self._raw_prefix.get('failure') is None,'Durable M2 journal incomplete','EVIDENCE_SEAL_INCOMPLETE')
         if row.get('event')=='sequential_legacy_exit':
             self._last_durable_callback_exit=dict(clock=copy.deepcopy(row['clock']),
                 accepted_sequence=row['accepted_sequence'],owner_token=row['owner_token'],
-                durable_prefix=copy.deepcopy(receipt if isinstance(receipt,dict) else self._raw_prefix))
+                **({'memory_event':receipt,'experiment_prefix':self._raw_prefix} if self.lightweight else
+                   {'durable_prefix':copy.deepcopy(receipt if isinstance(receipt,dict) else self._raw_prefix)}))
             if self.failed_closeout_enabled:
                 self._last_durable_callback_exit['writer_returned_at_s']=returned_at
                 end=receipt if isinstance(receipt,dict) else self._raw_prefix
@@ -382,6 +393,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     def _save_failed_partial(self,reason):
         if self.failed_closeout_partial is None:
             self.failed_closeout_partial=self._failed_partial_facts(reason)
+            if self.lightweight:
+                self.failed_closeout_partial['experiment_prefix']=copy.deepcopy(self._raw_prefix)
             from _cr12_compact_closeout_io import atomic_compact_json
             try:atomic_compact_json(self.output_dir/'failed_closeout_partial.json',self.failed_closeout_partial)
             except BaseException as error:self.secondary_errors.append(dict(where='failed_closeout_partial_persistence',
@@ -774,7 +787,12 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         result=scene.validate_team_candidates(self.context,[s.sample for s in self.slots] if samples is None else samples,
             q_commands=commands,carrier_poses=carriers,phases=phases)
         clock=list(self.native_clock())
-        fields=(scene.geometry_record(result,phases,clock) if getattr(self.profile,'geometry_evidence',None)=='compact_pass_v1'
+        measured_sources = ((getattr(self,'previous_team_source',None),getattr(self,'current_team_source',None))
+                            if kind == 'r4_measured_geometry' else None)
+        if getattr(self,'lightweight',False) and result.get('status')=='PASS':
+            self.common_candidates+=1
+            return
+        fields=(scene.geometry_record(result,phases,clock,measured_sources=measured_sources) if getattr(self.profile,'geometry_evidence',None)=='compact_pass_v1'
                 else dict(result=result))
         self.event(kind or 'm2_common_geometry',clock=clock,phases=phases,
             q_commands=commands,carrier_poses=carriers,**fields)
@@ -791,7 +809,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         packet=self.team.capture_boundary()
         if self.failed_closeout_enabled:
             self._last_callback_timing['source_capture_completed_at_s']=self._now()
-        self.event('m2_source_boundary',**packet)
+        receipt=self.event('m2_source_boundary',**packet)
+        self.previous_team_source=getattr(self,'current_team_source',None)
+        self.current_team_source=(dict(sequence=receipt['last_sequence'],clock=list(packet['clock']))
+                                  if isinstance(receipt,dict) and 'last_sequence' in receipt else None)
         for r,s in enumerate(self.slots):
             s.previous,s.previous_ref,s.previous_receipt=s.sample,s.source_ref,s.receipt
             s.sample=packet['samples'][r];s.source_ref=self._source_ref(r,s.sample)
@@ -836,7 +857,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if self._business_started:
             if self.scenario is not None:
                 self.event("m2_interval_phase",source_step=self.native_clock()[0],source_time=self.native_clock()[1],
-                    robots={s.robot:dict(phase=interval_phases[s.robot],source_ref=s.source_ref) for s in self.slots})
+                    robots={s.robot:dict(phase=interval_phases[s.robot],source_ref=s.source_ref,
+                        **({'slot_phase':s.phase} if getattr(self,'lightweight',False) else {})) for s in self.slots})
             self.bridge.observe_interval(*self.native_clock(),{s.robot:s.source_ref for s in self.slots})
             if self.bridge.block_ready:self._waiting_main=True
         if any(s.needs_arm for s in self.slots):self._waiting_main=True
@@ -974,6 +996,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                             source_ref=s.source_ref,binding=s.binding.summary(),waypoint=waypoint,segment=s.session.segment.record(),
                             **MultiRobotRuntime._positioning_identity(s))
                         return
+        if 'carrier_input' in plan['metrics']:
+            s.admitted_packets = plan['targets_xyzw']
         s.plan=plan;s.route_baseline=copy.deepcopy(s.sample);s.stop_baseline=None
         s.route_start=s.sample['clock'][0];s.route_submitted=s.route_completed=0;s.phase='ROUTE'
         receipt=self.event('m2_route_begin',robot_id=s.robot,task_id=s.binding.task_id,first_route=s.requests_started==1,
@@ -1076,7 +1100,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 s.last_transaction=s.adapter.submit_prepared_arm(proposals[r],s.sample,context=contexts[r],source_ref=s.source_ref)
                 if self.tracking_diagnostic is not None:self.tracking_diagnostic.observe('POST_COMMIT_AFTER_ORIGINAL_TARGET_READBACK',self,s,transaction=s.last_transaction)
             if carriers[r] is not None:
-                target=np.array([s.plan['targets_xyzw'][s.route_submitted]],dtype=np.float32)
+                packets = s.plan['targets_xyzw']
+                if getattr(s, 'admitted_packets', packets) is not packets:
+                    raise ValueError('Carrier plan replaced its admitted packet matrix')
+                target=np.array([packets[s.route_submitted]],dtype=np.float32)
                 indices=np.array([0],dtype=np.uint32);target.setflags(write=False);indices.setflags(write=False)
                 s.carrier_scope=dict(target=target,indices=indices,used=False,clock=self.native_clock(),
                     target_index=s.route_submitted,binding=s.binding,Ak=self.bridge._admission)
@@ -1169,7 +1196,9 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self.camera_team=MultiRobotCameraTeam.prepare({r:self.camera_installations[r]['camera_prim'] for r in self.robot_ids},
             context_providers={r:lambda r=r:copy.deepcopy(self.slots[r].camera_context or {'status':'NO_CURRENT_SOURCE'}) for r in self.robot_ids},
             emit=self.event,scenario=self.scenario)
+        self.camera_team.lightweight=self.lightweight
         for robot,owner in self.camera_team.owners.items():
+            owner.lightweight=self.lightweight
             if getattr(self.profile,'frame_pose_guard',None)=='owned_drawable_physical_hold_v1':
                 require(self.profile.rgb_output=='owned_drawable_rgbd_v1' and self.profile.scan_contract=='rgbd_pointcloud_v1',
                     'Frame geometry requires owned drawable RGB-D')
@@ -1247,7 +1276,22 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         s=self.slots[r];s.delivery=receipt
         if receipt.pending.outcome=='cancelled':
             return
-        custody=receipt.pending.custody;relative=Path('capture')/self.camera_team.artifact_path(r);path=self.output_dir/relative
+        custody=receipt.pending.custody
+        if getattr(self,'lightweight',False):
+            from _cr12_rgbd_scan import validate_payload
+            rgba=custody.rgba
+            require(isinstance(rgba,np.ndarray) and rgba.dtype==np.uint8 and rgba.ndim==3
+                    and rgba.shape[2]==4 and rgba.size>0,'Invalid delivered RGBA custody')
+            metadata=detached(custody.metadata)
+            if getattr(self.profile,'measurement_profile',None) or getattr(custody,'depth',None) is not None:
+                validate_payload(dict(rgba=rgba,depth=custody.depth,xyz_world=custody.xyz_world),metadata)
+            self.event('m2_scan_delivery',robot_id=r,task_id=receipt.binding.task_id,
+                clock=list(s.sample['clock']),camera_ids=self.camera_team.ids[r],metadata=metadata,
+                shape=list(rgba.shape),rgba_sha256=hashlib.sha256(rgba.tobytes()).hexdigest(),
+                receipt=receipt.summary(),original_exported=False)
+            self._check_task_wall(s)
+            return
+        relative=Path('capture')/self.camera_team.artifact_path(r);path=self.output_dir/relative
         metadata_path=path.with_name('metadata.json')
         rgba=custody.rgba
         try:
@@ -1389,6 +1433,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     learning=self.learning,frozen_policy=self.frozen_policy,
                     episode_horizon=getattr(self.profile, 'training_horizon', None),
                     nearest_reward_path=None if getattr(self.profile,'park_after_delivery',None) else self.nearest_reward_path)
+                self.bridge.lightweight=self.lightweight
                 if getattr(self.profile,'park_after_delivery',None):
                     self.profile.initial_open(self)
                 if getattr(self.profile, 'training_horizon', None) is not None:
@@ -1677,11 +1722,15 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 business=business,artifacts=copy.deepcopy(self.artifacts),camera_release=self.camera_release_result),
             lifecycle_reconnection=dict(business=lifecycle_business),main_failures=self.main_failures,
             stop_intent=self._stop_intent_evidence,physical_stop='STOP_UNCONFIRMED')
+        if self.lightweight:
+            value.pop('raw_evidence_ref',None)
+            value.update(recording_mode='lightweight',probe_evidence_complete=False,
+                         experiment_prefix=self._raw_prefix)
         if self.failed_closeout_enabled:
             gate=self.current_boundary_handoff
             released=gate.release
             release_timing=None if released is None else {key:copy.deepcopy(released[key]) for key in
-                ('clock','accepted_sequence','owner_token','durable_prefix','writer_returned_at_s',
+                ('clock','accepted_sequence','owner_token','durable_prefix','memory_event','experiment_prefix','writer_returned_at_s',
                  'callback_outer_id','callback_timing','shared_writer_counters','release_record_started_at_s',
                  'release_record_returned_at_s','release_memory_published_at_s','release_shared_writer_counters')
                 if key in released}
@@ -1778,6 +1827,8 @@ def run_multi_robot_baseline(args,frozen,recorder,app,resources,*,candidate_cont
         runtime=MultiRobotRuntime(**kwargs,output_dir=args.output_dir,evidence_prefix=resources['journal'].snapshot_prefix,
             stop_intent=recorder.note_stop_intent,lifecycle_mark=recorder.mark,candidate_contract=candidate_contract,
             nearest_reward_path=reward_path)
+        from _cr12_lightweight_recording import selected
+        runtime.lightweight=selected(frozen,candidate_contract)=='lightweight'
         if getattr(candidate_contract, 'training_horizon', None) is not None or 'representative' in frozen:
             runtime.run_instance_id = '_'.join(Path(args.output_dir).parts[-3:])
         if getattr(runtime.scenario,'layout_b_workpiece',False):

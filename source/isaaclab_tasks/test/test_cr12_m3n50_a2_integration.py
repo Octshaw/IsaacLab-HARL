@@ -262,7 +262,7 @@ def run_chain(f, tmp_path, *, representative=None):
     def event(name,**fields):
         if name=='m2_arm_started':
             arm_rows.append(fields)
-    host = SimpleNamespace(_handoff_active=True,bridge=b,scenario=scene,profile=SimpleNamespace(CANDIDATE=scene.profile),
+    host = SimpleNamespace(servo_team=None,_handoff_active=True,bridge=b,scenario=scene,profile=SimpleNamespace(CANDIDATE=scene.profile),
         _scope=lambda *args:None,context=dict(robots=[{}]*3),_capture_context=lambda robot:context(slot.sample),
         event=event,emit=lambda row:None,_initial_post=origin,_now=lambda:f.wall,camera_team=f.team,
         native_clock=lambda:(step,step*NATIVE_DT),tracking_diagnostic=None)

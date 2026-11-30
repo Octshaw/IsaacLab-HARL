@@ -321,8 +321,11 @@ class MultiRobotCameraTeam:
         result = retire(self.ids[robot], authority_receipt=receipt,
             receipt_validator=validator, hold_verified=hold_verified)
         self.deliveries[robot], self.custodies[robot] = receipt, receipt.pending.custody
-        self.archives.append(dict(robot_id=robot, ids=dict(self.ids[robot]), receipt=receipt,
-            custody=receipt.pending.custody, request=self.requests[robot]))
+        if getattr(self,'lightweight',False):
+            self.archives.append(dict(robot_id=robot,ids=dict(self.ids[robot]),receipt=receipt.summary()))
+        else:
+            self.archives.append(dict(robot_id=robot, ids=dict(self.ids[robot]), receipt=receipt,
+                custody=receipt.pending.custody, request=self.requests[robot]))
         self._emit('m2_camera_retired', robot_id=robot, receipt=receipt.summary(), result=result)
         return result
 

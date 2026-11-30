@@ -490,12 +490,13 @@ class RootMotionWriter:
         self._metric('base_linear_speed_mps', metrics['base_linear_speed_mps'],
             getattr(self,'linear_speed_limit',THRESHOLDS['base_linear_speed_mps'])+THRESHOLDS['native_linear_velocity_resolution_mps'])
         self._metric('base_angular_speed_rps', metrics['base_angular_speed_rps'],
-            THRESHOLDS['base_angular_speed_rps']+THRESHOLDS['native_angular_velocity_resolution_rps'])
+            getattr(self,'angular_speed_limit',THRESHOLDS['base_angular_speed_rps'])+THRESHOLDS['native_angular_velocity_resolution_rps'])
         self.check_counts['base_native_speed'] += 1
+        increment_dt = getattr(self, 'increment_dt', self.dt)
         self._metric('base_translation_increment_m', increment_p,
-            getattr(self,'linear_speed_limit',THRESHOLDS['base_linear_speed_mps'])*self.dt+2*THRESHOLDS['native_pose_resolution_m'])
+            getattr(self,'linear_speed_limit',THRESHOLDS['base_linear_speed_mps'])*increment_dt+2*THRESHOLDS['native_pose_resolution_m'])
         self._metric('base_rotation_increment_rad', increment_a,
-            THRESHOLDS['base_angular_speed_rps']*self.dt+2*THRESHOLDS['native_rotation_resolution_rad'])
+            getattr(self,'angular_speed_limit',THRESHOLDS['base_angular_speed_rps'])*increment_dt+2*THRESHOLDS['native_rotation_resolution_rad'])
         self.check_counts['base_actual_increment'] += 1
         if acceleration_policy == acceleration_contract.STOP_ON_MODEL_BUDGET:
             self._metric('base_linear_acceleration_mps2', metrics['base_linear_acceleration_mps2'],

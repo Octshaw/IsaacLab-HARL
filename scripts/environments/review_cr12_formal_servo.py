@@ -78,6 +78,9 @@ class FormalNumeric:
         try:
             if row['event'] in ('mounted_native_getter','m2_source_boundary','m2_common_geometry'):
                 self.native._consume(row,ref)
+            if ev == 'm2_source_boundary':
+                self.previous_team_source=getattr(self,'current_team_source',None)
+                self.current_team_source=dict(sequence=ref['journal_sequence'],clock=row['clock'])
             self._consume(row)
         except Exception as exc:
             self.first_error=dict(sequence=ref['journal_sequence'],reference=dict(ref),event=row['event'],error=repr(exc))
@@ -213,6 +216,9 @@ class FormalNumeric:
                 first_route=row['first_route'],scenario=self.scenario,planning_policy=self.scenario.planning_policy,
                 **self.native._route_arguments(r))
             assert same(row['plan'],plan)
+            if 'carrier_input' in plan['metrics']:
+                from _cr12_multi_robot_numeric_review import review_direct_packets
+                review_direct_packets(row['plan'], self.native.sources[r], plan['scenario']['carrier_profile'])
             if row['first_route'] and self.startup_linear_budget:
                 boundary=residual_budget(self.native.sources[r],plan,startup_linear_budget=self.startup_linear_budget)
                 clock,budgets=self.start_admissions.pop(r)
@@ -315,7 +321,14 @@ class FormalNumeric:
             np.testing.assert_allclose(row['q_commands'],qs,atol=2e-7,rtol=0)
             if measured:np.testing.assert_array_equal(row['carrier_poses'],[v['carrier']['pose'] for v in self.sources])
             result=validate_team_candidates(self.context,samples,q_commands=qs,carrier_poses=row['carrier_poses'],phases=row['phases'])
-            wanted={k:result[k] for k in GEOMETRY_SUMMARY_FIELDS} if row['geometry_evidence']=='compact_pass_v1' else result
+            assert row['geometry_evidence'] in ('compact_pass_v1','compact_measured_v2','full_diagnostic_v1')
+            if row['geometry_evidence']=='compact_measured_v2':
+                assert measured and same(row['clock'],self.current_team_source['clock'])
+                expected=geometry_record(result,row['phases'],row['clock'],
+                    measured_sources=(self.previous_team_source,self.current_team_source))
+                assert expected['geometry_evidence']=='compact_measured_v2'
+                assert all(same(row.get(k),v) for k,v in expected.items())
+            wanted={k:result[k] for k in GEOMETRY_SUMMARY_FIELDS} if row['geometry_evidence'] in ('compact_pass_v1','compact_measured_v2') else result
             assert result['status']=='PASS' and same(wanted,row['result'])
             if row['geometry_evidence']=='compact_pass_v1':
                 expected=geometry_record(result,row['phases'],result['clock'])

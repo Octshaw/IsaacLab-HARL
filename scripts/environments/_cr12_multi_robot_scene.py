@@ -138,7 +138,15 @@ def validate_slot_geometry(context,sample,*,phase):
     return mounted.validate_current_geometry(context,sample,execution_phase=phase,
         profile=context.get('scenario',{}).get('profile',fixture.PROFILE))
 
-def cross_geometry(context,samples):
+def _carrier_side_boxes(c,s):
+    values=[mounted._bounds(x['local_bbox_min'],x['local_bbox_max'],s['body_poses'][x['body']])
+        for x in c['info']['colliders']]
+    local=np.eye(4);local[:3,3]=mounted.SHAPE_CENTER
+    values.append(mounted._bounds([-mounted.SIZE/2]*3,[mounted.SIZE/2]*3,
+        pc._transform(s['carrier']['pose'])@local))
+    return [(lo-mounted.OFFSET,hi+mounted.OFFSET) for lo,hi in values]
+
+def cross_geometry(context,samples,*,side_cache=None):
     m=len(context['robots'])
     if len(samples)!=m or m not in (2,3):raise ValueError('Bounded team candidate slots required')
     if m==3:
@@ -146,15 +154,18 @@ def cross_geometry(context,samples):
             for i,j in itertools.combinations(range(m),2)]
         return dict(robot_pairs=checks,logical_shape_pairs=363,contact_proven=False)
     scenes=[dict(c,prim_path=c['info']['body_paths']['agv'].rsplit('/',1)[0]) for c in context['robots']]
-    result=check_cross_geometry(scenes[0],samples[0]['body_poses'],scenes[1],samples[1]['body_poses'])
+    mesh_cache, carrier_cache = (None, None) if side_cache is None else side_cache
+    result=check_cross_geometry(scenes[0],samples[0]['body_poses'],scenes[1],samples[1]['body_poses'],side_cache=mesh_cache)
     boxes=[]
-    for c,s in zip(context['robots'],samples):
-        values=[mounted._bounds(x['local_bbox_min'],x['local_bbox_max'],s['body_poses'][x['body']])
-            for x in c['info']['colliders']]
-        local=np.eye(4);local[:3,3]=mounted.SHAPE_CENTER
-        values.append(mounted._bounds([-mounted.SIZE/2]*3,[mounted.SIZE/2]*3,
-            pc._transform(s['carrier']['pose'])@local))
-        boxes.append([(lo-mounted.OFFSET,hi+mounted.OFFSET) for lo,hi in values])
+    for ctx,sample in zip(context['robots'],samples):
+        key=(id(ctx),id(sample))
+        if carrier_cache is None:
+            side=_carrier_side_boxes(ctx,sample)
+        else:
+            if key not in carrier_cache:
+                carrier_cache[key]=_carrier_side_boxes(ctx,sample)
+            side=carrier_cache[key]
+        boxes.append(side)
     gaps=[]
     for i,j in itertools.product(range(11),repeat=2):
         if i!=10 and j!=10:continue
@@ -167,8 +178,28 @@ def cross_geometry(context,samples):
 GEOMETRY_SUMMARY_FIELDS=('status','configurations_checked','shape_pairs_each','evidence_kind','physics_operations')
 
 
-def geometry_record(result, phases, clock):
-    """Project only the complete success shape returned by validate_team_candidates."""
+def geometry_record(result, phases, clock, *, measured_sources=None):
+    """Compact complete successes linked to the recorded real source boundaries."""
+    if measured_sources is not None:
+        prior, current = measured_sources
+        # References point to the two full team-source packets in this episode.
+        from _cr12_native_time import NATIVE_DT, TIME_RESIDUAL_S
+        if (isinstance(prior, dict) and isinstance(current, dict)
+                and isinstance(prior.get('clock'), list) and len(prior['clock']) == 2
+                and isinstance(clock, list) and len(clock) == 2
+                and all(isinstance(c[0], (int, np.integer)) and isinstance(c[1], (int, float, np.number))
+                        for c in (prior['clock'], clock))
+                and type(prior.get('sequence')) is int and type(current.get('sequence')) is int
+                and prior['clock'] == result.get('clock')
+                and current.get('clock') == clock and clock[0] == prior['clock'][0] + 1
+                and abs(clock[1] - prior['clock'][1] - NATIVE_DT) <= TIME_RESIDUAL_S
+                and 0 < prior['sequence'] < current['sequence']):
+            projected = geometry_record(result, phases, prior['clock'])
+            if projected['geometry_evidence'] == 'compact_pass_v1':
+                return dict(projected, geometry_evidence='compact_measured_v2',
+                            source_boundary=prior, target_boundary=current)
+        return dict(geometry_evidence='full_diagnostic_v1', result=result)
+
     m=len(phases)
     pairs=9*m*(m-1)//2
     local=result.get('local')
@@ -187,8 +218,13 @@ def geometry_record(result, phases, clock):
                      'minimum_axis_gap_m','gap_basis','roots','carrier_cross_pairs','carrier_min_axis_gap_m','contact_proven'}<=check.keys()
                 for check in cross)):
         summary=dict(geometry_evidence='compact_pass_v1',result={k:result[k] for k in GEOMETRY_SUMMARY_FIELDS})
-        from _cr12_workpiece_pairs import KEY
-        if KEY in local[0][0]['evidence']:
+        from _cr12_workpiece_pairs import KEY, SHAPES
+        pair_rows = [row['evidence'].get(KEY) for group in local for row in group]
+        if any(row is not None for row in pair_rows):
+            if not all(isinstance(row, dict) and set(row) == SHAPES
+                       and all(isinstance(shape, dict) and shape.get('separated') is True
+                               for shape in row.values()) for row in pair_rows):
+                return dict(geometry_evidence='full_diagnostic_v1', result=result)
             summary[KEY]=[[row['evidence'][KEY] for row in group] for group in local]
         return summary
     return dict(geometry_evidence='full_diagnostic_v1',result=result)
@@ -231,7 +267,8 @@ def validate_team_candidates(context,samples,q_commands=None,carrier_poses=None,
         if any(x['status']!='PASS' for x in checks):
             raise ValueError('Robot local candidate geometry failed: '+str(dict(robot_id=r,checks=checks)))
         variants.append(rows);local_results.append(checks)
-    cross=[dict(robot_pair=[r,s],left=i,right=j,**cross_geometry(dict(robots=[context['robots'][r],context['robots'][s]]),(variants[r][i],variants[s][j])))
+    side_cache=({}, {})  # Variants and contexts stay alive throughout this call.
+    cross=[dict(robot_pair=[r,s],left=i,right=j,**cross_geometry(dict(robots=[context['robots'][r],context['robots'][s]]),(variants[r][i],variants[s][j]),side_cache=side_cache))
         for r,s in itertools.combinations(range(m),2) for i,j in itertools.product(range(3),repeat=2)]
     return dict(status='PASS',clock=list(samples[0]['clock']),phases=list(phases),local=local_results,
         cross=cross,configurations_checked=9*(m*(m-1)//2),shape_pairs_each=121,

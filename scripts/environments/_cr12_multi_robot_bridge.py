@@ -150,8 +150,11 @@ class MultiRobotLifecycleBridge:
             camera_retire_count=0, adapter_retire_count=0, logical_rebuild_count=0, terminal_ack_count=0)
         if learning is not None: learning.attach(self)
 
+    lightweight = False
+
     def _emit(self, event, **payload):
-        if self.emit is not None: self.emit(event, **plain(payload))
+        if self.emit is not None:
+            self.emit(event, **(payload if self.lightweight else plain(payload)))
 
     def _stage(self, stage, detail):
         if stage == 'S5_PROPOSAL_M1_CLAIM_COMMITTED':
@@ -360,7 +363,7 @@ class MultiRobotLifecycleBridge:
                 store_version=self.current().store_version,
                 bindings=[None if self.adapter.binding_for(r) is None else self.adapter.binding_for(r).summary() for r in self.robot_ids],
                 proofs={r: proof.summary() for r, proof in self._proofs.items()})
-            if getattr(self.scenario,'execution_recovery',None):
+            if self.lightweight or getattr(self.scenario,'execution_recovery',None):
                 # Source publication belongs to the OPEN captured before this block's claims.
                 state=evidence.source_publication.lifecycle_state
                 row['open_lifecycle']={name:plain(getattr(state,name)) for name in
@@ -379,18 +382,30 @@ class MultiRobotLifecycleBridge:
                     if row['proposal_source']!='nearest':
                         row.update(provider_version='external_task_ids_v1',solver_measurement=None)
                 if envelope is not None:
-                    row.update(behavior_logprob=plain(envelope.action_logprobs),
-                        actor_observation=plain(bundle.evidence_snapshot.actor_obs), actor_selection='stochastic')
+                    row.update(behavior_logprob=plain(envelope.action_logprobs),actor_selection='stochastic')
+                    if not self.lightweight:
+                        row['actor_observation']=plain(bundle.evidence_snapshot.actor_obs)
                 if self.frozen_policy is not None:
                     identity = evidence.identity
-                    row.update(behavior_logprob=plain(frozen_logprob), actor_observation=plain(evidence.actor_obs),
+                    row.update(behavior_logprob=plain(frozen_logprob),
                         actor_selection='deterministic', policy_state=policy_state,
                         policy_observation_identity=dict(p2_publication_identity=id(identity.p2_publication_identity),
                             open_window_identity=id(identity.open_window_identity),
                             episode_generations=plain(identity.episode_generations),
                             transition_generations=plain(identity.transition_generations)),
                         frozen_inference=copy.deepcopy(self.frozen_policy.last_call))
-                    self.frozen_policy.record(row)
+                    if not self.lightweight:
+                        row['actor_observation']=plain(evidence.actor_obs)
+                        self.frozen_policy.record(row)
+            if self.lightweight:
+                row['on_policy']=self.learning is not None or row.get('method')=='bounded_happo'
+                if row.get('method')=='bounded_happo':
+                    observation=self.collection.current.observation
+                    row.update(mask_scope='capacity',robot_valid=plain(observation.robot_valid),
+                               task_valid=plain(observation.task_valid))
+                else:
+                    row.update(mask_scope='actual_ordered_entities',robot_valid=[True for _ in problem['agent_names']],
+                               task_valid=[True for _ in problem['viewpoint_ids']])
             self.decisions.append(row)
             self._emit('m2_block_begin', **row)
             return row

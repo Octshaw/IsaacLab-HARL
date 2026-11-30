@@ -392,12 +392,14 @@ def pair_metrics(previous_sample, sample, *,
         else:
             _upper(failures,metrics,name+'_fd_angular_rps',np.linalg.norm(residual[3:]),t['fd_angular_rps'])
     pose,twist=current['root'];old_pose,old_twist=prev['root']
+    increment_dt = H if work and work.get('schema') == 'cr12_carrier_direct_v1' else pc.DT
+    angular_limit = (work or {}).get('actual_yaw_guard_rad_s', t['base_angular_speed_rps'])
     dp,da=pc.pose_error(pose,old_pose);acceleration=(twist-old_twist)/H
     for key,value,limit in (
         ('base_linear_speed_mps',np.linalg.norm(twist[:3]),(work['carrier_actual_guard_m_s'] if work else t['base_linear_speed_mps'])+t['native_linear_velocity_resolution_mps']),
-        ('base_angular_speed_rps',np.linalg.norm(twist[3:]),t['base_angular_speed_rps']+t['native_angular_velocity_resolution_rps']),
-        ('base_translation_increment_m',dp,(work['carrier_actual_guard_m_s'] if work else t['base_linear_speed_mps'])*pc.DT+2*t['native_pose_resolution_m']),
-        ('base_rotation_increment_rad',da,t['base_angular_speed_rps']*pc.DT+2*t['native_rotation_resolution_rad']),
+        ('base_angular_speed_rps',np.linalg.norm(twist[3:]),angular_limit+t['native_angular_velocity_resolution_rps']),
+        ('base_translation_increment_m',dp,(work['carrier_actual_guard_m_s'] if work else t['base_linear_speed_mps'])*increment_dt+2*t['native_pose_resolution_m']),
+        ('base_rotation_increment_rad',da,angular_limit*increment_dt+2*t['native_rotation_resolution_rad']),
         ('base_linear_acceleration_mps2',np.linalg.norm(acceleration[:3]),t['base_linear_acceleration_mps2']+t['native_linear_acceleration_allowance_mps2']),
         ('base_angular_acceleration_rps2',np.linalg.norm(acceleration[3:]),t['base_angular_acceleration_rps2']+t['native_angular_acceleration_allowance_rps2'])):
         if diagnostic is not None and key in acceleration_contract.ACCELERATION_GATES:

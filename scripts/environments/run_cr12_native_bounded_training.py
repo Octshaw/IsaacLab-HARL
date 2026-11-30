@@ -26,7 +26,7 @@ def resumed_component_digests(module, optimizer):
 
 def optimize(host, episode, head, config=None):
     config = config or TrainingConfig.read(PILOT)
-    if not config.append_evidence:
+    if not config.append_evidence and config.recording_mode != 'lightweight':
         return _optimize(host, episode, head, config)
     from _cr12_training_journal import TrainingJournal
     journal = host.journal = TrainingJournal(host.attempt)
@@ -148,6 +148,14 @@ def _optimize(host, episode, head, config):
             record_history(state.active_rollout)
         host.advance_d12(source)
 
+    def appended(row):
+        physical=host.slots[-1]
+        if config.recording_mode=='lightweight':
+            # The physical D12 may belong to the preceding (already closed) episode.
+            journal.committed_lightweight_slot(row,physical,state.active_rollout.history)
+        else:
+            journal.slot(row,physical)
+
     prior_samples = []
     for _ in range(config.updates):
         observer = {}
@@ -156,10 +164,16 @@ def _optimize(host, episode, head, config):
             host.slots.clear()
             host.updates.clear()
             journal.begin(state.progression.state.next_update_index, state.metadata['consumed_d12'])
-            observer = dict(on_append=lambda row: journal.slot(row, host.slots[-1]),
+            observer = dict(on_append=appended,
                             before_review=lambda: journal.before_review(host.slots))
         try:
-            tx = driver.run_update(advance_d12=advance, next_episode=host.next_episode, **observer)
+            from contextlib import nullcontext
+            measurement=nullcontext()
+            if config.recording_mode=='lightweight':
+                from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_event_training_actor_mutation import record_actor_entropy
+                measurement=record_actor_entropy()
+            with measurement as entropy:
+                tx = driver.run_update(advance_d12=advance, next_episode=host.next_episode, **observer)
         finally:
             if journal is None:
                 record_history(state.active_rollout)
@@ -202,6 +216,16 @@ def _optimize(host, episode, head, config):
                                  update_s=driver.reviewed_update_seconds, s10=state.metadata['last_transaction']['s10'],
                                  order=state.metadata['last_transaction']['order'], restart_events=state.metadata['restart_events'],
                                  changed=[x != y for x, y in zip(before, after)], checkpoint_kind=kind))
+        if config.recording_mode=='lightweight':
+            host.updates[-1]['recorded_learning_metrics']=dict(
+                actor_loss_by_minibatch={s.actor_id:[step.loss_value for step in s.step_receipts] for s in segments},
+                critic_loss_by_minibatch=[step.loss_value for step in tx.critic_sequence_receipt.step_receipts],
+                entropy_by_minibatch={i:entropy.get(id(actor),[]) for i,actor in enumerate(state.models.actors)},
+                physical_prefixes=[dict(episode=slot['episode_folder'],block=slot['block'],prefix=slot['experiment_prefix'])
+                                   for slot in d12s],
+                recording_complete_for_update=(not journal.errors and all(
+                    slot['experiment_prefix']['committed_block']==slot['block'] and not slot['experiment_prefix']['failure']
+                    for slot in d12s)))
         host.save()
         checkpoint = dict(status='not_scheduled')
         started = time.perf_counter()
@@ -251,12 +275,19 @@ def child(attempt):
         contract = contract_from_record(frozen)
     else:
         run = TrainingConfig(**frozen["training"])
+        if run.recording_mode=='lightweight':
+            from _cr12_m2_a_representative import verify_inputs
+            verify_inputs(frozen)
         contract = run.contract(frozen=frozen)
-    app = host = None
+    app = host = profiler = None
     status = dict(app_attempts=0)
     def persist():
         atomic_compact_json(attempt/'native.json', status)
     try:
+        if representative and 's4_native_profile' in frozen:
+            from _cr12_s4_p1_profiler import install
+            status['s4_native_profile'] = frozen['s4_native_profile']
+            profiler = install(attempt)
         from isaaclab.app import AppLauncher
         parser = argparse.ArgumentParser()
         AppLauncher.add_app_launcher_args(parser)
@@ -294,6 +325,11 @@ def child(attempt):
             phase = 'representative_parked' if runtime.bounded_parked else 'representative_time_limit'
             if getattr(contract,'natural_terminal',False) and runtime._complete:
                 phase = 'natural_terminal_complete'
+            if profiler is not None and runtime.bridge.administrative_horizon is not None:
+                phase = 'profile_administrative_horizon'
+                status['administrative_horizon'] = runtime.bridge.administrative_horizon
+                status['retained_task_ids'] = [
+                    None if slot.binding is None else slot.binding.task_id for slot in runtime.slots]
             status.update(phase=phase,update_count=0,clock=runtime.clock(),
                           counts=dict(runtime.bridge.counts),ledger=runtime.bridge.nearest_reward.summary())
         else:
@@ -313,6 +349,11 @@ def child(attempt):
         raise
     finally:
         import psutil
+        if profiler is not None:
+            try:
+                profiler.save()
+            except Exception:
+                status['profile_save_error'] = traceback.format_exc()
         memory = psutil.Process().memory_info()
         status.update(close_started=app is not None, rss_before_close=memory.rss,
                       peak_working_set_before_close=getattr(memory, 'peak_wset', None))
@@ -348,6 +389,22 @@ def supervise(attempt, run=None, *, representative_record=None):
                   training=run.record(), observation_selection=run.scenario, closeout_contract='failed_closeout_v1',
                   wait_policy='fixed_5s_active_scope_v1', normal_watchdog_s=5.,
                   repository_head=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip())
+        if run.recording_mode=='lightweight':
+            from _cr12_surface_contract import select_recording
+            from _cr12_mounted_transfer_scene import ASSET, CONFIG, DEFAULT_URDF
+            from hashlib import sha256
+            paths=[Path(__file__),CONFIG,*(Path(__file__).with_name(name) for name in (
+                '_cr12_bounded_training_config.py','_cr12_native_bounded_training.py','_cr12_bounded_continuous_training.py',
+                '_cr12_training_journal.py','_cr12_shared_frozen_policy.py','_cr12_rgbd_scan.py'))]
+            if run.execution_file:paths.append(Path(run.execution_file))
+            package=ROOT/'source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator'
+            paths.append(package/'assignment_event_training_actor_mutation.py')
+            def digests(files):
+                return {str(p.resolve().relative_to(ROOT)) if p.resolve().is_relative_to(ROOT) else str(p.resolve()):
+                        sha256(p.read_bytes()).hexdigest() for p in files}
+            frozen['direct_input_sha256']=digests(paths)
+            frozen['asset_sha256']=digests([DEFAULT_URDF,ASSET,*sorted((ASSET.parent/'configuration').glob('*.usd'))])
+            select_recording(frozen,'lightweight')
     attempt.mkdir(parents=True)
     atomic_compact_json(attempt/'pilot.json', frozen)
     start = time.monotonic()
@@ -407,12 +464,34 @@ def supervise(attempt, run=None, *, representative_record=None):
     status_path = attempt/'native.json'
     status = json.loads(status_path.read_bytes()) if status_path.exists() else {}
     if representative_record is not None:
+        if 's4_native_profile' in frozen:
+            return 0 if (profile_prefix_complete(status) and status.get('close_started')
+                         and not result['forced'] and not result['remaining']) else 1
         expected_phase=('natural_terminal_complete' if (frozen.get('surface_input','').startswith('s2a_') or frozen.get('execution_recovery')=='arm_deadline_v1') else 'representative_parked')
         if frozen['limits'].get('soft_resource_wall'):
             # The owned tree can exit inside App.close. Its Python return remains a separate receipt.
             return 0 if status.get('phase')==expected_phase and status.get('close_started') and not result['forced'] and not result['remaining'] else 1
         return 0 if status.get('phase')==expected_phase and status.get('close_call_returned') and not result['forced'] else 1
     return 0 if status.get('phase') in ('updates_completed','two_updates_completed') else 1
+
+
+def profile_prefix_complete(status):
+    """Recognize the profiling TIME_LIMIT receipt without relaxing natural-terminal acceptance."""
+    counts = status.get('counts', {})
+    horizon = status.get('administrative_horizon') or {}
+    outcome = horizon.get('outcome', {})
+    expected_counts = dict(business_intervals=120, blocks_completed=10, finalize_count=10,
+                           completion_count=0, bind_count=3, receipt_count=0,
+                           camera_retire_count=0, adapter_retire_count=0,
+                           terminal_ack_count=1, logical_rebuild_count=0)
+    return (status.get('phase') == 'profile_administrative_horizon'
+            and status.get('app_attempts') == 1 and status.get('update_count') == 0
+            and 'profile_save_error' not in status
+            and all(counts.get(k) == v for k, v in expected_counts.items())
+            and horizon.get('terminal_history_ack') == 'ACKNOWLEDGED_WITHOUT_RESET_BINDINGS_RETAINED'
+            and outcome.get('truncated') == [True] and outcome.get('terminated') == [False]
+            and outcome.get('updated_ownership') == [[0,-1,1,2]]
+            and status.get('retained_task_ids') == [0,2,3])
 
 
 if __name__ == '__main__':
@@ -428,18 +507,40 @@ if __name__ == '__main__':
         parser.add_argument("--surface-horizon",type=int)
         parser.add_argument("--surface-request-wall-s",type=float)
         parser.add_argument("--surface-owned-wall-s",type=float)
+        parser.add_argument("--recording-mode",choices=("full","lightweight"))
+        parser.add_argument("--s4-a-p1", action="store_true", help="Measure the first 120 S3 business intervals")
+        parser.add_argument("--carrier-motion-profile", type=Path, help="Freeze this shared Carrier JSON into the run")
         args = parser.parse_args()
+        carrier_profile = json.loads(args.carrier_motion_profile.read_bytes()) if args.carrier_motion_profile else None
+        if args.carrier_motion_profile and not isinstance(carrier_profile, dict):
+            parser.error('--carrier-motion-profile requires a profile object')
+        if args.representative_preflight and carrier_profile is not None:
+            parser.error('A representative preflight already freezes its Carrier selection')
+        if args.s4_a_p1 and args.surface_input is None:
+            parser.error('--s4-a-p1 requires --surface-input')
         from dataclasses import replace
         if args.surface_input:
             from _cr12_surface_contract import natural_record
             if None in (args.surface_horizon,args.surface_request_wall_s,args.surface_owned_wall_s):
                 parser.error('Surface execution requires explicit horizon, request wall and owned-tree wall')
             record=natural_record(args.surface_input,args.attempt.resolve().parent,args.surface_horizon,
-                                  args.surface_request_wall_s,args.surface_owned_wall_s)
+                                  args.surface_request_wall_s,args.surface_owned_wall_s,carrier_profile=carrier_profile)
+            if args.recording_mode:
+                from _cr12_surface_contract import select_recording
+                select_recording(record,args.recording_mode)
+            if args.s4_a_p1:
+                from _cr12_surface_contract import select_s4_p1_profile
+                select_s4_p1_profile(record)
             raise SystemExit(supervise(args.attempt.resolve(),representative_record=record))
+        if args.representative_preflight and args.recording_mode:
+            parser.error('A representative preflight already freezes its recording mode')
         if args.representative_preflight:
             raise SystemExit(supervise(args.attempt.resolve(),representative_record=json.loads(args.representative_preflight.read_bytes())))
         run = TrainingConfig.read(args.config)
+        if carrier_profile is not None:
+            run = replace(run, carrier_profile=carrier_profile)
+        if args.recording_mode:
+            run = replace(run,recording_mode=args.recording_mode)
         if args.execution_file:
             run = replace(run, execution_file=str(args.execution_file.resolve(strict=True)))
         raise SystemExit(supervise(args.attempt.resolve(), run))
