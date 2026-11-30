@@ -92,6 +92,10 @@ class BusinessCameraSink:
         self.camera_counts=dict(graphics_queries=[0]*self.M,off_outer_readbacks=[0]*self.M,opportunity_consumptions=[0]*self.M)
         self.sources = {}
         self.active, self.new, self.cameras, self.proofs = {}, {}, {}, {}
+        self.failed_pairs=set()
+        self.deadlines={}
+        self.cancel_holds={}
+        self.cancelled_captures=set()
         self.completed, self.claim_ids, self.capture_ids = set(), set(), set()
         self.receipts, self.camera_retired, self.retired = {}, set(), set()
         self.block = None
@@ -205,9 +209,26 @@ class BusinessCameraSink:
             elif event == 'm2_camera_graphics':
                 self._camera_count('graphics_queries',row['robot_id'])
                 self._selected_camera_graphics(row)
+            elif event=='arm_positioning_feedback' and getattr(self.scenario,'execution_recovery',None):
+                evidence=row['evidence']
+                robot=row['robot_id']
+                if evidence.get('arm_deadline_failure'):
+                    proof=evidence['arm_deadline_failure']
+                    require(proof['capture_id']==self.active[robot]['capture_id'] and proof['step']==evidence['clock'][0],
+                            'Deadline belongs to another request or boundary')
+                    self.deadlines[proof['capture_id']]=proof
+                if evidence.get('cancel_hold'):
+                    self.cancel_holds[self.active[robot]['capture_id']]=evidence['cancel_hold']
+            elif event == 'm2_camera_cancel_before_on':
+                robot=row['robot_id'];camera=self.cameras[robot];off=row['evidence']
+                require(ids_match(camera['ids'],row['ids']) and camera['on'] is camera['data'] is camera['off'] is None
+                        and off['boundary']['ids']=={k:row['ids'][k] for k in ('goal_id','capture_id','attempt_id')}
+                        and off['boundary']['generation']==self.request_counts[robot]-1 and off['updates_enabled'] is False
+                        and off['confirmed'] is False and off.get('off_policy') in (None,'never_on_no_data_v1'),'Invalid pre-ON cancellation')
+                camera.update(off=off,cancelled=True,last_unique=row['unique_product_events'])
             elif event == 'm2_camera_on':
                 robot = row['robot_id']; camera = self.cameras[robot]
-                require(camera['on'] is None and ids_match(camera['ids'], row['ids']), 'ON repeated/foreign request')
+                require(camera['on'] is None and camera['off'] is None and ids_match(camera['ids'], row['ids']), 'ON repeated/foreign request')
                 require(row['evidence'].get('actual') is True, 'ON lacks actual true readback')
                 camera['on'] = row['on_boundary']
                 if self.frame_pose_guard:
@@ -230,6 +251,10 @@ class BusinessCameraSink:
                         and item['guard_active'] is True, 'guard revision/activity changed')
                     require(all(item['request'][k] == self.active[robot][k] for k in ('goal_id','attempt_id','capture_id')),
                         'guard request identity')
+                    if self.cameras[robot].get('cancelled'):
+                        require(item['has_data'] is False and item['generation']==self.request_counts[robot]-1
+                                and item['off']['confirmed'] and self.cameras[robot]['confirmed'],'Cancel guard differs')
+                        continue
                     require(item['source_frame'] == self.cameras[robot]['data']['source_frame'], 'guard custody frame differs')
                 self.guarded = set(row['robots'])
             elif event == 'm2_block_complete': self._complete(row)
@@ -237,6 +262,7 @@ class BusinessCameraSink:
             elif event == 'm2_camera_retired':
                 robot, receipt = row['robot_id'], row['receipt']
                 require(receipt == self.receipts[robot] and self.cameras[robot]['confirmed'], 'Camera retirement lacks exact delivery/OFF')
+                require(receipt['capture_id'] not in self.camera_retired,'Duplicate camera retirement')
                 self.camera_retired.add(receipt['capture_id'])
             elif event == 'm2_adapter_retired':
                 robot, receipt = row['robot_id'], row['receipt']
@@ -303,9 +329,18 @@ class BusinessCameraSink:
             if robot in self.active: legal[0, robot, self.active[robot]['task_id']] = True
             else:
                 occupied={b['task_id'] for b in self.active.values()}
-                available[0, robot] = [self.feasible[robot][t] and t not in self.completed and t not in occupied for t in range(self.N)]
+                available[0, robot] = [self.feasible[robot][t] and (robot,t) not in self.failed_pairs and t not in self.completed and t not in occupied for t in range(self.N)]
                 legal[0, robot, :self.N] = available[0, robot]; legal[0, robot, self.N] = True
                 decision[0, robot, 0] = bool(available[0, robot].any())
+        if getattr(self.scenario,'execution_recovery',None):
+            opened=row['open_lifecycle']
+            owners=[next((r for r,b in self.active.items() if b['task_id']==t),-1) for t in range(self.N)]
+            require(opened['ownership']==[owners] and opened['task_state']==[[4 if t in self.completed else
+                    1 if owners[t]>=0 else 0 for t in range(self.N)]],'OPEN C/Owner differs')
+            require(opened['cumulative_failed_pairs']==[[[(r,t) in self.failed_pairs for t in range(self.N)]
+                    for r in self.robots]],'OPEN failed pairs differ')
+            require(all(v==0 if r in self.active else v in (1,2) for r,v in enumerate(opened['robot_state'][0])),
+                    'OPEN robot availability differs')
         require(np.array_equal(legal, row['legal_mask']) and np.array_equal(decision, row['decision_valid']), 'I1/I2 legal/forced rows differ')
         if self.method in ('happo','frozen_W1','bounded_probe'):
             raw = np.asarray(row['raw'])
@@ -545,6 +580,14 @@ class BusinessCameraSink:
                     'Business OFF quiet diagnostics differ')
             confirmed = bool(camera['data'] and evidence.get('receiver_stopped') is True
                              and evidence.get('independent_observer_active') is True)
+        if camera['off'].get('off_policy')=='never_on_no_data_v1':
+            facts=evidence['pre_on']
+            require(camera.get('cancelled') and camera['on'] is camera['data'] is None
+                and evidence['boundary']==camera['off']['boundary'] and evidence['off_policy']=='never_on_no_data_v1'
+                and facts['generation']==evidence['boundary']['generation'] and facts['active_generation']!=facts['generation']
+                and evidence['diagnostic_quiet_confirmed']==confirmed,'Never-ON identity or diagnostic counts differ')
+            confirmed=(facts['never_opened'] and facts['no_data'] and not facts['drawable_pending'] and not facts['accepting']
+                and facts['healthy'] and evidence['receiver_stopped'] and evidence['independent_observer_active'])
         require(evidence['confirmed'] == confirmed, 'OFF qualification differs')
         camera['confirmed'] = confirmed
 
@@ -564,7 +607,10 @@ class BusinessCameraSink:
             'partial or stale block finalize')
         require(row['Ak_identity'] == self.block['Ak_identity'] and row['start_step'] == self.block['start'], 'block Ak/start mismatch')
         complete = row['complete']; require(len(set(complete)) == len(complete), 'duplicate completion robot')
-        require((not complete and self.guarded is None) or set(complete) == self.guarded,
+        cancelled={int(r):v for r,v in row.get('cancelled',{}).items()}
+        delivered=set(complete)|set(cancelled)
+        require(not set(complete).intersection(cancelled),'Overlapping outcomes')
+        require((not delivered and self.guarded is None) or delivered == self.guarded,
             'completion collection lacks exact joint guard')
         self.guarded = None
         newly = set()
@@ -580,7 +626,23 @@ class BusinessCameraSink:
         require(outcome['completion_signals'] == [[[r in complete and self.active[r]['task_id'] == t
             for t in range(self.N)] for r in self.robots]],
             'authority robot completion signals differ')
-        require(outcome['released_tasks'] == [[False]*self.N], 'unrequested release outcome')
+        released=set()
+        failures=set()
+        for r,proof in cancelled.items():
+            b=self.active[r];cap=b['capture_id'];camera=self.cameras[r];boundary=row['boundaries'][str(r)]
+            require(self.deadlines.get(cap)==proof and camera.get('cancelled') and camera['confirmed']
+                    and camera['data'] is None and boundary['hold_basis']=='cancel_reference'
+                    and all(boundary[k] is True for k in ('off_confirmed','no_pending_data','holding','continuous_hold','resource_healthy','native_valid'))
+                    and boundary['joint_pending'] is False and self.cancel_holds[cap]['clock'][0]==row['end_step']
+                    and self.cancel_holds[cap]['passed'] and self.cancel_holds[cap]['continuous'],'Release lacks exact deadline, hold or OFF')
+            released.add(b['task_id'])
+            if proof['fixed_feedbacks']==proof['deadline'] and proof['entry_q']!=proof['endpoint_q'] and proof['target_error_ratio']>1:
+                failures.add((r,b['task_id']))
+        require(outcome['released_tasks']==[[t in released for t in range(self.N)]],'Authority Release differs')
+        self.failed_pairs.update(failures)
+        for key,values in [('new_failed_pairs',failures),('updated_failed_pairs',self.failed_pairs)]:
+            if key in outcome or getattr(self.scenario,'execution_recovery',None):
+                require(outcome[key]==[[[(r,t) in values for t in range(self.N)] for r in self.robots]],'Authority failed-pair differs')
         receipt_id = scalar(outcome['authority_receipt_id'])
         require(self.last_receipt_id is None or receipt_id > self.last_receipt_id,
             'authority receipt result consumed more than once')
@@ -588,10 +650,10 @@ class BusinessCameraSink:
         self.completed.update(newly)
         require(outcome['completion_count'] == [[len(v) for v in self.completed_by_robot]],
             'authority per-robot cumulative C differs')
-        expected_state = [[4 if t in self.completed else (1 if any(b['task_id'] == t for b in self.active.values()) else 0) for t in range(self.N)]]
+        expected_state = [[4 if t in self.completed else (1 if t not in released and any(b['task_id'] == t for b in self.active.values()) else 0) for t in range(self.N)]]
         require(outcome['updated_task_state'] == expected_state, 'authority post-task state differs')
         expected_ownership = [[next((r for r, b in self.active.items() if b['task_id'] == t), -1)
-            if t not in self.completed else -1 for t in range(self.N)]]
+            if t not in self.completed and t not in released else -1 for t in range(self.N)]]
         require(outcome['updated_ownership'] == expected_ownership, 'authority post-ownership differs')
         terminal = len(self.completed) == self.N
         horizon = self.scenario is not None and self.intervals == self.scenario.business_interval_limit and not terminal
@@ -604,15 +666,25 @@ class BusinessCameraSink:
         self.block_count += 1
         self.small_blocks.append(dict(block_index=self.block_count, end_step=self.last_step, tasks=sorted(newly),
             authority_receipt_id=outcome['authority_receipt_id']))
-        self._last_completion = dict(robots=set(complete), outcome=outcome)
+        expected={item['robot_id']:item for item in row['receipts']}
+        require(set(expected)==delivered and len(expected)==len(row['receipts']),'Block receipt set differs')
+        self._last_completion = dict(robots=delivered, receipts=expected,cancelled=set(cancelled), outcome=outcome)
         self.block = None
 
     def _receipt(self, row):
         robot, receipt = row['robot_id'], row['receipt']
         require(robot in self._last_completion['robots'] and ids_match(self.active[robot], receipt), 'receipt wrong binding/completion')
+        require(receipt==self._last_completion['receipts'].pop(robot,None),'Duplicate or substituted block receipt')
         outcome = self._last_completion['outcome']
         require(receipt['authority_receipt_id'] == scalar(outcome['authority_receipt_id']) and
             receipt['facts_consume_token'] == scalar(outcome['facts_consume_token']), 'receipt not exact authority outcome')
+        require(receipt['capture_id'] not in self.retired,'Duplicate delivery')
+        if robot in self._last_completion['cancelled']:
+            require(receipt['outcome']=='cancelled' and receipt['acquired'] is False and row['metadata'] is None,
+                    'No-data release receipt differs')
+            self.cancelled_captures.add(receipt['capture_id'])
+            self.receipts[robot]=receipt
+            return
         require(receipt['outcome'] == 'completed' and receipt['acquired'] is True, 'receipt result differs')
         require(ids_match(receipt, row['metadata']), 'receipt custody identity differs')
         camera=self.cameras[robot]
@@ -637,7 +709,7 @@ class BusinessCameraSink:
                 and len(self.initialized_cameras)==self.M and len(self.retired)==len(self.completed),
                 'bounded D12/collector/terminal chain not established')
         elif self.require_complete:
-            require(not self.failed_runtime and len(self.completed) == self.N and len(self.retired) == self.N
+            require(not self.failed_runtime and len(self.completed) == self.N and len(self.retired) == self.N+len(self.cancelled_captures)
                 and self.acks == self.rebuilds == 1 and self.block is None and not self.active,
                 'complete task/data/retirement/terminal chain not established')
         self.verified = not self.errors
@@ -646,6 +718,7 @@ class BusinessCameraSink:
         return dict(name='fixed_m2_business_camera', verified=self.verified, errors=self.errors,
             scope='independent decision/distance/binding/D12/Camera/receipt semantics; companion sink verifies all physical mathematics',
             blocks=self.block_count, intervals=self.intervals, tasks=sorted(self.completed), retirements=len(self.retired),
+            cancelled_requests=len(self.cancelled_captures),failed_pairs=sorted(self.failed_pairs),
             completed_tasks_by_robot=[sorted(v) for v in self.completed_by_robot],
             request_counts=self.request_counts,camera_operation_counts=self.camera_counts,
             actual_M=self.M,actual_N=self.N,probe_only=self.probe,

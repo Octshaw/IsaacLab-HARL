@@ -169,10 +169,15 @@ class FormalServoTeam:
         model=rt.context['robots'][r]['model']
         hold=gravity(model,sample['q'],sample['body_poses']['agv'],self.bodies)['hold'] if not self.pure and drive.offset is None else None
         cmd=drive.prepare(owner,sample['clock'][0],sample['q'],sample['dq'],qr,vr,hold)
+        unrestricted={}
+        if (session is not None and session.phase=='ARM_POSITIONING' and session.segment_kind=='ARM'
+                and getattr(rt.scenario,'fixed_entry_reference_pair',None)==(r,session.task_id)):
+            qr0,vr0=session.nominal_arm_reference
+            unrestricted=dict(nominal_q_ref=qr0,nominal_dq_ref=vr0)
         self.prepared[r]=(slot.source_ref,cmd)
         rt.event('native_position_proposal' if self.pure else 'r4_servo_proposal',robot_id=r,source_ref=slot.source_ref,local_step=k,slot_phase=slot.phase,
             phase=None if session is None else session.phase,segment=None if session is None else session.segment_kind,
-            session_command_id=None if session is None else session.commits+1,**cmd)
+            session_command_id=None if session is None else session.commits+1,**unrestricted,**cmd)
         return cmd
 
     def commit(self,slot,cmd):

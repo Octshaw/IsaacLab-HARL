@@ -360,6 +360,11 @@ class MultiRobotLifecycleBridge:
                 store_version=self.current().store_version,
                 bindings=[None if self.adapter.binding_for(r) is None else self.adapter.binding_for(r).summary() for r in self.robot_ids],
                 proofs={r: proof.summary() for r, proof in self._proofs.items()})
+            if getattr(self.scenario,'execution_recovery',None):
+                # Source publication belongs to the OPEN captured before this block's claims.
+                state=evidence.source_publication.lifecycle_state
+                row['open_lifecycle']={name:plain(getattr(state,name)) for name in
+                    ('ownership','robot_state','task_state','cumulative_failed_pairs')}
             if self.scenario is not None:
                 row.pop('nearest')
                 row.update(scenario=self.scenario.identity(), solver_proposal=plain(proposal),
@@ -466,15 +471,15 @@ class MultiRobotLifecycleBridge:
     @staticmethod
     def outcome_summary(outcome):
         names = ('episode_generation', 'transition_generation', 'facts_consume_token', 'authority_receipt_id',
-            'completed_tasks', 'released_tasks', 'updated_ownership', 'updated_task_state')
+            'completed_tasks', 'released_tasks', 'updated_ownership', 'updated_task_state', 'new_failed_pairs', 'updated_failed_pairs')
         return dict(**{name: plain(getattr(outcome.result, name)) for name in names},
             completion_signals=plain(outcome.completion_signals), terminated=plain(outcome.terminated),
             truncated=plain(outcome.truncated), completion_count=plain(outcome.published_view.lifecycle_state.completion_count))
 
-    def finish_block(self, samples_by_robot, physical_boundaries_by_robot, *, complete=(), on_delivery=None):
+    def finish_block(self, samples_by_robot, physical_boundaries_by_robot, *, complete=(), cancelled=None, on_delivery=None):
         self._active_outcome = None
         try:
-            return self._finish_block(samples_by_robot, physical_boundaries_by_robot, complete, on_delivery)
+            return self._finish_block(samples_by_robot, physical_boundaries_by_robot, complete, cancelled or {}, on_delivery)
         except BaseException as error:
             if self._active_outcome is not None:
                 try: self.port.report_post_authority_bookkeeping_failure(self._active_outcome, error)
@@ -482,7 +487,7 @@ class MultiRobotLifecycleBridge:
             self.fail(error)
             raise
 
-    def _finish_block(self, samples, physical_boundaries, complete, on_delivery):
+    def _finish_block(self, samples, physical_boundaries, complete, cancelled, on_delivery):
         self._require_active()
         samples, step, time_s = self._common_clock(samples)
         if not self.block_ready or step != self._last_step or step != self._block_start+12:
@@ -492,8 +497,20 @@ class MultiRobotLifecycleBridge:
         complete = tuple(sorted(complete))
         if len(set(complete)) != len(complete) or any(r not in self.robot_ids for r in complete):
             raise ValueError('Invalid completion collection')
-        self.close_task_writes(complete)
+        if set(complete)&set(cancelled) or set(cancelled)-set(self.robot_ids):
+            raise ValueError('Invalid or overlapping cancellation collection')
+        self.close_task_writes((*complete,*cancelled))
         prepared = self.camera_team.prepare_completion(complete, physical_boundaries)
+        for robot in cancelled:
+            request=self.camera_team.requests[robot]
+            owner=self.camera_team.owners[robot]
+            physical=physical_boundaries[robot]
+            if (request.state!='FAILED_OFF' or request.failure['category']!='CANCELLED' or request.acquired
+                    or request.peek_custody() is not None or physical['joint_pending'] or not physical['continuous_hold']):
+                raise ValueError('Cancellation lacks current OFF, no data or final physical hold')
+            ids=self.camera_team.ids[robot]
+            proof=owner.eligible_to_cancel(ids,hold_verified=physical['holding'])
+            prepared[robot]=dict(ids=ids,revision=proof['evidence_revision'],holding=True,cancelled=True)
         will_finish = self.counts['completion_count'] + len(complete) == self.N
         if will_finish and any(physical_boundaries[r].get('joint_pending') is not False for r in self.robot_ids):
             raise RuntimeError('Final team completion requires both final actual feedbacks')
@@ -523,6 +540,10 @@ class MultiRobotLifecycleBridge:
             for robot in complete:
                 self.adapter.record_pending(self.adapter.binding_for(robot), outcome='completed', acquired=True,
                     custody=data[robot], physics_step=step, metadata={'artifact_saved': False})
+            for robot,evidence in cancelled.items():
+                self.adapter.record_pending(self.adapter.binding_for(robot),outcome='cancelled',acquired=False,
+                    custody=None,physics_step=step,metadata={'reason':'arrival_window_exhausted'},
+                    deadline=A.ArmDeadlineEvidence(**evidence))
             horizon = self.scenario is not None and self.counts['business_intervals'] == self.business_interval_limit
             report = self.adapter.build_report(boundaries_by_robot=boundaries,
                 coverage_before_transition=coverage, physical_truncated=_b([horizon and not will_finish]), time_limit_reached=_b([horizon and not will_finish]),
@@ -537,7 +558,7 @@ class MultiRobotLifecycleBridge:
         self.counts['finalize_count'] += 1
         self.counts['completion_count'] += int(outcome.completion_signals.sum())
         if prepared:
-            self._emit('m2_completion_guard_consumed', robots=list(complete), evidence=guarded,
+            self._emit('m2_completion_guard_consumed', robots=sorted(prepared), evidence=guarded,
                 expected_revisions={r: item['revision'] for r, item in prepared.items()})
         terminal = bool((outcome.terminated | outcome.truncated).any())
         if terminal:
@@ -546,17 +567,19 @@ class MultiRobotLifecycleBridge:
         self.counts['receipt_count'] += len(self.receipts)
         row = dict(block_index=len(self.blocks)+1, start_step=self._block_start, end_step=step,
             end_time=time_s, intervals=list(self._intervals), Ak_identity=id(self._admission),
-            complete=list(complete), camera_boundary_facts=camera_facts,
+            complete=list(complete), cancelled=dict(cancelled), camera_boundary_facts=camera_facts,
             boundaries={r: vars(b) if hasattr(b, '__dict__') else
                 {k: getattr(b, k) for k in b.__dataclass_fields__} for r, b in boundaries.items()},
             outcome=self.outcome_summary(outcome), receipts=[r.summary() for r in self.receipts], terminal=terminal)
+        for robot in cancelled:
+            row['boundaries'][robot]['joint_pending']=physical_boundaries[robot]['joint_pending']
         self.blocks.append(row)
         self.counts['blocks_completed'] += 1
         self._emit('m2_block_complete', **row)
         # Save/callbacks are outside guards. Failure preserves C/receipt/custody.
         for receipt in self.receipts:
             robot = receipt.binding.robot_id
-            self._emit('m2_receipt', robot_id=robot, receipt=receipt.summary(), metadata=dict(receipt.pending.custody.metadata))
+            self._emit('m2_receipt', robot_id=robot, receipt=receipt.summary(), metadata=None if receipt.pending.custody is None else dict(receipt.pending.custody.metadata))
             if on_delivery is not None: on_delivery(robot, receipt)
             self.camera_team.retire(robot, receipt,
                 lambda supplied, ids, robot=robot: self.receipt_validator(robot, supplied, ids),

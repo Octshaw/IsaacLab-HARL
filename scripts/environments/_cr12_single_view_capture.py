@@ -300,6 +300,18 @@ class SingleViewRequest:
                 if not (self.acquired and self._custody_valid() and self.failure is None
                         and evidence.get('receiver_stopped') is True and evidence.get('independent_observer_active') is True):
                     self._reject('OFF_EVIDENCE', 'Business OFF lacks accepted custody or receiver stop')
+            elif evidence.get('off_policy')=='never_on_no_data_v1':
+                facts=evidence.get('pre_on',{})
+                boundary=evidence.get('boundary',{})
+                if not (self.state=='CLOSING_AFTER_FAILURE' and self.failure and self.failure['category']=='CANCELLED'
+                        and self.capture_boundary is None and not self.acquired and self._custody is None
+                        and boundary.get('ids')==self.ids and boundary.get('generation')==facts.get('generation')
+                        and type(facts.get('generation')) is int and facts['generation']!=facts.get('active_generation')
+                        and facts.get('never_opened') is True and facts.get('no_data') is True
+                        and facts.get('drawable_pending') is False and facts.get('accepting') is False
+                        and facts.get('healthy') is True and evidence.get('receiver_stopped') is True
+                        and evidence.get('independent_observer_active') is True):
+                    self._reject('OFF_EVIDENCE','Never-ON closure lacks bound no-data evidence')
             elif type(opportunities) is not int or type(quiet) is not int or opportunities < 30 or quiet < 6 or quiet > opportunities:
                 self._reject('OFF_EVIDENCE', 'OFF confirmation lacks 30 opportunities and six final quiet opportunities')
             self.off_confirmed = True

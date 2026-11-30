@@ -407,7 +407,7 @@ def supervise(attempt, run=None, *, representative_record=None):
     status_path = attempt/'native.json'
     status = json.loads(status_path.read_bytes()) if status_path.exists() else {}
     if representative_record is not None:
-        expected_phase=('natural_terminal_complete' if frozen.get('surface_input','').startswith('s2a_') else 'representative_parked')
+        expected_phase=('natural_terminal_complete' if (frozen.get('surface_input','').startswith('s2a_') or frozen.get('execution_recovery')=='arm_deadline_v1') else 'representative_parked')
         if frozen['limits'].get('soft_resource_wall'):
             # The owned tree can exit inside App.close. Its Python return remains a separate receipt.
             return 0 if status.get('phase')==expected_phase and status.get('close_started') and not result['forced'] and not result['remaining'] else 1

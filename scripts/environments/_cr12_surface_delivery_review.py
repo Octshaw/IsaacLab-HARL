@@ -24,6 +24,7 @@ class SurfaceDeliveryReview:
         self.c1 = set()
         self.camera_prepared = False
         self.captures = set()
+        self.released = {}
         self.errors = []
         self.complete = False
 
@@ -54,6 +55,14 @@ class SurfaceDeliveryReview:
             elif event == 'm2_receipt':
                 receipt = row['receipt']
                 task = receipt['task_id']
+                if receipt.get('outcome')=='cancelled':
+                    cap=receipt['capture_id']
+                    require(cap not in self.released and receipt['acquired'] is False and row['metadata'] is None,
+                            'Invalid no-data delivery')
+                    self.released[cap]=receipt
+                    return
+                if getattr(getattr(self.contract,'scenario',None),'execution_recovery',None):
+                    require(receipt.get('outcome')=='completed' and receipt.get('acquired') is True, 'Invalid scan receipt')
                 require(task not in self.deliveries, 'Duplicate task receipt')
                 self.deliveries[task] = (receipt, row['metadata'])
             elif event == 'm2_artifact_saved':
@@ -113,7 +122,7 @@ class SurfaceDeliveryReview:
             expected_opens = []
             for i,(row,block) in enumerate(zip(rewards,self.blocks),1):
                 start,end,receipts,outcome,terminal = block
-                owners = sorted([r['task_id'],r['robot_id']] for r in receipts)
+                owners = sorted([r['task_id'],r['robot_id']] for r in receipts if r['outcome']=='completed')
                 require(end-start==12 and row['block_index']==i and row['physics_step_before']==start
                         and row['physics_step_after']==end and sorted(row['completed_task_owners'])==owners
                         and row['delta_completion']==len(owners) and math.isclose(row['delta_seconds'],.1)
@@ -142,6 +151,6 @@ class SurfaceDeliveryReview:
 
     def summary(self):
         return dict(name='surface_delivery_reward',verified=not self.errors,complete=bool(self.complete),errors=self.errors,
-                    receipts=[v[0] for v in self.deliveries.values()],captures=sorted(self.captures),
+                    receipts=[v[0] for v in self.deliveries.values()],captures=sorted(self.captures),release_receipts=list(self.released.values()),
                     **({'standard_servo_robots':sorted(self.c1)} if getattr(self.contract,'standard_servo',False) else {'c1':sorted(self.c1)}),
                     reward_blocks=len(self.blocks))

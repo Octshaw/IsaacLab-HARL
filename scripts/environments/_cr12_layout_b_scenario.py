@@ -242,6 +242,8 @@ class LayoutBTrainingScenario(LayoutBScenario):
     horizon: int = 0
     positioning_contract: str | None = None
     departure_contract: str | None = None
+    execution_recovery: str | None = None
+    fixed_entry_reference_pair: tuple | None = None
     probe_only = False
 
     def __post_init__(self):

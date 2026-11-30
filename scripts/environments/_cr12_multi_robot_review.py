@@ -343,7 +343,7 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
                     direct_input_sha256=record.get('direct_input_sha256'),request_sha256=record.get('request_sha256'))
             except (ValueError,UnicodeError) as error:
                 binding=dict(path=preflight.name,sha256=hashlib.sha256(data).hexdigest(),parse_error=str(error))
-        natural_surface=record is not None and 'surface_budget' in record and record.get('surface_input','').startswith('s2a_')
+        natural_surface=record is not None and 'surface_budget' in record and (record.get('surface_input','').startswith('s2a_') or record.get('execution_recovery')=='arm_deadline_v1')
         if natural_surface:
             from _cr12_m2_a_representative import contract_from_record
             contract=contract_from_record(record,offline_review=True)
@@ -402,7 +402,9 @@ def _review_attempt_raw(path,*,identity,expected_prefixes=(),require_handoff=Fal
             evaluation_save_error=dict(type=type(error).__name__,message=str(error),stage='EVALUATION_ARTIFACT_SAVE')
             verified=False
     complete=bool(verified and p['complete'] and n['complete'] and b['tasks']==[0,1,2,3]
-        and b['retirements']==4 and b['terminal_acks']==1 and not b['failed_runtime']
+        and (b['retirements']==5 and b['cancelled_requests']==1 and b['failed_pairs']==[(1,2)]
+             and b['completed_tasks_by_robot']==[[0,1],[],[2,3]] and b['request_counts']==[2,1,2]
+             if getattr(scenario,'execution_recovery',None) else b['retirements']==4) and b['terminal_acks']==1 and not b['failed_runtime']
         and (not (require_handoff or h['observed']) or h['complete']))
     surface_review=transport['sinks'][-1] if natural_surface else None
     if natural_surface:complete=bool(complete and surface_review['complete'])

@@ -251,7 +251,10 @@ class FormalNumeric:
         elif ev in ('r4_servo_proposal','native_position_proposal'):
             assert r not in self.awaiting_position_feedback and r not in self.awaiting_hold_feedback
             if r in self.position_checks:
-                assert self.position_checks[r][1].failure is None
+                monitor=self.position_checks[r][1]
+                result=self.position_checks[r][2]
+                assert monitor.failure is None or ('cancel_reference' in result and row['phase'] in
+                    ('CANCEL_HOLD','IDLE_MAINTENANCE','TRANSPORT_JOINT_HOLD'))
             sample=self.sources[r];step=sample['clock'][0]
             assert row['source_ref']['journal_sequence']==self.refs[r] and row['step']==step
             assert r not in self.pending and (r not in self.last or self.last[r]['step']+1==step)
@@ -263,7 +266,10 @@ class FormalNumeric:
             if phase in ('HOLD_CAPTURE','HOLD_OFF','COMPLETION_BLOCK_HOLD'):
                 _,monitor,outcome=self.position_checks[r]
                 assert monitor.reached and outcome['segment']=='ARM'
-            if phase is None or phase in ('IDLE_MAINTENANCE','TRANSPORT_JOINT_HOLD'):
+            if phase=='CANCEL_HOLD':
+                assert self.position_checks[r][2]['capture_id']==self.bindings[r]
+                qr=np.asarray(self.position_checks[r][2]['cancel_reference']);vr=np.zeros(6)
+            elif phase is None or phase in ('IDLE_MAINTENANCE','TRANSPORT_JOINT_HOLD'):
                 qr=np.asarray(self.holds[r]);vr=np.zeros(6)
             else:
                 seg=self.segments[r];k=row['local_step']
@@ -275,6 +281,11 @@ class FormalNumeric:
                 if getattr(self.scenario,'work_motion',None):
                     u=np.clip(k/seg['arc_steps'],0.,1.)
                     vr=(np.asarray(seg['q_endpoint_ik'])-seg['q_start'])*30*u**2*(1-u)**2/(seg['arc_steps']*pc.DT)
+                if (phase=='ARM_POSITIONING' and self.position_checks[r][2]['segment']=='ARM'
+                        and getattr(self.scenario,'fixed_entry_reference_pair',None)==(r,self.position_checks[r][2]['task'])):
+                    np.testing.assert_allclose(row['nominal_q_ref'],qr,atol=2e-7,rtol=0)
+                    np.testing.assert_allclose(row['nominal_dq_ref'],vr,atol=2e-7,rtol=0)
+                    qr=np.array(seg['q_start']);vr=np.zeros(6)
             np.testing.assert_allclose(row['q_ref'],qr,atol=2e-7,rtol=0)
             np.testing.assert_allclose(row['dq_ref'],vr,atol=2e-7,rtol=0)
             if self.force:
@@ -388,7 +399,21 @@ class FormalNumeric:
             for key in ('q','dq'):
                 np.testing.assert_array_equal(e[key],sample[key])
             np.testing.assert_array_equal(e['scanner'],scanner)
-            if e['execution_phase'] in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
+            if e['execution_phase']=='CANCEL_HOLD':
+                segment,_,outcome=self.position_checks[r]
+                target=segment.fk(outcome['cancel_reference'])
+                np.testing.assert_allclose(e['reference'],target,rtol=0,atol=1e-12)
+                p,a=pc.pose_error(scanner,target)
+                hold=e['cancel_hold']
+                assert hold['clock']==list(sample['clock'])
+                np.testing.assert_allclose([p,a,max(abs(np.asarray(sample['dq'])))],
+                    [hold['position_error_m'],hold['orientation_error_rad'],hold['max_abs_dq']],rtol=0,atol=1e-12)
+                assert hold['passed']==bool(p<=pc.POSITION_TOLERANCE and a<=pc.ANGLE_TOLERANCE and hold['max_abs_dq']<=.01)
+                previous=self.native.previous[r]
+                pp,pa=pc.pose_error(pc.scanner_from_ee(previous['body_poses']['link_6']),target)
+                assert hold['continuous']==bool(hold['passed'] and pp<=pc.POSITION_TOLERANCE and pa<=pc.ANGLE_TOLERANCE
+                                               and max(abs(np.asarray(previous['dq'])))<=.01)
+            elif e['execution_phase'] in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
                 np.testing.assert_allclose(e['joint_reference_hold']['reference'],prop['q_ref'],atol=2e-7,rtol=0)
             else:
                 from _cr12_multi_robot_control import check_arrived_hold, CaptureRequestError
@@ -425,12 +450,27 @@ class FormalNumeric:
         np.testing.assert_allclose(e['reference'],reference,rtol=0,atol=1e-12)
         np.testing.assert_array_equal(e['scanner'],scanner)
         key='departure_monitor' if outcome['segment']=='DEPARTURE' else 'monitor'
+        if (getattr(self.scenario,'execution_recovery',None) and outcome['segment']=='ARM'
+                and np.array_equal(prop['q_ref'],np.float32(segment.q0)) and not np.any(prop['dq_ref'])):
+            outcome['fixed_feedbacks']=outcome.get('fixed_feedbacks',0)+1
         try:
             measured=observe_positioning(monitor,k,sample,outcome['start'],scanner,reference,segment.goal)
         except pc.PoseCheckError as exc:
             assert e.get(key) is None
             if getattr(self.scenario,'departure_contract',None):
                 assert e['positioning_failure']==monitor.last_sample
+            if e.get('arm_deadline_failure') is not None:
+                assert getattr(self.scenario,'execution_recovery',None)=='arm_deadline_v1'
+                assert outcome['segment']=='ARM' and exc is monitor.failure and exc.details.get('reason')=='arrival_window_exhausted'
+                assert k==segment.total_steps
+                count=outcome.get('fixed_feedbacks',0)
+                expected=dict(capture_id=prop['owner'][2],start_step=outcome['start'][0],step=sample['clock'][0],
+                              deadline=k,fixed_feedbacks=count,entry_q=segment.q0.tolist(),
+                              endpoint_q=segment.q1.tolist(),target_error_ratio=monitor.last_sample['rho'])
+                assert e['arm_deadline_failure']==expected
+                outcome.update(capture_id=expected['capture_id'],deadline_failure=expected,
+                               cancel_reference=list(prop['q_ref'] if count==k else sample['q']))
+                return
             outcome['hard_failure']=dict(category=exc.category,clock=list(sample['clock']),k=k)
             return
         assert measured==e[key]

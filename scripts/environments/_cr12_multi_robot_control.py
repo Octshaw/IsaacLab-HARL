@@ -118,6 +118,8 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.request_limit=2 if self.scenario is None else self.scenario.request_limit(self.robot_id)
         self.command_limit=MAX_COMMANDS if self.scenario is None else self.scenario.execution_contract()['joint_limits'][self.robot_id]
         self.continuation_route_cap=903 if self.scenario is None else self.scenario.continuation_route_cap
+        self.deadline_failure=None
+        self.fixed_reference_feedbacks=0
         self.used_task_ids={self.task_id}
         self.request_index=0;self.request_arm_start_command_id=0
         self.transport_target_count=None;self.idle_q_reference=None;self.idle_reference_digest=None
@@ -153,6 +155,8 @@ class MultiRobotArmSession(ArmPositioningSession):
         if self.last_committed is not None:
             require(sample['clock'][0]>self.last_committed['clock'][0], 'M2 cannot write twice at one global boundary')
         if self.phase=='ARM_POSITIONING':require(local_n<=positioning_limit(self.profile,segment=self.segment),'Positioning feedback budget exhausted')
+        elif self.phase=='CANCEL_HOLD':
+            require(self.deadline_failure is not None,'Cancel hold requires the consumed deadline')
         elif self.phase=='TRANSPORT_JOINT_HOLD':
             require(1<=local_n<=self.transport_target_count,'Transport joint hold exceeds actual route')
         elif self.phase=='HOLD_CAPTURE':require(n<=self.positioned_at+601,'Capture endpoint exhausted')
@@ -167,15 +171,22 @@ class MultiRobotArmSession(ArmPositioningSession):
                 'Current robot/reference/view/Ak maintenance scope required')
         else:require(False,'M2 phase cannot submit')
         if self.phase not in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
-            limit=request_limit(self.profile,self.phase=='COMPLETION_BLOCK_HOLD',segment=self.segment)
+            limit=request_limit(self.profile,self.phase in ('COMPLETION_BLOCK_HOLD','CANCEL_HOLD'),segment=self.segment)
             require(n-self.request_arm_start_command_id<=limit,'Request ordinary/terminal-tail budget exhausted')
         if self.standard_servo:
+            if self.phase=='CANCEL_HOLD':
+                return self.cancel_reference,np.zeros(6)
             if self.phase=='TRANSPORT_JOINT_HOLD':
                 return self.transport_q_hold,np.zeros(6)
             if self.phase=='IDLE_MAINTENANCE':
                 return self.idle_q_reference,np.zeros(6)
             from _cr12_standard_joint_servo import reference as joint_reference
-            return joint_reference(self.segment,local_n)
+            reference=joint_reference(self.segment,local_n)
+            if (self.phase=='ARM_POSITIONING' and self.segment_kind=='ARM'
+                    and getattr(self.scenario,'fixed_entry_reference_pair',None)==(self.robot_id,self.task_id)):
+                self.nominal_arm_reference=reference
+                return self.segment.q0,np.zeros(6)
+            return reference
         if self.command is not None:
             self.validate_command(self.command,sample,context);return self.command
         if self.phase in ('TRANSPORT_JOINT_HOLD','IDLE_MAINTENANCE'):
@@ -212,7 +223,8 @@ class MultiRobotArmSession(ArmPositioningSession):
             and abs(sample['clock'][1]-clock[1]-NATIVE_DT)<=1e-12,'M2 feedback must be the next actual global interval')
         phase=self.phase;local_n=n-self.segment_start_command_id;context_before=self.phase_context()
         scanner=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        reference=feedback_reference(phase,self.segment,local_n,self.standard_servo)
+        reference=(self.segment.fk(self.cancel_reference) if phase=='CANCEL_HOLD' else
+                   feedback_reference(phase,self.segment,local_n,self.standard_servo))
         row=plain(dict(command_id=n,clock=sample['clock'],source_ref=source_ref,
             status='OBSERVED_AFTER_ONE_PHYSICS_INTERVAL',q=sample['q'],dq=sample['dq'],scanner=scanner,
             reference=reference,q_change=np.asarray(sample['q'])-self._last_actual['q'],
@@ -229,7 +241,22 @@ class MultiRobotArmSession(ArmPositioningSession):
             elif self.segment_kind=='DEPARTURE':
                 row['departure_monitor']=observe_positioning(self.monitor,local_n,sample,self.segment_start_clock,
                     scanner,reference,self.segment.goal)
+            elif phase=='CANCEL_HOLD':
+                target=self.segment.fk(self.cancel_reference)
+                p,a=pc.pose_error(scanner,target)
+                passed=p<=pc.POSITION_TOLERANCE and a<=pc.ANGLE_TOLERANCE and np.max(np.abs(sample['dq']))<=.01
+                previous=self._last_actual
+                previous_p,previous_a=pc.pose_error(pc.scanner_from_ee(previous['body_poses']['link_6']),target)
+                continuous=bool(passed and previous_p<=pc.POSITION_TOLERANCE and previous_a<=pc.ANGLE_TOLERANCE
+                                and np.max(np.abs(previous['dq']))<=.01)
+                self.last_hold=dict(passed=bool(passed),continuous=continuous,clock=list(sample['clock']),position_error_m=p,
+                    orientation_error_rad=a,max_abs_dq=float(np.max(np.abs(sample['dq']))))
+                row['cancel_hold']=dict(self.last_hold)
             elif not self.historical_positioned:
+                if (getattr(self.scenario,'execution_recovery',None) and self.last_committed.get('mode')=='native_position_velocity'
+                        and np.array_equal(self.last_committed['q_ref'],np.float32(self.segment.q0))
+                        and np.all(np.asarray(self.last_committed['dq_ref'])==0)):
+                    self.fixed_reference_feedbacks+=1
                 row['monitor']=observe_positioning(self.monitor,local_n,sample,self.segment_start_clock,
                     scanner,reference,self.goal)
                 self.positioned=self.monitor.reached
@@ -249,7 +276,21 @@ class MultiRobotArmSession(ArmPositioningSession):
         except Exception as exc:
             if getattr(self.scenario,'departure_contract',None) and self.monitor.failure is exc:
                 row['positioning_failure']=dict(self.monitor.last_sample)
-            self.last_feedback=copy.deepcopy(row);self.stop(exc);self._emit('feedback',evidence=row);raise
+            if (getattr(self.scenario,'execution_recovery',None)=='arm_deadline_v1'
+                    and phase=='ARM_POSITIONING' and self.segment_kind=='ARM'
+                    and isinstance(exc,pc.PoseCheckError) and exc is self.monitor.failure and exc.category=='TIMEOUT'
+                    and exc.details.get('reason')=='arrival_window_exhausted'
+                    and local_n==self.segment.total_steps and self.last_committed.get('mode')=='native_position_velocity'):
+                self.cancel_reference=np.array(self.last_committed['q_ref'] if self.fixed_reference_feedbacks==local_n
+                                               else sample['q'],dtype=float,copy=True)
+                self.deadline_failure=dict(start_step=self.segment_start_clock[0],step=sample['clock'][0],
+                    deadline=local_n,fixed_feedbacks=self.fixed_reference_feedbacks,
+                    entry_q=self.segment.q0.tolist(),endpoint_q=self.segment.q1.tolist(),
+                    target_error_ratio=self.monitor.last_sample['rho'],capture_id=self.last_committed['owner'][2])
+                row['arm_deadline_failure']=dict(self.deadline_failure)
+                self.phase='CANCEL_HOLD'
+            else:
+                self.last_feedback=copy.deepcopy(row);self.stop(exc);self._emit('feedback',evidence=row);raise
         self.last_feedback=copy.deepcopy(row)
         try:self._emit('feedback',evidence=row)
         except Exception as exc:self.stop(exc);raise
@@ -281,7 +322,7 @@ class MultiRobotArmSession(ArmPositioningSession):
 
     def enter_idle(self,sample,*,context,source_ref,retirement_record):
         self._current_boundary(sample,context,handoff=True)
-        require(self.phase=='REQUEST_COMPLETE' and self.pending is None and self.command is None
+        require(self.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED') and self.pending is None and self.command is None
             and self.last_feedback['clock']==list(sample['clock']) and isinstance(retirement_record,dict)
             and retirement_record,'Idle needs current final feedback and actual receipt/retirement record')
         self.idle_q_reference=np.array(self.last_committed['q_ref' if self.standard_servo else 'q_cmd'],dtype=np.float64,copy=True)
@@ -297,7 +338,7 @@ class MultiRobotArmSession(ArmPositioningSession):
 
     def begin_transport_hold(self,sample,*,request,context,source_ref,completion_record,route_targets=903):
         self._current_boundary(sample,context,handoff=True)
-        require(self.phase in ('REQUEST_COMPLETE','IDLE_MAINTENANCE') and self.pending is None and self.command is None
+        require(self.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED','IDLE_MAINTENANCE') and self.pending is None and self.command is None
             and self.request_index+1<self.request_limit and self.last_feedback['clock']==list(sample['clock']),
             'M2 new request requires current own feedback and completed prior request')
         require(((route_targets is None and getattr(self.scenario,"route_planner",None))
@@ -310,6 +351,8 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.request=copy.deepcopy(request);self.request_digest=digest(request);self.goal=goal
         self.task_id=request['task_id'];self.request_index+=1;self.task_start_command_id=self.commits
         self.used_task_ids.add(self.task_id)
+        self.deadline_failure=None
+        self.fixed_reference_feedbacks=0
         self.segment_kind='TRANSPORT';self.segment_start_command_id=self.commits;self.segment_start_clock=list(sample['clock'])
         self.transport_target_count=route_targets
         self.transport_q_hold=np.array(sample['q'],dtype=float,copy=True);self.transport_q_hold.setflags(write=False)

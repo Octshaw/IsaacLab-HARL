@@ -317,7 +317,7 @@ class HandoffReviewSink:
         elif event=='m2_adapter_retired':
             self.active_bindings.pop(row['robot_id'],None)
             self.tail_remaining.pop(row['robot_id'],None)
-        elif event=='m2_completion_tail' and getattr(self.contract,'post_off_d12_budget',False):
+        elif event in ('m2_completion_tail','m2_cancel_tail') and getattr(self.contract,'post_off_d12_budget',False):
             remaining=12-self.collected
             require(row['remaining_intervals']==remaining,'Post-OFF budget differs from the current D12')
             self.tail_remaining[row['robot_id']]=remaining
@@ -333,7 +333,7 @@ class HandoffReviewSink:
             self.camera_bindings[row['robot_id']]=copy.deepcopy(row['binding'])
             self.camera_phases[row['robot_id']]='INACTIVE'
         elif event in ('m2_camera_on','m2_camera_data'):self.camera_phases[row['robot_id']]='CAPTURE'
-        elif event=='m2_camera_off_requested':self.camera_phases[row['robot_id']]='CLOSING'
+        elif event in ('m2_camera_off_requested','m2_camera_cancel_before_on'):self.camera_phases[row['robot_id']]='CLOSING'
         elif event=='m2_camera_off_observation':
             self.camera_phases[row['robot_id']]=('TERMINAL' if row['request_state'] in
                 ('SUCCEEDED_OFF','FAILED_OFF','STOP_UNCONFIRMED') else 'CLOSING')
@@ -344,7 +344,7 @@ class HandoffReviewSink:
                 consumer_qualification=copy.deepcopy(row.get('consumer_qualification'))))
             self.cleanup_events=self.cleanup_events[-4:]
         if self.enabled and event in ('m2_handoff_enter','m2_claim_committed','m2_binding',
-                'm2_camera_on','m2_camera_data','m2_camera_off_requested','m2_camera_off_observation',
+                'm2_camera_on','m2_camera_data','m2_camera_off_requested','m2_camera_cancel_before_on','m2_camera_off_observation',
                 'm2_receipt','m2_camera_retired','m2_adapter_retired'):
             require(self.service is not None,'Authority/Camera/control handoff outside current main service')
         if event=='m2_outer_enter':

@@ -436,7 +436,7 @@ def validate_current_geometry(context,native_sample,*,execution_phase='PASSIVE',
     from _cr12_transport_envelope import check_part_bounds
     evidence={};problems=[]
     try:
-        active = execution_phase in ('ARM_POSITIONING','HOLD_CAPTURE','HOLD_OFF','FINAL_FEEDBACK','COMPLETION_BLOCK_HOLD') or (
+        active = execution_phase in ('ARM_POSITIONING','HOLD_CAPTURE','HOLD_OFF','FINAL_FEEDBACK','COMPLETION_BLOCK_HOLD','CANCEL_HOLD') or (
             profile in ('cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE) and execution_phase=='IDLE_MAINTENANCE')
         allowed_active=(profile=='cr12_task_station_arm_positioning_v1' and execution_phase=='ARM_POSITIONING') or (
             profile in ('cr12_task_station_hold_camera_v1','cr12_task_station_lifecycle_m1n1_v1','cr12_task_station_lifecycle_m1n2_v1','cr12_task_station_lifecycle_m2n4_baseline_v1','cr12_task_station_lifecycle_m2n4_shared_eval_v1',SHARED_SPEED_MARGIN_PROFILE,DEMO_PROFILE) and active)

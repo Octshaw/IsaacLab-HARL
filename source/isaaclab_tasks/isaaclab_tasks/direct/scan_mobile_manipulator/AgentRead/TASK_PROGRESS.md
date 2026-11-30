@@ -1,3 +1,19 @@
+# 2026-11-30 · S3: COMPLETE / GPT REVIEW PASS / CLOSED
+
+S3-A 接口评估、S3-B CPU 验证与 S3-C 完整 Native 动态恢复均已通过 GPT 审阅。建议一次人工提交 31 个文件；原始实验组与五资产恢复包继续本地保留。S4 尚未启动。[S3 最终收口与人工提交清单](202611/20261130/LIFECYCLE_MRTA_S3_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)
+
+# 2026-11-30 · S3-C 完整 Native 动态恢复链已验证，待 GPT 审阅
+
+一次 App、一个 episode 取得 4C、1R、1F、5 份精确收据及正常 ACK。r0 在恢复期间继续离站，r2 接手 t2 后完成真实扫描。业务 78.8 s、奖励 3.6848。独审定向复核通过，App.close Python 返回仍为 UNKNOWN。[S3-C 完整 Native 验收报告](202611/20261130/LIFECYCLE_MRTA_S3_C_FULL_NATIVE_EXECUTION_FAILURE_RELEASE_REASSIGNMENT_ACCEPTANCE_REPORT.md)
+
+# 2026-11-29 · S3-B 执行失败恢复已接通并通过 CPU 验证，待 GPT 审阅
+
+任务 ARM 原期限耗尽可经本代无数据 OFF、安全保持及原 Authority 执行 Release。CPU 事务验证了失败配对屏蔽、跨机接手、混合 D12 与学习槽。三机名义案例建议 H=14400；Native App、真实扫描与训练均为 0。[S3-B 主报告](202611/20261129/LIFECYCLE_MRTA_S3_B_NATIVE_EXECUTION_FAILURE_RECOVERY_INTEGRATION_AND_CPU_VERIFICATION_REPORT.md)
+
+# 2026-11-29 · S3-A 移动 CR12 执行失败接口盘点完成，待 GPT 审阅
+
+正式 Force 路径会把任务定位末拍未达稳升级为全队首错。Authority、failed-pair 累积和下一 OPEN 的掩码可复用，建议 S3-B 补局部保持、当前 Camera 无数据退役及 D12 失败事实。首选待审案例为 r1/t2 失败后由 r2/t2 接手，r0 继续 t1。本轮仅核查源码和设计，CPU 回归、Native、训练均为 0。S2 已手动提交，批准的产物清理已完成，S2 与 Phase B 维持 CLOSED。[S3-A 主报告](202611/20261129/LIFECYCLE_MRTA_S3_A_NATIVE_EXECUTION_FAILURE_INTERFACE_GAP_ASSESSMENT_REPORT.md) · [清理收口与交接](202611/20261129/S2_POST_CLOSURE_APPROVED_ARTIFACT_CLEANUP_AND_FINAL_CLOSURE_REPORT.md)
+
 # 2026-11-29 · S2-B-R6-H-R2 完整 Native 验收通过，S2 执行层收口
 
 正常 M3/N4 指定分配完成、真实扫描、OFF、交付及双退役各 4/4，ACK=1。业务 makespan 53.6 s，奖励 3.7856。修复后的离线消费者在同一原始 Journal 上完成数值封口。登记 R1 Force 方案，保留 R4，等待人工提交。[完整验收](202611/20261129/M3_N4_S2_B_R6_H_R2_NATIVE_FORCE_DRIVE_FULL_REVALIDATION_ACCEPTANCE_REPORT.md) · [阶段收口及人工提交清单](202611/20261129/S2_EXECUTION_LAYER_FINAL_CLOSURE_AND_COMMIT_READINESS_REPORT.md)

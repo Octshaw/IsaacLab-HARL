@@ -1430,10 +1430,17 @@ class _EventProfileLifecycleRuntimeDomain:
                     self._coordinator.read_published_view(),
                     revalidated,
                 )
+                failure=torch.zeros_like(completion)
+                if type(execution_report) is _StagedPreResetExecutionReport:
+                    for pending_result in execution_report._pendings:
+                        if pending_result is not None and pending_result.deadline is not None and pending_result.deadline.terminal_pair:
+                            binding=pending_result.binding
+                            failure[0,binding.robot_id,binding.task_id]=True
                 task_completion = completion.any(dim=1)
                 transition_input = replace(
                     transition_input,
                     completion_signals=completion,
+                    terminal_pair_failure_signals=failure,
                     forced_release_signals=release,
                     robot_unavailable_signals=unavailable,
                     physical_terminated=(

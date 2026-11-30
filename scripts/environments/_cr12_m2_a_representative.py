@@ -88,8 +88,8 @@ class RepresentativeContract(LayoutBTrainingContract):
 
 def contract_from_record(frozen, *, offline_review=False):
     if frozen.get('representative')=='cr12_layout_b_m3n4_surface_v1':
-        from _cr12_surface_contract import INPUT,UNIFIED,REVIEWED,PREPARED,ROUTED,S2A,S2A_EXTERNAL,S2A_ASSIGNED,R4,R5B,POINT_INPUT,INTEGRATED_INPUT,FORCE_INPUT,STARTUP_INPUT,SurfaceContract,natural_record
-        path={None:INPUT,UNIFIED.name:UNIFIED,REVIEWED.name:REVIEWED,PREPARED.name:PREPARED,ROUTED.name:ROUTED,S2A.name:S2A,S2A_EXTERNAL.name:S2A_EXTERNAL,S2A_ASSIGNED.name:S2A_ASSIGNED,R4.name:R4,R5B.name:R5B,POINT_INPUT.name:POINT_INPUT,INTEGRATED_INPUT.name:INTEGRATED_INPUT,FORCE_INPUT.name:FORCE_INPUT,STARTUP_INPUT.name:STARTUP_INPUT}[frozen.get('surface_input')]
+        from _cr12_surface_contract import INPUT,UNIFIED,REVIEWED,PREPARED,ROUTED,S2A,S2A_EXTERNAL,S2A_ASSIGNED,R4,R5B,POINT_INPUT,INTEGRATED_INPUT,FORCE_INPUT,STARTUP_INPUT,RECOVERY_INPUT,SurfaceContract,natural_record
+        path={None:INPUT,UNIFIED.name:UNIFIED,REVIEWED.name:REVIEWED,PREPARED.name:PREPARED,ROUTED.name:ROUTED,S2A.name:S2A,S2A_EXTERNAL.name:S2A_EXTERNAL,S2A_ASSIGNED.name:S2A_ASSIGNED,R4.name:R4,R5B.name:R5B,POINT_INPUT.name:POINT_INPUT,INTEGRATED_INPUT.name:INTEGRATED_INPUT,FORCE_INPUT.name:FORCE_INPUT,STARTUP_INPUT.name:STARTUP_INPUT,RECOVERY_INPUT.name:RECOVERY_INPUT}[frozen.get('surface_input')]
         budget=frozen['surface_budget']
         folder=ROOT/frozen['run_group']['output_relative_path']
         expected=natural_record(path,folder,**budget)

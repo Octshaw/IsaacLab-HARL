@@ -816,6 +816,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             if session is not None and session.pending is not None:
                 s.last_feedback=s.adapter.observe_arm(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref)
                 self._camera_tick(s)
+                if s.last_feedback.get('arm_deadline_failure'):
+                    self._waiting_main=True
                 if s.phase=='DEPARTING' and session.monitor.reached:
                     self._waiting_main=True
             if s.phase in ('ROUTE','OBSERVE') and s.route_start is not None:
@@ -1231,7 +1233,9 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             # Before arm, stationary/transport continuation is healthy source, not arrival.
             if s.binding is None:holding=s.source_valid
             result[s.robot]=dict(physics_step=s.sample['clock'][0],holding=holding,
-                continuous_hold=bool(holding and (session is None or session.hold_failure is None)),
+                hold_basis='cancel_reference' if session is not None and session.phase=='CANCEL_HOLD' else 'scanner_task',
+                continuous_hold=bool(holding and (session is None or session.hold_failure is None)
+                    and (session is None or session.phase!='CANCEL_HOLD' or hold.get('continuous'))),
                 native_valid=s.source_valid,joint_pending=bool(session and session.pending is not None),resource_healthy=s.source_valid)
         return result
 
@@ -1241,6 +1245,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         from _cr12_multi_robot_bridge import plain as detached
         from _cr12_compact_closeout_io import atomic_compact_json
         s=self.slots[r];s.delivery=receipt
+        if receipt.pending.outcome=='cancelled':
+            return
         custody=receipt.pending.custody;relative=Path('capture')/self.camera_team.artifact_path(r);path=self.output_dir/relative
         metadata_path=path.with_name('metadata.json')
         rgba=custody.rgba
@@ -1415,6 +1421,11 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             for s in self.slots:
                 self._check_task_wall(s)
                 session=s.session
+                if session is not None and s.binding is not None and session.phase=='CANCEL_HOLD' and not s.camera_off:
+                    self.camera_team.cancel_before_on(s.robot,self._now())
+                    s.camera_off=True
+                    self._scope(s,'position',False)
+                    self._scope(s,'off',True)
                 if session is None or s.binding is None or not s.was_positioned:continue
                 s.post_outer+=1;require(s.post_outer<=1200,'Per-request post-positioning outer budget exhausted')
                 request=self.camera_team.requests[s.robot]
@@ -1434,6 +1445,15 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             for s in self.slots:
                 if s.binding is None or s.session is None or not s.camera_off:continue
                 request=self.camera_team.requests[s.robot];session=s.session
+                if session.phase=='CANCEL_HOLD' and request.failure and request.failure['category']=='CANCELLED':
+                    if (request.state=='FAILED_OFF' and session.last_hold and session.last_hold.get('continuous')
+                            and s.completion_tail_started is None):
+                        self._scope(s,'off',False)
+                        self._scope(s,'completion_tail',True)
+                        remaining=12-len(self.bridge._intervals)
+                        self._start_completion_tail(s,remaining)
+                        self.event('m2_cancel_tail',robot_id=s.robot,clock=list(s.sample['clock']),remaining_intervals=remaining)
+                    continue
                 if request.failure is not None:raise CaptureRequestError(request.failure['category'],request.failure['message'])
                 if request.state=='SUCCEEDED_OFF' and session.completion_feedback_command_id is None:
                     self._scope(s,"off",False);self._scope(s,"completion_tail",True)
@@ -1451,8 +1471,20 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     if s.binding is not None and s.session is not None and s.session.phase=='STOPPED':
                         s.session.complete_request();completed.append(s.robot)
                 physical=self._physical_boundaries()
-                row=self.bridge.finish_block([s.sample for s in self.slots],physical,complete=completed,on_delivery=self._save_delivery)
-                self._check_delivered_wall(settlement_started,completed)
+                cancelled={s.robot:s.session.deadline_failure for s in self.slots
+                    if s.binding is not None and s.session is not None and s.session.phase=='CANCEL_HOLD'
+                    and self.camera_team.requests[s.robot].state=='FAILED_OFF' and physical[s.robot]['continuous_hold']}
+                row=self.bridge.finish_block([s.sample for s in self.slots],physical,complete=completed,
+                    cancelled=cancelled,on_delivery=self._save_delivery)
+                self._check_delivered_wall(settlement_started,[*completed,*cancelled])
+                for r in cancelled:
+                    s=self.slots[r]
+                    s.task_history.append(dict(task_id=s.binding.task_id,outcome='cancelled',receipt=s.delivery.summary()))
+                    s.session.phase=s.phase='REQUEST_CANCELLED'
+                    s.binding=None
+                    self._scope(s,'completion_tail',False)
+                    s.completion_tail_started=None
+                    self._scope(s,'request',False)
                 for r in completed:
                     s=self.slots[r];s.task_history.append(dict(task_id=s.binding.task_id,completion_clock=list(s.sample['clock']),
                         route_targets=s.route_submitted,commands=s.session.feedback_count-s.session.task_start_command_id))
@@ -1508,7 +1540,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if self._waiting_main:
             with self.same_boundary_owner():
                 for s in self.slots:
-                    if s.binding is None and s.session is not None and s.session.phase=='REQUEST_COMPLETE':
+                    if s.binding is None and s.session is not None and s.session.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED'):
                         s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
                             retirement_record=s.delivery.summary());s.phase='IDLE_MAINTENANCE'
                         self._scope(s,'idle',True)

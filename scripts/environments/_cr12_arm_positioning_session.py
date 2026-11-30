@@ -139,7 +139,7 @@ class ArmPositioningSession:
     def _check_live(self, sample, context, *, completed_handoff=False):
         allowed = MULTI_ROBOT_PHASES if self.profile in MULTI_ROBOT_PROFILES else TWO_TASK_PHASES if self.profile==TWO_TASK_PROFILE else LIFECYCLE_PHASES if self.profile == LIFECYCLE_PROFILE else HOLD_PHASES if self.continue_after_positioned else {'ARM_POSITIONING'}
         if completed_handoff and self.profile in (TWO_TASK_PROFILE,*MULTI_ROBOT_PROFILES):
-            allowed=allowed|{'STOPPED','REQUEST_COMPLETE'}
+            allowed=allowed|{'STOPPED','REQUEST_COMPLETE','REQUEST_CANCELLED'}
         require(self.failure is None and self.phase in allowed, 'Arm session is closed')
         validate_context(context, context)
         clock = context['clock']

@@ -676,7 +676,7 @@ class PoseMonitor:
                 self.reached = True
                 self.last_sample["status"] = "POSE_REACHED"
             elif step >= self.profile.max_steps or time >= self.profile.max_seconds - 1e-6:
-                self._fail("TIMEOUT", f"No complete stable arrival window within {self.profile.max_seconds:g} seconds")
+                self._fail("TIMEOUT", f"No complete stable arrival window within {self.profile.max_seconds:g} seconds", reason="arrival_window_exhausted")
             return dict(self.last_sample)
         except PoseCheckError as exc:
             if self.failure is None:

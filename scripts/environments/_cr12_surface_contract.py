@@ -25,7 +25,8 @@ INTEGRATED_INPUT=CONFIG/'s2a_r5b_point_to_point_integrated_v1.json'
 FORCE_INPUT=CONFIG/'s2a_r6g_native_force_integrated_v1.json'
 STARTUP_INPUT=CONFIG/'s2a_r6h_r1_startup_boundary_v1.json'
 FORCE_CONFIG=CONFIG.parent/'cr12_native_force_arm_gravity_disabled_v1.json'
-FORCE_INPUTS=(FORCE_INPUT.resolve(),STARTUP_INPUT.resolve())
+RECOVERY_INPUT=CONFIG/'s3b_arm_deadline_v1.json'
+FORCE_INPUTS=(FORCE_INPUT.resolve(),STARTUP_INPUT.resolve(),RECOVERY_INPUT.resolve())
 POINT_INPUTS=(POINT_INPUT.resolve(),INTEGRATED_INPUT.resolve(),*FORCE_INPUTS)
 R4=CONFIG/'s2a_r4_standard_servo_input.json'
 REFERENCE=CONFIG.parent/'pre/representative/r4_reference.json'
@@ -54,11 +55,17 @@ class SurfaceContract(C1Representative):
             if departure!=expected_departure:
                 raise ValueError('Integrated departure contract identity differs')
             scene=replace(scene,positioning_contract=POINT_TO_POINT,departure_contract=departure)
+        if self.input_path == RECOVERY_INPUT.resolve():
+            robot,task=settings['fixed_entry_reference_pair']
+            scene.require_pair(robot,task)
+            if settings['execution_recovery'] != 'arm_deadline_v1':
+                raise ValueError('Unknown execution recovery contract')
+            scene=replace(scene,execution_recovery=settings['execution_recovery'],fixed_entry_reference_pair=(robot,task))
         LayoutBTrainingContract.__init__(self,scene)
         self.standard_servo=self.input_path in (R4.resolve(),R5B.resolve(),*POINT_INPUTS)
         self.formal_force=self.input_path in FORCE_INPUTS
         self.startup_linear_budget=settings.get('startup_linear_budget')
-        if self.input_path==STARTUP_INPUT.resolve():
+        if self.input_path in (STARTUP_INPUT.resolve(),RECOVERY_INPUT.resolve()):
             from _cr12_task_station_planar_contract import STARTUP_LINEAR_BUDGET
             if self.startup_linear_budget!=STARTUP_LINEAR_BUDGET:
                 raise ValueError('Startup linear budget identity differs')
@@ -235,6 +242,13 @@ def natural_record(path,folder,horizon,task_wall,owned_wall):
         record['departure_contract']=c.scenario.departure_contract
     if c.startup_linear_budget is not None:
         record['startup_linear_budget']=c.startup_linear_budget
+    if c.scenario.execution_recovery:
+        for source in (TASK_SOURCE/'assignment_event_profile_runtime_domain.py',Path(__file__).with_name('_cr12_camera_capture.py'),
+                       Path(__file__).with_name('_cr12_single_view_capture.py'),
+                       Path(__file__).with_name('_cr12_multi_robot_camera.py'),Path(__file__).with_name('_cr12_multi_robot_bridge.py')):
+            record['direct_input_sha256'][source.relative_to(ROOT).as_posix()]=hashlib.sha256(source.read_bytes()).hexdigest()
+        record['execution_recovery']=c.scenario.execution_recovery
+        record['fixed_entry_reference_pair']=list(c.scenario.fixed_entry_reference_pair)
     if c.formal_force:
         from _cr12_arm_link_gravity import CONFIG as gravity_config
         paths=[FORCE_CONFIG,gravity_config]

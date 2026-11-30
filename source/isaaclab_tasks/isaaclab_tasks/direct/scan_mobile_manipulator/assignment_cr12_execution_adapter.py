@@ -135,9 +135,36 @@ class ExecutionBoundaryEvidence:
         _require((type(self.goal_id) is str and type(self.capture_id) is str)
             or (self.goal_id is None and self.capture_id is None),
             "boundary_identity", "Request IDs must both be strings, or both None for an idle slot")
-        _require(self.hold_basis in ('scanner_task', 'clear', 'park'), 'boundary_hold_basis', 'Unknown physical hold basis')
+        _require(self.hold_basis in ('scanner_task', 'clear', 'park','cancel_reference'), 'boundary_hold_basis', 'Unknown physical hold basis')
         _require(type(self.physical_clear) is bool and type(self.peer_park_verified) is bool,
             'boundary_clear', 'Clear and peer evidence must be explicit booleans')
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class ArmDeadlineEvidence:
+    capture_id: str
+    start_step: int
+    step: int
+    deadline: int
+    fixed_feedbacks: int
+    entry_q: tuple
+    endpoint_q: tuple
+    target_error_ratio: float
+
+    def __post_init__(self):
+        for key in ('entry_q','endpoint_q'):
+            q=np.asarray(getattr(self,key),dtype=float)
+            _require(q.shape==(6,) and np.isfinite(q).all(),'deadline_reference','Invalid arm reference')
+            object.__setattr__(self,key,tuple(q))
+        _require(all(type(v) is int for v in (self.start_step,self.step,self.deadline,self.fixed_feedbacks))
+                 and self.start_step>=0 and self.step-self.start_step==self.deadline>0
+                 and 0<=self.fixed_feedbacks<=self.deadline and np.isfinite(self.target_error_ratio),
+                 'deadline_source','Invalid deadline feedback interval')
+
+    @property
+    def terminal_pair(self):
+        return (self.fixed_feedbacks==self.deadline and self.entry_q!=self.endpoint_q
+                and self.target_error_ratio>1)
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -148,6 +175,7 @@ class PendingExecutionResult:
     custody: RawCaptureCustody | None = field(repr=False)
     physics_step: int
     metadata: Mapping = field(repr=False)
+    deadline: ArmDeadlineEvidence | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -370,7 +398,7 @@ class Cr12ExecutionAdapter:
             and fence.active_step.admitted_publication is publication,
             "execution_admission", "Execution binding/report requires this exact active physical-step admission")
 
-    def record_pending(self, binding, *, outcome, acquired, custody, physics_step, metadata):
+    def record_pending(self, binding, *, outcome, acquired, custody, physics_step, metadata, deadline=None):
         _require(type(binding) is ExecutionBinding and binding.robot_id in self.robot_ids
             and binding is self._bindings[binding.robot_id] and self._admitted is not None,
             "result_binding", "Result must belong to the active admitted binding")
@@ -379,11 +407,15 @@ class Cr12ExecutionAdapter:
         _require(type(acquired) is bool and type(physics_step) is int and physics_step >= 0,
             "result_shape", "Invalid acquisition or physics step")
         _require(isinstance(metadata, Mapping), "result_metadata", "Result metadata mapping required")
+        if deadline is not None:
+            _require(type(deadline) is ArmDeadlineEvidence and outcome=='cancelled'
+                     and deadline.capture_id==binding.capture_id and deadline.step<=physics_step,
+                     'deadline_binding','Deadline does not belong to this cancellation')
         pending = self._pendings[robot]
         if pending is not None:
             _require(pending.binding is binding and pending.outcome == outcome
                 and pending.acquired == acquired and pending.custody is custody
-                and pending.physics_step == physics_step and pending.metadata == _freeze(metadata),
+                and pending.deadline is deadline and pending.physics_step == physics_step and pending.metadata == _freeze(metadata),
                 "result_replacement", "A retained terminal result is immutable")
             return pending
         if outcome == "cancelled":
@@ -397,7 +429,7 @@ class Cr12ExecutionAdapter:
                 if key in custody.metadata:
                     _require(type(custody.metadata[key]) is int and custody.metadata[key] == getattr(binding, key),
                         "result_capture_identity", key)
-        pending = PendingExecutionResult(binding, outcome, acquired, custody, physics_step, _freeze(metadata))
+        pending = PendingExecutionResult(binding, outcome, acquired, custody, physics_step, _freeze(metadata), deadline)
         self._pendings[robot] = pending
         return pending
 
@@ -503,6 +535,8 @@ class Cr12ExecutionAdapter:
                         and p.metadata.get('camera_failure_category') == 'CANCELLED'
                         and p.metadata.get('control_segment_id') == boundary.control_segment_id,
                         'shared_cancel_source', 'Shared R must retain the stable no-data cancellation and retreat identity')
+                if p.deadline is not None:
+                    _require(boundary.hold_basis=='cancel_reference','cancel_basis','Deadline requires measured cancel hold')
                 release[0, robot, binding.task_id] = True
             else:
                 if self.execution_profile == 'shared_m2n1':

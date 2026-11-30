@@ -310,6 +310,7 @@ class OwnedCameraCapture:
         self._last_ingress = None
         self._preclaim_proof = None
         self._retired_captures = []
+        self._cancel_generation = None
         self.camera_prim_path, self.resolution = str(camera_prim_path), tuple(resolution)
         self._resource_names = dict(product_name=product_name, camera_name=camera_name, observer_name=observer_name)
         self._expected_product_path = expected_product_path
@@ -440,7 +441,7 @@ class OwnedCameraCapture:
             raise CameraCaptureError('camera_rearm_state', 'Initialized live device and independent observer required')
         if len(self._request_bindings) >= self._mobile_request_limit:
             raise CameraCaptureError('camera_rearm_quota', 'This robot mobile request quota has been consumed')
-        if self._bound_generation is not None and self._bound_generation >= len(self._retired_captures):
+        if self._bound_generation is not None and self._bound_generation >= len(self._retirements):
             raise CameraCaptureError('camera_rearm_unretired', 'Prior bound request remains live')
         if self._request is not None and (not self._request_retired or self._off is None or not self._off['confirmed']):
             raise CameraCaptureError('camera_rearm_unretired', 'Previous receipt retirement and confirmed OFF required')
@@ -466,7 +467,10 @@ class OwnedCameraCapture:
             self.assert_off('preclaim_ready_off')
             if not self._camera.is_paused() or hold_verified is not True:
                 raise CameraCaptureError('camera_rearm_state', 'Current hold and paused OFF receiver required')
-            if self._retired_captures:
+            if self._retirements and self._retirements[-1].get('cancelled_before_on'):
+                if previous_receipt is not self._retirement_receipt or previous_custody is not None:
+                    raise CameraCaptureError('camera_rearm_receipt','Expected the exact no-data retirement')
+            elif self._retired_captures:
                 archive = self._retired_captures[-1]
                 if previous_receipt is not archive.receipt or previous_receipt is not self._retirement_receipt:
                     raise CameraCaptureError('camera_rearm_receipt', 'Exact prior authority receipt must remain held')
@@ -500,8 +504,7 @@ class OwnedCameraCapture:
                     or proof.evidence_revision != self._evidence_revision
                     or proof.boundary != _freeze_evidence(boundary) or proof.candidate_task != _freeze_evidence(candidate_task)):
                 raise CameraCaptureError('camera_stale_preclaim', 'The exact preclaim proof is no longer current')
-            if self._retired_captures and (proof.previous_receipt is not self._retired_captures[-1].receipt
-                    or proof.previous_receipt is not self._retirement_receipt):
+            if self._retirements and proof.previous_receipt is not self._retirement_receipt:
                 raise CameraCaptureError('camera_rearm_receipt', 'Prior receipt association changed')
             return proof.summary()
 
@@ -793,7 +796,7 @@ class OwnedCameraCapture:
             if self._active_callbacks or self._active_evidence_operations or self._begin_in_progress:
                 raise CameraCaptureError('camera_rearm_active', 'Active publication forbids a new ON window')
             if ({key: ids.get(key) for key in ('goal_id', 'attempt_id', 'capture_id')} != self._bound_ids
-                    or self._bound_generation is None or self._bound_generation == self._active_generation):
+                    or self._bound_generation is None or self._bound_generation in (self._active_generation,self._cancel_generation)):
                 raise CameraCaptureError('camera_rearm_binding', 'Current unstarted READY_OFF binding required')
             bound_identity = self._request_bindings[-1]['binding_identity']
             if any(key in ids and ids[key] != value for key, value in bound_identity.items()):
@@ -821,7 +824,8 @@ class OwnedCameraCapture:
         self._check_error()
         if not self._initialized or self._released or len(self._requests) >= self._max_requests:
             raise CameraCaptureError("camera_capture_state", "Request limit, initialization or released state forbids capture")
-        if self._off is not None and self._request is None:
+        if self._off is not None and self._request is None and not (
+                self._request_retired and self._retirements and self._retirements[-1].get('cancelled_before_on')):
             raise CameraCaptureError("camera_capture_state", "A closed unstarted backend cannot begin a request")
         if self._request is not None:
             if self._integration_mode and not self._request_retired:
@@ -1213,8 +1217,109 @@ class OwnedCameraCapture:
                     authority_receipt, _freeze_evidence(record)))
             return copy.deepcopy(record)
 
+    def start_pre_on_close(self, ids, boundary):
+        with self._evidence_lock:
+            self._require_outside_completion_guard()
+            self._check_evidence_revision_locked(self._evidence_revision)
+            if (self._bound_generation is None or self._bound_generation in (self._active_generation,self._cancel_generation)
+                    or self._begin_in_progress or self._accepting or self._released or self._close_errors
+                    or any(ids.get(k)!=v for k,v in self._bound_ids.items())):
+                raise CameraCaptureError('camera_cancel_identity','Expected current never-opened binding')
+            self._cancel_generation=self._bound_generation
+            self._request_retired=False
+            self._off=None
+        self.assert_off('cancel_before_on')
+        if not self._camera.is_paused():
+            raise CameraCaptureError('camera_receiver','Pre-ON camera receiver is active')
+        return self.request_off(dict(boundary, generation=self._cancel_generation, ids=dict(self._bound_ids)),
+            pre_on_cancel=getattr(self._mobile_scenario,'execution_recovery',None)=='arm_deadline_v1')
+
+    def _cancel_drawable_pending(self):
+        reader=getattr(self,'_drawable_scan',None)
+        if reader is None:
+            return False
+        with reader.lock:
+            return reader.pending is not None and reader.pending['generation']==self._bound_generation
+
+    def _pre_on_close_facts(self):
+        reader=getattr(self,'_drawable_scan',None)
+        pending=False
+        if reader is not None:
+            with reader.lock:
+                pending=reader.pending is not None
+        cap=self._bound_ids['capture_id']
+        return dict(generation=self._bound_generation,active_generation=self._active_generation,
+            never_opened=(self._bound_generation is not None and self._cancel_generation==self._bound_generation
+                and self._active_generation!=self._bound_generation and not self._begin_in_progress
+                and not any(w['generation']==self._bound_generation for w in self._request_windows)
+                and not any(v['capture_id']==cap for v in self._requests)),
+            no_data=not any(v is not None and v['metadata'].get('capture_id')==cap for v in (self._snapshot,self._raw_snapshot)),
+            drawable_pending=pending,accepting=self._accepting,
+            healthy=bool(self._initialized and not self._released and not self._errors and not self._close_errors))
+
+    def _check_pre_on_cancel(self, ids, hold_verified):
+        self._check_error()
+        off=self._off or {}
+        boundary=off.get('boundary') or {}
+        if off.get('off_policy')=='never_on_no_data_v1':
+            facts=self._pre_on_close_facts()
+            if facts!=off.get('pre_on') or not self._pre_on_ready(facts):
+                raise CameraCaptureError('camera_cancel_evidence','Current no-data close qualification differs')
+        has_copy=any(s is not None and s['metadata'].get('capture_id')==ids['capture_id']
+                     for s in (self._snapshot,self._raw_snapshot))
+        if (self._cancel_generation is None or self._bound_generation!=self._cancel_generation
+                or self._active_generation==self._bound_generation or self._begin_in_progress
+                or self._accepting or not self._initialized or self._released or self._observer is None
+                or self._close_errors or not hold_verified or off.get('confirmed') is not True
+                or off.get('updates_enabled') is not False or boundary.get('generation')!=self._bound_generation
+                or boundary.get('ids')!=self._bound_ids or any(ids.get(k)!=v for k,v in self._bound_ids.items())
+                or any(w['generation']==self._bound_generation for w in self._request_windows)
+                or has_copy or self._cancel_drawable_pending()):
+            raise CameraCaptureError('camera_cancel_evidence','Current no-data close qualification differs')
+
+    @_evidence_activity(result_revision=True)
+    def eligible_to_cancel(self, ids, *, hold_verified):
+        self.assert_off('cancel_handoff')
+        if not self._camera.is_paused():
+            raise CameraCaptureError('camera_receiver','Cancel receiver is active')
+        off=self.observe_close(render_opportunity=False)
+        self._check_pre_on_cancel(ids,hold_verified)
+        return dict(request=dict(self._bound_ids),generation=self._bound_generation,off=off,has_data=False)
+
+    @contextmanager
+    def cancel_evidence_guard(self,ids,*,expected_revision,hold_verified):
+        with self._evidence_lock:
+            self._require_outside_completion_guard()
+            self._check_evidence_revision_locked(expected_revision)
+            self._check_pre_on_cancel(ids,hold_verified)
+            self._completion_consumer_thread=threading.get_ident()
+            try:
+                yield dict(self.completion_evidence_state(),request=dict(self._bound_ids), generation=self._bound_generation,
+                           off=copy.deepcopy(self._off), has_data=False,evidence_revision=expected_revision,
+                           guard_active=True)
+            finally:
+                self._completion_consumer_thread=None
+
+    def retire_cancel(self,ids,*,authority_receipt,receipt_validator,hold_verified):
+        proof=self.eligible_to_cancel(ids,hold_verified=hold_verified)
+        if (authority_receipt.pending.outcome!='cancelled' or authority_receipt.pending.custody is not None
+                or not receipt_validator(authority_receipt,proof['request'])):
+            raise CameraCaptureError('camera_retirement_receipt','No matching release receipt')
+        with self.cancel_evidence_guard(ids,expected_revision=proof['evidence_revision'],hold_verified=hold_verified):
+            if self._request_retired:
+                if authority_receipt is not self._retirement_receipt:
+                    raise CameraCaptureError('camera_retirement_receipt','Release receipt changed')
+                return copy.deepcopy(self._retirements[-1])
+            record=dict(proof,cancelled_before_on=True,authority_receipt_validated=True)
+            self._retirements.append(record)
+            self._request_retired=True
+            self._retirement_receipt=authority_receipt
+            self._evidence_revision+=1
+            self._lifecycle['retire_effective_count']+=1
+            return copy.deepcopy(record)
+
     @_evidence_activity()
-    def request_off(self, boundary=None, *, business_off=False):
+    def request_off(self, boundary=None, *, business_off=False, pre_on_cancel=False):
         if self._off is not None:
             return copy.deepcopy(self._off)
         if self._released:
@@ -1245,6 +1350,8 @@ class OwnedCameraCapture:
         if business_off:
             self._off.update(business_off=True, off_policy='accepted_window_v1',
                              receiver_stopped=not self._accepting, diagnostic_quiet_confirmed=False)
+        if pre_on_cancel:
+            self._off.update(off_policy='never_on_no_data_v1',diagnostic_quiet_confirmed=False)
         if self._global_render is not None:
             self._check_global_stage()
             highest = self._global_render['highest']
@@ -1334,6 +1441,11 @@ class OwnedCameraCapture:
             self._observing_global_outer = False
         return {**close, 'render_opportunity': copy.deepcopy(observation)}
 
+    @staticmethod
+    def _pre_on_ready(facts):
+        return (facts['never_opened'] and facts['no_data'] and not facts['drawable_pending']
+                and not facts['accepting'] and facts['healthy'])
+
     @_evidence_activity()
     def observe_close(self, render_opportunity=True):
         if self._global_render is not None and render_opportunity and not self._observing_global_outer:
@@ -1352,7 +1464,15 @@ class OwnedCameraCapture:
         self._off["product_event_count"] = self._product_events
         self._off["global_event_count"] = self._global_events
         diagnostic = self._off["opportunity_count"] >= 30 and self._off["quiet_opportunities"] >= 6
-        if self._off.get("business_off"):
+        if self._off.get('off_policy')=='never_on_no_data_v1':
+            paused=bool(self._camera.is_paused())
+            with self._evidence_lock:
+                facts=self._pre_on_close_facts()
+                self._off.update(pre_on=facts,receiver_stopped=paused and not self._accepting,
+                    diagnostic_quiet_confirmed=diagnostic and not self._close_errors)
+                self._off["confirmed"]=bool((self._observing_global_outer or self._off["confirmed"])
+                    and paused and self._pre_on_ready(facts))
+        elif self._off.get("business_off"):
             self._off["diagnostic_quiet_confirmed"] = diagnostic and not self._close_errors
             self._off["confirmed"] = not self._accepting and not self._errors and not self._close_errors
         else:

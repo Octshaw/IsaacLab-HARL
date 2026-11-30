@@ -85,7 +85,7 @@ class MultiRobotCameraTeam:
                 raise ValueError('Active Camera FSM has no matching ON generation')
             return dict(state=request.state,request_ids=dict(request.ids),binding=ids,
                 capture_boundary=copy.deepcopy(request.capture_boundary),close_boundary=copy.deepcopy(request.close_boundary),
-                retired=bool(current_on and owner._request_retired),evidence_revision=owner._evidence_revision,
+                retired=bool((current_on or owner._cancel_generation==bound_generation) and owner._request_retired),evidence_revision=owner._evidence_revision,
                 bound_generation=bound_generation,active_generation=active_generation,
                 historical_backend_retired=bool(owner._request_retired),current_on_generation=current_on)
 
@@ -218,6 +218,16 @@ class MultiRobotCameraTeam:
             unique_product_events=self.owners[robot]._unique_product_events)
         return result
 
+    def cancel_before_on(self,robot,now):
+        self._outside()
+        request=self.requests[robot]
+        if request.state!='MOVING_OFF' or request.capture_boundary is not None or request.acquired:
+            raise ValueError('Pre-ON cancellation requires active positioning')
+        request.cancel(now)
+        result=self.owners[robot].start_pre_on_close(self.ids[robot],request.request_close(now))
+        self._emit('m2_camera_cancel_before_on',robot_id=robot,ids=self.ids[robot],evidence=result,
+            unique_product_events=self.owners[robot]._unique_product_events)
+
     def observe_outer(self, outer_index, now):
         """Each monitor consumes its own retained global NEW_FRAME opportunity.
 
@@ -253,7 +263,8 @@ class MultiRobotCameraTeam:
         with owner._evidence_lock:
             retained = owner.peek_retained_snapshot()
             healthy = bool(owner._initialized and not owner._released and not retained['errors']
-                and not owner._close_errors and (request is None or request.failure is None))
+                and not owner._close_errors and (request is None or request.failure is None or (request.failure['category']=='CANCELLED'
+                    and owner._cancel_generation is not None and owner._cancel_generation==owner._bound_generation)))
             updates_off = bool(owner._switches and owner._switches[-1]['actual'] is False)
             closed = bool(owner._off is not None and owner._off.get('confirmed') is True
                 and owner._off.get('updates_enabled') is False and updates_off)
@@ -296,7 +307,8 @@ class MultiRobotCameraTeam:
     def completion_guard(self, prepared):
         self._outside()
         with ExitStack() as stack:
-            checked = {robot: stack.enter_context(self.owners[robot].completion_evidence_guard(
+            checked = {robot: stack.enter_context((self.owners[robot].cancel_evidence_guard if prepared[robot].get('cancelled')
+                    else self.owners[robot].completion_evidence_guard)(
                 prepared[robot]['ids'], expected_revision=prepared[robot]['revision'],
                 hold_verified=prepared[robot]['holding'])) for robot in sorted(prepared)}
             self._guard_active = True
@@ -305,7 +317,8 @@ class MultiRobotCameraTeam:
 
     def retire(self, robot, receipt, validator, *, hold_verified):
         self._outside()
-        result = self.owners[robot].retire_request(self.ids[robot], authority_receipt=receipt,
+        retire=self.owners[robot].retire_cancel if receipt.pending.outcome=='cancelled' else self.owners[robot].retire_request
+        result = retire(self.ids[robot], authority_receipt=receipt,
             receipt_validator=validator, hold_verified=hold_verified)
         self.deliveries[robot], self.custodies[robot] = receipt, receipt.pending.custody
         self.archives.append(dict(robot_id=robot, ids=dict(self.ids[robot]), receipt=receipt,
