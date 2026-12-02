@@ -1,3 +1,87 @@
+# 2026-12-02 · S5-C-R17 空间阻挡与分配机会离线评估
+
+R16 业务停车 CLOSED。R17 还原 r2/global21 与 r0/global107 的实际 Claim 和双向等待，确认目标圆盘存在保守拒绝。建议独立审阅通过并手动提交里程碑后，冻结 R16 环境从 U8 继续学习。本轮只做离线复核。[S5-C-R17 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R17_SPATIAL_BLOCKING_AND_TASK_ALLOCATION_OPPORTUNITY_ASSESSMENT_REPORT.md)
+
+# 2026-12-02 · S5-C-R16 业务停车 Native 与持续任务推进
+
+1800 个完整 D12、180.0 业务秒，19/50 项交付。已完成 180.0 业务秒行政评价窗，最后一个 D12 的 episode terminal 为 false。[S5-C-R16 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R16_OPERATIONAL_PARKING_NATIVE_AND_SUSTAINED_PROGRESS_VALIDATION_REPORT.md)
+
+# 2026-12-02 · S5-C-R15 业务停车资格已完成 CPU 重标定
+
+AGV 业务线速与角速限值分别调为 0.0002 m/s、0.0002 rad/s。R14 首错 post 7881 在 CPU 共享调度中通过保持与双目标回读。原高精度 PARK、Carrier 和整队阻挡见证仍用 1e-4。26 项定向测试与 16 个子测试通过。长时驻留及任务推进待 Native 验证，停在独立审阅点。[S5-C-R15 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R15_OPERATIONAL_PARKING_CRITERION_RECALIBRATION_REPORT.md)
+
+# 2026-12-02 · S5-C-R14 Native 停车交接与持续任务推进
+
+R13 原离站保持及合法 WAIT 交接已取得 Native 证据，已进入 WAIT 的停车守卫再次触发。本次 656 个完整 D12、6 次交付、实际目标 WAIT 1 个 interval。[S5-C-R14 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R14_NATIVE_PARKING_HANDOFF_AND_SUSTAINED_PROGRESS_VALIDATION_REPORT.md)
+
+# 2026-12-02 · S5-C-R13-R1 已量化停车波动，建议短窗观察真实 WAIT 交接
+
+R12 的 r1/global93 离站末段有 19 次由失格转为合格，其中 15 次下一拍再度失格。R9 两台车的实际 WAIT 则连续 17,871 和 16,999 拍合格。位姿与安装能发现累积漂移，原投影未积分 AGV 自身 twist。建议保留 R13 及现行三维判据，审阅后再决定是否观察 r1 实测 q 锁存后的首个完整 D12。本轮只完成离线评估。[S5-C-R13-R1 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R13_R1_PARKING_CRITERION_ROBUSTNESS_ASSESSMENT_REPORT.md)
+
+# 2026-12-02 · S5-C-R13 后继停车交接已完成 CPU 修正，待独立审阅
+
+post 7871 的 r1/global93 已满足离站到位窗口，但 AGV 两项实测速度均超过原停车限值。已用 694 个封存样本还原其阈值附近波动。修正后，同一输入保留原绑定与有界离站保持，待实际停车及当前到位合格后才重新规划。10 个定向 CPU 测试通过，真实稳定、进入等待及后续发车待 Native 验证。[S5-C-R13 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R13_CONTINUATION_PARKING_HANDOFF_CONSISTENCY_ASSESSMENT_AND_CORRECTION_REPORT.md)
+
+# 2026-12-02 · S5-C-R12 真实驶离与另一车恢复发车已验证，后继交付待验
+
+唯一一次 M3/N50 Native 非学习评价封存 655 个完整 D12。r2/global9 实际驶出并完成 2972 包运输，r0/global91 等待 9.025 s 后恢复普通路线。两机后继任务尚未交付。r1 用 Nearest 交付 global47，领取 global93 后在 post 7871 触发原 AGV 停车守卫。团队完成 6 项，U8 指纹保持。下一步先审阅离站转入合法等待的实测条件。[S5-C-R12 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R12_NATIVE_EGRESS_AND_SUSTAINED_TASK_PROGRESS_VALIDATION_REPORT.md)
+
+# 2026-12-01 · S5-C-R11 受限驶离接入正式发车入口，CPU 复核完成
+
+封存 post 4507 的 r2/global9 在保留原绑定、恢复三机几何后以 2972 包进入 ROUTE。r0 的危险方向继续等待，条件性 post 4718 恢复正常路线。驶入调查找到含定位、回收及一条后继离站的名义正例；末态定位反例仍成立。38 项定向 CPU 测试通过，U8 保持最新代，等待 GPT 独立审阅。[S5-C-R11 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R11_HIERARCHICAL_ROUTE_FEASIBILITY_AND_CANDIDATE_REFINEMENT_REPORT.md)
+
+# 2026-12-01 · S5-C-R10 离线找到后继运输的早期离站次序
+
+2907 次原始起点拒绝逐条复现。post 4507 的 r2/global9 候选从 r0 的膨胀盘驶出，通过原三机及工件名义几何复核；211 个 interval 后 r0 可由原 planner 重新规划 global91。末态 r1 的占位使同一任务的后续伸臂受到限制。建议先审阅单个起点盘导致的后继候选缺口。R9/U8 保持已验收，R10 仅完成离线调查。[S5-C-R10 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R10_POST_TASK_DEPARTURE_BLOCKING_AND_LIVENESS_ASSESSMENT_REPORT.md)
+
+# 2026-12-01 · S5-C-R9 从 U1 连续完成 U2–U8，后继运输互阻待审阅
+
+唯一一次正式 Native resume 新增 1792 个完整 D12，累计优化消费 2048。17 个真实 Actor 样本产生 11 次 Claim，9 次带 RGB-D/OFF 的完成奖励进入优化。R7 的危险提案在真实 Claim 前被拆开。r0、r2 后继运输互阻，r1 后续 23 个基础候选全部受限，最后 562 槽没有分配决策。U8 已发布，等待独立审阅。[S5-C-R9 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R9_ROUTE_AWARE_NATIVE_ON_POLICY_LEARNING_CONTINUATION_REPORT.md)
+
+# 2026-12-01 · S5-C-R8 已接入路线仲裁与发车准入，等待独立审阅
+
+三条 R7 实际路线按整段 SHA 重建。r0 留站会封住 r2 的早期路段，r2 先行则存在保留并行运输的名义安排。正式 SurfaceTraining 已接入 Claim 前检查、真实起点重编及静止等待。U1 Actor 的 CPU 回放重现原提案，r0 路线落选后在下一 OPEN 自主重选。36 项定向测试及 6 个 subtest 通过。R8 未启动 Native 或优化；最后学习代为 U1，累计消费 256 槽。[S5-C-R8 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R8_CONCURRENT_ROUTE_COMPATIBILITY_ASSESSMENT_AND_ALLOCATION_INTEGRATION_REPORT.md)
+
+# 2026-12-01 · S5-C-R7 全部 152 边复查，U1 Native 恢复后在并行运输中止
+
+v2 修复 r0/global12 的中段定位风险，保留所有静态许可边。唯一正式 resume 在新 draw 1 收集 60 个完整 D12、4 个 Actor 样本和 3 次 Claim。post 726 的 r0 actual / r2 下一 Carrier 终点触发跨机 AGV 几何守卫。未完成 U2；父 U1 仍为最新代，累计优化消费 256 槽。[S5-C-R7 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R7_OFFLINE_EXECUTION_PATH_REFINEMENT_AND_U1_NATIVE_LEARNING_CONTINUATION_REPORT.md)
+
+# 2026-12-01 · S5-C-R6 定位主方案中段违反原 margin，U1 完整 CPU 恢复通过
+
+post 4064 唯一命中 r0 第 290 个 nominal 关节目标。冻结 Station 和原 departure 也能复现七点采样间的风险。U1 全状态只读加载通过，新 Episode 推导为 draw 1。等待 GPT 审阅主方案修订范围；Native 续训尚未开始。[S5-C-R6 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R6_SCANNER_WORKPIECE_GEOMETRY_DIAGNOSIS_AND_EXECUTION_FAILURE_ASSESSMENT_REPORT.md)
+
+# 2026-12-01 · S5-C-R5 同路线偏航复验通过，首个完整 K256 已优化并保存
+
+U1 消费两笔真实完成奖励，三机各消费 2/2/3 个 Actor 样本。共收集 338 个完整 D12，K2 的 82 槽未消费。post 4064，r0 Scanner 与工件分离保护中止执行，唯一 owned App 已退出，待 GPT 独立审阅。[S5-C-R5 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R5_NEAR_ZERO_MOTION_RESPONSE_GUARD_ASSESSMENT_MINIMAL_CORRECTION_AND_NATIVE_LEARNING_RETEST_REPORT.md)
+
+# 2026-12-01 · S5-C-R4 唯一 Native 复测已结束，K1 收集 233/256
+
+R3 已获 GPT REVIEW PASS。R4 首次 OPEN 在 Claim 前排除已知 Station 冲突，r1 下一 OPEN 自主重选并发车。六个真实 Actor 样本、一次 Complete 和 +0.9996 已进入 Collector。post 2807，r2 第二段运输在近零偏航增益检查处中止。优化和 checkpoint 均为零，owned 进程已退出，待 GPT 独立审阅。[S5-C-R4 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R4_SPATIAL_CONFLICT_AWARE_NATIVE_ON_POLICY_LEARNING_RETEST_REPORT.md)
+
+# 2026-12-01 · S5-C-R3 空间冲突前移至任务分配，CPU 验证完成，待 GPT 审阅
+
+S5-C-R2 已获 GPT REVIEW PASS / CLOSED。R3 在正式 bounded 入口合并动态空间 Mask 与 Claim 前仲裁。首拍保留 r0/12、r2/16 的并行 Claim，r1 下次从 16 个候选中自主选择 local 9/global 43。CPU 验证了静止首运等待后沿原 binding 起步。独立主动腾位仍缺少执行身份及出站路径。下一步建议经审阅和授权沿用 K256×U8 配置复测。[S5-C-R3 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R3_SPATIAL_CONFLICT_AWARE_TASK_ALLOCATION_AND_EXECUTION_COORDINATION_REPORT.md)
+
+# 2026-11-30 · S5-C-R2 离线调查完成，等待独立审阅及方案决策
+
+R1 碰撞细化修复已获 GPT REVIEW PASS / CLOSED。R2 用两份 SHA 一致的完整路线将 post 1797 的拒绝定位为 r0 实际 × r1 中点。首错候选的 authored 凸包仍分离，但两车终点相距 0.204 m，名义凸包有共同内部体积。建议在发车前协调站位及腾位条件。本轮只做离线复算。[S5-C-R2 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_R2_CONCURRENT_ROUTE_GEOMETRY_DIAGNOSIS_AND_EXECUTION_COORDINATION_ASSESSMENT_REPORT.md)
+
+# 2026-11-30 · S5-C-R1 已完成一次正式复测，K1 在跨机几何守卫处中断
+
+碰撞细化按实际工件几何合同生产与恢复，6 项 CPU 回归通过。正式 M3/N50 通过首个 Physics post，收集 149 个完整 D12、4 个真实 Actor 样本及 1 次 Authority Complete。两车候选包围盒在 post 1797 触发拒绝；U1 尚未开始优化，checkpoint 为 0，唯一 owned App 已退出。下一步建议离线核对两车并发路线。[S5-C-R1 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_R1_COLLISION_REFINEMENT_INTEGRATION_REPAIR_AND_NATIVE_LEARNING_RETEST_REPORT.md)
+
+# 2026-11-30 · S5-C 唯一 Native 首试在首个 OPEN 前中止
+
+S5-B 已获 GPT 审阅通过。S5-C 按指定种子冻结 K256 × U8，唯一 fresh attempt 已退出。首个 Physics post 缺少工件碰撞细化上下文，owned 48.766 s，完整 D12、Actor 样本、完成和更新均为 0，无 checkpoint。后续建议定向修复场景几何接线，等待独立审阅。[S5-C 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_M3_N50_EFFECTIVE_NATIVE_ON_POLICY_LEARNING_PILOT_REPORT.md)
+
+# 2026-11-30 · S5-B 已实施，待 GPT 独立审阅
+
+S5-A 已获 GPT REVIEW PASS / CLOSED。S5-B 完成 144 个独立表面目标的测量复核，71 个可抽取。首抽 N50 全部有主方案，114/150 条许可边。普通 bounded Host 已接入 S4 执行合同，CPU 已验证真实随机 Actor、按代冻结及跨实例固定 K 收集。S5-C 仅有首试建议，尚未启动。[S5-B 主报告](202611/20261130/LIFECYCLE_MRTA_S5_B_M3_N50_MEASUREMENT_CONSISTENT_TASK_DOMAIN_AND_NATIVE_TRAINING_INTEGRATION_REPORT.md)
+
+# 2026-11-30 · S5-A M3/N50 有效学习准备评估完成，待 GPT 审阅
+
+S4 Final Closure 已获 GPT REVIEW PASS / COMMIT READY，用户已手动提交 `9bed14bb`。旧 N50 的 50 个位姿全部超出正式蒙皮测量量程，45 个首站 CPU Pair 覆盖 34 项、11 项双机。历史 M3/N50 确有 2 个 on-policy D12 和一次 S10，5 行均只含一个可领任务，完成数为零。建议下一项先确定近表面 50 项来源、准备有竞争的许可图，并把 S4 正式执行合同接入 bounded 训练入口，再批准一次直接面向 M3/N50 的学习 pilot。本轮仅文档与只读 CPU 分析，等待 GPT 审阅及用户选择。[S5-A 主报告](202611/20261130/LIFECYCLE_MRTA_S5_A_M3_N50_TASK_DOMAIN_AND_EFFECTIVE_LEARNING_READINESS_ASSESSMENT_REPORT.md)
+
 # 2026-11-30 · CR12 运动执行系统长期参考与 S4 工程收口
 
 S4-C-R3 已获 GPT REVIEW PASS / NATIVE VERIFIED，S4-C 已关闭。保留现有 Carrier 架构，冻结 0.20 m/s²、0.35 rad/s 仿真工作档，结束 S4 技术开发。资产、六轴 Force、运输、扫描交付、故障排查与 45 个建议手动提交路径均已归入 [CR12 运动执行系统长期技术参考与 S4 Final Closure](202611/20261130/LIFECYCLE_MRTA_CR12_MOTION_EXECUTION_AND_S4_FINAL_CLOSURE_MAINTENANCE_GUIDE.md)。综合手册及提交范围待 GPT 审阅。

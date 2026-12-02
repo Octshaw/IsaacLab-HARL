@@ -266,6 +266,8 @@ def resolve_bounded_policy_proposals(*, receipt: BoundedActionMappingReceipt, ad
     decision = adapter.capture_decision(
         current_publication=current_publication, current_window_identity=source.identity.open_window_identity,
         feasible_mask=physical.explicit_physical_feasibility,
+        spatial_blocked=physical.spatial_blocked, spatial_conflicts=physical.spatial_conflicts,
+        route_conflicts=physical.route_conflicts,
         cost_matrix=physical.geometric_pair_ranking_cost,
         available_mask=(bundle.available_actions_bool[..., :observation.actual.N_actual]
                         & bundle.policy_row_mask))

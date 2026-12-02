@@ -154,6 +154,10 @@ def _validate_adapter_binding(
         & bundle.policy_row_mask.expand(-1, -1, bundle.evidence_identity.N)
     ).contiguous()
     actual_available = decision.available_mask
+    actual_blocked, expected_blocked = decision.spatial_blocked, physical.spatial_blocked
+    same_occupancy = (actual_blocked is None and expected_blocked is None) or (
+        actual_blocked is not None and expected_blocked is not None and torch.equal(actual_blocked, expected_blocked)
+    )
     exact = (
         decision.proposal_source_publication_identity is binding.p2_publication_identity
         and decision.proposal_source_window_identity is binding.open_window_identity
@@ -161,6 +165,8 @@ def _validate_adapter_binding(
         and decision.transition_generations == binding.transition_generations
         and torch.equal(decision.feasible_mask, physical.explicit_physical_feasibility)
         and torch.equal(decision.cost_matrix, physical.geometric_pair_ranking_cost)
+        and same_occupancy and decision.spatial_conflicts is physical.spatial_conflicts
+        and decision.route_conflicts is physical.route_conflicts
         and actual_available is not None
         and torch.equal(actual_available, expected_available)
     )
@@ -233,6 +239,8 @@ def _validate_resolution_routing(
                 "NEW_CLAIM_SELECTED",
                 "NEW_CLAIM_COMMITTED",
                 "CONFLICT_LOSER",
+                "SPATIAL_CONFLICT_LOSER",
+                "ROUTE_CONFLICT_LOSER",
             } and not bool(proposal_mask[env_id, robot_id].item()):
                 _fail(
                     "a forced row entered proposal arbitration",
@@ -686,6 +694,12 @@ class EventDormantLearnedPolicyRouteV2:
             )
             self._observe("I3a_actor_collection", envelope)
             physical = bundle.evidence_snapshot.physical_evidence
+            spatial = {}
+            blocked = physical.spatial_blocked
+            if blocked is not None or physical.spatial_conflicts is not None:
+                spatial.update(spatial_blocked=blocked, spatial_conflicts=physical.spatial_conflicts)
+            if physical.route_conflicts is not None:
+                spatial["route_conflicts"] = physical.route_conflicts
             decision = self._capture_i42_decision(
                 feasible_mask=physical.explicit_physical_feasibility,
                 cost_matrix=physical.geometric_pair_ranking_cost,
@@ -693,6 +707,7 @@ class EventDormantLearnedPolicyRouteV2:
                     bundle.available_actions_bool[..., : bundle.evidence_identity.N]
                     & bundle.policy_row_mask.expand(-1, -1, bundle.evidence_identity.N)
                 ).contiguous(),
+                **spatial,
             )
             decision = _validate_adapter_binding(bundle=bundle, decision=decision)
             self._observe("I42_proposal_adapter", decision)

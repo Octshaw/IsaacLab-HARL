@@ -761,6 +761,9 @@ class AssignmentHarlWrapper:
         feasible_mask: torch.Tensor,
         cost_matrix: torch.Tensor,
         available_mask: torch.Tensor | None = None,
+        spatial_blocked: torch.Tensor | None = None,
+        spatial_conflicts=None,
+        route_conflicts=None,
     ) -> EventProposalDecisionSnapshot:
         """Private I4-2 snapshot seam; final obs/mask production is deferred."""
 
@@ -771,6 +774,9 @@ class AssignmentHarlWrapper:
             feasible_mask=feasible_mask,
             cost_matrix=cost_matrix,
             available_mask=available_mask,
+            spatial_blocked=spatial_blocked,
+            spatial_conflicts=spatial_conflicts,
+            route_conflicts=route_conflicts,
         )
 
     def _step_event_proposals(

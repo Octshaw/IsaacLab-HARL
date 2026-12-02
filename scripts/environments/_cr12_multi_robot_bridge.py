@@ -10,6 +10,8 @@ from collections.abc import Mapping
 import copy
 import math
 import threading
+from time import perf_counter
+import weakref
 
 import numpy as np
 import torch
@@ -39,6 +41,32 @@ def plain(value):
     return value
 
 
+class _OpenRouteCheck:
+    """Evaluate sampled proposals before Claim, and retain only compact OPEN evidence."""
+
+    def __init__(self, bridge, clock):
+        self.bridge = weakref.ref(bridge)
+        self.clock = tuple(clock)
+        self.rejections = {}
+        self.checked = 0
+        self.elapsed_s = 0.
+
+    def __call__(self, env_row, robot, task, accepted):
+        bridge = self.bridge()
+        if (env_row != 0 or bridge is None or bridge._route_open is not self
+                or bridge._pending is not None
+                or any(tuple(s['clock']) != self.clock for s in bridge._samples)):
+            raise RuntimeError('Route arbitration requires the original common pre-Claim OPEN')
+        started = perf_counter()
+        reason = bridge.route_proposal_conflict(robot, task, accepted, source_clock=self.clock)
+        self.checked += 1
+        self.elapsed_s += perf_counter() - started
+        if reason is None:
+            return False
+        self.rejections[robot] = dict(task=task, evidence=plain(reason))
+        return True
+
+
 class RecordedTeamFailure(RuntimeError):
     def __init__(self, record):
         self.record = copy.deepcopy(plain(record))
@@ -53,7 +81,8 @@ class MultiRobotLifecycleBridge:
     def __init__(self, *, run_instance_id, problem_provider, camera_team,
                  on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
                  scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None, learning=None,
-                 frozen_policy=None, episode_horizon=None, nearest_reward_path=None, initial_task_ids=None, followup_task_ids=None):
+                 frozen_policy=None, episode_horizon=None, nearest_reward_path=None, initial_task_ids=None, followup_task_ids=None,
+                 spatial_allocation=None, route_proposal_conflict=None):
         if not callable(problem_provider) or not callable(on_new_binding):
             raise TypeError('Actual problem provider and binding consumer are required')
         if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
@@ -64,6 +93,10 @@ class MultiRobotLifecycleBridge:
         self.on_new_binding, self.emit = on_new_binding, emit
         self.camera_config, self.arm_reach_m = camera_config, float(arm_reach_m)
         self.preclaim_validator = preclaim_validator
+        self.route_proposal_conflict = route_proposal_conflict
+        self._route_open = None
+        self.spatial_allocation = spatial_allocation
+        self._spatial_open = None
         self.scenario = scenario
         self.M,self.N=(2,4) if scenario is None else (scenario.robot_count,scenario.task_count)
         self.robot_ids=tuple(range(self.M))
@@ -83,8 +116,13 @@ class MultiRobotLifecycleBridge:
         self.domain = D._EventProfileLifecycleRuntimeDomain(D._EventProfileLifecycleDomainSpec(
             self.profile, device=torch.device('cpu'), env_ids=_i([0]), num_robots=self.M, num_tasks=self.N))
         profiles={(2,4):'dual_m2n4',(3,4):'shared_m3n4',(3,50):'shared_m3n50'}
+        prepared = getattr(scenario, '_document', {}).get('instance')
+        if prepared is not None and proposal_method == 'bounded_happo':
+            execution = dict(execution_profile='prepared_surface_team', prepared_team_shape=(self.M,self.N))
+        else:
+            execution = dict(execution_profile=profiles[self.M,self.N])
         self.adapter = A.Cr12ExecutionAdapter(current_read_port=self.domain.current_read_port,
-            run_instance_id=run_instance_id, execution_profile=profiles[self.M,self.N])
+            run_instance_id=run_instance_id, **execution)
         self.validation, self.port = self.domain.environment_admission_validation_port, self.domain.environment_port
         self.runtime = S.EventProfileSynchronousRuntimeCoordinator(environment=self,
             current_read_port=self.domain.current_read_port, production_claim_port=self.domain.production_claim_port,
@@ -233,13 +271,51 @@ class MultiRobotLifecycleBridge:
 
     def capture_learning_bundle(self):
         problem = self.assignment_problem()
+        publication = self.current()
+        if self.spatial_allocation is not None:
+            tasks = [self.adapter.binding_for(r) for r in self.robot_ids]
+            owned = [None if b is None else b.task_id for b in tasks]
+            spatial = self.spatial_allocation.snapshot(self._samples, owned)
+            problem.update(spatial_blocked=_b(spatial.blocked).unsqueeze(0),
+                           spatial_conflicts=self.spatial_allocation.conflicts)
+            if self.route_proposal_conflict is not None:
+                self._route_open = _OpenRouteCheck(self, self._samples[0]['clock'])
+                problem['route_conflicts'] = self._route_open
         physical = PE.capture_event_policy_physical_problem_evidence_v2(assignment_problem=problem,
             episode_progress_steps=_i([0 if self.counts['logical_rebuild_count'] else len(self.blocks)]),
             scale_contract=self.scale, physical_problem_source='copied current two-robot native boundary')
-        evidence = PE.capture_current_event_policy_evidence_snapshot_v2(current_publication=self.current(),
+        evidence = PE.capture_current_event_policy_evidence_snapshot_v2(current_publication=publication,
             current_open_window_view=self.domain.interstep_fence_read_port.read(), physical_evidence=physical,
             scale_contract=self.scale)
-        return PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+        bundle = PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+        if self.spatial_allocation is not None:
+            self._spatial_open = (bundle, self._samples[0]['clock'][0], spatial.reasons, owned)
+        return bundle
+
+    def _spatial_record(self, bundle, available, raw):
+        _, step, reasons, owned = self._spatial_open
+        base = bundle.base_eligibility[0]
+        legal = available[0]
+        rows = []
+        for r, task in enumerate(owned):
+            blocked = (base[r] & ~legal[r]).nonzero().flatten().tolist()
+            losses = {str(t): list(reasons[r,t]) for t in blocked}
+            if task is not None:
+                kind = 'FORCED_CONTINUE'
+            elif not base[r].any():
+                kind = 'NO_BASE_TASK'
+            elif not legal[r].any():
+                kind = 'SPATIALLY_BLOCKED'
+            elif int(raw[0,r]) == self.N:
+                kind = 'ACTIVE_NO_CLAIM'
+            else:
+                kind = 'PROPOSED'
+            rows.append(dict(robot=r, kind=kind, current_task=task, base_count=int(base[r].sum()),
+                             selectable_count=int(legal[r].sum()), blocked=losses))
+        # All movers idle and no robot can choose any base task. This is an unmet
+        # execution demand, including when there is no waiting task binding.
+        needs_clearance = not any(t is not None for t in owned) and bool(base.any()) and not bool(legal.any())
+        return dict(source_step=step, rows=rows, needs_clearance=needs_clearance)
 
     def _prepare_open(self, samples, step, time_s):
         self._samples = samples
@@ -274,6 +350,13 @@ class MultiRobotLifecycleBridge:
             else:
                 bundle = self.capture_learning_bundle() if self.learning is None else self.learning.route.current_decision_bundle
             evidence = bundle.evidence_snapshot
+            spatial_args = {}
+            if self.spatial_allocation is not None:
+                if self._spatial_open[0] is not bundle or self._spatial_open[1] != step:
+                    raise RuntimeError('Spatial admission must use the sampled OPEN boundary')
+                spatial_args = dict(spatial_blocked=evidence.physical_evidence.spatial_blocked,
+                                    spatial_conflicts=evidence.physical_evidence.spatial_conflicts,
+                                    route_conflicts=evidence.physical_evidence.route_conflicts)
             if self.nearest_reward is not None:
                 self.nearest_reward.observe_open(bundle, len(self.blocks) + 1)
             rows = bundle.decision_valid_mask[..., 0]
@@ -285,7 +368,7 @@ class MultiRobotLifecycleBridge:
                 raw, decoded, collection_resolution = self.collection.select(bundle)
                 proposal=torch.where(rows,decoded,-1)
                 decision=self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
-                    cost_matrix=problem['cost_matrix'],available_mask=available)
+                    cost_matrix=problem['cost_matrix'],available_mask=available, **spatial_args)
             elif self.learning is not None:
                 envelope, decision = self.learning.journal.begin_collect_step()
                 raw = envelope.action_ids[..., 0]
@@ -298,7 +381,7 @@ class MultiRobotLifecycleBridge:
                 decoded = torch.where(raw == self.N, -1, raw)
                 proposal = torch.where(rows, decoded, -1)
                 decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
-                    cost_matrix=problem['cost_matrix'], available_mask=available)
+                    cost_matrix=problem['cost_matrix'], available_mask=available, **spatial_args)
             else:
                 external_first=self.initial_task_ids is not None and not self.blocks
                 if external_first:
@@ -314,7 +397,7 @@ class MultiRobotLifecycleBridge:
                 raw = torch.where(rows, torch.where(proposal < 0, self.N, proposal), bundle.forced_action_id[..., 0])
                 decoded = torch.where(raw == self.N, -1, raw)
                 decision = self.facade.capture_proposal_decision(feasible_mask=problem['feasible_mask'],
-                    cost_matrix=problem['cost_matrix'], available_mask=available)
+                    cost_matrix=problem['cost_matrix'], available_mask=available, **spatial_args)
             if (decision.proposal_source_publication_identity is not evidence.identity.p2_publication_identity
                     or decision.proposal_source_window_identity is not evidence.identity.open_window_identity):
                 raise RuntimeError('Proposal and resolver no longer share one OPEN/P2')
@@ -363,6 +446,23 @@ class MultiRobotLifecycleBridge:
                 store_version=self.current().store_version,
                 bindings=[None if self.adapter.binding_for(r) is None else self.adapter.binding_for(r).summary() for r in self.robot_ids],
                 proofs={r: proof.summary() for r, proof in self._proofs.items()})
+            if self.spatial_allocation is not None:
+                row['spatial_allocation'] = self._spatial_record(bundle, available, raw)
+                if self._route_open is not None:
+                    check = self._route_open
+                    row['route_arbitration'] = dict(source_clock=list(check.clock), proposals_checked=check.checked,
+                        elapsed_s=check.elapsed_s, rejections=plain(check.rejections),
+                        mask_scope='station_mask_then_sampled_proposal_route_check')
+                winners = [
+                    (peer, int(decoded[0,peer])) for peer in self.robot_ids
+                    if bool(resolution.conflict_winner_mask[0,peer])
+                ] if resolution is not None else []
+                for robot, entry in enumerate(row['spatial_allocation']['rows']):
+                    if resolution is not None and resolution.interpretations[0][robot].name == 'SPATIAL_CONFLICT_LOSER':
+                        entry['conflicting_winners'] = [
+                            dict(robot=peer, task=task) for peer, task in winners
+                            if self.spatial_allocation.conflicts(robot, int(decoded[0,robot]), peer, task)
+                        ]
             if self.lightweight or getattr(self.scenario,'execution_recovery',None):
                 # Source publication belongs to the OPEN captured before this block's claims.
                 state=evidence.source_publication.lifecycle_state

@@ -231,13 +231,18 @@ class Cr12ExecutionAdapter:
     """Explicit fixed-scale streams; execution slots never own tasks."""
 
     def __init__(self, *, current_read_port, run_instance_id: str, env_id: int = 0,
-                 robot_id: int = 0, execution_profile: str = "single_m1n2"):
+                 robot_id: int = 0, execution_profile: str = "single_m1n2", prepared_team_shape=None):
         from .assignment_event_profile_runtime_domain import _EventProfileLifecycleCurrentReadPort
         _require(type(current_read_port) is _EventProfileLifecycleCurrentReadPort,
             "read_port", "A real retained-domain current read port is required")
         _require(type(run_instance_id) is str and bool(run_instance_id), "run_identity", "Nonempty run identity required")
         profiles = {"single_m1n2": (1, 1, 2), "dual_m2n4": (1, 2, 4), "shared_m2n1": (1, 2, 1),
                     "mobile_m1n1": (1, 1, 1), "shared_m3n4": (1, 3, 4), "shared_m3n50": (1, 3, 50)}
+        if prepared_team_shape is not None:
+            _require(execution_profile == "prepared_surface_team" and type(prepared_team_shape) is tuple
+                     and len(prepared_team_shape) == 2 and all(type(n) is int and n > 0 for n in prepared_team_shape),
+                     "integration_scale", "Expected the registered robot and task counts of one prepared scene")
+            profiles[execution_profile] = (1, *prepared_team_shape)
         _require(type(execution_profile) is str and execution_profile in profiles,
             "integration_scale", "Only the fixed CR12 execution profiles are supported")
         identity = current_read_port._domain.identity

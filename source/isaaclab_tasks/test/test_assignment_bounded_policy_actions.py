@@ -297,6 +297,34 @@ class BoundedActionTests(unittest.TestCase):
         with self.assertRaisesRegex(actions.BoundedPolicyActionError, "another resolution"):
             actions.bind_bounded_effective_result(resolver_result=result, authoritative_result=committed)
 
+    def test_spatial_rejection_preserves_same_task_fallback_and_batch_isolation(self):
+        original = importlib.import_module("test_assignment_phase_b1w_i4_2_proposal_effective_commit_pure")
+        wrapper, _, _, domain = original._compose(envs=2, robots=3, tasks=4)
+        wrapper.reset()
+        facade = wrapper._event_runtime_facade
+        raw = torch.tensor([[0, 1, 1], [0, 1, 1]], dtype=torch.int64)
+        costs = torch.ones(2, 3, 4)
+        costs[:, 1, 1] = 2
+        costs[:, 2, 1] = 3
+        blocked = torch.zeros_like(costs, dtype=torch.bool)
+        blocked[1, 0, 0] = True
+        def conflicts(robot, task, peer, peer_task):
+            return {(robot, task), (peer, peer_task)} == {(0, 0), (1, 1)}
+        decision = facade.capture_proposal_decision(
+            feasible_mask=torch.ones_like(blocked), cost_matrix=costs,
+            spatial_blocked=blocked, spatial_conflicts=conflicts)
+        blocked.zero_()  # Current occupancy can change after capturing this OPEN.
+        resolution = facade.resolve_proposals(raw_action_ids=raw, decoded_proposal=raw.clone(), decision=decision)
+        self.assertEqual([[v.name for v in row] for row in resolution.interpretations], [
+            ["NEW_CLAIM_SELECTED", "SPATIAL_CONFLICT_LOSER", "NEW_CLAIM_SELECTED"],
+            ["SPATIALLY_BLOCKED", "NEW_CLAIM_SELECTED", "CONFLICT_LOSER"]])
+        self.equal(raw, resolution.raw_action_ids)
+        self.equal(resolution.requested_task_by_robot, torch.tensor([[0, -1, 1], [-1, 1, -1]]))
+        self.assertTrue((domain.current_read_port.read_current().lifecycle_state.ownership == -1).all())
+        committed = facade.step_resolved_proposals(
+            resolution=resolution, action_builder=lambda env, assignment: assignment.clone())
+        self.equal(committed.admitted_effective_assignment, resolution.requested_task_by_robot)
+
     def test_t11_mapping_identity_input_and_parameter_protection(self):
         decision, data = self.small_decision, self.small_source
         before = decision.observation.actor_obs

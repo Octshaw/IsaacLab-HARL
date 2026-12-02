@@ -21,7 +21,7 @@ if __name__ != CANONICAL_ASSIGNMENT_EVENT_POLICY_EVIDENCE_MODULE:
     )
 
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 import math
 from types import MappingProxyType
@@ -241,6 +241,9 @@ class EventPolicyPhysicalProblemEvidenceV2:
     _scanner_max_range: torch.Tensor = field(repr=False)
     _scanner_fov_deg: torch.Tensor = field(repr=False)
     _explicit_physical_feasibility: torch.Tensor = field(repr=False)
+    _spatial_blocked: torch.Tensor | None = field(repr=False)
+    spatial_conflicts: Callable[[int, int, int, int], bool] | None = field(repr=False)
+    route_conflicts: Callable[[int, int, int, tuple[tuple[int, int], ...]], bool] | None = field(repr=False)
     _geometric_pair_ranking_cost: torch.Tensor = field(repr=False)
     _episode_progress_steps: torch.Tensor = field(repr=False)
     _provenance: Mapping[str, object] = field(repr=False)
@@ -268,6 +271,10 @@ class EventPolicyPhysicalProblemEvidenceV2:
         ):
             object.__setattr__(instance, f"_{name}", _readonly_tensor(values[name]))
         object.__setattr__(instance, "_provenance", _deep_readonly(values["provenance"]))
+        blocked = values.get("spatial_blocked")
+        object.__setattr__(instance, "_spatial_blocked", None if blocked is None else _readonly_tensor(blocked))
+        object.__setattr__(instance, "spatial_conflicts", values.get("spatial_conflicts"))
+        object.__setattr__(instance, "route_conflicts", values.get("route_conflicts"))
         return instance
 
     def _clone(self) -> "EventPolicyPhysicalProblemEvidenceV2":
@@ -288,6 +295,9 @@ class EventPolicyPhysicalProblemEvidenceV2:
             scanner_max_range=self._scanner_max_range,
             scanner_fov_deg=self._scanner_fov_deg,
             explicit_physical_feasibility=self._explicit_physical_feasibility,
+            spatial_blocked=self._spatial_blocked,
+            spatial_conflicts=self.spatial_conflicts,
+            route_conflicts=self.route_conflicts,
             geometric_pair_ranking_cost=self._geometric_pair_ranking_cost,
             episode_progress_steps=self._episode_progress_steps,
             provenance=self._provenance,
@@ -296,6 +306,10 @@ class EventPolicyPhysicalProblemEvidenceV2:
     @property
     def device(self) -> torch.device:
         return self._base_pos.device
+
+    @property
+    def spatial_blocked(self) -> torch.Tensor | None:
+        return None if self._spatial_blocked is None else _readonly_tensor(self._spatial_blocked)
 
     @property
     def base_pos(self) -> torch.Tensor:
@@ -433,6 +447,20 @@ def capture_event_policy_physical_problem_evidence_v2(
             actual=type(base_pos),
         )
     device = base_pos.device
+    spatial_blocked = assignment_problem.get("spatial_blocked")
+    conflicts = assignment_problem.get("spatial_conflicts")
+    route_conflicts = assignment_problem.get("route_conflicts")
+    if route_conflicts is not None and not callable(route_conflicts):
+        _fail("route_conflicts must be an OPEN-bound route predicate",
+              failure_code="route_conflicts_type", stage="physical_capture",
+              expected="callable", actual=type(route_conflicts))
+    if spatial_blocked is not None:
+        spatial_blocked = _tensor_contract(spatial_blocked, field_name="spatial_blocked",
+                                           shape=(E, M, N), dtype=torch.bool, device=device)
+    if conflicts is not None and not callable(conflicts):
+        _fail("spatial_conflicts must be the instance's station predicate",
+              failure_code="spatial_conflicts_type", stage="physical_capture",
+              expected="callable", actual=type(conflicts))
     values = {
         "base_pos": _tensor_contract(base_pos, field_name="base_pos", shape=(E, M, 3), dtype=torch.float32, device=device, finite=True),
         "base_yaw": _tensor_contract(captured["base_yaw"], field_name="base_yaw", shape=(E, M), dtype=torch.float32, device=device, finite=True),
@@ -481,6 +509,9 @@ def capture_event_policy_physical_problem_evidence_v2(
         ordered_agent_names=scale["ordered_agent_names"],
         ordered_task_ids=scale["ordered_task_ids"],
         provenance=provenance,
+        spatial_blocked=spatial_blocked,
+        spatial_conflicts=conflicts,
+        route_conflicts=route_conflicts,
         **values,
     )
 

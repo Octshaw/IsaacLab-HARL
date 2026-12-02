@@ -320,8 +320,37 @@ class EndpointYawDutyTests(unittest.TestCase):
                     self.assertEqual(result['points']['carrier']['yaw_gain_role'], 'NOT_APPLICABLE_ZERO_COMMAND')
                 else:
                     self.assertEqual(np.sign(plan['delta_yaw_rad']), np.sign(delta))
+                    self.assertEqual(result['points']['carrier']['yaw_gain_role'], 'HARD_RESPONSE_CHECK')
                     self.assertEqual(point['yaw_gain'], point['yaw_numerator_world_z_rad']/point['yaw_denominator_rad'])
                 self.assertTrue(self.response(plan, end)['passed'])
+
+    def test_decoded_zero_defers_only_to_existing_absolute_endpoint_check(self):
+        plan, _ = self.layout_route(0.)
+        # Endpoint fixture: nonzero nominal component, identical decoded rotations.
+        plan['delta_yaw_rad'] = 1.e-8
+        base = self.sample(plan, 0)
+        end = self.sample(plan, plan['target_count'])
+        result = c.endpoint_metrics(base, end, plan)
+        self.assertTrue(result['passed'], result['failures'])
+        carrier = result['points']['carrier']
+        self.assertEqual(carrier['yaw_gain_role'], 'ABSOLUTE_ENDPOINT_QUANTIZATION_LIMITED')
+        self.assertEqual(carrier['decoded_target_yaw_rad'], 0.)
+        self.assertEqual(carrier['yaw_gain'], 0.)
+        end['carrier']['pose'][:3,:3] = c.pc.rotation_axis_angle([1,0,0], .002) @ end['carrier']['pose'][:3,:3]
+        for nominal in (0., 1.e-8):
+            plan['delta_yaw_rad'] = nominal
+            bad = self.response(plan, end)
+            self.assertIn('carrier_endpoint_rotation_rad', [x['gate'] for x in bad['failures']])
+
+    def test_reverse_carrier_response_rejected_for_either_turn_direction(self):
+        for delta in (-.0005, .0005):
+            plan, _ = self.layout_route(delta)
+            base = self.sample(plan, 0)
+            end = self.sample(plan, plan['target_count'])
+            end['carrier']['pose'][:3,:3] = c.pc.rotation_axis_angle([0,0,1], -delta) @ base['carrier']['pose'][:3,:3]
+            result = c.endpoint_metrics(base, end, plan)
+            self.assertIn('carrier_yaw_gain', [x['gate'] for x in result['failures']])
+            self.assertLess(result['points']['carrier']['yaw_gain'], 0)
 
     def test_subtolerance_yaw_is_not_a_percentage_accuracy_requirement(self):
         for delta in (1e-4, -1e-4):

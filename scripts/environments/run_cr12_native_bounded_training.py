@@ -88,6 +88,9 @@ def _optimize(host, episode, head, config):
 
         started = time.perf_counter()
         result = state.load(Path(config.checkpoint_input))
+        if config.pool_file:
+            host.first_draw=(state.metadata['completed_episodes']+state.metadata['interrupted_episodes']
+                             +sum(state.metadata['episode_active']))
         loaded = dict(manifest=hashlib.sha256((result.generation_directory/"checkpoint_manifest.json").read_bytes()).hexdigest(), seconds=time.perf_counter()-started,
                       index=state.progression.state.completed_update_index, actor_steps=dict(state.actor_steps),
                       critic_steps=state.critic_steps, final_source=state.metadata['final_source'],
@@ -361,11 +364,9 @@ def child(attempt):
         if app is not None:
             if host is not None and host.recorder is not None:
                 host.close_episode()
-            else:
-                app.close()
-            if representative and host is not None and host.recorder is not None:
                 status.update(close_call_returned=host.recorder.result.get('app_close_returned') is True)
             else:
+                app.close()
                 status.update(close_call_returned=True)
             persist()
 
@@ -389,6 +390,9 @@ def supervise(attempt, run=None, *, representative_record=None):
                   training=run.record(), observation_selection=run.scenario, closeout_contract='failed_closeout_v1',
                   wait_policy='fixed_5s_active_scope_v1', normal_watchdog_s=5.,
                   repository_head=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip())
+        if run.pool_file:
+            from _cr12_failure_closeout_contract import W8_POLICY
+            frozen.update(wait_policy=W8_POLICY,normal_watchdog_s=8.)
         if run.recording_mode=='lightweight':
             from _cr12_surface_contract import select_recording
             from _cr12_mounted_transfer_scene import ASSET, CONFIG, DEFAULT_URDF
@@ -396,9 +400,30 @@ def supervise(attempt, run=None, *, representative_record=None):
             paths=[Path(__file__),CONFIG,*(Path(__file__).with_name(name) for name in (
                 '_cr12_bounded_training_config.py','_cr12_native_bounded_training.py','_cr12_bounded_continuous_training.py',
                 '_cr12_training_journal.py','_cr12_shared_frozen_policy.py','_cr12_rgbd_scan.py'))]
+            if run.pool_file:
+                from _cr12_surface_contract import STARTUP_INPUT, FORCE_CONFIG
+                from _cr12_arm_link_gravity import CONFIG as gravity
+                from _cr12_speed_integration import MOTION
+                paths.extend([Path(run.pool_file),Path(run.pool_file).with_name('viewpoints.csv'),STARTUP_INPUT,
+                              FORCE_CONFIG,gravity,MOTION,MOTION.parent/'cr12_carrier_direct_v1.json',
+                              MOTION.parent/'trackscan_sharp49_ideal_v1.json',STARTUP_INPUT.parent/'scene.json',
+                              STARTUP_INPUT.parent/'s2a_r5b_execution.json',
+                              *[Path(__file__).with_name(name) for name in ('_cr12_surface_instances.py','_cr12_surface_contract.py',
+                                '_cr12_point_to_point.py','_cr12_task_station_planar_contract.py','_cr12_multi_robot_control.py',
+                                '_cr12_reselected_control.py','_cr12_standard_joint_servo.py','_cr12_formal_servo.py',
+                                '_cr12_arm_link_gravity.py','_cr12_failure_closeout_contract.py','_cr12_layout_b_scenario.py',
+                                '_cr12_authored_collision_refinement.py','_cr12_mounted_transfer_scene.py',
+                                '_cr12_workpiece_pairs.py','_cr12_spatial_allocation.py',
+                                '_cr12_route_compatibility.py','_cr12_route_admission.py','_cr12_route_refinement.py')]])
             if run.execution_file:paths.append(Path(run.execution_file))
             package=ROOT/'source/isaaclab_tasks/isaaclab_tasks/direct/scan_mobile_manipulator'
             paths.append(package/'assignment_event_training_actor_mutation.py')
+            if run.pool_file:
+                paths.append(package/'assignment_cr12_execution_adapter.py')
+                paths.extend(package/name for name in ('assignment_event_policy_evidence.py',
+                    'assignment_event_policy_decision.py','assignment_event_proposal_adapter.py',
+                    'assignment_event_runtime_facade.py','assignment_bounded_policy_actions.py',
+                    'assignment_event_learned_route.py','assignment_harl_wrapper.py'))
             def digests(files):
                 return {str(p.resolve().relative_to(ROOT)) if p.resolve().is_relative_to(ROOT) else str(p.resolve()):
                         sha256(p.read_bytes()).hexdigest() for p in files}
@@ -429,11 +454,16 @@ def supervise(attempt, run=None, *, representative_record=None):
             result.update(app_launch_commands=1, pid=process.pid)
             from _cr12_failure_closeout_contract import poll_stop_origin
             trace_offset=0
+            trace_episode=0
             constructor_deadline = None
             while job.pids():
                 if limits.get('soft_resource_wall'):
-                    trace_offset,stop=poll_stop_origin(attempt/'episode_000/entry_trace.jsonl',trace_offset)
+                    trace=attempt/f'episode_{trace_episode:03d}'/'entry_trace.jsonl'
+                    trace_offset,stop=poll_stop_origin(trace,trace_offset)
                     if stop is not None:deadline=min(deadline,stop+limits['closing_s'])
+                    if (attempt/f'episode_{trace_episode+1:03d}').is_dir():
+                        trace_episode+=1
+                        trace_offset=0
                 if (attempt/'native.json').exists():
                     snapshot = json.loads((attempt/'native.json').read_text(encoding='utf8'))
                     if snapshot['phase'] == 'constructor_begin':

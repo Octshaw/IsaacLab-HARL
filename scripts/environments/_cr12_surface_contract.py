@@ -32,7 +32,29 @@ R4=CONFIG/'s2a_r4_standard_servo_input.json'
 REFERENCE=CONFIG.parent/'pre/representative/r4_reference.json'
 
 
-class SurfaceContract(C1Representative):
+class SurfaceExecution:
+    def apply_c1(self,stage,team,runtime):
+        if self.standard_servo:
+            from _cr12_formal_servo import author_drives
+            receipt=author_drives(stage,team,runtime,speed=getattr(self,'speed',None),servo_config=getattr(self,'servo_settings',None))
+            if self.formal_force:
+                from _cr12_arm_link_gravity import apply_gravity
+                runtime.gravity_usd=apply_gravity(stage,team)
+                receipt['gravity']=runtime.gravity_usd
+            return receipt
+        return super().apply_c1(stage,team,runtime)
+
+    def warmup_natural_cameras(self,runtime):
+        from types import SimpleNamespace
+        from run_cr12_isolated_camera import CameraRuntime
+        for robot,owner in runtime.camera_team.owners.items():
+            folder=runtime.output_dir/'initial_warmup'/f'r{robot}'
+            folder.mkdir(parents=True,exist_ok=True)
+            CameraRuntime.warmup_before_binding(SimpleNamespace(clock=runtime.clock,folder=folder),owner)
+
+
+
+class SurfaceContract(SurfaceExecution, C1Representative):
     def __init__(self,horizon,*,task_wall=None,owned_wall=None,input_path=INPUT,carrier_profile=None):
         self.input_path=Path(input_path).resolve()
         if self.input_path not in (INPUT.resolve(),UNIFIED.resolve(),REVIEWED.resolve(),PREPARED.resolve(),ROUTED.resolve(),S2A.resolve(),S2A_EXTERNAL.resolve(),S2A_ASSIGNED.resolve(),R4.resolve(),R5B.resolve(),*POINT_INPUTS):
@@ -120,17 +142,6 @@ class SurfaceContract(C1Representative):
         if owned_wall is not None:
             self.LIMITS.update(owned_tree_s=owned_wall,cumulative_tree_s=owned_wall,playing_s=owned_wall-120)
 
-    def apply_c1(self,stage,team,runtime):
-        if self.standard_servo:
-            from _cr12_formal_servo import author_drives
-            receipt=author_drives(stage,team,runtime,speed=getattr(self,'speed',None),servo_config=getattr(self,'servo_settings',None))
-            if self.formal_force:
-                from _cr12_arm_link_gravity import apply_gravity
-                runtime.gravity_usd=apply_gravity(stage,team)
-                receipt['gravity']=runtime.gravity_usd
-            return receipt
-        return super().apply_c1(stage,team,runtime)
-
     def profile_manifest(self):
         return dict(LayoutBTrainingContract.profile_manifest(self),training=False,strongest_pass='CPU prepared surface tasks',
                     method=self.METHOD,actual=self.settings['actual'],capacity=self.settings['capacity'],
@@ -145,13 +156,61 @@ class SurfaceContract(C1Representative):
         return bool(row['terminal'] and runtime.bridge.finished and runtime.bridge.administrative_horizon is None
                     and runtime.bridge.counts['completion_count']==self.scenario.task_count)
 
-    def warmup_natural_cameras(self,runtime):
-        from types import SimpleNamespace
-        from run_cr12_isolated_camera import CameraRuntime
-        for robot,owner in runtime.camera_team.owners.items():
-            folder=runtime.output_dir/'initial_warmup'/f'r{robot}'
-            folder.mkdir(parents=True,exist_ok=True)
-            CameraRuntime.warmup_before_binding(SimpleNamespace(clock=runtime.clock,folder=folder),owner)
+
+class SurfaceTrainingContract(SurfaceExecution, LayoutBTrainingContract):
+    """S4 execution owners with the ordinary bounded learner and no external proposals."""
+    def build_spatial_allocation(self, team_context):
+        from _cr12_spatial_allocation import CR12SpatialAllocation
+        return CR12SpatialAllocation(self.scenario, team_context)
+
+    def __init__(self, scene):
+        from dataclasses import replace
+        from _cr12_arm_link_gravity import CONFIG as gravity_config
+        from _cr12_demo_reference import POINT_TO_POINT
+        from _cr12_speed_integration import work_for
+        from _cr12_task_station_planar_contract import STARTUP_LINEAR_BUDGET
+        settings=json.loads(STARTUP_INPUT.read_bytes())
+        scene=replace(scene,positioning_contract=POINT_TO_POINT,departure_contract=POINT_TO_POINT)
+        super().__init__(scene)
+        self.standard_servo=self.formal_force=True
+        self.record_software_gains=False
+        self.servo_settings=json.loads(FORCE_CONFIG.read_bytes())
+        self.speed=work_for(scene,0)
+        gravity=json.loads(gravity_config.read_bytes())
+        if (self.servo_settings['gravity_selection']!=gravity['identity']
+                or self.servo_settings['identity']!=settings['arm_control']
+                or self.servo_settings['joint_names']!=gravity['joints']
+                or self.servo_settings['drive_type']!='force' or self.servo_settings['external_effort']!='zero'
+                or settings['positioning_contract']!=scene.positioning_contract
+                or settings['departure_contract']!=scene.departure_contract
+                or settings['startup_linear_budget']!=STARTUP_LINEAR_BUDGET):
+            raise ValueError('Formal Force and gravity selections disagree')
+        self.arm_gravity={k:gravity[k] for k in ('identity','shared_robots','joints','gravity_scope')}
+        self.startup_linear_budget=STARTUP_LINEAR_BUDGET
+        self.post_off_d12_budget=True
+        self.owned_plain_rows=True
+        self.geometry_evidence='compact_pass_v1'
+        self.frame_pose_guard=settings['camera_pose_guard']
+        for key in ('measurement_profile','scan_contract','off_policy','rgb_output'):
+            setattr(self,key,settings[key])
+        self.departure_waypoints=json.loads((Path(scene.execution_file).parent/scene.departure_file).read_bytes())
+        if set(self.departure_waypoints)!={f'r{r}_t{t}' for r,t in scene.endpoint_seeds}:
+            raise ValueError('Departure plans differ from episode pairs')
+        if any(np.shape(q)!=(6,) or not np.isfinite(q).all() for q in self.departure_waypoints.values()):
+            raise ValueError('Expected a finite six-axis departure for each prepared pair')
+        self.LIMITS.update(soft_resource_wall=True,playing_updates=max(self.LIMITS['playing_updates'],scene.horizon+8))
+        self.team_graphics_limit=scene.execution_contract()['camera_coupled_limit']
+
+    def profile_manifest(self):
+        manifest = super().profile_manifest()
+        manifest.update(strongest_pass='CPU prepared surface training integration', method=self.METHOD,
+                        spatial_allocation='current_occupancy_and_committed_station_v1',
+                        route_compatibility='sampled_proposal_and_departure_mixed_aabb_v1',
+                        positioning_contract=self.scenario.positioning_contract,
+                        departure_contract=self.scenario.departure_contract, arm_control=self.servo_settings['identity'],
+                        gravity=self.arm_gravity['identity'], measurement_profile=self.measurement_profile,
+                        scan_contract=self.scan_contract, off_policy=self.off_policy)
+        return manifest
 
 
 def frozen(contract,folder):

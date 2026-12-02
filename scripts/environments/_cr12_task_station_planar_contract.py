@@ -68,6 +68,9 @@ RESPONSE_LIMITS = dict(legacy.RESPONSE_LIMITS,
     central_projected_linear_mps=.03, central_world_z_angular_rps=.02,
     station_position_m=.0005, station_rotation_rad=.001,
     parking_linear_mps=1e-4, parking_angular_rps=1e-4)
+# Dynamic task execution checks the AGV at its fixed station and mount.
+# Historical PARK measurements and the kinematic Carrier retain RESPONSE_LIMITS.
+OPERATIONAL_AGV_PARKING_LIMITS = dict(parking_linear_mps=5e-4, parking_angular_rps=5e-4)
 # The old route's world-X witness and fixed AQ are not this route's budget.
 RESPONSE_LIMITS.pop('central_fd_x_mps')
 RESPONSE_LIMITS.pop('command_acceleration_mps2')
@@ -844,6 +847,15 @@ def endpoint_metrics(baseline, sample, plan):
     failures = []; metrics = {}; points = _points(sample); initial = _points(baseline); values = {}
     scenario=validate_plan_execution_identity(plan)
     general_station=bool(scenario is not None and scenario.allow_station_translation_without_yaw)
+    carrier_reference = plan['C']
+    packet_yaw = float(native.interval_twist(carrier_reference[0], carrier_reference[-1], 1.)[5])
+    nominal_yaw = float(plan['delta_yaw_rad'])
+    # The compiler bounds the orientation error of each decoded float32 pose.
+    # Only defer to endpoint tracking when even the submitted reference cannot
+    # satisfy the nominal response band and both turns fit the rounding budget.
+    rounding = plan['quantization']['domain_rotation_error_bound_rad']
+    quantization_limited = (general_station and 0 < abs(nominal_yaw) <= rounding
+                            and abs(packet_yaw) <= rounding and not .9 <= packet_yaw / nominal_yaw <= 1.1)
     for name, reference in (('carrier', np.asarray(plan['C'])), ('agv', np.asarray(plan['A']))):
         delta = points[name][0][:3, 3]-initial[name][0][:3, 3]
         expected = reference[-1, :3, 3]-reference[0, :3, 3]
@@ -860,7 +872,7 @@ def endpoint_metrics(baseline, sample, plan):
             # absolute task station below. Its relative yaw response remains a
             # diagnostic, not an extra percentage-accuracy requirement on tiny
             # turns. Keep carrier yaw and both translation gain checks intact.
-            if name == 'agv' and key == 'yaw_gain':continue
+            if key == 'yaw_gain' and (name == 'agv' or quantization_limited):continue
             # Gain is undefined for a commanded zero component. Absolute pose,
             # station, twist, consumption and parking checks still apply.
             if value is None and general_station:continue
@@ -871,8 +883,11 @@ def endpoint_metrics(baseline, sample, plan):
             translation_numerator_m=numerator, translation_denominator_m=denominator, translation_gain=gain,
             yaw_numerator_world_z_rad=angle, yaw_denominator_rad=yaw_denominator, yaw_gain=yaw_gain,
             yaw_gain_role=('DIAGNOSTIC_ONLY' if name=='agv' else
+                'ABSOLUTE_ENDPOINT_QUANTIZATION_LIMITED' if quantization_limited else
                 'NOT_APPLICABLE_ZERO_COMMAND' if yaw_gain is None and general_station else 'HARD_RESPONSE_CHECK'),
             lateral_m=lateral)
+        if name == 'carrier':
+            values[name]['decoded_target_yaw_rad'] = packet_yaw
     pe, ae = pc.pose_error(points['carrier'][0], np.asarray(plan['C'])[-1])
     _upper(failures, metrics, 'carrier_endpoint_position_m', pe, 1e-6)
     _upper(failures, metrics, 'carrier_endpoint_rotation_rad', ae, 1e-6)

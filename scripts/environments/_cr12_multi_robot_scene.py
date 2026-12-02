@@ -23,15 +23,22 @@ def scene_contract(*,scenario=None):
         require_scenario(scenario)
     return _carrier_scene_contract()
 
+def _workpiece_pair_refinement(scenario):
+    # This Layout-B assembly installs the link6_static_mesh_v1 consumer below.
+    # Other scenes with collision geometry keep their existing selection.
+    if getattr(scenario, 'layout_b_workpiece', False):
+        from _cr12_authored_collision_refinement import configuration
+        return configuration(scenario.profile, scenario.scenario_id)
+    return None
+
+
 def author_mounted_scene(stage, *, scenario=None):
     if scenario is not None:
         from _cr12_shared_task_scenario import require_scenario
         require_scenario(scenario)
     mounted.author_mounted_world(stage)
     m=2 if scenario is None else scenario.robot_count
-    from _cr12_authored_collision_refinement import configuration,LAYOUT_B_IDS
-    fine_config=(configuration(scenario.profile,scenario.scenario_id)
-        if scenario is not None and scenario.scenario_id in LAYOUT_B_IDS else None)
+    fine_config = _workpiece_pair_refinement(scenario)
     robots = [mounted.author_mounted_instance(stage, robot_root=fixture.paths(r,scenario=scenario)['robot'],
         initial_position=fixture.initial_station(r,scenario=scenario)[:3],
         initial_yaw=fixture.initial_station(r,scenario=scenario)[3],plural_instance=True,
@@ -42,7 +49,7 @@ def author_mounted_scene(stage, *, scenario=None):
     if scenario is not None:
         context['scenario']=scenario.identity()
         for robot in robots: robot['scenario']=scenario.identity()
-    if getattr(scenario,'layout_b_workpiece',False):
+    if fine_config is not None:
         from _cr12_layout_b_workpiece import author
         context['workpiece']=author(stage,scenario)
         from _cr12_workpiece_pairs import KEY
@@ -108,9 +115,8 @@ def geometry_contract(*,scenario=None):
         require_scenario(scenario)
     m=2 if scenario is None else scenario.robot_count
     pairs=m*(m-1)//2
-    from _cr12_authored_collision_refinement import configuration,LAYOUT_B_IDS
-    refinement=({} if scenario is None or scenario.scenario_id not in LAYOUT_B_IDS else
-        dict(collision_refinement=configuration(scenario.profile,scenario.scenario_id)))
+    fine_config = _workpiece_pair_refinement(scenario)
+    refinement = {} if fine_config is None else dict(collision_refinement=fine_config)
     return dict(schema='cr12_multi_robot_mounted_geometry_v1',world_count=1,physics_scene_count=1,
         robots=[dict(robot_id=r,**fixture.paths(r,scenario=scenario)) for r in range(m)],
         rigid_body_count=8*m,joint_count=7*m,collider_count=11*m+1+int(getattr(scenario,'layout_b_workpiece',False)),original_mesh_count=10*m,

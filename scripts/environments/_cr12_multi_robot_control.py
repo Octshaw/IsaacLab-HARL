@@ -158,7 +158,10 @@ class MultiRobotArmSession(ArmPositioningSession):
         elif self.phase=='CANCEL_HOLD':
             require(self.deadline_failure is not None,'Cancel hold requires the consumed deadline')
         elif self.phase=='TRANSPORT_JOINT_HOLD':
-            require(1<=local_n<=self.transport_target_count,'Transport joint hold exceeds actual route')
+            if self.segment_kind=='ADMISSION_WAIT':
+                require(self.transport_target_count is None and local_n>=1,'Stationary admission wait has a route counter')
+            else:
+                require(1<=local_n<=self.transport_target_count,'Transport joint hold exceeds actual route')
         elif self.phase=='HOLD_CAPTURE':require(n<=self.positioned_at+601,'Capture endpoint exhausted')
         elif self.phase=='HOLD_OFF':require(n<=self.hold_off_started_at+241,'OFF endpoint exhausted')
         elif self.phase=='COMPLETION_BLOCK_HOLD':require(n<=self.completion_feedback_command_id,'D12 tail exhausted')
@@ -404,6 +407,24 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.transport_q_hold=np.array(sample['q'],dtype=float,copy=True)
         self.transport_q_hold.setflags(write=False)
         self.phase='TRANSPORT_JOINT_HOLD'
+
+    def start_transport_wait(self):
+        require(self.phase=='TRANSPORT_JOINT_HOLD' and self.segment_kind=='TRANSPORT'
+                and self.transport_target_count is None and self.segment_start_command_id==self.commits
+                and self.pending is None and self.command is None,
+                'Stationary wait must start before the first transport command')
+        self.segment_kind='ADMISSION_WAIT'
+
+    def admit_waiting_transport(self,sample,count):
+        require(self.phase=='TRANSPORT_JOINT_HOLD' and self.segment_kind=='ADMISSION_WAIT'
+                and self.transport_target_count is None and type(count) is int and 1<=count<=self.continuation_route_cap
+                and self.pending is None and self.command is None and self.feedback_count==self.commits
+                and self.last_feedback['clock']==list(sample['clock']),
+                'Waiting transport needs fresh confirmed feedback and the admitted actual route')
+        self.segment_kind='TRANSPORT'
+        self.segment_start_command_id=self.commits
+        self.segment_start_clock=list(sample['clock'])
+        self.transport_target_count=count
 
     def summary(self):
         result=super().summary();result.update(robot_id=self.robot_id,task_id=self.task_id,request_index=self.request_index,

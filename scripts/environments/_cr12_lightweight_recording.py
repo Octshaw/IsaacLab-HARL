@@ -50,6 +50,8 @@ def trajectory(samples):
 
 
 EVENTS = frozenset((
+    'spatial_clearance_unavailable', 'spatial_first_route_wait', 'spatial_continuation_route_wait',
+    'team_route_check', 'route_preview_deferred', 'route_egress_candidate', 'route_egress_validation',
     'm2_business_origin', 'm2_block_begin', 'm2_block_complete', 'm2_claim_committed',
     'm2_binding', 'm2_receipt', 'm2_camera_retired', 'm2_adapter_retired', 'm2_scan_delivery',
     'm2_terminal_ack', 'm2_horizon_terminal_ack', 'm2_administrative_horizon',
@@ -65,8 +67,15 @@ def project(row):
     if event == 'm2_source_boundary':
         return dict(event='trajectory', clock=row['clock'], robots=trajectory(row['samples']))
     if event=='m2_native_context':
-        return dict(event=event,scenario=row['scenario'],robots=[{k:item[k] for k in
-                    ('expected','carrier_path','selected_pd') if k in item} for item in row['robots']])
+        robots = []
+        for item in row['robots']:
+            retained = {k:item[k] for k in ('expected','carrier_path','selected_pd','restored_collision_refiner') if k in item}
+            snapshot = item.get('geometry', {}).get('collision_refinement')
+            if snapshot is not None:
+                retained['collision_refinement'] = dict(identity=snapshot['identity'], config=snapshot['config'],
+                                                        shape_ids=[s['identity'] for s in snapshot['snapshots']])
+            robots.append(retained)
+        return dict(event=event,scenario=row['scenario'],robots=robots)
     if event == 'm2_camera_off_observation':
         if not row.get('evidence',{}).get('confirmed'):
             return None
@@ -102,7 +111,7 @@ def project(row):
             path = plan.get('point_to_point', {})
             result['motion']['path'] = {k: path[k] for k in
                 ('waypoints', 'peer_disks', 'segment_intervals', 'length_m', 'selection') if k in path}
-            result.update({k:row[k] for k in ('first_route','transport_admission') if k in row})
+            result.update({k:row[k] for k in ('first_route','transport_admission','candidate_source','isolated_start_peer') if k in row})
         return result
     if event == 'm2_evidence_checkpoint':
         return dict(event=event, block_index=row['block_index'])

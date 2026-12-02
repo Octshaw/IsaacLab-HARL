@@ -31,13 +31,21 @@ class TrainingConfig:
     recording_mode: str = "full"
     carrier_profile: dict | None = None
 
+    pool_file: str | None = None
+    pool_sha256: str | None = None
+    instance_mode: str = "fixed"
+    instance_seed: int = 0
+    owned_wall_plan_s: int | None = None
+
     @classmethod
     def read(cls, path):
         path = Path(path)
         values = json.loads(path.read_text(encoding="utf8"))
-        for key in ("checkpoint_input", "execution_file"):
+        for key in ("checkpoint_input", "execution_file", "pool_file"):
             if values.get(key):
                 values[key] = str((path.parent / values[key]).resolve())
+        if isinstance(values.get("carrier_profile"), str):
+            values["carrier_profile"]=json.loads((path.parent/values["carrier_profile"]).read_bytes())
         return cls(**values)
 
     def __post_init__(self):
@@ -64,8 +72,21 @@ class TrainingConfig:
         if self.mode not in ("fresh", "resume") or (self.mode == "resume") != bool(self.checkpoint_input):
             raise ValueError("Resume requires one complete input checkpoint")
 
-    def contract(self, *, frozen=None):
-        if self.scenario == "layout-b-training":
+    def contract(self, *, frozen=None, episode=None):
+        if episode is None:
+            episode = (frozen or {}).get("instance_ordinal", 0)
+        if self.pool_file:
+            from _cr12_surface_instances import materialize
+            from _cr12_surface_contract import SurfaceTrainingContract
+            from _cr12_layout_b_scenario import load_training_scenario
+            if self.scenario!="layout-b-training" or self.execution_file or not self.carrier_profile:
+                raise ValueError("Prepared pool needs Layout-B, a Carrier profile and sole ownership of Pair selection")
+            if self.carrier_profile != json.loads((CONFIGS/'cr12_carrier_direct_v1.json').read_bytes()):
+                raise ValueError("Pool requires its prepared S4 Carrier profile")
+            execution=materialize(self.pool_file,range(len(self.robots)),len(self.tasks),
+                                  self.instance_seed,episode,self.instance_mode,self.pool_sha256)
+            contract=SurfaceTrainingContract(load_training_scenario(execution,self.horizon,self.carrier_profile))
+        elif self.scenario == "layout-b-training":
             from _cr12_layout_b_profile import LayoutBTrainingContract
             from _cr12_layout_b_scenario import load_training_scenario
             contract = LayoutBTrainingContract(load_training_scenario(self.execution_file, self.horizon, self.carrier_profile))
@@ -75,6 +96,12 @@ class TrainingConfig:
         else:
             raise ValueError("Unknown training scene or unexpected execution file")
         scene = contract.load_scenario()
+        if self.owned_wall_plan_s is not None:
+            if (not contract.LIMITS.get('soft_resource_wall') or type(self.owned_wall_plan_s) is not int
+                    or self.owned_wall_plan_s <= 120):
+                raise ValueError("Owned wall plan requires a soft resource contract with room for closeout")
+            contract.LIMITS.update(owned_tree_s=self.owned_wall_plan_s, cumulative_tree_s=self.owned_wall_plan_s,
+                                   playing_s=self.owned_wall_plan_s-120)
         if (scene.robot_count, scene.task_count) != (len(self.robots), len(self.tasks)):
             raise ValueError("Scene and configured actual identities differ")
         if self.horizon > scene.business_interval_limit:
@@ -83,7 +110,7 @@ class TrainingConfig:
         if taskset is None:
             goals = scene.identity()['task_goal_sha256']
             taskset = hashlib.sha256(json.dumps(goals, separators=(',', ':')).encode()).hexdigest()
-        if taskset != self.taskset_sha256:
+        if (not self.pool_file or episode==0) and taskset != self.taskset_sha256:
             raise ValueError("Configured taskset identity differs from scene input")
         contract.training_taskset_id = taskset
         contract.recording_mode = self.recording_mode
@@ -97,7 +124,9 @@ class TrainingConfig:
 
     def record(self):
         values = asdict(self)
-        for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None), ('recording_mode', 'full'), ('carrier_profile', None)):
+        if self.owned_wall_plan_s is None:
+            del values['owned_wall_plan_s']
+        for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None), ('recording_mode', 'full'), ('pool_file',None), ('pool_sha256',None), ('instance_mode','fixed'), ('instance_seed',0), ('carrier_profile', None)):
             if values[key] == default:
                 del values[key]
         return values

@@ -74,7 +74,8 @@ def poll_stop_origin(trace, offset):
             offset+=len(line)
             if b'stop_intent' in line:
                 row=json.loads(line)
-                if row.get('phase')=='stop_intent' and row.get('closing_origin_s') is not None:
+                retained = row.get('retain_app') is True and row.get('failure_at_source_s') is None
+                if row.get('phase')=='stop_intent' and not retained and row.get('closing_origin_s') is not None:
                     origin=finite(row['closing_origin_s'],'closing origin')
                     earliest=origin if earliest is None else min(origin,earliest)
     return offset,earliest

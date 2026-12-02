@@ -1,3 +1,87 @@
+## S5-C-R17 · 空间阻挡、任务选择与学习机会
+
+收录两个 OPEN 的合法集合与成本排序、有限单车替代、原目标几何、七个 K256 窗口及阶段提交范围。[S5-C-R17 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R17_SPATIAL_BLOCKING_AND_TASK_ALLOCATION_OPPORTUNITY_ASSESSMENT_REPORT.md)
+
+## S5-C-R16 · 业务停车 Native 与持续任务推进
+
+收录 5e-4 参数回归、实际 WAIT 交接、各机运输和相机交付、共同窗口与关闭收据。[S5-C-R16 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R16_OPERATIONAL_PARKING_NATIVE_AND_SUSTAINED_PROGRESS_VALIDATION_REPORT.md)
+
+## S5-C-R15 · 业务停车速度重标定与定向 CPU 验证
+
+收录四档容差的实测覆盖、包络运动尺度、WAIT 与严格阻挡见证的适用范围、R14 三拍原样回放、R11 驶离和慢漂移反例。[S5-C-R15 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R15_OPERATIONAL_PARKING_CRITERION_RECALIBRATION_REPORT.md)
+
+## S5-C-R14 · Native 停车交接与持续任务推进
+
+收录同源三维速度、相邻位姿差分、离站与等待交接、实际运输和交付、同窗 AUC 及物理关闭证据。[S5-C-R14 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R14_NATIVE_PARKING_HANDOFF_AND_SUSTAINED_PROGRESS_VALIDATION_REPORT.md)
+
+## S5-C-R13-R1 · 停车判据鲁棒性与持续等待的保护范围
+
+含 R12 离站三维/平面分量、连续合格时长、R9 长期实际 WAIT 及五次正常交接对照，以及固定站、安装、混合几何的源码边界。列出五种离线候选的结果、持续运动的发现延迟和一次有界观测的停止条件。[S5-C-R13-R1 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R13_R1_PARKING_CRITERION_ROBUSTNESS_ASSESSMENT_REPORT.md)
+
+## S5-C-R13 · 后继运输停车交接一致性调查与修正
+
+收录 post 7178–7871 的连续实测速度、5 次成功交接、原守卫精确复现、发车与静止等待的资格对照、原离站端点保持事务、条件性路线及失败对照，以及独立 Native attempt 的待验问题。[S5-C-R13 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R13_CONTINUATION_PARKING_HANDOFF_CONSISTENCY_ASSESSMENT_AND_CORRECTION_REPORT.md)
+
+## S5-C-R12 · Native 驶离、等待解除与持续任务推进验证
+
+含 post 4507 的真实首包及出盘、4718 的普通路线恢复、两机逐包跟踪、6 次扫描交付、混合阶段的两次 Nearest 决策，以及 post 7871 的停车分量、首错关闭和 U8 核查。附 65.5 秒 R9/R12 同窗图、逐机成本及封存 Journal 复算入口。[S5-C-R12 主报告](202612/20261202/LIFECYCLE_MRTA_S5_C_R12_NATIVE_EGRESS_AND_SUSTAINED_TASK_PROGRESS_VALIDATION_REPORT.md)
+
+## S5-C-R11 · 分层路线可行性与受限驶离
+
+收录单个起点盘的正式候选与发车事务、同边界路线身份、驶入及后继反事实、两条被移动同伴拒绝的捷径、S5-B 的 156 条目标拒绝明细，以及 CPU 墙钟、内存与 Native 待验边界。[S5-C-R11 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R11_HIERARCHICAL_ROUTE_FEASIBILITY_AND_CANDIDATE_REFINEMENT_REPORT.md)
+
+## S5-C-R10 · 后继运输起步阻挡与持续进展
+
+含 3635、4507 和最终状态的封存反馈与 FK、planner 圆盘及实际碰撞形状间隔、两种离站次序、时间对齐的第三车检查、最终 23 项 Station mask 排除和有限 CPU 耗时。区分早期可行运输、末态定位冲突与 Native 待验证项。[S5-C-R10 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R10_POST_TASK_DEPARTURE_BLOCKING_AND_LIVENESS_ASSESSMENT_REPORT.md)
+
+## S5-C-R9 · 路线感知 Native 连续学习 U2–U8
+
+记录 U1 全状态恢复、真实路线提案与发车重检、两台后继运输互阻、七个 K 的 Actor/Critic 样本与优化证据、九次完成的同窗及跨窗信用、U8 checkpoint 与实际关闭状态。附逐更新 CSV、绑定等待和来源流水。[S5-C-R9 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R9_ROUTE_AWARE_NATIVE_ON_POLICY_LEARNING_CONTINUATION_REPORT.md)
+
+## S5-C-R8 · 并发路线兼容性与任务分配
+
+三条原始包的时序与终点占位、post 726 守卫复算、Claim 前路线仲裁、首运及后继发车复核、已绑定等待，以及 U1 真实 Actor/Collector 的 CPU 事务。后续 Native continuation 待独立审阅。[S5-C-R8 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R8_CONCURRENT_ROUTE_COMPATIBILITY_ASSESSMENT_AND_ALLOCATION_INTEGRATION_REPORT.md)
+
+## S5-C-R7 · 离线定位方案修订与 U1 Native 续训
+
+含 152 边逐参考复查、唯一修订的 Station/IK、v1/v2 执行身份、正式 U1 恢复、未消费的 60 槽、首个 OPEN 空间仲裁与重选、post 726 跨 AGV mixed candidate 复算和关闭证据。[S5-C-R7 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R7_OFFLINE_EXECUTION_PATH_REFINEMENT_AND_U1_NATIVE_LEARNING_CONTINUATION_REPORT.md)
+
+## S5-C-R6 · Scanner–工件几何拒绝、定位主方案与 U1 恢复准备
+
+含真实候选与完整异常复现、共享边的欧氏和 WORLD 立方体距离见证、原七点采样缺口、局部取消与普通 Release 的适用条件，以及 U1 全状态 CPU restore 和后续 U2–U8 配置。[S5-C-R6 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R6_SCANNER_WORKPIECE_GEOMETRY_DIAGNOSIS_AND_EXECUTION_FAILURE_ASSESSMENT_REPORT.md)
+
+## S5-C-R5 · 近零偏航守卫与首次完整 Native 学习更新
+
+含 R4 原始 459 包与实际端点的修正前后复算、同路线 Native 运输与扫描闭环、三项完成的同 K/跨 K 信用、U1 完整优化 checkpoint，以及 K2 新几何首错。[S5-C-R5 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R5_NEAR_ZERO_MOTION_RESPONSE_GUARD_ASSESSMENT_MINIMAL_CORRECTION_AND_NATIVE_LEARNING_RETEST_REPORT.md)
+
+## S5-C-R4 · 空间感知分配的 Native 学习复测
+
+已取得 Native 空间仲裁、下一 OPEN 自主重选和三机同时运输证据。报告对齐 D12 138 的完成奖励、K1 未消费前缀、r2 末包与 Carrier 偏航增益首错，以及监督器关闭状态。[S5-C-R4 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R4_SPATIAL_CONFLICT_AWARE_NATIVE_ON_POLICY_LEARNING_RETEST_REPORT.md)
+
+## S5-C-R3 · 空间冲突感知任务分配与执行协调
+
+R2 已关闭。R3 报告含原提案与有效 Claim、下一 OPEN 的 19 项临时屏蔽与 16 项替代、随机 Actor 的实际改选与条件路线复算、等待后首包以及独立腾位缺口。当前证据为 CPU 实施与定向验证，正式 Native 待授权。[S5-C-R3 主报告](202612/20261201/LIFECYCLE_MRTA_S5_C_R3_SPATIAL_CONFLICT_AWARE_TASK_ALLOCATION_AND_EXECUTION_COORDINATION_REPORT.md)
+
+## S5-C-R2 · 并发路线几何与执行协调
+
+报告含 step 1796–1797 两张 3×3 候选矩阵、已验证的完整路线身份、两种先行与留站反事实、停车余量和 r2 证据边界。分类为守卫保守拒绝、并发协调缺口及终点持续互斥。[S5-C-R2 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_R2_CONCURRENT_ROUTE_GEOMETRY_DIAGNOSIS_AND_EXECUTION_COORDINATION_ASSESSMENT_REPORT.md)
+
+## S5-C-R1 · 碰撞细化修复与 M3/N50 Native 学习复测
+
+含三机 30 个实际 shape 身份、首拍与随机 Actor 证据、r2 的 RGB-D/OFF 至奖励链，以及 step 1797 反馈与候选包围盒间隔复算。K1 已收集 149/256，未发布优化代。[S5-C-R1 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_R1_COLLISION_REFINEMENT_INTEGRATION_REPAIR_AND_NATIVE_LEARNING_RETEST_REPORT.md)
+
+## S5-C · M3/N50 Native 学习首试
+
+报告含运行冻结身份、三机首拍、几何快照生产与消费的场景 ID 差异、学习零样本口径及实际关闭证据。分类 S5-C-NATIVE-INITIALIZATION-BLOCKED-BEFORE-FIRST-OPEN。[S5-C 主报告](202611/20261130/LIFECYCLE_MRTA_S5_C_M3_N50_EFFECTIVE_NATIVE_ON_POLICY_LEARNING_PILOT_REPORT.md)
+
+## S5-B · 正式近表面任务域与 bounded 训练入口
+
+S5-A-GPT-REVIEW-PASS-CLOSED。S5-B 主报告含逐目标主方案、首抽与后继任务映射、六段路线复核、普通 Release 合同缺口、六个定向测试及 S5-C 的 H/K/资源建议。当前证据范围为 CPU 集成。[S5-B 主报告](202611/20261130/LIFECYCLE_MRTA_S5_B_M3_N50_MEASUREMENT_CONSISTENT_TASK_DOMAIN_AND_NATIVE_TRAINING_INTEGRATION_REPORT.md)
+
+## S5 · M3/N50 任务域与有效 on-policy 学习
+
+S5-A 独立准备评估已完成，待 GPT 审阅。含旧 N50 的量程反证、Pair/Station 分层清单、真实 Actor 决策密度、跨 K 信用及首个近表面 N50 学习实验方案。本轮停在方案选择前。[S5-A 主报告](202611/20261130/LIFECYCLE_MRTA_S5_A_M3_N50_TASK_DOMAIN_AND_EFFECTIVE_LEARNING_READINESS_ASSESSMENT_REPORT.md)
+
 ## S4 执行效率与训练吞吐量
 
 **当前长期技术入口。** S4-C-R3 已获 GPT REVIEW PASS / NATIVE VERIFIED，S4-C 已关闭。保留现有 Carrier 架构，冻结 0.20 m/s²、0.35 rad/s 仿真工作档，结束 S4 技术开发。资产、六轴 Force、运输、扫描交付、故障排查与 45 个建议手动提交路径均已归入 [CR12 运动执行系统长期技术参考与 S4 Final Closure](202611/20261130/LIFECYCLE_MRTA_CR12_MOTION_EXECUTION_AND_S4_FINAL_CLOSURE_MAINTENANCE_GUIDE.md)。综合手册及提交范围待 GPT 审阅。

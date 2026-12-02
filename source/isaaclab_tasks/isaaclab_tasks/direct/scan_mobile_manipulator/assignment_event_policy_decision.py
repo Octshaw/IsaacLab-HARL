@@ -242,6 +242,7 @@ class EventPolicyDecisionBundle:
     _evidence_identity: EventPolicyEvidenceIdentityV2 = field(repr=False)
     _proposal_source_binding: EventPolicyI42ProposalSourceBindingV2 = field(repr=False)
     _available_actions_bool: torch.Tensor = field(repr=False)
+    _base_eligibility: torch.Tensor = field(repr=False)
     _runner_available_actions: torch.Tensor = field(repr=False)
     _decision_valid_mask: torch.Tensor = field(repr=False)
     _row_kind: torch.Tensor = field(repr=False)
@@ -284,6 +285,7 @@ class EventPolicyDecisionBundle:
         )
         for name in (
             "available_actions_bool",
+            "base_eligibility",
             "runner_available_actions",
             "decision_valid_mask",
             "row_kind",
@@ -311,6 +313,11 @@ class EventPolicyDecisionBundle:
     @property
     def proposal_source_binding(self) -> EventPolicyI42ProposalSourceBindingV2:
         return self._proposal_source_binding
+
+    @property
+    def base_eligibility(self) -> torch.Tensor:
+        """Lifecycle-eligible new tasks before transient physical occupancy."""
+        return _readonly_tensor(self._base_eligibility)
 
     @property
     def available_actions_bool(self) -> torch.Tensor:
@@ -568,13 +575,15 @@ def seal_current_event_policy_decision_bundle_v2(
 
     task_available = task_state == int(TaskLifecycleState.AVAILABLE)
     task_unowned = ownership == -1
-    legal_new_targets = (
+    base_eligibility = (
         needs.unsqueeze(-1)
         & task_available.unsqueeze(1)
         & task_unowned.unsqueeze(1)
         & ~failed_pairs
         & explicit_feasibility
     ).contiguous()
+    spatial_blocked = evidence_snapshot.physical_evidence.spatial_blocked
+    legal_new_targets = base_eligibility if spatial_blocked is None else base_eligibility & ~spatial_blocked
     has_legal_target = legal_new_targets.any(dim=-1)
     policy_rows = needs & has_legal_target
     forced_noop_rows = (needs & ~has_legal_target) | waiting | unavailable
@@ -691,6 +700,7 @@ def seal_current_event_policy_decision_bundle_v2(
         },
         "policy_proposal_present_semantics": "pre-inference eligibility only",
         "same_task_multi_robot_conflict_preserved": True,
+        "spatial_occupancy_applied": spatial_blocked is not None,
         "actual_sample_or_logprob_present": False,
         "resolver_or_arbitration_result_present": False,
         "effective_assignment_present": False,
@@ -701,6 +711,7 @@ def seal_current_event_policy_decision_bundle_v2(
     return EventPolicyDecisionBundle._create(
         evidence_snapshot=evidence_snapshot,
         proposal_source_binding=proposal_binding,
+        base_eligibility=base_eligibility,
         available_actions_bool=available_actions,
         runner_available_actions=available_actions.to(torch.float32).contiguous(),
         decision_valid_mask=decision_valid_mask,

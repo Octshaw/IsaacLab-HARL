@@ -1,0 +1,189 @@
+{
+  "kind": "environment_revised_continuation",
+  "reason": "R6 nominal positioning path violates two WORLD margins",
+  "parent_checkpoint": "e07f0184966fb37264e9a6ecd17e62dc4eb55244eae4671aecb1a43415bdd1d8",
+  "prior_pool": "574557bdaefaff964f9c511863e037f7f268ac571fc9ef4767703b92283b5374",
+  "pool": "0063670a184d2f6fe26b9f0d403bc433893f9e659d2f2c2ece4a32a9482fa780",
+  "viewpoints": "f92cfd85474e6a3c28287bf477702d0f582f960ad469f95903e0374b21688210",
+  "changed": [
+    [
+      12,
+      0
+    ]
+  ],
+  "unchanged": 151,
+  "instances": [
+    {
+      "draw": 0,
+      "ids": [
+        104,
+        75,
+        101,
+        97,
+        93,
+        7,
+        83,
+        91,
+        138,
+        43,
+        8,
+        20,
+        88,
+        35,
+        36,
+        136,
+        103,
+        58,
+        112,
+        73,
+        12,
+        14,
+        49,
+        23,
+        137,
+        38,
+        17,
+        122,
+        57,
+        9,
+        32,
+        74,
+        86,
+        94,
+        29,
+        25,
+        110,
+        52,
+        129,
+        126,
+        69,
+        60,
+        118,
+        11,
+        54,
+        46,
+        123,
+        47,
+        85,
+        114
+      ],
+      "taskset": "8cb9ed4aed008fc388a7981627c3f4c9896a390a5bee2efbe65426809f9432d2",
+      "old_execution": "2f7a43a52709756de8423e578173df060c7c566339a16c1a047a595e0bcbd274",
+      "new_execution": "3ce35bd813874b10e169fec971715273a89674a1cce5a49887d2c0101b86f808",
+      "edges": 114,
+      "changed_stations": [
+        {
+          "robot": 0,
+          "global_id": 12,
+          "changed_conflicts": 0
+        }
+      ]
+    },
+    {
+      "draw": 1,
+      "ids": [
+        86,
+        110,
+        74,
+        35,
+        61,
+        112,
+        93,
+        131,
+        134,
+        71,
+        47,
+        91,
+        136,
+        69,
+        38,
+        127,
+        37,
+        23,
+        62,
+        60,
+        117,
+        29,
+        79,
+        107,
+        67,
+        143,
+        114,
+        11,
+        129,
+        32,
+        75,
+        54,
+        43,
+        52,
+        9,
+        14,
+        101,
+        17,
+        24,
+        126,
+        85,
+        138,
+        94,
+        36,
+        49,
+        21,
+        40,
+        25,
+        12,
+        97
+      ],
+      "taskset": "61cfda2538eb173b420827574e81302a810118d4b69d0cc5f980968367f68345",
+      "old_execution": "5bd78c9bfdca5ed4c1f98e4d01ac2900e8d1e9f7132e7e5bc661c5701d602685",
+      "new_execution": "9122f1be76dff61584568ea756908bfa88e1403ed248d6150c374eaa6430a212",
+      "edges": 104,
+      "changed_stations": [
+        {
+          "robot": 0,
+          "global_id": 12,
+          "changed_conflicts": 0
+        }
+      ]
+    }
+  ],
+  "source": {
+    "prepare_cr12_surface_pool.py": "e22e9db9e725a44022b11c40e0e74edca5fd14c1368ae2552ba758213577633f",
+    "_cr12_offline_positioning.py": "68cfd3cfbd1dc376e1b290c9ffa002d57a27f9d73a5a95849a497c74dd04f045",
+    "_cr12_workpiece_pairs.py": "e6c21d55918bced85104cdfd724bc5c2063ceacf4b8e823d9b93e28155f44d3f",
+    "_cr12_standard_joint_servo.py": "31ec7d1f495322cd6a6a2696938dcb4b313d819d2f915a278572808a4daa07cc",
+    "_cr12_reselected_control.py": "fa792f7f3eb5b39b53df7f1c44a5f21417628f9a79a7d6cddf1506839fd319c2",
+    "_cr12_mounted_transfer_scene.py": "7c2efbd886bf2bff928219c3e7c2af74210744f52b78385582c6e280f415d3d8",
+    "_cr12_spatial_allocation.py": "6c68d25223d8a2590a64176e46afa4807106234454176e4f599d748b6a596a06"
+  },
+  "snapshots": [
+    "dadb4d7874a8916f3709fb85923e93ac23825067558333ae025991724bfe548e",
+    "073c9be1847038f998b56eb1ea9460ec9666e8d2413684b27c1442af7f9c13b2",
+    "0702690ed21461c03cf85a975986133f39beeec18c84be87bfd9f8f9d5fc1f98"
+  ],
+  "routes": [
+    {
+      "r": 0,
+      "t": 12,
+      "route": "detour",
+      "count": 1767,
+      "indices": 49,
+      "packet_sha256": "472d93fb16584a6ad520a28976c7a1a54411fa2040f4687ff842322275a1098f"
+    }
+  ],
+  "evidence": {
+    "audit.jsonl": "acb5916c9ba4b1876b19889854abf7b6003d3055b7531433a46ced419a107cf3",
+    "mounted.jsonl": "64144b5b40f4c77270ca800b07ae62af2d2f96b5464e71fc2be876b8f9ee7c53",
+    "repair_12_0.json": "774279fb4a2b515abc6a0bf1ef54b733e69efffff6e755586a0f9f80d8bc68ce"
+  },
+  "r6_regression": {
+    "indices": [
+      290,
+      291,
+      292,
+      293,
+      294
+    ],
+    "gap": -0.0006066107440867961,
+    "support": -0.0005175625324675892
+  }
+}

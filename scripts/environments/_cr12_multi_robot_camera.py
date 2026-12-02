@@ -23,6 +23,7 @@ class MultiRobotCameraTeam:
             raise TypeError('Actual OwnedCameraCapture instances required')
         self.owners, self.emit = dict(owners), emit
         self.scenario=scenario
+        self.team_graphics_limit=4800
         if scenario is not None and any(owner._mobile_scenario is not scenario or owner._mobile_robot_id!=robot
                 for robot,owner in owners.items()):
             raise ValueError('Camera owners must bind the same explicit scenario and their own robot')
@@ -244,7 +245,7 @@ class MultiRobotCameraTeam:
                     # and consumes at most one retained global opportunity.
                     # Fixed initialize/retire/release checks remain separate.
                     if (self.off_outer_attempts[robot] >= 1200*self.scenario.request_limit(robot)
-                            or sum(self.off_outer_attempts.values()) >= 4800):
+                            or sum(self.off_outer_attempts.values()) >= self.team_graphics_limit):
                         raise RuntimeError('Per-robot/team Camera OFF observation budget exhausted')
                     self.off_outer_attempts[robot] += 1
                 evidence = owner.observe_close_at_outer(outer_index)

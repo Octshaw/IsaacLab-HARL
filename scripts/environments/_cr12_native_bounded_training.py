@@ -49,11 +49,24 @@ class NativeTrainingHost:
             except OSError as error:
                 storage = dict(ntfs_compression_error=str(error))
             atomic_compact_json(folder/'storage.json', storage)
+        episode_inputs=self.frozen
+        if self.frozen.get('training',{}).get('pool_file'):
+            from _cr12_bounded_training_config import TrainingConfig
+            config=TrainingConfig(**self.frozen['training'])
+            ordinal=getattr(self,'first_draw',0)+len(self.stages)
+            capacity=self.contract.training_capacity
+            self.contract=config.contract(episode=ordinal)
+            self.contract.training_capacity=capacity
+            scene=self.contract.load_scenario()
+            episode_inputs=dict(self.frozen,instance_ordinal=ordinal,scenario=scene.identity(),scene_contract=self.contract.scene_contract(),
+                                limits=self.contract.LIMITS)
+            atomic_compact_json(folder/'instance.json',dict(ordinal=ordinal,instance=scene._document['instance'],
+                                                          taskset=scene.taskset_sha256,execution=scene.execution_sha256))
         self.resources = {}
         self.recorder = CompactRecorder(folder, self.contract.CASE)
         self.recorder.result.update(no_cr12=False, no_mount=False, candidate=self.contract.CANDIDATE)
         args = SimpleNamespace(case_id=self.contract.CASE, run_role=self.contract.CASE, output_dir=folder)
-        self.steps = run_multi_robot_baseline(args, self.frozen, self.recorder, self.app,
+        self.steps = run_multi_robot_baseline(args, episode_inputs, self.recorder, self.app,
                                               self.resources, candidate_contract=self.contract)
         runtime = self.pump_to_pause()
         if representative:
@@ -153,16 +166,17 @@ class NativeTrainingHost:
             return
         resources = self.resources
         runtime = resources.get('runtime')
+        if replace:
+            atomic_compact_json(self.attempt/'episode_close.json', dict(started=time.monotonic()))
         if self.journal is not None and replace:
             self.journal.boundary('episode_terminal_ack', namespace=runtime.run_instance_id)
         if runtime is not None and runtime.first_failure is None and runtime.sealed_probe is None:
+            runtime.retaining_app_for_next_episode = replace
             runtime.seal()
         if self.steps is not None:
             self.steps.close()
         if runtime is not None:
             runtime.compact_exit = not replace
-        if replace:
-            atomic_compact_json(self.attempt/'episode_close.json', dict(started=time.monotonic()))
         close_reference(self.recorder, resources, self.app, lambda *args: None, retain_app=replace)
         if not replace:
             return

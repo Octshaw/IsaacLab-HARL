@@ -103,6 +103,10 @@ class Slot:
         self.source_ref=self.previous_ref=None;self.receipt=self.previous_receipt=None
         self.source_valid=False;self.plan=self.route_baseline=self.stop_baseline=None
         self.route_start=None;self.route_submitted=0;self.route_completed=0
+        self.first_route_wait=None
+        self.continuation_wait=None
+        self.departure_wait_deferred=False
+        self.route_wait_inputs=None
         self.last_target=None;self.carrier_scope=None
         self.route_ref=None;self.carrier_target_before_ref=None;self.carrier_target_return_ref=None
         self.carrier_target_packet=None
@@ -675,6 +679,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self.event('m2_native_context',scenario=None if self.scenario is None else self.scenario.identity(),robots=[dict(info=s.adapter.info if hasattr(s.adapter,'info') else self.context['robots'][r]['info'],
             configuration=vars(self.context['robots'][r]['configuration']),expected=self.context['robots'][r]['expected'],
             selected_pd=self.context['robots'][r]['selected_pd'],geometry=self.context['robots'][r]['geometry'],
+            **(dict(restored_collision_refiner=self.context['robots'][r]['_collision_refiner'].identity)
+               if '_collision_refiner' in self.context['robots'][r] else {}),
             frames=self.context['robots'][r]['frames'],ground_path=self.context['robots'][r]['ground_path'],
             carrier_path=self.context['robots'][r]['carrier_path']) for r,s in enumerate(self.slots)])
         self.team.initialize();self.native_parameters_complete=True
@@ -879,6 +885,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         self._scope(s,"idle",False)
         s.binding=binding;s.request=fixture.make_request(s.adapter.model,self.run_instance_id,r,binding.task_id,scenario=self.scenario)
         s.requests_started+=1;require(s.requests_started<=self._request_limit(r),'Per-robot scenario request allocation exceeded')
+        if getattr(self,'route_admission',None) is not None:
+            s.route_allocation_order=(s.sample['clock'][0],self.route_admission.proposal_order[r,binding.task_id])
         s.request_started=self._now();s.phase='CLAIMED';s.needs_arm=False
         self._scope(s,'request',True)
         s.completion_tail_started=None
@@ -909,7 +917,11 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             facts[s.robot]=dict(source_valid=s.source_valid,budget_ready=s.requests_started<self._request_limit(s.robot),
                 pending_clear=not pending,motion_ready=s.source_valid,hold_verified=s.source_valid,
                 boundary=dict(physics_step=s.sample['clock'][0],physics_time=s.sample['clock'][1]))
-        return self.bridge.begin_block([s.sample for s in self.slots],facts)
+        try:
+            return self.bridge.begin_block([s.sample for s in self.slots],facts)
+        finally:
+            if getattr(self,'route_admission',None) is not None:
+                self.route_admission.clear_open()
 
     def _planning_arguments(self):
         policy=None if self.scenario is None else self.scenario.planning_policy
@@ -925,10 +937,28 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     @slot_failure_context
     def _begin_route(self,s):
         self.bridge.require_task_write(s.robot,s.binding,step=None if not self._business_started else self.native_clock()[0])
+        if s.departure_wait_deferred:
+            # Only a previously refused departure needs the stationary wait
+            # handoff. Keep its live endpoint reference until this source qualifies.
+            if not self._check_continuation_route_wait(s,allow_departure_hold=True):
+                return
+            if s.session.last_feedback['departure_monitor']['status']!='POSE_REACHED':
+                return
+            s.departure_wait_deferred=False
+        spatial=getattr(self.bridge,'spatial_allocation',None)
+        if s.requests_started==1 and spatial is not None:
+            samples=[p.sample for p in self.slots]
+            blockers=spatial.occupied_by(samples,s.robot,s.binding.task_id)
+            if blockers:
+                query=np.zeros(spatial.shape,dtype=bool)
+                query[s.robot,s.binding.task_id]=True
+                fixed=spatial.parked_base_blockers(samples,query)
+                self._wait_first_route(s,blockers,'measured_station_occupancy',fixed.get((s.robot,s.binding.task_id),()))
+                return
         routed=getattr(self.scenario,'route_planner',None) is not None
         extra={}
         if routed:
-            if s.requests_started>1 and s.phase!='DEPARTING':
+            if s.requests_started>1 and s.phase not in ('DEPARTING','WAIT_CONTINUATION_ROUTE'):
                 check=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
                 if check['problems']==['original_envelope_not_contained']:
                     require(self._handoff_active and s.delivery is not None,'Departure requires receipt handoff')
@@ -949,12 +979,22 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             plan=planar.compile_trajectory(s.sample,profile=self.profile.CANDIDATE,robot_id=s.robot,task_id=s.binding.task_id,
                 first_route=s.requests_started==1,scenario=self.scenario,**self._planning_arguments(),**extra)
         except ValueError as error:
-            if routed and hasattr(error,'route'):
-                self.event('m2_route_unavailable',robot_id=s.robot,task_id=s.binding.task_id,source_ref=s.source_ref,
-                    binding=s.binding.summary(),route=error.route)
-            raise
+            if not routed or not hasattr(error, 'route'):
+                raise
+            plan = self._blocked_route_candidate(s, error)
+            if plan is None:
+                return
         if routed:
             require(s.carrier_returns+plan['target_count']<=self._carrier_limit(s.robot),'Per-robot carrier allocation exhausted')
+        if getattr(self,'route_admission',None) is not None:
+            conflict=self.route_admission.launch(s,plan)
+            if conflict is not None:
+                if s.requests_started==1:
+                    self._wait_first_route(s,[conflict['blocker']],conflict['reason'],())
+                elif not self._wait_continuation_route(s,conflict):
+                    return
+                s.route_wait_inputs=self.route_admission.waiting_inputs(s)
+                return
         if s.requests_started==1:
             require(s.previous is not None,'Fresh motion needs two adjacent original source samples')
             from _cr12_demo_spec import PROFILE as shared_demo_profile
@@ -980,7 +1020,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     source_ref=s.source_ref,completion_record=s.delivery.summary(),route_targets=plan['metrics']['submissions'])
             else:
                 check=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
-                if s.phase=='DEPARTING':
+                if s.phase=='WAIT_CONTINUATION_ROUTE':
+                    self._check_continuation_route_wait(s)
+                    s.session.admit_waiting_transport(s.sample,plan['metrics']['submissions'])
+                elif s.phase=='DEPARTING':
                     require(check['status']=='PASS',str(check),'MOUNTED_GEOMETRY_FAILURE')
                     s.session.resume_transport(s.sample,plan['metrics']['submissions'])
                 else:
@@ -1000,8 +1043,13 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             s.admitted_packets = plan['targets_xyzw']
         s.plan=plan;s.route_baseline=copy.deepcopy(s.sample);s.stop_baseline=None
         s.route_start=s.sample['clock'][0];s.route_submitted=s.route_completed=0;s.phase='ROUTE'
+        s.first_route_wait=None
+        s.continuation_wait=None
+        s.route_wait_inputs=None
         receipt=self.event('m2_route_begin',robot_id=s.robot,task_id=s.binding.task_id,first_route=s.requests_started==1,
             clock=list(s.sample['clock']),request=s.request,plan=plan,source_ref=s.source_ref,
+            **({'candidate_source':'START_OVERLAP_EGRESS','isolated_start_peer':plan['egress']['isolated_robot']}
+               if 'egress' in plan else {}),
             **(admission_metadata if s.requests_started==1 else
                {'transport_admission':'measured_envelope'} if getattr(self.profile,'departure_waypoints',None) else {}))
         s.route_ref=dict(event='m2_route_begin',journal_sequence=receipt['last_sequence'],robot_id=s.robot,
@@ -1055,6 +1103,144 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             self.servo_team.commit(s,cmd)
             s.commands_this_boundary=True
 
+    @staticmethod
+    def _parked_twist(twist, limits=planar.RESPONSE_LIMITS):
+        return (np.linalg.norm(twist[:3]) <= limits['parking_linear_mps']
+                and np.linalg.norm(twist[3:]) <= limits['parking_angular_rps'])
+
+    @staticmethod
+    def _parked_base_feedback(sample, *, agv_limits=planar.RESPONSE_LIMITS):
+        # A stationary blocker used as evidence for a whole-team stop retains
+        # the strict default. A waiting vehicle uses its operational AGV limit.
+        return (MultiRobotRuntime._parked_twist(sample['carrier']['link_velocity_w'])
+                and MultiRobotRuntime._parked_twist(sample['body_link_velocity_w'][0], agv_limits))
+
+    def _check_stationary_route_wait(self,s):
+        require(s.source_valid and s.previous is not None and s.session is None and s.plan is None
+                and s.route_start is None and s.requests_started==1 and s.carrier_attempts==0,
+                'Waiting requires a validated never-moved first transport')
+        target=planar.mobile.se2_pose(*self.scenario.initial_station(s.robot))
+        position,angle=pc.pose_error(s.sample['body_poses']['agv'],target)
+        limits=planar.RESPONSE_LIMITS
+        require(position<=limits['station_position_m'] and angle<=limits['station_rotation_rad'],
+                'Waiting vehicle has left its admitted initial station')
+        require(MultiRobotRuntime._parked_base_feedback(s.sample, agv_limits=planar.OPERATIONAL_AGV_PARKING_LIMITS),
+                'First transport cannot wait on moving feedback')
+
+    def _wait_first_route(self,s,blockers,reason,fixed):
+        self._check_stationary_route_wait(s)
+        previous=s.first_route_wait
+        started=s.sample['clock'][0] if previous is None else previous['started']
+        persistent=[] if previous is None else sorted(set(fixed).intersection(previous['rigid_blockers']))
+        s.phase='WAIT_FIRST_ROUTE'
+        s.first_route_wait=dict(started=started,reason=reason,blockers=list(blockers),
+                                rigid_blockers=list(fixed),persistent_rigid_blockers=persistent)
+        self.event('spatial_first_route_wait',robot_id=s.robot,clock=list(s.sample['clock']),
+                   binding=s.binding.summary(),**s.first_route_wait)
+
+    def _blocked_route_candidate(self, slot, error):
+        route = error.route
+        self.event('m2_route_unavailable', robot_id=slot.robot, task_id=slot.binding.task_id,
+                   source_ref=slot.source_ref, binding=slot.binding.summary(), route=route)
+        first = slot.requests_started == 1
+        admission = getattr(self, 'route_admission', None)
+        if (getattr(self.bridge, 'spatial_allocation', None) is None or (not first and admission is None)
+                or route['selection'] not in ('start_blocked', 'goal_blocked') or route.get('blockers') != ['peer']):
+            raise error
+        point = np.asarray(route['start'] if route['selection'] == 'start_blocked' else route['goal'])[:2]
+        peers = [peer.robot for peer in self.slots if peer.robot != slot.robot]
+        gaps = [(peer, np.linalg.norm(point-disk[:2]), disk[2])
+                for peer, disk in zip(peers, route['peer_disks'], strict=True)]
+        blockers = [peer for peer, distance, radius in gaps if distance <= route['base_radius_m']+radius]
+        if not blockers:
+            raise error
+        if first:
+            fixed = [peer for peer, distance, _ in gaps if distance <= 2*route['base_radius_m']]
+            self._wait_first_route(slot, blockers, route['selection'], fixed)
+            return None
+        first_attempt = slot.phase == 'DEPARTING'
+        if not self._wait_continuation_route(slot, dict(reason=route['selection'], blockers=blockers, route=route)):
+            return None
+        slot.route_wait_inputs = admission.waiting_inputs(slot)
+        return admission.egress_candidate(slot, route, blockers, first_attempt=first_attempt)
+
+    def _check_continuation_route_wait(self,s,*,allow_departure_hold=False):
+        # The old route has parked. Its last packet and exact station checks
+        # remain live in _source_checks until a new route is actually admitted.
+        require(s.source_valid and s.session is not None and s.binding is not None
+                and s.delivery is not None and s.requests_started>1 and s.plan is not None
+                and s.route_submitted==s.plan['target_count'] and not s.camera_on
+                and not s.request_started_fsm and s.session.pending is None and s.session.command is None,
+                'Bound continuation wait requires completed transport and a clear stationary handoff')
+        # Same measured joint-speed limit as check_arrived_hold at parked handoff.
+        parked=self._parked_base_feedback(s.sample, agv_limits=planar.OPERATIONAL_AGV_PARKING_LIMITS)
+        if allow_departure_hold:
+            require(s.phase=='DEPARTING' and self._handoff_active and s.session.segment_kind=='DEPARTURE'
+                    and s.session.last_feedback['clock']==list(s.sample['clock'])==list(self.native_clock())
+                    and s.session.feedback_count==s.session.commits and s.session.task_id==s.binding.task_id,
+                    'Departure hold requires its current settled feedback and binding')
+        can_hold=(allow_departure_hold and not parked
+                  and (s.session.last_committed or {}).get('mode')=='native_position_velocity'
+                  and self._parked_twist(s.sample['carrier']['link_velocity_w'])
+                  and np.isfinite(s.sample['body_link_velocity_w'][0]).all())
+        require((parked or can_hold) and np.max(np.abs(s.sample['dq']))<=.01,
+                'Continuation cannot wait on moving base or joint feedback')
+        check=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
+        require(check['status']=='PASS',str(check),'MOUNTED_GEOMETRY_FAILURE')
+        if s.phase=='WAIT_CONTINUATION_ROUTE':
+            require(s.session.segment_kind=='ADMISSION_WAIT' and s.session.task_id==s.binding.task_id
+                    and s.carrier_attempts==s.continuation_wait['carrier_attempts'],
+                    'Bound stationary wait lost its original request or emitted a carrier command')
+        return parked
+
+    def _wait_continuation_route(self,s,witness):
+        # A valid Force Drive departure already has a bounded endpoint hold.
+        # Its pose monitor and original budgets keep running under _dispatch.
+        allow_hold=(s.phase=='DEPARTING' and s.session.monitor.reached
+                    and getattr(self.scenario,'departure_contract',None) and s.session.standard_servo
+                    and not self._parked_base_feedback(s.sample, agv_limits=planar.OPERATIONAL_AGV_PARKING_LIMITS))
+        if not self._check_continuation_route_wait(s,allow_departure_hold=allow_hold):
+            s.departure_wait_deferred=True
+            return False
+        if s.phase!='WAIT_CONTINUATION_ROUTE':
+            require(self._handoff_active,'Continuation wait needs actual current-boundary handoff')
+            departed=s.phase=='DEPARTING' and s.session.monitor.reached
+            if s.phase=='DEPARTING':
+                s.session.resume_transport(s.sample,None)
+            else:
+                s.session.begin_transport_hold(s.sample,request=s.request,context=self._capture_context(s.robot),
+                    source_ref=s.source_ref,completion_record=s.delivery.summary(),route_targets=None)
+            s.session.start_transport_wait()
+            s.continuation_wait=dict(started=s.sample['clock'][0],carrier_attempts=s.carrier_attempts,after_departure=departed)
+            s.phase='WAIT_CONTINUATION_ROUTE'
+        self.event('spatial_continuation_route_wait',robot_id=s.robot,clock=list(s.sample['clock']),
+                   binding=s.binding.summary(),witness=witness,**s.continuation_wait)
+        return True
+
+    def _check_wait_progress(self,s):
+        # No failure on entry, on a moving peer, or when an idle Actor still
+        # has a normal way to move (including a voluntary NO-CLAIM).
+        if not self._handoff_active or s.sample['clock'][0]!=self.bridge._block_start:
+            return
+        # Every bound transport must still have a rigid witness from the
+        # previous OPEN. A temporary obstruction in any row can release it.
+        waiters=[p for p in self.slots if p.binding is not None]
+        if any(p.phase!='WAIT_FIRST_ROUTE' or not p.first_route_wait['persistent_rigid_blockers'] for p in waiters):
+            return
+        witnesses={r for p in waiters for r in p.first_route_wait['persistent_rigid_blockers']}
+        if any(not self.slots[r].source_valid or not MultiRobotRuntime._parked_base_feedback(self.slots[r].sample)
+               for r in witnesses):
+            return
+        rows=self.bridge.decisions[-1]['spatial_allocation']['rows']
+        if any(p.binding is None and rows[p.robot]['selectable_count'] for p in self.slots):
+            return
+        self.event('spatial_clearance_unavailable',clock=list(s.sample['clock']),
+                   bound_requests=[dict(robot=p.robot,task=p.binding.task_id,
+                                        blocking_robots=p.first_route_wait['persistent_rigid_blockers'])
+                                   for p in waiters])
+        raise ReferenceFailure('SPATIAL_CLEARANCE_UNAVAILABLE',
+                               'First transport blocked by parked peer base without another selectable task or active mover')
+
     def _dispatch(self):
         self._guard()
         if self.bridge is None or self.bridge.finished:return
@@ -1062,15 +1248,32 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if observe_drive is not None:
             observe_drive(self)
         require(not self.bridge.block_ready,'Full D12 must finalize before next target')
+        starts=self.slots
+        if getattr(self,'route_admission',None) is not None and any(s.phase in (
+                'CLAIMED','WAIT_FIRST_ROUTE','WAIT_CONTINUATION_ROUTE','DEPARTING') for s in self.slots):
+            # If previously sampled proposals change at launch, reconsider existing
+            # bindings in claim time / original Resolver order, never by robot ID.
+            starts=sorted(self.slots,key=lambda s:getattr(s,'route_allocation_order',(float('inf'),0)))
         if not self._business_started:
             if self.native_clock()[0]<2:return
             require(self.native_clock()[0]<=4,'Fresh source pair exceeded initialization budget')
-            for s in self.slots:
+            for s in starts:
                 if s.binding is not None:self._begin_route(s)
             self.business_origin=self.native_clock();self._initial_post=self.business_origin[0]
             self.bridge.set_business_origin(*self.business_origin);self._business_started=True
+        for s in starts:
+            retry=(s.phase in ('WAIT_FIRST_ROUTE','WAIT_CONTINUATION_ROUTE') and self._handoff_active
+                   and self.native_clock()[0]==self.bridge._block_start
+                   and self.native_clock()[0]!=self._initial_post)
+            if retry and getattr(s,'route_wait_inputs',None) is not None:
+                retry=s.route_wait_inputs!=self.route_admission.waiting_inputs(s)
+            if s.phase=='CLAIMED' or retry or (s.phase=='DEPARTING' and s.session.monitor.reached):self._begin_route(s)
         for s in self.slots:
-            if s.phase=='CLAIMED' or (s.phase=='DEPARTING' and s.session.monitor.reached):self._begin_route(s)
+            if s.phase=='WAIT_FIRST_ROUTE':
+                self._check_stationary_route_wait(s)
+                self._check_wait_progress(s)
+            elif s.phase=='WAIT_CONTINUATION_ROUTE':
+                self._check_continuation_route_wait(s)
         proposals=[None]*len(self.slots);carriers=[None]*len(self.slots);contexts={}
         for s in self.slots:
             r=s.robot
@@ -1197,6 +1400,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             context_providers={r:lambda r=r:copy.deepcopy(self.slots[r].camera_context or {'status':'NO_CURRENT_SOURCE'}) for r in self.robot_ids},
             emit=self.event,scenario=self.scenario)
         self.camera_team.lightweight=self.lightweight
+        self.camera_team.team_graphics_limit=getattr(self.profile,'team_graphics_limit',4800)
         for robot,owner in self.camera_team.owners.items():
             owner.lightweight=self.lightweight
             if getattr(self.profile,'frame_pose_guard',None)=='owned_drawable_physical_hold_v1':
@@ -1220,7 +1424,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     def _graphics(self,s,stamp):
         from _cr12_camera_mount import actual_camera_pose,read_local_mount,read_optics
         owner=self.camera_team.owners[s.robot]
-        require(s.graphics_queries<1200*self._request_limit(s.robot) and sum(v.graphics_queries for v in self.slots)<4800,'Per-robot/team graphics query budget exhausted')
+        require(s.graphics_queries<1200*self._request_limit(s.robot) and sum(v.graphics_queries for v in self.slots)<getattr(self.profile,'team_graphics_limit',4800),'Per-robot/team graphics query budget exhausted')
         s.graphics_queries+=1
         if getattr(self.profile,'publish_current_physics_to_usd',False):
             # Only publish the completed PhysX transforms. Keep mount/pose comparison
@@ -1422,8 +1626,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 model=self.context['robots'][0]['model']
                 reach=float(sum(np.linalg.norm(v) for v in model.origins)
                     +np.linalg.norm(pc.scanner_from_ee(np.eye(4))[:3,3]))
+                spatial_factory = getattr(self.profile, 'build_spatial_allocation', None)
                 self.bridge=MultiRobotLifecycleBridge(run_instance_id=self.run_instance_id,problem_provider=lambda samples:fixture.assignment_problem(samples,scenario=self.scenario),
                     camera_team=self.camera_team,on_new_binding=self._new_binding,camera_config=self.camera_config,
+                    spatial_allocation=spatial_factory(self.context) if spatial_factory is not None else None,
                     arm_reach_m=reach,emit=self.event,
                     preclaim_validator=self._preclaim_validate,scenario=self.scenario,
                     proposal_method=getattr(self.profile,"METHOD","nearest"),
@@ -1434,6 +1640,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     episode_horizon=getattr(self.profile, 'training_horizon', None),
                     nearest_reward_path=None if getattr(self.profile,'park_after_delivery',None) else self.nearest_reward_path)
                 self.bridge.lightweight=self.lightweight
+                if self.bridge.spatial_allocation is not None and getattr(self.scenario,'route_planner',None):
+                    from _cr12_route_admission import TeamRouteAdmission
+                    self.route_admission=TeamRouteAdmission(self)
+                    self.bridge.route_proposal_conflict=self.route_admission.proposal
                 if getattr(self.profile,'park_after_delivery',None):
                     self.profile.initial_open(self)
                 if getattr(self.profile, 'training_horizon', None) is not None:
@@ -1592,11 +1802,44 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     if s.needs_arm:self._begin_arm(s)
                 self._waiting_main=False;self._dispatch()
 
+    def _check_unserved_clearance(self, episode):
+        bridge = episode.bridge
+        spatial = bridge.spatial_allocation
+        if spatial is None or not bridge.decisions:
+            return
+        previous = bridge.decisions[-1].get('spatial_allocation')
+        if not previous or not previous['needs_clearance']:
+            return
+        decision = episode.current.actual_decision
+        base = decision.base_eligibility[0]
+        if decision.decision_valid_mask.any() or not base.any():
+            return
+        # Reached a second real OPEN after a complete idle D12. A moving
+        # arm, an accepted request or a naturally departing peer can still
+        # change occupancy. Only idle carriers with no movement authority
+        # can establish this particular missing-capability condition.
+        for s in self.slots:
+            if (not s.source_valid or s.binding is not None or s.needs_arm or
+                    s.phase not in ('INITIAL_AUTHORED', 'IDLE_MAINTENANCE') or
+                    not MultiRobotRuntime._parked_base_feedback(s.sample)):
+                return
+        blockers = spatial.parked_base_blockers([s.sample for s in self.slots], base.cpu().numpy())
+        demand = base.nonzero().tolist()
+        if not all(blockers.get((r,t)) for r,t in demand):
+            return
+        requests = [dict(robot=r, task=t, blocking_robots=list(blockers[r,t])) for r,t in demand]
+        self.event('spatial_clearance_unavailable', previous_open_step=previous['source_step'],
+                   clock=self.native_clock(), unmet_requests=requests)
+        raise ReferenceFailure('SPATIAL_CLEARANCE_UNAVAILABLE',
+                               'Parked peer bases block all remaining eligible assignments. '
+                               'No active transport or independent clearance writer is available.')
+
     def open_bounded_d12(self, episode):
         gate = self.current_boundary_handoff
         if (episode is not self.bounded_episode or not self.bounded_parked or self.bridge.finished
                 or gate.active or gate.permit or gate.stopped() or self._idle_stamp() != gate.serviced_clock):
             raise RuntimeError('Bounded OPEN requires the retained native decision boundary')
+        self._check_unserved_clearance(episode)
         self._begin_block()
         self._dispatch_waiting()
         self.bounded_parked = False
@@ -1681,6 +1924,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 self._stop_intent_evidence.update(closing_origin_s=origin,closeout_contract=self.closeout_contract)
             self._queue_stop('m2_complete_or_failure')
             try:self._stop_intent_hook('m2_complete_or_failure',clock=self.clock(),target_gate_closed=True,
+                **({'retain_app':True} if getattr(self,'retaining_app_for_next_episode',False) else {}),
                 **(dict(closeout_contract=self.closeout_contract,closing_origin_s=origin) if self.failed_closeout_enabled else {}))
             except BaseException as error:self.secondary_errors.append(dict(where='m2_stop_intent',message=str(error)))
         return SequentialLegacyRuntime.seal(self)

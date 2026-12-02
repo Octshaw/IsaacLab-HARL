@@ -573,6 +573,9 @@ class EventAssignmentRuntimeFacade:
         feasible_mask: torch.Tensor,
         cost_matrix: torch.Tensor,
         available_mask: torch.Tensor | None = None,
+        spatial_blocked: torch.Tensor | None = None,
+        spatial_conflicts=None,
+        route_conflicts=None,
     ) -> EventProposalDecisionSnapshot:
         """Capture one explicit physical snapshot against exact current P2/W."""
 
@@ -595,6 +598,9 @@ class EventAssignmentRuntimeFacade:
             feasible_mask=feasible_mask,
             cost_matrix=cost_matrix,
             available_mask=available_mask,
+            spatial_blocked=spatial_blocked,
+            spatial_conflicts=spatial_conflicts,
+            route_conflicts=route_conflicts,
         )
 
     def resolve_proposals(

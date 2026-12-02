@@ -261,7 +261,14 @@ def restore_context(context):
     try:
         config = payload['config']
         from _cr12_demo_spec import PROFILE
-        if (config != configuration(PROFILE, config['scenario']) or config['scenario'] not in LAYOUT_B_IDS
+        selected = context['info'].get('collision_refinement_config')
+        scene_id = context.get('scenario', {}).get('scenario_id')
+        # Old review packets can lack both author selection and scene identity.
+        historical = selected is None and scene_id is None
+        if (config != configuration(PROFILE, config['scenario'])
+                or selected is not None and config != selected
+                or scene_id is not None and config['scenario'] != scene_id
+                or historical and config['scenario'] not in LAYOUT_B_IDS
                 or digest(dict(config=config, snapshots=payload['snapshots'])) != payload['identity']):
             raise ValueError('REFINEMENT_CONFIGURATION_IDENTITY_MISMATCH')
         shapes = tuple(CollisionSnapshot.from_record(x) for x in payload['snapshots'])

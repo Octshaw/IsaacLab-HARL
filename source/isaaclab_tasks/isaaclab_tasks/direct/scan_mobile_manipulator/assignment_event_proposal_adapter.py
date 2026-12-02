@@ -23,8 +23,10 @@ if __name__ != CANONICAL_ASSIGNMENT_EVENT_PROPOSAL_ADAPTER_MODULE:
     )
 
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 
 import torch
 
@@ -90,6 +92,9 @@ class _EventProposalInterpretation(Enum):
     FAILED_PAIR = "failed_pair"
     PHYSICALLY_INFEASIBLE = "physically_infeasible"
     CONFLICT_LOSER = "conflict_loser"
+    SPATIAL_CONFLICT_LOSER = "spatial_conflict_loser"
+    ROUTE_CONFLICT_LOSER = "route_conflict_loser"
+    SPATIALLY_BLOCKED = "spatially_blocked"
 
 
 def _capture_exact_tensor(
@@ -201,6 +206,9 @@ class EventProposalDecisionSnapshot:
     _feasible_mask: torch.Tensor = field(repr=False)
     _cost_matrix: torch.Tensor = field(repr=False)
     _available_mask: torch.Tensor | None = field(repr=False)
+    _spatial_blocked: torch.Tensor | None = field(repr=False)
+    spatial_conflicts: Callable[[int, int, int, int], bool] | None = field(repr=False)
+    route_conflicts: Callable[[int, int, int, tuple[tuple[int, int], ...]], bool] | None = field(repr=False)
 
     def __init__(self, *args: object, **kwargs: object) -> None:
         raise EventProposalAdapterError(
@@ -221,6 +229,9 @@ class EventProposalDecisionSnapshot:
         feasible_mask: torch.Tensor,
         cost_matrix: torch.Tensor,
         available_mask: torch.Tensor | None,
+        spatial_blocked: torch.Tensor | None,
+        spatial_conflicts: Callable[[int, int, int, int], bool] | None,
+        route_conflicts: Callable[[int, int, int, tuple[tuple[int, int], ...]], bool] | None,
         factory_capability: object,
     ) -> "EventProposalDecisionSnapshot":
         if factory_capability is not _DECISION_FACTORY_CAPABILITY:
@@ -247,6 +258,9 @@ class EventProposalDecisionSnapshot:
         )
         object.__setattr__(instance, "_feasible_mask", feasible_mask.detach().clone().contiguous())
         object.__setattr__(instance, "_cost_matrix", cost_matrix.detach().clone().contiguous())
+        object.__setattr__(instance, "_spatial_blocked", spatial_blocked)
+        object.__setattr__(instance, "spatial_conflicts", spatial_conflicts)
+        object.__setattr__(instance, "route_conflicts", route_conflicts)
         object.__setattr__(
             instance,
             "_available_mask",
@@ -269,6 +283,10 @@ class EventProposalDecisionSnapshot:
     @property
     def cost_matrix(self) -> torch.Tensor:
         return self._cost_matrix.detach().clone().contiguous()
+
+    @property
+    def spatial_blocked(self) -> torch.Tensor | None:
+        return None if self._spatial_blocked is None else self._spatial_blocked.clone()
 
     @property
     def available_mask(self) -> torch.Tensor | None:
@@ -430,6 +448,9 @@ class EventProposalAdapter:
         feasible_mask: torch.Tensor,
         cost_matrix: torch.Tensor,
         available_mask: torch.Tensor | None = None,
+        spatial_blocked: torch.Tensor | None = None,
+        spatial_conflicts: Callable[[int, int, int, int], bool] | None = None,
+        route_conflicts: Callable[[int, int, int, tuple[tuple[int, int], ...]], bool] | None = None,
     ) -> EventProposalDecisionSnapshot:
         publication = _require_current_publication(current_publication)
         if current_window_identity is None:
@@ -452,6 +473,13 @@ class EventProposalAdapter:
             stage="decision_capture",
         )
         cost = _capture_cost_tensor(cost_matrix, shape=shape, device=device)
+        if spatial_blocked is not None:
+            spatial_blocked = _capture_exact_tensor(spatial_blocked, field_name="spatial_blocked", shape=shape,
+                                                   dtype=torch.bool, device=device, stage="decision_capture")
+        if spatial_conflicts is not None and not callable(spatial_conflicts):
+            raise TypeError("spatial_conflicts must be the instance's station predicate")
+        if route_conflicts is not None and not callable(route_conflicts):
+            raise TypeError("route_conflicts must be an OPEN-bound route predicate")
         available = None
         if available_mask is not None:
             available = _capture_exact_tensor(
@@ -478,6 +506,9 @@ class EventProposalAdapter:
             feasible_mask=feasible,
             cost_matrix=cost,
             available_mask=available,
+            spatial_blocked=spatial_blocked,
+            spatial_conflicts=spatial_conflicts,
+            route_conflicts=route_conflicts,
             factory_capability=_DECISION_FACTORY_CAPABILITY,
         )
 
@@ -548,7 +579,7 @@ class EventProposalAdapter:
         feasibility_rejection = torch.zeros_like(structural_rejection)
         winner_mask = torch.zeros_like(structural_rejection)
         loser_mask = torch.zeros_like(structural_rejection)
-        candidates: dict[tuple[int, int], list[int]] = {}
+        candidates: list[list[tuple[float, int, int]]] = [[] for _ in range(state.num_envs)]
 
         for env_row in range(state.num_envs):
             row_terminal = bool(terminated[env_row].item()) or bool(truncated[env_row].item())
@@ -587,9 +618,12 @@ class EventProposalAdapter:
                         status = _EventProposalInterpretation.FAILED_PAIR
                     elif not bool(decision._feasible_mask[env_row, robot_id, action].item()):
                         status = _EventProposalInterpretation.PHYSICALLY_INFEASIBLE
+                    elif decision._spatial_blocked is not None and bool(decision._spatial_blocked[env_row, robot_id, action]):
+                        status = _EventProposalInterpretation.SPATIALLY_BLOCKED
                     else:
                         status = _EventProposalInterpretation.NEW_CLAIM_CANDIDATE
-                        candidates.setdefault((env_row, action), []).append(robot_id)
+                        cost = float(decision._cost_matrix[env_row, robot_id, action].item())
+                        candidates[env_row].append((cost if math.isfinite(cost) else math.inf, robot_id, action))
                 else:
                     status = (
                         _EventProposalInterpretation.PROPOSAL_NO_CLAIM
@@ -606,31 +640,31 @@ class EventProposalAdapter:
                     _EventProposalInterpretation.FAILED_PAIR,
                 ):
                     structural_rejection[env_row, robot_id] = True
-                elif status is _EventProposalInterpretation.PHYSICALLY_INFEASIBLE:
+                elif status in (_EventProposalInterpretation.PHYSICALLY_INFEASIBLE,
+                                 _EventProposalInterpretation.SPATIALLY_BLOCKED):
                     feasibility_rejection[env_row, robot_id] = True
 
-        for (env_row, task_id), robot_ids in candidates.items():
-            finite = [
-                robot_id
-                for robot_id in robot_ids
-                if bool(torch.isfinite(decision._cost_matrix[env_row, robot_id, task_id]).item())
-            ]
-            if finite:
-                winner = min(
-                    finite,
-                    key=lambda robot_id: (
-                        float(decision._cost_matrix[env_row, robot_id, task_id].item()),
-                        robot_id,
-                    ),
-                )
-            else:
-                winner = min(robot_ids)
-            for robot_id in robot_ids:
-                if robot_id == winner:
-                    statuses[env_row][robot_id] = _EventProposalInterpretation.NEW_CLAIM_SELECTED
+        for env_row, batch in enumerate(candidates):
+            accepted: dict[int, int] = {}
+            for _, robot_id, task_id in sorted(batch):
+                if task_id in accepted:
+                    status = _EventProposalInterpretation.CONFLICT_LOSER
+                elif decision.spatial_conflicts is not None and any(
+                    decision.spatial_conflicts(robot_id, task_id, peer, station_task)
+                    for station_task, peer in accepted.items()
+                ):
+                    status = _EventProposalInterpretation.SPATIAL_CONFLICT_LOSER
+                elif decision.route_conflicts is not None and decision.route_conflicts(
+                    env_row, robot_id, task_id, tuple((peer, task) for task, peer in accepted.items())
+                ):
+                    status = _EventProposalInterpretation.ROUTE_CONFLICT_LOSER
+                else:
+                    status = _EventProposalInterpretation.NEW_CLAIM_SELECTED
+                    accepted[task_id] = robot_id
+                statuses[env_row][robot_id] = status
+                if status is _EventProposalInterpretation.NEW_CLAIM_SELECTED:
                     winner_mask[env_row, robot_id] = True
                 else:
-                    statuses[env_row][robot_id] = _EventProposalInterpretation.CONFLICT_LOSER
                     loser_mask[env_row, robot_id] = True
 
         env_id_values = [int(value) for value in state.env_id.detach().cpu().tolist()]

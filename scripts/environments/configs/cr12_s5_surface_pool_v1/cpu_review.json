@@ -1,0 +1,1086 @@
+{
+  "measurement": {
+    "count": 144,
+    "depth_range": [
+      0.1,
+      0.5
+    ],
+    "first_hit_depth": [
+      0.2999999998407307,
+      0.2999999999965865,
+      0.30000000012910333
+    ],
+    "max_surface_error_m": 6.859367668988726e-10
+  },
+  "pool": {
+    "tasks": 144,
+    "coverage": 71,
+    "degrees": {
+      "0": 73,
+      "1": 24,
+      "2": 13,
+      "3": 34
+    },
+    "density": 0.35185185185185186,
+    "by_robot": [
+      35,
+      47,
+      70
+    ],
+    "shared": 47,
+    "exclusive": 24,
+    "intersections": {
+      "0/1": 34,
+      "0/2": 35,
+      "1/2": 46
+    },
+    "sides": {
+      "-1": 72,
+      "1": 72
+    }
+  },
+  "supported": {
+    "tasks": 71,
+    "coverage": 71,
+    "degrees": {
+      "1": 24,
+      "2": 13,
+      "3": 34
+    },
+    "density": 0.7136150234741784,
+    "by_robot": [
+      35,
+      47,
+      70
+    ],
+    "shared": 47,
+    "exclusive": 24,
+    "intersections": {
+      "0/1": 34,
+      "0/2": 35,
+      "1/2": 46
+    },
+    "sides": {
+      "-1": 32,
+      "1": 39
+    }
+  },
+  "instance": {
+    "tasks": 50,
+    "coverage": 50,
+    "degrees": {
+      "1": 14,
+      "2": 8,
+      "3": 28
+    },
+    "density": 0.76,
+    "by_robot": [
+      28,
+      37,
+      49
+    ],
+    "shared": 36,
+    "exclusive": 14,
+    "intersections": {
+      "0/1": 28,
+      "0/2": 28,
+      "1/2": 36
+    },
+    "sides": {
+      "-1": 25,
+      "1": 25
+    }
+  },
+  "first_hit_z_m": [
+    0.2999999999999992,
+    0.3,
+    0.3000000000000007
+  ],
+  "bounds": [
+    [
+      -1.4166130429855703,
+      -0.29746938424619573,
+      0.7094317989172175
+    ],
+    [
+      1.3927314177304662,
+      -0.19277688499846546,
+      1.8405990832860872
+    ]
+  ],
+  "ids": [
+    [
+      104,
+      75,
+      101,
+      97,
+      93,
+      7,
+      83,
+      91,
+      138,
+      43,
+      8,
+      20,
+      88,
+      35,
+      36,
+      136,
+      103,
+      58,
+      112,
+      73,
+      12,
+      14,
+      49,
+      23,
+      137,
+      38,
+      17,
+      122,
+      57,
+      9,
+      32,
+      74,
+      86,
+      94,
+      29,
+      25,
+      110,
+      52,
+      129,
+      126,
+      69,
+      60,
+      118,
+      11,
+      54,
+      46,
+      123,
+      47,
+      85,
+      114
+    ],
+    [
+      86,
+      110,
+      74,
+      35,
+      61,
+      112,
+      93,
+      131,
+      134,
+      71,
+      47,
+      91,
+      136,
+      69,
+      38,
+      127,
+      37,
+      23,
+      62,
+      60,
+      117,
+      29,
+      79,
+      107,
+      67,
+      143,
+      114,
+      11,
+      129,
+      32,
+      75,
+      54,
+      43,
+      52,
+      9,
+      14,
+      101,
+      17,
+      24,
+      126,
+      85,
+      138,
+      94,
+      36,
+      49,
+      21,
+      40,
+      25,
+      12,
+      97
+    ]
+  ],
+  "tasksets": [
+    "8cb9ed4aed008fc388a7981627c3f4c9896a390a5bee2efbe65426809f9432d2",
+    "61cfda2538eb173b420827574e81302a810118d4b69d0cc5f980968367f68345"
+  ],
+  "execution": [
+    "2f7a43a52709756de8423e578173df060c7c566339a16c1a047a595e0bcbd274",
+    "5bd78c9bfdca5ed4c1f98e4d01ac2900e8d1e9f7132e7e5bc661c5701d602685"
+  ],
+  "open": [
+    {
+      "namespace": "CPU_S5_0",
+      "actor_shape": [
+        1,
+        10,
+        19751
+      ],
+      "critic_shape": [
+        1,
+        19741
+      ],
+      "mask_shape": [
+        10,
+        301
+      ],
+      "dvm": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "raw": [
+        12,
+        37,
+        16
+      ],
+      "bound_after_d12": {
+        "0": 12,
+        "1": 37,
+        "2": 16
+      },
+      "initial_shared_options": 36,
+      "same_task_proposal_duplicates": 0,
+      "reward": -0.0004,
+      "valid_robots": 3,
+      "valid_tasks": 50,
+      "feasible_cost_min_median_max": [
+        2.516756930009081,
+        3.9789400177039482,
+        6.4070929198085365
+      ],
+      "shared_cost_spread_min_median_max": [
+        1.1194320520647052,
+        2.336785757762314,
+        3.4801677077194255
+      ]
+    },
+    {
+      "namespace": "CPU_S5_1",
+      "actor_shape": [
+        1,
+        10,
+        19751
+      ],
+      "critic_shape": [
+        1,
+        19741
+      ],
+      "mask_shape": [
+        10,
+        301
+      ],
+      "dvm": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "raw": [
+        23,
+        36,
+        8
+      ],
+      "bound_after_d12": {
+        "0": 23,
+        "1": 36,
+        "2": 8
+      },
+      "initial_shared_options": 33,
+      "same_task_proposal_duplicates": 0,
+      "reward": -0.0004,
+      "valid_robots": 3,
+      "valid_tasks": 50,
+      "feasible_cost_min_median_max": [
+        2.5137645876350163,
+        3.908959517692294,
+        6.4070929198085365
+      ],
+      "shared_cost_spread_min_median_max": [
+        1.0004430146324164,
+        2.432039269882632,
+        3.4092276141740876
+      ]
+    }
+  ],
+  "budget": {
+    "profile": "cr12_task_station_lifecycle_m2n4_integrated_demo_v1",
+    "physics_dt": 0.008333333767950535,
+    "logical_business_dt": 0.008333333333333333,
+    "business_interval_limit": 60000,
+    "business_transition_limit": 5000,
+    "source_limit": 60004,
+    "source_robot_rows": 180012,
+    "physics_limit": 60008,
+    "joint_limits": [
+      60004,
+      60004,
+      60004
+    ],
+    "carrier_limits": [
+      99874,
+      99874,
+      99874
+    ],
+    "carrier_total": 299622,
+    "target_getter_limits": [
+      120008,
+      120008,
+      120008
+    ],
+    "target_getter_total": 720048,
+    "first_route_cap": 39874,
+    "continuation_route_cap": 39874,
+    "evaluation_horizon_s": 500.0000260770321,
+    "request_limits": [
+      5000,
+      5000,
+      5000
+    ],
+    "task_execution_seconds": {
+      "count": 5000,
+      "each": 7298.0
+    },
+    "apps": 1,
+    "owned_tree_s": 18975,
+    "cumulative_tree_s": 18975,
+    "playing_s": 18245,
+    "playing_updates": 25624,
+    "constructor_s": 180,
+    "stage_s": 120,
+    "stage_updates": 120,
+    "closing_s": 60,
+    "camera_query_limits": [
+      6000000,
+      6000000,
+      6000000
+    ],
+    "camera_coupled_limit": 18000000,
+    "demo_budget_derivation": {
+      "positioning_total_seconds": 26,
+      "reference_included_seconds": 20,
+      "positioning_steps": 3120,
+      "extra_per_request": 2160,
+      "max_requests_one_robot": 3,
+      "extra_business_steps": 6480,
+      "D12": 12,
+      "administrative_scale": 1.4595744680851064,
+      "retained": "route/camera/OFF/W5/constructor/stage/closing bounds and physical controls"
+    }
+  },
+  "limits": {
+    "apps": 1,
+    "constructor_s": 180,
+    "owned_tree_s": 18975,
+    "closing_s": 60,
+    "stage_updates": 120,
+    "stage_s": 120,
+    "playing_updates": 60008,
+    "playing_s": 18245,
+    "init_physics": 4,
+    "measurement_intervals": 60000,
+    "drain_physics": 4,
+    "total_physics": 60008,
+    "target_calls": 299622,
+    "protocol_callbacks": 60004,
+    "play_generations": 1,
+    "lab_reset_calls": 0,
+    "explicit_simulate_fetch_render_calls": 0,
+    "cumulative_tree_s": 18975,
+    "legacy_callbacks": 60004,
+    "parking_samples": 121,
+    "no_submission_intervals": 120,
+    "source_acquisition": 60004,
+    "arm_commands": 60004,
+    "arm_feedback": 60004,
+    "joint_position_setters": 60004,
+    "joint_velocity_setters": 60004,
+    "joint_target_getters_each": 120008,
+    "controller_commits": 60004,
+    "positioning_feedback": 17854,
+    "ordinary_request_ticks": 18694,
+    "hold_capture_ticks": 600,
+    "hold_capture_s": 60,
+    "hold_off_ticks": 240,
+    "hold_off_s": 30,
+    "final_feedback_ticks": 0,
+    "final_feedback_s": 10,
+    "camera_initialization_s": 60,
+    "camera_initialization_updates": 240,
+    "post_positioning_updates": 1200,
+    "camera_pose_queries": 4800,
+    "off_opportunity_consumptions": 4800,
+    "off_outer_readbacks": 4800,
+    "camera_products": 3,
+    "camera_prepare": 3,
+    "camera_initialize": 3,
+    "camera_begin": 4,
+    "camera_business_off": 4,
+    "camera_release_effective": 3,
+    "rgb_annotator_bindings": 3,
+    "reference_time_bindings": 3,
+    "accepted_rgba_frames": 4,
+    "rgba_bytes": 4915200,
+    "joint_target_getters_total": 720048,
+    "business_transitions": 5000,
+    "completion_tail_intervals": 12,
+    "completion_tail_s": 10,
+    "final_feedback_included_in_completion_tail": true,
+    "claims": 4,
+    "execution_bindings": 4,
+    "completion_C": 4,
+    "completion_receipts": 4,
+    "camera_retire_effective": 4,
+    "adapter_retire_effective": 4,
+    "terminal_history_ack": 1,
+    "carrier_targets": 299622,
+    "carrier_targets_each_segment": 903,
+    "task0_execution_s": 7298.0,
+    "task1_execution_s": 7298.0,
+    "source_robot_rows": 180012,
+    "scene_updates": 60004,
+    "carrier_targets_each_robot": 99874,
+    "carrier_targets_first_segment": 39874,
+    "carrier_targets_second_segment": 39874,
+    "task2_execution_s": 7298.0,
+    "request_limits": [
+      5000,
+      5000,
+      5000
+    ],
+    "joint_commands_each_robot": [
+      60004,
+      60004,
+      60004
+    ],
+    "carrier_targets_each_robot_by_id": [
+      99874,
+      99874,
+      99874
+    ],
+    "joint_target_getters_each_kind_by_id": [
+      120008,
+      120008,
+      120008
+    ],
+    "camera_query_limits_by_id": [
+      2400,
+      3600
+    ],
+    "evaluation_horizon_s": 500.0000260770321,
+    "camera_query_limits": [
+      6000000,
+      6000000,
+      6000000
+    ],
+    "soft_resource_wall": true
+  },
+  "schedule": {
+    "rows": [
+      {
+        "robot": 2,
+        "local": 38,
+        "global_id": 129,
+        "start": 0.0,
+        "end": 10.605,
+        "travel": 5.739,
+        "arm": 4.867,
+        "departure": 0.0
+      },
+      {
+        "robot": 1,
+        "local": 39,
+        "global_id": 126,
+        "start": 0.0,
+        "end": 12.729,
+        "travel": 7.829,
+        "arm": 4.9,
+        "departure": 0.0
+      },
+      {
+        "robot": 0,
+        "local": 36,
+        "global_id": 110,
+        "start": 0.0,
+        "end": 15.539,
+        "travel": 9.739,
+        "arm": 5.8,
+        "departure": 0.0
+      },
+      {
+        "robot": 2,
+        "local": 1,
+        "global_id": 75,
+        "start": 10.605,
+        "end": 19.171,
+        "travel": 1.525,
+        "arm": 3.713,
+        "departure": 3.327
+      },
+      {
+        "robot": 1,
+        "local": 33,
+        "global_id": 94,
+        "start": 12.729,
+        "end": 21.147,
+        "travel": 1.656,
+        "arm": 3.308,
+        "departure": 3.454
+      },
+      {
+        "robot": 0,
+        "local": 18,
+        "global_id": 112,
+        "start": 15.539,
+        "end": 24.806,
+        "travel": 0.706,
+        "arm": 4.301,
+        "departure": 4.26
+      },
+      {
+        "robot": 2,
+        "local": 26,
+        "global_id": 17,
+        "start": 19.171,
+        "end": 27.461,
+        "travel": 0.662,
+        "arm": 3.915,
+        "departure": 3.713
+      },
+      {
+        "robot": 1,
+        "local": 42,
+        "global_id": 118,
+        "start": 21.147,
+        "end": 28.714,
+        "travel": 0.776,
+        "arm": 3.483,
+        "departure": 3.308
+      },
+      {
+        "robot": 0,
+        "local": 15,
+        "global_id": 136,
+        "start": 24.806,
+        "end": 34.902,
+        "travel": 1.508,
+        "arm": 4.286,
+        "departure": 4.301
+      },
+      {
+        "robot": 1,
+        "local": 45,
+        "global_id": 46,
+        "start": 28.714,
+        "end": 38.014,
+        "travel": 2.36,
+        "arm": 3.458,
+        "departure": 3.483
+      },
+      {
+        "robot": 2,
+        "local": 24,
+        "global_id": 137,
+        "start": 27.461,
+        "end": 38.341,
+        "travel": 3.553,
+        "arm": 3.413,
+        "departure": 3.915
+      },
+      {
+        "robot": 0,
+        "local": 27,
+        "global_id": 122,
+        "start": 34.902,
+        "end": 44.848,
+        "travel": 1.376,
+        "arm": 4.285,
+        "departure": 4.286
+      },
+      {
+        "robot": 1,
+        "local": 11,
+        "global_id": 20,
+        "start": 38.014,
+        "end": 45.837,
+        "travel": 0.771,
+        "arm": 3.594,
+        "departure": 3.458
+      },
+      {
+        "robot": 2,
+        "local": 6,
+        "global_id": 83,
+        "start": 38.341,
+        "end": 46.977,
+        "travel": 1.55,
+        "arm": 3.674,
+        "departure": 3.413
+      },
+      {
+        "robot": 0,
+        "local": 0,
+        "global_id": 104,
+        "start": 44.848,
+        "end": 54.207,
+        "travel": 0.786,
+        "arm": 4.288,
+        "departure": 4.285
+      },
+      {
+        "robot": 2,
+        "local": 23,
+        "global_id": 23,
+        "start": 46.977,
+        "end": 55.334,
+        "travel": 0.805,
+        "arm": 3.878,
+        "departure": 3.674
+      },
+      {
+        "robot": 1,
+        "local": 16,
+        "global_id": 103,
+        "start": 45.837,
+        "end": 60.943,
+        "travel": 7.306,
+        "arm": 4.206,
+        "departure": 3.594
+      },
+      {
+        "robot": 2,
+        "local": 22,
+        "global_id": 49,
+        "start": 55.334,
+        "end": 64.988,
+        "travel": 2.393,
+        "arm": 3.382,
+        "departure": 3.878
+      },
+      {
+        "robot": 0,
+        "local": 30,
+        "global_id": 32,
+        "start": 54.207,
+        "end": 65.995,
+        "travel": 3.201,
+        "arm": 4.299,
+        "departure": 4.288
+      },
+      {
+        "robot": 1,
+        "local": 47,
+        "global_id": 47,
+        "start": 60.943,
+        "end": 69.562,
+        "travel": 1.185,
+        "arm": 3.772,
+        "departure": 3.662
+      },
+      {
+        "robot": 2,
+        "local": 19,
+        "global_id": 73,
+        "start": 64.988,
+        "end": 73.355,
+        "travel": 1.337,
+        "arm": 3.648,
+        "departure": 3.382
+      },
+      {
+        "robot": 0,
+        "local": 10,
+        "global_id": 8,
+        "start": 65.995,
+        "end": 75.148,
+        "travel": 0.564,
+        "arm": 4.29,
+        "departure": 4.299
+      },
+      {
+        "robot": 1,
+        "local": 40,
+        "global_id": 69,
+        "start": 69.562,
+        "end": 78.006,
+        "travel": 0.97,
+        "arm": 3.702,
+        "departure": 3.772
+      },
+      {
+        "robot": 2,
+        "local": 5,
+        "global_id": 7,
+        "start": 73.355,
+        "end": 81.614,
+        "travel": 0.732,
+        "arm": 3.879,
+        "departure": 3.648
+      },
+      {
+        "robot": 0,
+        "local": 12,
+        "global_id": 88,
+        "start": 75.148,
+        "end": 86.162,
+        "travel": 2.433,
+        "arm": 4.291,
+        "departure": 4.29
+      },
+      {
+        "robot": 1,
+        "local": 4,
+        "global_id": 93,
+        "start": 78.006,
+        "end": 86.982,
+        "travel": 1.433,
+        "arm": 3.841,
+        "departure": 3.702
+      },
+      {
+        "robot": 2,
+        "local": 35,
+        "global_id": 25,
+        "start": 81.614,
+        "end": 90.82,
+        "travel": 1.526,
+        "arm": 3.801,
+        "departure": 3.879
+      },
+      {
+        "robot": 0,
+        "local": 14,
+        "global_id": 36,
+        "start": 86.162,
+        "end": 95.826,
+        "travel": 1.085,
+        "arm": 4.287,
+        "departure": 4.291
+      },
+      {
+        "robot": 2,
+        "local": 29,
+        "global_id": 9,
+        "start": 90.82,
+        "end": 100.692,
+        "travel": 2.153,
+        "arm": 3.917,
+        "departure": 3.801
+      },
+      {
+        "robot": 0,
+        "local": 20,
+        "global_id": 12,
+        "start": 95.826,
+        "end": 105.688,
+        "travel": 1.341,
+        "arm": 4.235,
+        "departure": 4.287
+      },
+      {
+        "robot": 2,
+        "local": 3,
+        "global_id": 97,
+        "start": 100.692,
+        "end": 113.78,
+        "travel": 5.268,
+        "arm": 3.902,
+        "departure": 3.917
+      },
+      {
+        "robot": 1,
+        "local": 32,
+        "global_id": 86,
+        "start": 86.982,
+        "end": 114.115,
+        "travel": 19.236,
+        "arm": 4.055,
+        "departure": 3.841
+      },
+      {
+        "robot": 0,
+        "local": 8,
+        "global_id": 138,
+        "start": 105.688,
+        "end": 116.327,
+        "travel": 2.132,
+        "arm": 4.272,
+        "departure": 4.235
+      },
+      {
+        "robot": 1,
+        "local": 17,
+        "global_id": 58,
+        "start": 114.115,
+        "end": 122.817,
+        "travel": 0.809,
+        "arm": 4.033,
+        "departure": 3.861
+      },
+      {
+        "robot": 2,
+        "local": 2,
+        "global_id": 101,
+        "start": 113.78,
+        "end": 124.248,
+        "travel": 2.578,
+        "arm": 4.08,
+        "departure": 3.81
+      },
+      {
+        "robot": 0,
+        "local": 37,
+        "global_id": 52,
+        "start": 116.327,
+        "end": 126.409,
+        "travel": 1.547,
+        "arm": 4.262,
+        "departure": 4.272
+      },
+      {
+        "robot": 2,
+        "local": 9,
+        "global_id": 43,
+        "start": 124.248,
+        "end": 133.144,
+        "travel": 0.717,
+        "arm": 4.099,
+        "departure": 4.08
+      },
+      {
+        "robot": 1,
+        "local": 49,
+        "global_id": 114,
+        "start": 122.817,
+        "end": 133.279,
+        "travel": 2.608,
+        "arm": 3.821,
+        "departure": 4.033
+      },
+      {
+        "robot": 0,
+        "local": 25,
+        "global_id": 38,
+        "start": 126.409,
+        "end": 136.013,
+        "travel": 1.067,
+        "arm": 4.274,
+        "departure": 4.262
+      },
+      {
+        "robot": 1,
+        "local": 41,
+        "global_id": 60,
+        "start": 133.279,
+        "end": 141.807,
+        "travel": 0.688,
+        "arm": 4.019,
+        "departure": 3.821
+      },
+      {
+        "robot": 2,
+        "local": 43,
+        "global_id": 11,
+        "start": 133.144,
+        "end": 143.051,
+        "travel": 1.766,
+        "arm": 4.043,
+        "departure": 4.099
+      },
+      {
+        "robot": 1,
+        "local": 21,
+        "global_id": 14,
+        "start": 141.807,
+        "end": 151.861,
+        "travel": 2.067,
+        "arm": 3.968,
+        "departure": 4.019
+      },
+      {
+        "robot": 2,
+        "local": 46,
+        "global_id": 123,
+        "start": 143.051,
+        "end": 153.056,
+        "travel": 1.875,
+        "arm": 4.088,
+        "departure": 4.043
+      },
+      {
+        "robot": 1,
+        "local": 44,
+        "global_id": 54,
+        "start": 151.861,
+        "end": 162.493,
+        "travel": 2.816,
+        "arm": 3.847,
+        "departure": 3.968
+      },
+      {
+        "robot": 2,
+        "local": 28,
+        "global_id": 57,
+        "start": 153.056,
+        "end": 163.778,
+        "travel": 2.544,
+        "arm": 4.09,
+        "departure": 4.088
+      },
+      {
+        "robot": 0,
+        "local": 34,
+        "global_id": 29,
+        "start": 136.013,
+        "end": 169.155,
+        "travel": 25.168,
+        "arm": 3.7,
+        "departure": 4.274
+      },
+      {
+        "robot": 2,
+        "local": 7,
+        "global_id": 91,
+        "start": 163.778,
+        "end": 174.452,
+        "travel": 2.771,
+        "arm": 3.813,
+        "departure": 4.09
+      },
+      {
+        "robot": 1,
+        "local": 31,
+        "global_id": 74,
+        "start": 162.493,
+        "end": 174.547,
+        "travel": 4.43,
+        "arm": 3.777,
+        "departure": 3.847
+      },
+      {
+        "robot": 0,
+        "local": 13,
+        "global_id": 35,
+        "start": 169.155,
+        "end": 177.628,
+        "travel": 0.738,
+        "arm": 3.999,
+        "departure": 3.736
+      },
+      {
+        "robot": 1,
+        "local": 48,
+        "global_id": 85,
+        "start": 174.547,
+        "end": 202.767,
+        "travel": 20.728,
+        "arm": 3.715,
+        "departure": 3.777
+      }
+    ],
+    "remaining": [],
+    "time_by_robot": [
+      177.62766141786045,
+      202.76692755671363,
+      174.45229673173577
+    ],
+    "witnesses": [
+      {
+        "robot": 2,
+        "first": true,
+        "task": 38,
+        "carrier_intervals": 692,
+        "geometry_samples": 26,
+        "geometry_findings": [],
+        "measurements": 812,
+        "endpoint_error_m": 2.670536187692998e-08
+      },
+      {
+        "robot": 1,
+        "first": true,
+        "task": 39,
+        "carrier_intervals": 943,
+        "geometry_samples": 32,
+        "geometry_findings": [],
+        "measurements": 1063,
+        "endpoint_error_m": 9.594162052682144e-08
+      },
+      {
+        "robot": 0,
+        "first": true,
+        "task": 36,
+        "carrier_intervals": 1172,
+        "geometry_samples": 38,
+        "geometry_findings": [],
+        "measurements": 1292,
+        "endpoint_error_m": 5.9435415992663215e-08
+      },
+      {
+        "robot": 2,
+        "first": false,
+        "task": 1,
+        "carrier_intervals": 186,
+        "geometry_samples": 13,
+        "geometry_findings": [],
+        "measurements": 186,
+        "endpoint_error_m": 4.893570231559842e-08
+      },
+      {
+        "robot": 1,
+        "first": false,
+        "task": 33,
+        "carrier_intervals": 202,
+        "geometry_samples": 14,
+        "geometry_findings": [],
+        "measurements": 202,
+        "endpoint_error_m": 9.52330549004547e-08
+      },
+      {
+        "robot": 0,
+        "first": false,
+        "task": 18,
+        "carrier_intervals": 88,
+        "geometry_samples": 11,
+        "geometry_findings": [],
+        "measurements": 88,
+        "endpoint_error_m": 1.0067600291229589e-08
+      }
+    ],
+    "occupied_peer": {
+      "robot": 1,
+      "local": 39,
+      "peer_at_same_task": 0,
+      "selection": "start_blocked",
+      "direct_blockers": [
+        "peer"
+      ]
+    }
+  }
+}
