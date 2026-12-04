@@ -505,6 +505,12 @@ _FACTS_TENSOR_FIELD_SPECS: tuple[
     ("consume_once_token", ("E",), torch.int64),
 )
 
+_CYCLE_FACT_SPECS = (
+    ("robot_ready", ("E", "M"), torch.bool),
+    ("retraction_pending", ("E", "M"), torch.bool),
+)
+
+
 _FACTS_PUBLIC_FIELD_ORDER: tuple[str, ...] = (
     "schema_version",
     "producer_contract_version",
@@ -601,10 +607,13 @@ class ExecutionTransitionFacts:
                 schema_version=EXECUTION_TRANSITION_FACTS_SCHEMA_VERSION,
             )
         actual_keys = set(values)
-        expected_keys = set(_FACTS_PUBLIC_FIELD_ORDER)
+        cycle_fields = tuple(name for name, _, _ in _CYCLE_FACT_SPECS)
+        has_cycle = any(name in actual_keys for name in cycle_fields)
+        field_order = _FACTS_PUBLIC_FIELD_ORDER + (cycle_fields if has_cycle else ())
+        expected_keys = set(field_order)
         unexpected = tuple(sorted(actual_keys - expected_keys, key=repr))
         missing = tuple(
-            name for name in _FACTS_PUBLIC_FIELD_ORDER if name not in actual_keys
+            name for name in field_order if name not in actual_keys
         )
         if unexpected:
             derived = tuple(
@@ -735,7 +744,7 @@ class ExecutionTransitionFacts:
                 schema_version=EXECUTION_TRANSITION_FACTS_SCHEMA_VERSION,
             )
         protected: dict[str, _ProtectedTensor] = {}
-        for name, symbols, dtype in _FACTS_TENSOR_FIELD_SPECS:
+        for name, symbols, dtype in _FACTS_TENSOR_FIELD_SPECS + (_CYCLE_FACT_SPECS if has_cycle else ()):
             protected[name] = _ProtectedTensor.capture(
                 values[name],
                 field_name=name,
@@ -848,9 +857,9 @@ class ExecutionTransitionFacts:
                 actual=type(self._tensor_snapshots),
                 schema_version=EXECUTION_TRANSITION_FACTS_SCHEMA_VERSION,
             )
-        if tuple(self._tensor_snapshots) != tuple(
-            name for name, _, _ in _FACTS_TENSOR_FIELD_SPECS
-        ):
+        legacy_names = tuple(name for name, _, _ in _FACTS_TENSOR_FIELD_SPECS)
+        cycle_names = tuple(name for name, _, _ in _CYCLE_FACT_SPECS)
+        if tuple(self._tensor_snapshots) not in (legacy_names, legacy_names + cycle_names):
             raise FinalizedSnapshotMutationError(
                 "execution facts tensor field order changed after construction",
                 failure_code="snapshot_metadata",
@@ -1041,7 +1050,7 @@ class ExecutionTransitionFacts:
             "producer_contract_version": self.producer_contract_version,
             "producer_id": self.producer_id,
         }
-        for name, _, _ in _FACTS_TENSOR_FIELD_SPECS:
+        for name in self._tensor_snapshots:
             values[name] = self._clone_tensor(name)
         return MappingProxyType(values)
 
@@ -2862,7 +2871,7 @@ _FAILURE_TERMINATION_SEMANTICS = {
         TerminationReason.NONE.name,
     ),
     "physical_terminal_mapping_boundary": (
-        "all_tasks_completed=>ALL_TASKS_COMPLETED",
+        "all_tasks_completed_and_no_pending_required_retraction=>ALL_TASKS_COMPLETED",
         "all_tasks_completed_or_team_infeasible=>"
         "NO_FEASIBLE_TASKS_REMAIN",
         "time_limit_reached=>TIME_LIMIT",

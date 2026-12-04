@@ -55,8 +55,10 @@ class SurfaceExecution:
 
 
 class SurfaceContract(SurfaceExecution, C1Representative):
-    def __init__(self,horizon,*,task_wall=None,owned_wall=None,input_path=INPUT,carrier_profile=None):
+    def __init__(self,horizon,*,task_wall=None,owned_wall=None,input_path=INPUT,carrier_profile=None,
+                 observation_vnext=False):
         self.input_path=Path(input_path).resolve()
+        self.observation_vnext=observation_vnext
         if self.input_path not in (INPUT.resolve(),UNIFIED.resolve(),REVIEWED.resolve(),PREPARED.resolve(),ROUTED.resolve(),S2A.resolve(),S2A_EXTERNAL.resolve(),S2A_ASSIGNED.resolve(),R4.resolve(),R5B.resolve(),*POINT_INPUTS):
             raise ValueError('Unknown versioned surface input')
         settings=json.loads(self.input_path.read_bytes())
@@ -146,6 +148,12 @@ class SurfaceContract(SurfaceExecution, C1Representative):
         return dict(LayoutBTrainingContract.profile_manifest(self),training=False,strongest_pass='CPU prepared surface tasks',
                     method=self.METHOD,actual=self.settings['actual'],capacity=self.settings['capacity'],
                     **(dict(post_off_tail_budget='remaining_D12_W8_plus_delivery_10s_v1') if self.post_off_d12_budget else {}))
+
+    def build_spatial_allocation(self, team_context):
+        if self.observation_vnext:
+            from _cr12_spatial_allocation import CR12SpatialAllocation
+            return CR12SpatialAllocation(self.scenario, team_context)
+        return None
 
     def execution_conditions(self):
         return dict(LayoutBTrainingContract.execution_conditions(self),qualification_scope='M3/N4 surface inputs')
@@ -281,13 +289,26 @@ def select_s4_p1_profile(record):
     record['s4_native_profile'] = 's4_a_p1_first_transport_v1'
 
 
-def natural_record(path,folder,horizon,task_wall,owned_wall,carrier_profile=None):
+def natural_record(path,folder,horizon,task_wall,owned_wall,carrier_profile=None,observation_vnext=False):
     if not all(np.isfinite(v) and v>0 for v in (task_wall,owned_wall)) or owned_wall<=120:
         raise ValueError('Supply the request wall and an App wall including closeout time')
-    c=SurfaceContract(horizon,task_wall=task_wall,owned_wall=owned_wall,input_path=path,carrier_profile=carrier_profile)
+    c=SurfaceContract(horizon,task_wall=task_wall,owned_wall=owned_wall,input_path=path,carrier_profile=carrier_profile,
+                      observation_vnext=observation_vnext)
     record=frozen(c,folder)
     record.update(surface_budget=dict(horizon=horizon,task_wall=task_wall,owned_wall=owned_wall),
         nearest_reward_ledger=True)
+    if observation_vnext:
+        record['surface_budget']['observation_vnext'] = True
+        sources = [Path(__file__).with_name(name) for name in (
+            '_cr12_observation_features.py', '_cr12_spatial_allocation.py', '_cr12_route_admission.py',
+            '_cr12_multi_robot_control.py', '_cr12_pose_control.py', '_cr12_multi_robot_runtime.py',
+            '_cr12_multi_robot_bridge.py', '_cr12_m2_a_representative.py', 'prepare_cr12_vnext_cycle.py')]
+        sources.extend(TASK_SOURCE / (name + '.py') for name in (
+            'assignment_observation_vnext', 'assignment_bounded_policy_representation', 'assignment_lifecycle_transaction_runtime',
+            'assignment_initial_claim_runtime', 'assignment_event_policy_decision', 'assignment_event_terminal_critic_sidecar',
+            'assignment_event_profile_runtime_domain', 'assignment_event_proposal_adapter'))
+        for source in sources:
+            record['direct_input_sha256'][source.relative_to(ROOT).as_posix()] = hashlib.sha256(source.read_bytes()).hexdigest()
     if carrier_profile is not None:
         record['surface_budget']['carrier_profile'] = json.loads(c.scenario.carrier_profile_bytes)
         for name in ('_cr12_layout_b_profile.py', '_cr12_shared_task_scenario.py',

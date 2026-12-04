@@ -726,6 +726,10 @@ class EventPolicyEvidenceSnapshot:
         return self._source_window_identity
 
     @property
+    def robot_ready(self) -> torch.Tensor:
+        return self._source_publication.lifecycle_state.robot_ready
+
+    @property
     def physical_evidence(self) -> EventPolicyPhysicalProblemEvidenceV2:
         return self._physical_evidence
 

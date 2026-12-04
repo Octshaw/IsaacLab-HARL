@@ -566,6 +566,7 @@ class EventProposalAdapter:
 
         task_state = state.task_state
         robot_state = state.robot_state
+        robot_ready = state.robot_ready
         ownership = state.ownership
         failed_pairs = state.cumulative_failed_pairs
         terminated = publication.terminated
@@ -608,7 +609,7 @@ class EventProposalAdapter:
                 elif robot == int(RobotLifecycleState.NEEDS_ASSIGNMENT):
                     if action == NO_CLAIM:
                         status = _EventProposalInterpretation.PROPOSAL_NO_CLAIM
-                    elif row_terminal or owned_active:
+                    elif row_terminal or owned_active or not bool(robot_ready[env_row, robot_id]):
                         status = _EventProposalInterpretation.INVALID_ROBOT_STATE
                     elif int(ownership[env_row, action].item()) != NO_CLAIM:
                         status = _EventProposalInterpretation.TASK_OWNED

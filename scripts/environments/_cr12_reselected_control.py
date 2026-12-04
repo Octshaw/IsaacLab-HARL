@@ -34,6 +34,29 @@ def planning_domain(limits):
 
 def arc_steps(q0,q1):return max(1,math.ceil(1.875*float(np.max(np.abs(np.asarray(q1)-q0)))/NOMINAL_SPEED/pc.DT))
 
+def joint_arc_intervals(q0, q1, work):
+    if work is None:
+        return arc_steps(q0, q1)
+    from _cr12_bounded_motion import duration
+    travel = float(np.max(np.abs(np.asarray(q1) - q0)))
+    return max(1, math.ceil(duration(travel, work['joint_reference_rad_s'], work['joint_acceleration_rad_s2'])/pc.DT))
+
+
+def solve_endpoint(fk, goal, seed, domain):
+    """Solve and quantize with the actual reference's endpoint acceptance."""
+    lo, hi = domain
+    def residual(q):
+        pose = fk(q)
+        return np.r_[goal[:3, 3] - pose[:3, 3], Rotation.from_matrix(goal[:3, :3] @ pose[:3, :3].T).as_rotvec()]
+    solved = least_squares(residual, np.clip(np.asarray(seed, float), lo, hi), bounds=(lo, hi),
+                           max_nfev=500, xtol=1e-12, ftol=1e-12, gtol=1e-12)
+    q1 = solved.x.astype(np.float32).astype(float)
+    endpoint = fk(q1)
+    error = pc.pose_error(endpoint, goal)
+    if error[0] > pc.POSITION_TOLERANCE or error[1] > pc.ANGLE_TOLERANCE:
+        raise pc.PoseCheckError('COMMAND_REJECTED', 'Selected endpoint does not recover original goal', endpoint_error=error)
+    return q1, endpoint, error, int(solved.nfev)
+
 def positioning_cap(limits):
     # Existing actual guard permits hard-domain +/- .001; endpoints use the
     # original .02 command margin. Covers actual-start variation without a new
@@ -66,29 +89,14 @@ class ActualStartReference:
         self.model=model;self.base=pc._transform(sample['body_poses']['agv']).copy()
         self.q0=pc._array(sample['q'],(6,),'actual q0');self.goal=pc._transform(goal).copy()
         self.initial=pc.scanner_from_ee(sample['body_poses']['link_6'])
-        lo,hi=planning_domain(limits)
-        def residual(q):
-            pose=self.fk(q)
-            return np.r_[self.goal[:3,3]-pose[:3,3],Rotation.from_matrix(self.goal[:3,:3]@pose[:3,:3].T).as_rotvec()]
-        solved=least_squares(residual,np.clip(np.asarray(seed,float),lo,hi),bounds=(lo,hi),max_nfev=500,xtol=1e-12,ftol=1e-12,gtol=1e-12)
-        self.q1=solved.x.astype(np.float32).astype(float)
-        self.endpoint=self.fk(self.q1);self.endpoint_error=pc.pose_error(self.endpoint,self.goal)
-        # Original target tolerance; no new precision or solver-success gate.
-        if self.endpoint_error[0]>pc.POSITION_TOLERANCE or self.endpoint_error[1]>pc.ANGLE_TOLERANCE:
-            raise pc.PoseCheckError('COMMAND_REJECTED','Selected endpoint does not recover original goal',endpoint_error=self.endpoint_error)
-        self.arc_steps=arc_steps(self.q0,self.q1)
+        self.domain=planning_domain(limits)
+        self.q1,self.endpoint,self.endpoint_error,self.nfev=solve_endpoint(self.fk,self.goal,seed,self.domain)
         from _cr12_speed_integration import work_for
         self.work=work_for(scenario,robot)
-        allowance=SETTLE_STEPS
-        if self.work:
-            from _cr12_bounded_motion import duration
-            travel=float(np.max(abs(self.q1-self.q0)))
-            self.arc_steps=max(1,math.ceil(duration(travel,self.work['joint_reference_rad_s'],
-                                 self.work['joint_acceleration_rad_s2'])/pc.DT))
-            allowance=scenario.work_motion['positioning_after_bridge_intervals']
+        self.arc_steps=joint_arc_intervals(self.q0,self.q1,self.work)
+        allowance=scenario.work_motion['positioning_after_bridge_intervals'] if self.work else SETTLE_STEPS
         self.reference_steps=self.arc_steps+BRIDGE_STEPS
         self.total_steps=self.reference_steps+allowance
-        self.nfev=int(solved.nfev);self.domain=(lo,hi)
         for a in (self.base,self.q0,self.q1,self.goal,self.initial,self.endpoint):a.setflags(write=False)
     def fk(self,q):return pc.scanner_from_ee(self.model.forward(q,self.base)['link_6'])
     def joint(self,n):return self.q0+smooth(n/self.arc_steps)*(self.q1-self.q0)

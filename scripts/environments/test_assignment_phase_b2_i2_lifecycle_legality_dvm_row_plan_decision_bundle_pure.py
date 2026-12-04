@@ -178,6 +178,8 @@ def _publication(*, E: int, M: int, N: int, tensors, domain=None, serial: int = 
     task, robot, owner, failed, completed, reason = tensors
     store_state = LIFECYCLE._LifecycleStoreState(
         version=serial,
+        robot_ready=LIFECYCLE._legacy_idle_ready(robot),
+        retraction_pending=torch.zeros_like(robot, dtype=torch.bool),
         task_state=task,
         robot_state=robot,
         ownership=owner,

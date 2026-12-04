@@ -82,7 +82,7 @@ class MultiRobotLifecycleBridge:
                  on_new_binding, camera_config, arm_reach_m, emit=None, preclaim_validator=None,
                  scenario=None, proposal_method='nearest', solver_seed=None, business_interval_limit=None, learning=None,
                  frozen_policy=None, episode_horizon=None, nearest_reward_path=None, initial_task_ids=None, followup_task_ids=None,
-                 spatial_allocation=None, route_proposal_conflict=None):
+                 spatial_allocation=None, route_proposal_conflict=None, execution_context=None):
         if not callable(problem_provider) or not callable(on_new_binding):
             raise TypeError('Actual problem provider and binding consumer are required')
         if not math.isfinite(float(arm_reach_m)) or arm_reach_m <= 0:
@@ -96,6 +96,13 @@ class MultiRobotLifecycleBridge:
         self.route_proposal_conflict = route_proposal_conflict
         self._route_open = None
         self.spatial_allocation = spatial_allocation
+        self.execution_context = execution_context
+        self._retraction_receipts = {}
+        self.vnext_open = None
+        self._observation_geometry = None
+        self._execution_features = None
+        self._use_vnext_features = execution_context is not None and getattr(
+            execution_context.profile, 'vnext_features', True)
         self._spatial_open = None
         self.scenario = scenario
         self.M,self.N=(2,4) if scenario is None else (scenario.robot_count,scenario.task_count)
@@ -239,7 +246,11 @@ class MultiRobotLifecycleBridge:
         if self.initialized and (self.last_outcome is None or not bool(self.last_outcome.terminated.any())
                 or self.counts['logical_rebuild_count']):
             raise RuntimeError('Only the final team terminal may rebuild')
-        with self.port.episode_rebuild(selected_env_ids=_i([0]),
+        initial = {}
+        if self.execution_context is not None:
+            ready = [False] * self.M if self.initialized else self.execution_context.initial_robot_ready()
+            initial['initial_robot_ready'] = _b([ready])
+        with self.port.episode_rebuild(selected_env_ids=_i([0]), **initial,
                 initial_task_state=_i([[int(C.TaskLifecycleState.AVAILABLE)]*self.N]),
                 initial_robot_state=_i([[int(C.RobotLifecycleState.NEEDS_ASSIGNMENT)]*self.M]),
                 initial_ownership=_i([[-1]*self.N])) as reset:
@@ -269,13 +280,38 @@ class MultiRobotLifecycleBridge:
                 self._emit('m2_binding', robot_id=robot, binding=binding.summary(), proof=proof.summary())
         return tuple(binding for binding, _ in choices)
 
+    def _feature_geometry(self, owned):
+        key = (tuple(self._samples[0]['clock']), tuple(owned))
+        if self._observation_geometry is None or self._observation_geometry[0] != key:
+            spatial = self.spatial_allocation.snapshot(self._samples, owned, observation=True)
+            self._observation_geometry = key, spatial
+        return self._observation_geometry[1]
+
+    def _vnext_features(self, spatial, owned, ready, pending, legal=None):
+        from _cr12_observation_features import ExecutionFeatures
+        from isaaclab_tasks.direct.scan_mobile_manipulator.assignment_observation_vnext import capture_features
+        ctx = self.execution_context
+        if self._execution_features is None:
+            self._execution_features = ExecutionFeatures(self.scenario, ctx.profile.departure_waypoints)
+        values = self._execution_features.capture(ctx.slots, owned_tasks=owned, robot_ready=ready,
+            retraction_pending=pending, remaining_block_intervals=0)
+        bounds = self.scenario._document['workpiece']['expected_world_bounds']
+        values.update(center=np.asarray(bounds, dtype=np.float64).mean(axis=0),
+                      spatial_blocked=spatial.blocked, station_xy=spatial.station_xy,
+                      reserved_station=spatial.reserved_station, start_disk=spatial.start_disk)
+        if legal is not None:
+            values['nominal'], values['nominal_valid'] = self._execution_features.candidates(ctx.slots, legal)
+            values['target_gaps'] = spatial.target_gaps(legal)
+        return capture_features({k: np.asarray(v)[None] for k, v in values.items()}, device='cpu')
+
     def capture_learning_bundle(self):
         problem = self.assignment_problem()
         publication = self.current()
         if self.spatial_allocation is not None:
             tasks = [self.adapter.binding_for(r) for r in self.robot_ids]
             owned = [None if b is None else b.task_id for b in tasks]
-            spatial = self.spatial_allocation.snapshot(self._samples, owned)
+            spatial = (self._feature_geometry(owned) if self._use_vnext_features else
+                       self.spatial_allocation.snapshot(self._samples, owned))
             problem.update(spatial_blocked=_b(spatial.blocked).unsqueeze(0),
                            spatial_conflicts=self.spatial_allocation.conflicts)
             if self.route_proposal_conflict is not None:
@@ -288,6 +324,11 @@ class MultiRobotLifecycleBridge:
             current_open_window_view=self.domain.interstep_fence_read_port.read(), physical_evidence=physical,
             scale_contract=self.scale)
         bundle = PD.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+        if self._use_vnext_features:
+            legal = (bundle.available_actions_bool[..., :self.N] & bundle.decision_valid_mask)[0].numpy()
+            state = publication.lifecycle_state
+            self.vnext_open = bundle, self._vnext_features(spatial, owned, state.robot_ready[0].tolist(),
+                state.retraction_pending[0].tolist(), legal)
         if self.spatial_allocation is not None:
             self._spatial_open = (bundle, self._samples[0]['clock'][0], spatial.reasons, owned)
         return bundle
@@ -468,6 +509,9 @@ class MultiRobotLifecycleBridge:
                 state=evidence.source_publication.lifecycle_state
                 row['open_lifecycle']={name:plain(getattr(state,name)) for name in
                     ('ownership','robot_state','task_state','cumulative_failed_pairs')}
+                if self.execution_context is not None:
+                    row['open_lifecycle'].update(robot_ready=plain(state.robot_ready),
+                                                 retraction_pending=plain(state.retraction_pending))
             if self.scenario is not None:
                 row.pop('nearest')
                 row.update(scenario=self.scenario.identity(), solver_proposal=plain(proposal),
@@ -551,6 +595,14 @@ class MultiRobotLifecycleBridge:
         self.adapter._idle_matches(self.current(), robot)
         return self._admission
 
+    def require_retraction_write(self, robot, receipt, step=None):
+        """Authorize only this old Pair's tail under the current unowned D12 admission."""
+        admission = self.require_idle(robot, step)
+        if (receipt is None or self._retraction_receipts.get(robot) is not receipt
+                or not bool(admission.admitted_publication.lifecycle_state.retraction_pending[0, robot])):
+            raise RuntimeError('Retraction requires the pending delivered Pair of this robot')
+        return admission
+
     def close_task_writes(self, robots):
         if any(r not in self.robot_ids for r in robots): raise ValueError('Unknown robot')
         self._closed_robot_writes.update(robots)
@@ -627,6 +679,9 @@ class MultiRobotLifecycleBridge:
             proof=owner.eligible_to_cancel(ids,hold_verified=physical['holding'])
             prepared[robot]=dict(ids=ids,revision=proof['evidence_revision'],holding=True,cancelled=True)
         will_finish = self.counts['completion_count'] + len(complete) == self.N
+        if self.execution_context is not None:
+            will_finish = will_finish and not any(
+                physical_boundaries[r]['retraction_pending'] for r in self.robot_ids)
         if will_finish and any(physical_boundaries[r].get('joint_pending') is not False for r in self.robot_ids):
             raise RuntimeError('Final team completion requires both final actual feedbacks')
         boundaries, data, camera_facts = {}, {}, {}
@@ -646,7 +701,17 @@ class MultiRobotLifecycleBridge:
                 custody = prepared[robot]['custody']
                 data[robot] = A.RawCaptureCustody(rgba=custody['rgba'], metadata=custody['metadata'],
                     depth=custody.get('depth'), xyz_world=custody.get('xyz_world'))
+        terminal_inputs = None
+        if self._use_vnext_features:
+            # Physical data are still in the old Stage. Remove commitments consumed by this transaction.
+            binding = [self.adapter.binding_for(r) for r in self.robot_ids]
+            owned = [None if b is None or r in complete or r in cancelled else b.task_id
+                     for r, b in enumerate(binding)]
+            terminal_inputs = self._vnext_features(self._feature_geometry(owned), owned,
+                [physical_boundaries[r]['robot_ready'] for r in self.robot_ids],
+                [physical_boundaries[r]['retraction_pending'] for r in self.robot_ids])
         physical = TS.capture_pre_reset_critic_physical_snapshot_v2(assignment_problem=self.assignment_problem(),
+            vnext_features=terminal_inputs,
             episode_progress_steps=_i([len(self.blocks)+1]), scale_contract=self.scale,
             physical_problem_source='copied current two-robot D12 native boundary')
         coverage = self._admission.admitted_publication.lifecycle_state.task_state == int(C.TaskLifecycleState.COMPLETED)
@@ -689,6 +754,13 @@ class MultiRobotLifecycleBridge:
         for robot in cancelled:
             row['boundaries'][robot]['joint_pending']=physical_boundaries[robot]['joint_pending']
         self.blocks.append(row)
+        if self.execution_context is not None:
+            state = outcome.published_view.lifecycle_state
+            row['vnext_cycle'] = dict(robot_ready=plain(state.robot_ready),
+                retraction_pending=plain(state.retraction_pending), termination_reason=plain(state.termination_reason),
+                physical=[{k: physical_boundaries[r].get(k) for k in
+                    ('robot_ready', 'retraction_pending', 'retraction_feedback_valid', 'hold_basis',
+                     'control_segment_id', 'joint_pending', 'holding')} for r in self.robot_ids])
         self.counts['blocks_completed'] += 1
         self._emit('m2_block_complete', **row)
         # Save/callbacks are outside guards. Failure preserves C/receipt/custody.
@@ -701,11 +773,17 @@ class MultiRobotLifecycleBridge:
                 hold_verified=physical_boundaries[robot]['holding'])
             self.counts['camera_retire_count'] += 1
             self.adapter.retire_request(receipt.binding, receipt)
+            if self.execution_context is not None and physical_boundaries[robot]['retraction_pending']:
+                self._retraction_receipts[robot] = receipt
             self.counts['adapter_retire_count'] += 1
             self._emit('m2_adapter_retired', robot_id=robot, receipt=receipt.summary())
             if getattr(self.scenario,'probe_completion',None) is not None:
                 self._probe_retired_receipts.append(receipt.summary())
-        stopped_horizon = terminal and bool(outcome.truncated.any()) and self.counts['completion_count'] != self.N
+        if self.execution_context is not None:
+            for robot in tuple(self._retraction_receipts):
+                if not physical_boundaries[robot]['retraction_pending']:
+                    del self._retraction_receipts[robot]
+        stopped_horizon = terminal and bool(outcome.truncated.any())
         if terminal and not stopped_horizon:
             self.reset()
             self.counts['logical_rebuild_count'] += 1

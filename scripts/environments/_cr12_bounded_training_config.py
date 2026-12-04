@@ -36,6 +36,7 @@ class TrainingConfig:
     instance_mode: str = "fixed"
     instance_seed: int = 0
     owned_wall_plan_s: int | None = None
+    observation_vnext: bool = False
 
     @classmethod
     def read(cls, path):
@@ -113,6 +114,7 @@ class TrainingConfig:
         if (not self.pool_file or episode==0) and taskset != self.taskset_sha256:
             raise ValueError("Configured taskset identity differs from scene input")
         contract.training_taskset_id = taskset
+        contract.observation_vnext = self.observation_vnext
         contract.recording_mode = self.recording_mode
         contract.training_horizon = self.horizon
         if frozen is not None and (frozen['observation_selection'] != self.scenario
@@ -124,6 +126,8 @@ class TrainingConfig:
 
     def record(self):
         values = asdict(self)
+        if not self.observation_vnext:
+            del values["observation_vnext"]
         if self.owned_wall_plan_s is None:
             del values['owned_wall_plan_s']
         for key, default in (('append_evidence', False), ('checkpoint_interval', 1), ('purpose', None), ('recording_mode', 'full'), ('pool_file',None), ('pool_sha256',None), ('instance_mode','fixed'), ('instance_seed',0), ('carrier_profile', None)):

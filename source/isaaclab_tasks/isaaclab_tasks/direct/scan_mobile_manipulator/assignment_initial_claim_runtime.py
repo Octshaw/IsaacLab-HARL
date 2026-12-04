@@ -456,6 +456,8 @@ class _InitialClaimSourceBaseline:
     _transition_generation: torch.Tensor = field(repr=False)
     _task_state: torch.Tensor = field(repr=False)
     _robot_state: torch.Tensor = field(repr=False)
+    _robot_ready: torch.Tensor = field(repr=False)
+    _retraction_pending: torch.Tensor = field(repr=False)
     _ownership: torch.Tensor = field(repr=False)
     _cumulative_failed_pairs: torch.Tensor = field(repr=False)
     _completion_count: torch.Tensor = field(repr=False)
@@ -496,6 +498,8 @@ class _InitialClaimSourceBaseline:
             ("_transition_generation", view.transition_generation),
             ("_task_state", state.task_state),
             ("_robot_state", state.robot_state),
+            ("_robot_ready", state.robot_ready),
+            ("_retraction_pending", state.retraction_pending),
             ("_ownership", state.ownership),
             ("_cumulative_failed_pairs", state.cumulative_failed_pairs),
             ("_completion_count", state.completion_count),
@@ -629,6 +633,8 @@ class _InitialClaimCandidate:
     selected_rows: tuple[int, ...]
     task_state: torch.Tensor = field(repr=False)
     robot_state: torch.Tensor = field(repr=False)
+    robot_ready: torch.Tensor = field(repr=False)
+    retraction_pending: torch.Tensor = field(repr=False)
     ownership: torch.Tensor = field(repr=False)
     cumulative_failed_pairs: torch.Tensor = field(repr=False)
     completion_count: torch.Tensor = field(repr=False)
@@ -664,6 +670,7 @@ class InitialClaimDeriver:
             )
         task = baseline._task_state.detach().clone().contiguous()
         robot = baseline._robot_state.detach().clone().contiguous()
+        ready = baseline._robot_ready.clone()
         owner = baseline._ownership.detach().clone().contiguous()
         failed = baseline._cumulative_failed_pairs.detach().clone().contiguous()
         requested = request._requested_task_by_robot
@@ -703,9 +710,9 @@ class InitialClaimDeriver:
                     )
                 seen_tasks.add(task_id)
                 robot_state = int(robot[domain_row, robot_id].item())
-                if robot_state != int(RobotLifecycleState.NEEDS_ASSIGNMENT):
+                if robot_state != int(RobotLifecycleState.NEEDS_ASSIGNMENT) or not bool(ready[domain_row, robot_id]):
                     raise InitialClaimRuntimeError(
-                        "claim robot is not NEEDS_ASSIGNMENT",
+                        "claim requires NEEDS_ASSIGNMENT and execution readiness",
                         failure_code="robot_not_assignable",
                         stage="claim_derivation",
                         env_id=env_value,
@@ -770,6 +777,8 @@ class InitialClaimDeriver:
             selected_rows=baseline.selected_rows,
             task_state=task,
             robot_state=robot,
+            robot_ready=ready & (robot != int(RobotLifecycleState.EXECUTING)),
+            retraction_pending=baseline._retraction_pending.clone(),
             ownership=owner,
             cumulative_failed_pairs=baseline._cumulative_failed_pairs.detach().clone().contiguous(),
             completion_count=baseline._completion_count.detach().clone().contiguous(),

@@ -18,7 +18,7 @@ import _cr12_pose_control as pc
 
 
 class TeamFixture:
-    def __init__(self, *, on_binding=None, initialize_camera=True):
+    def __init__(self, *, on_binding=None, initialize_camera=True, execution_context=None):
         self.stream = camera_q.Stream()
         self.products, self.targets, self.runtimes = {}, {}, {}
         for robot in (0, 1):
@@ -50,6 +50,7 @@ class TeamFixture:
             if on_binding is not None: on_binding(robot, binding, proof)
         self.bridge = B.MultiRobotLifecycleBridge(run_instance_id='SYNTHETIC_M2_PRODUCTION_CHAIN',
             problem_provider=fixed.assignment_problem, camera_team=self.team, on_new_binding=bind,
+            execution_context=execution_context,
             camera_config=SimpleNamespace(near_m=.01, far_m=10., horizontal_fov_deg=60.), arm_reach_m=3.,
             emit=lambda event, **payload: self.events.append((event, payload)))
         self.frame, self.source, self.wall, self.outer = 100, Fraction(5), 0., 0
@@ -113,10 +114,12 @@ class TeamFixture:
             self.stream.emit(camera_q.event('/Render/SYNTHETIC_OTHER_PRODUCT', self.frame, self.source))
             self.team.observe_outer(self.outer, self.wall)
 
-    def finish(self, complete=(), **kwargs):
+    def finish(self, complete=(), *, boundary_fields=None, **kwargs):
         step = self.bridge._last_step
         boundaries = {r: dict(physics_step=step, holding=True, native_valid=True,
             continuous_hold=True, joint_pending=False) for r in (0, 1)}
+        for robot, fields in (boundary_fields or {}).items():
+            boundaries[robot].update(fields)
         return self.bridge.finish_block(self.samples(step), boundaries, complete=complete, **kwargs)
 
     def close(self):
@@ -130,6 +133,68 @@ class MultiRobotBridgeTests(unittest.TestCase):
         fixture = TeamFixture(**kwargs)
         self.addCleanup(fixture.close)
         return fixture
+
+    def test_vnext_unowned_departure_requires_this_receipt_and_each_real_admission(self):
+        context=SimpleNamespace(initial_robot_ready=lambda:[True,True],profile=SimpleNamespace(vnext_features=False))
+        x=self.fixture(execution_context=context)
+        x.begin()
+        first_binding=x.bridge.adapter.binding_for(0)
+        x.start_capture((0,1)); x.data_off((0,)); x.intervals()
+        busy=dict(robot_ready=False,retraction_pending=False)
+        pending=dict(robot_ready=False,retraction_pending=True)
+        x.finish((0,),boundary_fields={0:pending,1:busy})
+        first_receipt=x.bridge.receipts[0]
+        with self.assertRaises(RuntimeError):
+            x.bridge.require_retraction_write(0,first_receipt)
+
+        decision=x.begin()
+        self.assertEqual(decision['effective'],[[-1,2]])
+        self.assertIsNone(x.bridge.adapter.binding_for(0))
+        first_ak=x.bridge.require_retraction_write(0,first_receipt,step=x.bridge._last_step)
+        self.assertIs(first_ak,x.bridge._admission)
+        for robot,receipt,step in [(1,first_receipt,x.bridge._last_step),(0,None,x.bridge._last_step),
+                                   (0,first_receipt,x.bridge._last_step-1)]:
+            with self.assertRaises(RuntimeError):
+                x.bridge.require_retraction_write(robot,receipt,step=step)
+        with self.assertRaises(RuntimeError):
+            x.bridge.require_task_write(0,first_binding)
+        x.intervals()
+        moving=dict(pending,holding=False,continuous_hold=False,hold_basis='retraction',
+                    retraction_feedback_valid=True,control_segment_id='departure:'+first_binding.capture_id)
+        x.finish(boundary_fields={0:moving,1:busy})
+        x.begin()
+        self.assertIsNot(x.bridge.require_retraction_write(0,first_receipt),first_ak)
+        x.intervals()
+        ready=dict(robot_ready=True,retraction_pending=False,retraction_feedback_valid=True,
+                   control_segment_id=moving['control_segment_id'])
+        x.finish(boundary_fields={0:ready,1:busy})
+        self.assertNotIn(0,x.bridge._retraction_receipts)
+
+        decision=x.begin()
+        self.assertEqual(decision['effective'],[[1,2]])
+        with self.assertRaises(RuntimeError):
+            x.bridge.require_retraction_write(0,first_receipt)
+        x.start_capture((0,)); x.data_off((0,)); x.intervals()
+        x.finish((0,),boundary_fields={0:pending,1:busy})
+        second_receipt=x.bridge.receipts[0]
+        self.assertNotEqual(first_receipt.binding.claim_token,second_receipt.binding.claim_token)
+        x.begin()
+        with self.assertRaises(RuntimeError):
+            x.bridge.require_retraction_write(0,first_receipt)
+        self.assertIs(x.bridge.require_retraction_write(0,second_receipt),x.bridge._admission)
+        x.data_off((1,)); x.intervals()
+        reached=dict(robot_ready=True,retraction_pending=False,retraction_feedback_valid=True)
+        x.finish((1,),boundary_fields={0:reached,1:reached})
+        decision=x.begin()
+        self.assertEqual(decision['effective'],[[-1,3]])
+        x.start_capture((1,)); x.data_off((1,)); x.intervals()
+        final=x.finish((1,),boundary_fields={0:reached,1:reached})
+        self.assertTrue(final['terminal'])
+        self.assertEqual(x.bridge.counts['logical_rebuild_count'],1)
+        self.assertEqual(x.bridge.counts['terminal_ack_count'],1)
+        for receipt in (first_receipt,second_receipt):
+            with self.assertRaises(RuntimeError):
+                x.bridge.require_retraction_write(0,receipt)
 
     def test_actual_short_async_chain_shared_dual_completion_and_terminal(self):
         x = self.fixture(); first = x.begin()

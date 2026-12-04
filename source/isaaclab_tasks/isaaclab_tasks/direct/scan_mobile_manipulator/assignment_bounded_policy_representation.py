@@ -12,6 +12,7 @@ import json
 import math
 
 import torch
+from . import assignment_observation_vnext as vnext
 
 from .assignment_event_policy_evidence import EventPolicyEvidenceSnapshot
 from .assignment_event_profile_schema_contract_v2 import (
@@ -51,6 +52,7 @@ class PolicyCapacity:
 
     M_max: int
     N_max: int
+    observation_vnext: bool = False
 
     def __post_init__(self) -> None:
         for name in ("M_max", "N_max"):
@@ -59,10 +61,14 @@ class PolicyCapacity:
 
     @property
     def actor_dimension(self) -> int:
+        if self.observation_vnext:
+            return vnext.width(vnext.ACTOR, self.M_max, self.N_max)
         return event_policy_actor_observation_dimension_v2(M=self.M_max, N=self.N_max) + self.M_max + self.N_max
 
     @property
     def critic_dimension(self) -> int:
+        if self.observation_vnext:
+            return vnext.width(vnext.CRITIC, self.M_max, self.N_max)
         return event_policy_critic_observation_dimension_v2(M=self.M_max, N=self.N_max) + self.M_max + self.N_max
 
     @property
@@ -252,6 +258,8 @@ def project_bounded_critic_values(*, share, source_snapshot, actual, capacity):
              and type(actual) is ActualPolicyIdentity and type(capacity) is PolicyCapacity,
              "original source and explicit actual/capacity identities required")
     _require(source_snapshot.identity is actual.canonical_identity, "source identity differs")
+    if capacity.observation_vnext:
+        return vnext.capacity_critic(share, actual.M_actual, actual.N_actual, capacity)
     blocks = build_assignment_event_profile_schema_v2_descriptor(
         scale_contract=source_snapshot.scale_contract)["critic_schema"]["blocks"]
     source = _layout(blocks, actual.M_actual, actual.N_actual, validity=False)
@@ -264,6 +272,12 @@ def project_bounded_critic_values(*, share, source_snapshot, actual, capacity):
 
 def bounded_schema_identity(capacity, descriptor):
     Mc, Nc = capacity.M_max, capacity.N_max
+    if capacity.observation_vnext:
+        scale = descriptor["scale_contract"]
+        return _digest(dict(contract=vnext.semantics(), capacity=[Mc, Nc], dtype="float32",
+                            mapping=PREFIX_MAPPING_V1, no_claim=Nc,
+                            horizon_steps=scale["episode_horizon_steps"],
+                            business_dt_seconds=scale["sim_dt_seconds"] * scale["control_decimation"]))
     ab, cb = descriptor["actor_schema"]["blocks"], descriptor["critic_schema"]["blocks"]
     # Bind field definitions as well as shapes; exclude actual instance/time values.
     return _digest({
@@ -280,6 +294,7 @@ def bounded_schema_identity(capacity, descriptor):
 
 def project_bounded_policy_observation(
     *, snapshot: EventPolicyEvidenceSnapshot, actual: ActualPolicyIdentity, capacity: PolicyCapacity,
+    vnext_inputs=None,
 ) -> BoundedPolicyObservation:
     """Project an already interpreted v2 capture, preserving its normalization.
 
@@ -301,6 +316,13 @@ def project_bounded_policy_observation(
              "ordered external robot keys differ from canonical agent names")
     _require(tuple(t.actual_id for t in actual.tasks) == scale["ordered_task_ids"],
              "ordered task IDs differ from the canonical task order")
+    if capacity.observation_vnext:
+        if vnext_inputs is None:
+            raise BoundedPolicyRepresentationError("vNext requires the same OPEN features and legal set")
+        bundle, features = vnext_inputs
+        _require(bundle.evidence_snapshot is snapshot, "vNext feature OPEN differs from source")
+        legal = bundle.available_actions_bool[..., :N] & bundle.decision_valid_mask
+        return vnext.project(snapshot, actual, capacity, features, bundle.base_eligibility, legal)
     ab, cb = descriptor["actor_schema"]["blocks"], descriptor["critic_schema"]["blocks"]
     source_a, source_c = _layout(ab, M, N, validity=False), _layout(cb, M, N, validity=False)
     target_a, target_c = _layout(ab, Mc, Nc, validity=True), _layout(cb, Mc, Nc, validity=True)

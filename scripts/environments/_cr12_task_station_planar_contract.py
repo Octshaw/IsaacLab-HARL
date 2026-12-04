@@ -480,6 +480,16 @@ def station_metrics(actual_agv, station=None, *, profile=None, scenario=None, ro
     return _result(failures, metrics=metrics, position_error_m=pe, rotation_error_rad=ae)
 
 
+def transport_leg_intervals(distance, turn, planning_v_max, work):
+    """Number of quintic motion intervals for one stopped-to-stopped leg."""
+    if work is None:
+        return max(900, math.ceil(max(900*H, 1.875*distance/planning_v_max, 1.875*abs(turn)/.15)/H))
+    from _cr12_bounded_motion import duration
+    linear = duration(distance, min(planning_v_max, work['carrier_reference_m_s']), work['carrier_acceleration_m_s2'])
+    angular = duration(abs(turn), work['yaw_reference_rad_s'], work['yaw_acceleration_rad_s2'])
+    return max(1, math.ceil(max(linear, angular)/H))
+
+
 def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_id=None, first_route=None, scenario=None, planning_policy=None, peer_footprints=None):
     """Compile fresh input once. Original source/mount checks precede admission."""
     if A0_pose is None and isinstance(B0_xyzw, dict):
@@ -572,16 +582,8 @@ def compile_trajectory(B0_xyzw, A0_pose=None, *, task_id=0, profile=None, robot_
                 h_native=H,coordinate_domain_m=coordinate_domain)
         from _cr12_speed_integration import work_for
         work=work_for(scenario,robot_id)
-        if work is not None:
-            from _cr12_bounded_motion import duration
-            intervals=[max(1,math.ceil(max(
-                duration(float(np.linalg.norm(offset)),min(planning_v_max,work['carrier_reference_m_s']),
-                         work['carrier_acceleration_m_s2']),
-                duration(abs(turn),work['yaw_reference_rad_s'],work['yaw_acceleration_rad_s2']))/H))
-                       for _,_,offset,turn in legs]
-        else:
-            intervals=[max(900,math.ceil(max(900*H,1.875*float(np.linalg.norm(offset))/planning_v_max,
-                                            1.875*abs(turn)/.15)/H)) for _,_,offset,turn in legs]
+        intervals=[transport_leg_intervals(float(np.linalg.norm(offset)), turn, planning_v_max, work)
+                   for _,_,offset,turn in legs]
         n=sum(intervals)
         target_count=n+3;central_targets=tuple(n//2+i for i in (-1,0,1,2))
         route_cap=(scenario.first_route_cap if first_route else scenario.continuation_route_cap) if shared else (1042 if first_route else 903)

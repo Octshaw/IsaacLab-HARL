@@ -127,6 +127,9 @@ class ExecutionBoundaryEvidence:
     clear_window_end_step: int | None = None
     peer_park_verified: bool = False
     peer_physics_step: int | None = None
+    robot_ready: bool | None = None
+    retraction_pending: bool | None = None
+    retraction_feedback_valid: bool = False
 
     def __post_init__(self):
         _require(type(self.physics_step) is int and self.physics_step >= 0, "boundary_step", "Invalid physics step")
@@ -135,7 +138,11 @@ class ExecutionBoundaryEvidence:
         _require((type(self.goal_id) is str and type(self.capture_id) is str)
             or (self.goal_id is None and self.capture_id is None),
             "boundary_identity", "Request IDs must both be strings, or both None for an idle slot")
-        _require(self.hold_basis in ('scanner_task', 'clear', 'park','cancel_reference'), 'boundary_hold_basis', 'Unknown physical hold basis')
+        _require((self.robot_ready is None and self.retraction_pending is None)
+                 or (type(self.robot_ready) is bool and type(self.retraction_pending) is bool),
+                 "execution_cycle", "Provide both post-transition execution facts together")
+        _require(type(self.retraction_feedback_valid) is bool, "retraction_feedback", "Expected measured feedback flag")
+        _require(self.hold_basis in ('scanner_task', 'clear', 'park','cancel_reference','retraction'), 'boundary_hold_basis', 'Unknown physical hold basis')
         _require(type(self.physical_clear) is bool and type(self.peer_park_verified) is bool,
             'boundary_clear', 'Clear and peer evidence must be explicit booleans')
 
@@ -456,7 +463,15 @@ class Cr12ExecutionAdapter:
         _require(pre_reset_critic_physical_snapshot is not None, "critic_required", "Integration requires an actual pre-reset physical snapshot")
         pub = self._admitted
         self._require_admission(pub)
+        ready_rows = [boundaries_by_robot[r].robot_ready for r in self.robot_ids]
+        pending_rows = [boundaries_by_robot[r].retraction_pending for r in self.robot_ids]
+        ready = pending = None
+        if any(item is not None for item in ready_rows):
+            _require(all(type(item) is bool for item in ready_rows), "execution_cycle", "All real rows share one cycle contract")
+            ready = torch.tensor([ready_rows], dtype=torch.bool, device=pub.env_id.device)
+            pending = torch.tensor([pending_rows], dtype=torch.bool, device=pub.env_id.device)
         physical = _StagedPreResetPhysicalReport(device=pub.env_id.device,
+            robot_ready=ready, retraction_pending=pending,
             coverage_before_transition=coverage_before_transition,
             raw_new_candidate=torch.zeros((1, self.num_robots, self.num_tasks), dtype=torch.bool, device=pub.env_id.device),
             physical_truncated=physical_truncated, time_limit_reached=time_limit_reached,
@@ -483,7 +498,9 @@ class Cr12ExecutionAdapter:
         _require(snapshot.store_version == publication.store_version
             and torch.equal(snapshot.ownership, publication.lifecycle_state.ownership)
             and torch.equal(snapshot.task_state, publication.lifecycle_state.task_state)
-            and torch.equal(snapshot.robot_state, publication.lifecycle_state.robot_state),
+            and torch.equal(snapshot.robot_state, publication.lifecycle_state.robot_state)
+            and torch.equal(snapshot.robot_ready, publication.lifecycle_state.robot_ready)
+            and torch.equal(snapshot.retraction_pending, publication.lifecycle_state.retraction_pending),
             "report_prestate", "Producer prestate must match the admitted authoritative state")
         physical = report._physical_report
         _require(torch.equal(physical._coverage_before_transition,
@@ -506,9 +523,15 @@ class Cr12ExecutionAdapter:
             # may still be moving or capturing when its Episode is truncated.
             if binding is None:
                 self._idle_matches(publication, robot)
+                tail_motion = (bool(snapshot._retraction_pending[0, robot]) and boundary.retraction_pending is True
+                               and boundary.retraction_feedback_valid and bool(boundary.control_segment_id)
+                               and boundary.off_confirmed and boundary.resource_healthy)
                 _require(boundary.goal_id is None and boundary.capture_id is None
-                    and healthy and boundary.no_pending_data and self._pendings[robot] is None,
-                    "idle_boundary", "Unbound hold requires current OFF/hold/health and no request/data")
+                    and (healthy or tail_motion) and boundary.no_pending_data and self._pendings[robot] is None,
+                    "idle_boundary", "Unbound hold or measured departure requires OFF/health and no request/data")
+                if bool(snapshot._retraction_pending[0, robot]) and boundary.robot_ready is True:
+                    _require(boundary.retraction_feedback_valid and healthy, "retraction_feedback",
+                             "A discharged departure requires measured endpoint and current holding evidence")
                 continue
             self._active_matches(publication, binding)
             _require(boundary.goal_id == binding.goal_id and boundary.capture_id == binding.capture_id,
@@ -549,6 +572,9 @@ class Cr12ExecutionAdapter:
                         'shared_completion_source', 'Only B completes the one shared scanner task')
                 _require(type(p.custody) is RawCaptureCustody and p.acquired,
                     "report_custody", "Acquired data must remain held before producer")
+                if boundary.robot_ready is not None and p.outcome == "completed":
+                    _require(boundary.retraction_pending or (boundary.robot_ready and boundary.retraction_feedback_valid),
+                             "delivery_retraction", "Delivery needs a pending departure or verified endpoint")
                 completion[0, robot, binding.task_id] = True
                 if p.outcome == "completed_unavailable":
                     _require(not boundary.resource_healthy or not boundary.off_confirmed,

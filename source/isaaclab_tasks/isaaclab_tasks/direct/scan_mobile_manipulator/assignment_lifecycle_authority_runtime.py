@@ -570,6 +570,8 @@ class ExecutionTransitionInput:
     task_state_before_transition: torch.Tensor
     robot_state_before_transition: torch.Tensor
     ownership_before_transition: torch.Tensor
+    robot_ready: torch.Tensor | None = None
+    retraction_pending: torch.Tensor | None = None
 
 
 class EnvironmentExecutionFactsProducer:
@@ -656,6 +658,8 @@ class EnvironmentExecutionFactsProducer:
             ),
             "consume_once_token": consume_once_token,
         }
+        if transition_input.robot_ready is not None or transition_input.retraction_pending is not None:
+            values.update(robot_ready=transition_input.robot_ready, retraction_pending=transition_input.retraction_pending)
         return ExecutionTransitionFacts.from_mapping(
             values,
             producer_stamp=self._producer_stamp,

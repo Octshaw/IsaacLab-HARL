@@ -61,7 +61,7 @@ def _optimize(host, episode, head, config):
     profile = Cr12LearningProfileV1()
     torch.set_num_threads(2)
     journal = getattr(host, 'journal', None)
-    capacity = PolicyCapacity(*config.capacity)
+    capacity = PolicyCapacity(*config.capacity, observation_vnext=config.observation_vnext)
     if config.mode == 'resume' and episode is not None:
         raise ValueError('Resume must load before creating the new episode')
     if config.mode == 'fresh':
@@ -336,7 +336,7 @@ def child(attempt):
             status.update(phase=phase,update_count=0,clock=runtime.clock(),
                           counts=dict(runtime.bridge.counts),ledger=runtime.bridge.nearest_reward.summary())
         else:
-            contract.training_capacity = PolicyCapacity(*run.capacity)
+            contract.training_capacity = PolicyCapacity(*run.capacity, observation_vnext=run.observation_vnext)
             optimize(host, None, frozen['repository_head'], run)
             final_index = host.updates[-1]['index']
             parent = host.learner['loaded']
@@ -424,6 +424,15 @@ def supervise(attempt, run=None, *, representative_record=None):
                     'assignment_event_policy_decision.py','assignment_event_proposal_adapter.py',
                     'assignment_event_runtime_facade.py','assignment_bounded_policy_actions.py',
                     'assignment_event_learned_route.py','assignment_harl_wrapper.py'))
+            if run.observation_vnext:
+                paths.append(Path(__file__).with_name('_cr12_observation_features.py'))
+                paths.extend(package / (name + '.py') for name in (
+                    'assignment_observation_vnext', 'assignment_bounded_policy_representation',
+                    'assignment_bounded_policy_history', 'assignment_bounded_policy_returns',
+                    'assignment_bounded_policy_checkpoint', 'assignment_event_terminal_critic_sidecar',
+                    'assignment_lifecycle_transaction_runtime', 'assignment_lifecycle_transition_contract',
+                    'assignment_lifecycle_authority_runtime', 'assignment_initial_claim_runtime',
+                    'assignment_event_profile_runtime_domain'))
             def digests(files):
                 return {str(p.resolve().relative_to(ROOT)) if p.resolve().is_relative_to(ROOT) else str(p.resolve()):
                         sha256(p.read_bytes()).hexdigest() for p in files}

@@ -77,6 +77,8 @@ class FormalServoTeam:
             self.read_parameters(slot,'initialization')
 
     def owner(self,slot):
+        if slot.phase=='RETRACTING':
+            return (self.runtime.run_instance_id,slot.robot,'departure:'+slot.delivery.binding.capture_id)
         return (self.runtime.run_instance_id,slot.robot,None if slot.binding is None else slot.binding.capture_id)
 
     def read_parameters(self,slot,phase):
@@ -151,7 +153,8 @@ class FormalServoTeam:
             previous=drive.owner
             drive.handoff(previous,owner)
             rt.event('r4_servo_handoff',robot_id=r,previous=previous,owner=owner,source_ref=slot.source_ref)
-            self.read_parameters(slot,'claim' if slot.binding is not None else 'idle')
+            phase='retraction' if slot.phase=='RETRACTING' else 'claim' if slot.binding is not None else 'idle'
+            self.read_parameters(slot,phase)
         session=slot.session
         if reference is not None:
             if session is not None:

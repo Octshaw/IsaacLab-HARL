@@ -22,6 +22,22 @@ def mode(value):
     return value
 
 
+def business_summary(business):
+    """Keep the current OPEN and settled boundary in a Lightweight runtime snapshot.
+
+    Earlier projected events are stored in experiment/ by the D12 journal.
+    These events have the field selection defined by project(), unlike Full records.
+    """
+    decisions, blocks = business['decisions'], business['blocks']
+    result = {key: value for key, value in business.items() if key not in ('decisions', 'blocks')}
+    result['business_history'] = dict(schema='cr12_lightweight_business_history_v1',
+        journal_directory='experiment', prefix_field='experiment_prefix',
+        decision_event='m2_block_begin', block_event='m2_block_complete',
+        decision_count=len(decisions), block_count=len(blocks),
+        last_decision=decisions[-1] if decisions else None, last_block=blocks[-1] if blocks else None)
+    return result
+
+
 def _json(value):
     if isinstance(value, Mapping):
         return dict(value)
@@ -56,6 +72,7 @@ EVENTS = frozenset((
     'm2_binding', 'm2_receipt', 'm2_camera_retired', 'm2_adapter_retired', 'm2_scan_delivery',
     'm2_terminal_ack', 'm2_horizon_terminal_ack', 'm2_administrative_horizon',
     'm2_route_complete', 'm2_arm_started', 'm3n4_departure_start', 'm2_camera_on',
+    'vnext_retraction_start', 'vnext_robot_ready', 'representative_open', 'representative_open_evidence_error',
     'm2_camera_off', 'm2_cancel_tail', 'm2_completion_tail', 'm2_interval_phase',
     'm2_camera_data','m2_camera_off_requested','m2_camera_bound','bounded_initial_state',
     'm2_logical_rebuild', 'm2_evidence_checkpoint', 'm2_bounded_learning_slot',

@@ -120,6 +120,9 @@ class BoundedLearningRollout:
                              next(i for i, item in enumerate(row.effective.authoritative_result.terminal_historical_payload)
                                   if item.env_id == env)].optional_sidecar.source_p2_publication_identity,
                          "timeout publication differs from retained pre-reset source")
+                if obs.capacity.observation_vnext:
+                    from .assignment_observation_vnext import VERSION
+                    _require(terminal.critic_schema_version == VERSION, "timeout Critic observation schema differs")
                 capacity_obs = project_bounded_critic_values(
                     share=terminal.bootstrap_critic_obs.unsqueeze(0), source_snapshot=obs.source_snapshot,
                     actual=obs.actual, capacity=obs.capacity)

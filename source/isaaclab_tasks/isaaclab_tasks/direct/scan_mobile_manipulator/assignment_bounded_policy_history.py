@@ -315,7 +315,13 @@ class BoundedHistoryCollector:
         correlation = correlate_event_terminal_infos_v2(expectation=expectation, dones=done, infos=transported[4])
         for terminal in correlation.records:
             if terminal is not None:
-                _require(terminal.critic_dimension == obs.source_snapshot.semantic_share_obs.shape[-1],
+                if obs.capacity.observation_vnext:
+                    from . import assignment_observation_vnext as vnext
+                    dimension = vnext.width(vnext.CRITIC, obs.actual.M_actual, obs.actual.N_actual)
+                    _require(terminal.critic_schema_version == vnext.VERSION, "terminal vNext schema mismatch")
+                else:
+                    dimension = obs.source_snapshot.semantic_share_obs.shape[-1]
+                _require(terminal.critic_dimension == dimension,
                          "terminal sidecar actual critic domain mismatch")
         keys = tuple((self._namespace, *expectation.expected_key(e).value) for e in range(self.E))
         _require(not (set(keys) & self._consumed), "canonical transition already consumed")

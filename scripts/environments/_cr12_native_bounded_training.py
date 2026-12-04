@@ -95,13 +95,14 @@ class NativeTrainingHost:
                 and runtime._complete and runtime.sealed_probe is not None and runtime.bridge.finished
                 and runtime.bridge.counts['completion_count']==self.contract.scenario.task_count):
             return runtime
-        if ('representative' in getattr(self, 'frozen', {}) and runtime.first_failure is None
+        if ('representative' in (getattr(self, 'frozen', None) or {}) and runtime.first_failure is None
                 and runtime.bridge is not None and runtime.bridge.administrative_horizon is not None):
             return runtime
         raise RuntimeError(f'Native outer loop stopped before decision boundary: {self.resources["runtime"].first_failure}')
 
     def advance_d12(self, episode):
         started = time.perf_counter()
+        input_record = getattr(episode.bridge, 'vnext_open', None)
         runtime = self.resources['runtime']
         try:
             runtime.open_bounded_d12(episode)
@@ -131,6 +132,19 @@ class NativeTrainingHost:
                         raw_actual=effective.resolver_result.receipt.resolver_raw_actual.tolist(),
                         decoded=effective.resolver_result.receipt.decoded_actual.tolist(),
                         effective=effective.effective_assignment.tolist())
+        if input_record is not None and input_record[0] is sample.decision.actual_decision:
+            bundle, features = input_record
+            candidate_rows = []
+            decoded = effective.resolver_result.receipt.decoded_actual[0]
+            for r in range(obs.actual.M_actual):
+                t = int(decoded[r])
+                if bool(bundle.decision_valid_mask[0,r,0]) and t >= 0:
+                    candidate_rows.append(dict(robot=r, task=t, nominal_s=features['nominal'][0,r,t].tolist(),
+                        valid=features['nominal_valid'][0,r,t].tolist(), gaps_m=features['target_gaps'][0,r,t].tolist()))
+            behavior['vnext'] = dict(schema=obs.schema_identity, physical_source='sampled_open',
+                phase=features['execution_phase'][0].tolist(), remaining_s=features['remaining_time'][0].tolist(),
+                remaining_valid=features['remaining_time_valid'][0].tolist(),
+                wait_s=features['current_wait_duration'][0].tolist(), sampled_candidates=candidate_rows)
         self.slots.append(dict(namespace=episode.namespace, block=row['block_index'], elapsed_s=time.perf_counter()-started,
                                behavior=behavior,
                                start=row['start_step'], end=row['end_step'], intervals=len(row['intervals']),

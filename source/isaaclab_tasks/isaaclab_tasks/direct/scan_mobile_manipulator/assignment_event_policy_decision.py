@@ -493,6 +493,17 @@ def _validate_omitted_external_seams(evidence_snapshot: EventPolicyEvidenceSnaps
             )
 
 
+def derive_new_task_eligibility(robot_state, task_state, ownership, feasible, failed_pair,
+                                robot_ready, spatial_blocked=None):
+    """Actual-domain new Claim edges for a single published decision boundary."""
+    needs = robot_state == int(RobotLifecycleState.NEEDS_ASSIGNMENT)
+    available = task_state == int(TaskLifecycleState.AVAILABLE)
+    base = ((needs & robot_ready).unsqueeze(-1) & (available & (ownership == -1)).unsqueeze(1)
+            & feasible & ~failed_pair).contiguous()
+    legal = base if spatial_blocked is None else base & ~spatial_blocked
+    return base, legal
+
+
 def seal_current_event_policy_decision_bundle_v2(
     *, evidence_snapshot: EventPolicyEvidenceSnapshot
 ) -> EventPolicyDecisionBundle:
@@ -573,17 +584,11 @@ def seal_current_event_policy_decision_bundle_v2(
             actual="unknown robot lifecycle value",
         )
 
-    task_available = task_state == int(TaskLifecycleState.AVAILABLE)
-    task_unowned = ownership == -1
-    base_eligibility = (
-        needs.unsqueeze(-1)
-        & task_available.unsqueeze(1)
-        & task_unowned.unsqueeze(1)
-        & ~failed_pairs
-        & explicit_feasibility
-    ).contiguous()
     spatial_blocked = evidence_snapshot.physical_evidence.spatial_blocked
-    legal_new_targets = base_eligibility if spatial_blocked is None else base_eligibility & ~spatial_blocked
+    base_eligibility, legal_new_targets = derive_new_task_eligibility(
+        robot_state, task_state, ownership, explicit_feasibility, failed_pairs,
+        evidence_snapshot.robot_ready, spatial_blocked,
+    )
     has_legal_target = legal_new_targets.any(dim=-1)
     policy_rows = needs & has_legal_target
     forced_noop_rows = (needs & ~has_legal_target) | waiting | unavailable

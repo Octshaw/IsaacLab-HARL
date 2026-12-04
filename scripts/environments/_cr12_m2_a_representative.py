@@ -44,11 +44,17 @@ class RepresentativeContract(LayoutBTrainingContract):
         actual=ActualPolicyIdentity(runtime.bridge.run_instance_id,taskset,
             tuple(EntitySlot(key,i,i) for i,key in enumerate(scale['ordered_agent_names'])),
             tuple(EntitySlot(f'{taskset}/{key}',i,i) for i,key in enumerate(scale['ordered_task_ids'])),snapshot.identity)
-        obs=project_bounded_policy_observation(snapshot=snapshot,actual=actual,capacity=PolicyCapacity(*self.settings['capacity']))
+        vnext=getattr(self, 'observation_vnext', False)
+        capacity=PolicyCapacity(*self.settings['capacity'], observation_vnext=vnext)
+        obs=project_bounded_policy_observation(snapshot=snapshot,actual=actual,capacity=capacity,
+            vnext_inputs=runtime.bridge.vnext_open if vnext else None)
         decision=lift_bounded_policy_decision(observation=obs,decision=bundle)
         legal=bundle.available_actions_bool[0,:,:self.scenario.task_count]
         task_evidence=(dict(task13_legal=legal[:,13].tolist()) if self.scenario.task_count>13
                        else dict(legal_tasks_by_robot=legal.tolist()))
+        if vnext:
+            task_evidence.update(observation_schema=obs.schema_identity, actor_width=capacity.actor_dimension,
+                                 critic_width=capacity.critic_dimension)
         runtime.event('representative_open', boundary=boundary, actual=[self.scenario.robot_count,self.scenario.task_count],
                       capacity=self.settings['capacity'], mask_shape=list(decision.policy_action_mask.shape),
                       **task_evidence,

@@ -398,6 +398,8 @@ def _private_replace_store_state(
         current = store._state
         store._state = B02._LifecycleStoreState(
             version=current.version,
+            robot_ready=current.robot_ready if robot_state is None else B02._legacy_idle_ready(robot_state),
+            retraction_pending=current.retraction_pending,
             task_state=current.task_state if task_state is None else task_state,
             robot_state=current.robot_state if robot_state is None else robot_state,
             ownership=current.ownership if ownership is None else ownership,

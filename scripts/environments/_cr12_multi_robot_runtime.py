@@ -106,6 +106,11 @@ class Slot:
         self.first_route_wait=None
         self.continuation_wait=None
         self.departure_wait_deferred=False
+        self.departure_confirmed=None
+        self.departure_goal_local=None
+        self.departure_stable_start=None
+        self.departure_stable_count=0
+        self.departure_already_stable=False
         self.route_wait_inputs=None
         self.last_target=None;self.carrier_scope=None
         self.route_ref=None;self.carrier_target_before_ref=None;self.carrier_target_return_ref=None
@@ -131,6 +136,16 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     lightweight=False
     profile=profile
     scenario=None
+
+    @property
+    def observation_vnext(self):
+        return bool(getattr(self.profile,'observation_vnext',False))
+
+    def initial_robot_ready(self):
+        """The authored, unbound hold was sampled and validated before the first OPEN."""
+        return [bool(self.camera_initialized and s.source_valid and s.sample is not None
+                     and s.phase=='INITIAL_AUTHORED' and s.session is None and s.binding is None)
+                for s in self.slots]
     def __init__(self,*,execution_case,run_role,output_dir,evidence_prefix,stop_intent,lifecycle_mark,candidate_contract=profile,nearest_reward_path=None,**kwargs):
         self.profile=candidate_contract
         self.lightweight=getattr(candidate_contract,'recording_mode','full')=='lightweight'
@@ -618,6 +633,10 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         value=dict(owner=copy.deepcopy(self._seq_owner),identity=copy.deepcopy(self.identity),
             view_identity=dict(simulation_view_id=hex(id(self.sim_view)),
                 articulation_view_id=hex(id(a.articulation)),rigid_view_id=hex(id(a.raw_carrier))),clock=self.clock())
+        if slot.phase in ('RETRACTION_PENDING','RETRACTING'):
+            Ak=self.bridge.require_retraction_write(r,slot.delivery)
+            value['retraction_scope']=dict(robot_id=r,capture_id=slot.delivery.binding.capture_id,
+                task_id=slot.delivery.binding.task_id,Ak_identity=id(Ak))
         if slot.binding is None and slot.session is not None and slot.session.phase=='IDLE_MAINTENANCE':
             Ak=self.bridge.require_idle(r)
             value['maintenance_scope']=dict(robot_id=r,reference_sha256=slot.session.idle_reference_digest,
@@ -843,9 +862,15 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             if session is not None and session.pending is not None:
                 s.last_feedback=s.adapter.observe_arm(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref)
                 self._camera_tick(s)
+                if s.phase=='ARM' and getattr(self,'observation_vnext',False):
+                    self._observe_delivered_target(s)
+                elif s.phase=='RETRACTING' and s.last_feedback['departure_monitor']['status']=='POSE_REACHED':
+                    self._finish_retraction(s)
                 if s.last_feedback.get('arm_deadline_failure'):
                     self._waiting_main=True
                 if s.phase=='DEPARTING' and session.monitor.reached:
+                    self._waiting_main=True
+                if s.phase=='WAIT_CONTINUATION_ROUTE' and s.departure_wait_deferred:
                     self._waiting_main=True
             if s.phase in ('ROUTE','OBSERVE') and s.route_start is not None:
                 s.route_completed=s.sample['clock'][0]-s.route_start
@@ -893,6 +918,40 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         s.camera_on=s.camera_off=s.was_positioned=s.request_started_fsm=False
         s.graphics=None;s.post_outer=0;s.last_feedback=None
 
+    def _observe_delivered_target(self,s):
+        # Accumulate the original waypoint arrival window against observed poses, even when
+        # the scanning posture already coincides with this Pair's departure target.
+        if s.departure_goal_local is None:
+            return
+        sample=s.sample
+        goal=sample['body_poses']['agv']@s.departure_goal_local
+        p,a=pc.pose_error(pc.scanner_from_ee(sample['body_poses']['link_6']),goal)
+        (s.departure_stable_start,s.departure_stable_count,_,s.departure_already_stable)=pc.stable_waypoint_sample(
+            s.departure_stable_start,s.departure_stable_count,sample['clock'][1],True,p,a,
+            float(np.max(np.abs(sample['dq']))))
+
+    def _departure_record(self,s):
+        return dict(task_id=s.delivery.binding.task_id,capture_id=s.delivery.binding.capture_id,
+                    clock=list(s.sample['clock']),source_ref=copy.deepcopy(s.source_ref))
+
+    @staticmethod
+    def _confirmed_delivered_pair(s):
+        record=getattr(s,'departure_confirmed',None)
+        return bool(record and s.delivery is not None and record['capture_id']==s.delivery.binding.capture_id)
+
+    def _finish_retraction(self,s):
+        # Observe has consumed the prior command on this physics boundary. Transition
+        # immediately to measured fixed-reference hold for the rest of this D12.
+        check=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
+        require(check['status']=='PASS',str(check),'MOUNTED_GEOMETRY_FAILURE')
+        record=self._departure_record(s)
+        s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
+                             retirement_record=s.delivery.summary())
+        s.departure_confirmed=record
+        s.phase='IDLE_MAINTENANCE'
+        self._scope(s,'idle',True)
+        self.event('vnext_robot_ready',robot_id=s.robot,**record,feedback=s.last_feedback['departure_monitor'])
+
     @slot_failure_context
     def _preclaim_validate(self,r,task,sample,facts):
         s=self.slots[r]
@@ -912,10 +971,15 @@ class MultiRobotRuntime(CarrierTransferRuntime):
 
     def _begin_block(self):
         facts={}
+        ready=None
+        if getattr(self,'observation_vnext',False):
+            ready=(self.bridge.current().lifecycle_state.robot_ready[0].tolist()
+                   if self.bridge.initialized else self.initial_robot_ready())
         for s in self.slots:
             pending=s.session is not None and s.session.pending is not None
+            can_offer_hold=s.source_valid and (ready is None or ready[s.robot])
             facts[s.robot]=dict(source_valid=s.source_valid,budget_ready=s.requests_started<self._request_limit(s.robot),
-                pending_clear=not pending,motion_ready=s.source_valid,hold_verified=s.source_valid,
+                pending_clear=not pending,motion_ready=can_offer_hold,hold_verified=can_offer_hold,
                 boundary=dict(physics_step=s.sample['clock'][0],physics_time=s.sample['clock'][1]))
         try:
             return self.bridge.begin_block([s.sample for s in self.slots],facts)
@@ -942,7 +1006,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             # handoff. Keep its live endpoint reference until this source qualifies.
             if not self._check_continuation_route_wait(s,allow_departure_hold=True):
                 return
-            if s.session.last_feedback['departure_monitor']['status']!='POSE_REACHED':
+            if s.phase=='DEPARTING' and s.session.last_feedback['departure_monitor']['status']!='POSE_REACHED':
                 return
             s.departure_wait_deferred=False
         spatial=getattr(self.bridge,'spatial_allocation',None)
@@ -960,7 +1024,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if routed:
             if s.requests_started>1 and s.phase not in ('DEPARTING','WAIT_CONTINUATION_ROUTE'):
                 check=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
-                if check['problems']==['original_envelope_not_contained']:
+                if check['problems']==['original_envelope_not_contained'] and not MultiRobotRuntime._confirmed_delivered_pair(s):
                     require(self._handoff_active and s.delivery is not None,'Departure requires receipt handoff')
                     previous=s.session.task_id
                     s.session.begin_transport_hold(s.sample,request=s.request,context=self._capture_context(s.robot),
@@ -1031,6 +1095,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     s.session.begin_transport_hold(s.sample,request=s.request,context=self._capture_context(s.robot),
                         source_ref=s.source_ref,completion_record=s.delivery.summary(),route_targets=plan['metrics']['submissions'])
                     if check['status']!='PASS':
+                        require(not MultiRobotRuntime._confirmed_delivered_pair(s),str(check),'MOUNTED_GEOMETRY_FAILURE')
                         require(check['problems']==['original_envelope_not_contained'],str(check),'MOUNTED_GEOMETRY_FAILURE')
                         waypoint=departures[f'r{s.robot}_t{previous}']
                         s.session.start_departure(s.sample,waypoint)
@@ -1077,6 +1142,13 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             timing = self.camera_team.start_positioning(s.robot,self._now(),session=s.session)
             s.request_started_fsm=True;s.request_arm_started=self._now()
         s.needs_arm=False;s.phase='ARM'
+        if self.observation_vnext:
+            waypoint=self.profile.departure_waypoints[f'r{s.robot}_t{s.binding.task_id}']
+            relative=s.adapter.model.forward(waypoint,np.eye(4))['link_6']
+            s.departure_goal_local=pc.scanner_from_ee(relative)
+            s.departure_stable_start=None
+            s.departure_stable_count=0
+            s.departure_already_stable=False
         self.event('m2_arm_started',robot_id=s.robot,task_id=s.binding.task_id,clock=list(s.sample['clock']),
             source_ref=s.source_ref,request=s.request,**({'camera_timing':timing} if dynamic else {}),
             actual_q=plain(s.sample['q']),actual_base=plain(s.sample['body_poses']['agv']),
@@ -1158,7 +1230,8 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             fixed = [peer for peer, distance, _ in gaps if distance <= 2*route['base_radius_m']]
             self._wait_first_route(slot, blockers, route['selection'], fixed)
             return None
-        first_attempt = slot.phase == 'DEPARTING'
+        first_attempt = (slot.phase=='DEPARTING' or
+                         slot.phase=='CLAIMED' and MultiRobotRuntime._confirmed_delivered_pair(slot))
         if not self._wait_continuation_route(slot, dict(reason=route['selection'], blockers=blockers, route=route)):
             return None
         slot.route_wait_inputs = admission.waiting_inputs(slot)
@@ -1175,9 +1248,12 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         # Same measured joint-speed limit as check_arrived_hold at parked handoff.
         parked=self._parked_base_feedback(s.sample, agv_limits=planar.OPERATIONAL_AGV_PARKING_LIMITS)
         if allow_departure_hold:
-            require(s.phase=='DEPARTING' and self._handoff_active and s.session.segment_kind=='DEPARTURE'
-                    and s.session.last_feedback['clock']==list(s.sample['clock'])==list(self.native_clock())
-                    and s.session.feedback_count==s.session.commits and s.session.task_id==s.binding.task_id,
+            historical=(MultiRobotRuntime._confirmed_delivered_pair(s)
+                        and s.phase in ('CLAIMED','WAIT_CONTINUATION_ROUTE'))
+            require((historical or (s.phase=='DEPARTING' and s.session.segment_kind=='DEPARTURE'
+                                    and s.session.task_id==s.binding.task_id))
+                    and self._handoff_active and s.session.last_feedback['clock']==list(s.sample['clock'])==list(self.native_clock())
+                    and s.session.feedback_count==s.session.commits,
                     'Departure hold requires its current settled feedback and binding')
         can_hold=(allow_departure_hold and not parked
                   and (s.session.last_committed or {}).get('mode')=='native_position_velocity'
@@ -1196,15 +1272,17 @@ class MultiRobotRuntime(CarrierTransferRuntime):
     def _wait_continuation_route(self,s,witness):
         # A valid Force Drive departure already has a bounded endpoint hold.
         # Its pose monitor and original budgets keep running under _dispatch.
-        allow_hold=(s.phase=='DEPARTING' and s.session.monitor.reached
+        departed=((s.phase=='DEPARTING' and s.session.monitor.reached)
+                  or (s.phase=='CLAIMED' and MultiRobotRuntime._confirmed_delivered_pair(s)))
+        allow_hold=(departed
                     and getattr(self.scenario,'departure_contract',None) and s.session.standard_servo
                     and not self._parked_base_feedback(s.sample, agv_limits=planar.OPERATIONAL_AGV_PARKING_LIMITS))
-        if not self._check_continuation_route_wait(s,allow_departure_hold=allow_hold):
+        parked=self._check_continuation_route_wait(s,allow_departure_hold=allow_hold)
+        if not parked and s.phase=='DEPARTING':
             s.departure_wait_deferred=True
             return False
         if s.phase!='WAIT_CONTINUATION_ROUTE':
             require(self._handoff_active,'Continuation wait needs actual current-boundary handoff')
-            departed=s.phase=='DEPARTING' and s.session.monitor.reached
             if s.phase=='DEPARTING':
                 s.session.resume_transport(s.sample,None)
             else:
@@ -1212,15 +1290,19 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     source_ref=s.source_ref,completion_record=s.delivery.summary(),route_targets=None)
             s.session.start_transport_wait()
             s.continuation_wait=dict(started=s.sample['clock'][0],carrier_attempts=s.carrier_attempts,after_departure=departed)
+            if not parked:
+                s.departure_wait_deferred=True
             s.phase='WAIT_CONTINUATION_ROUTE'
         self.event('spatial_continuation_route_wait',robot_id=s.robot,clock=list(s.sample['clock']),
                    binding=s.binding.summary(),witness=witness,**s.continuation_wait)
-        return True
+        return parked
 
     def _check_wait_progress(self,s):
         # No failure on entry, on a moving peer, or when an idle Actor still
         # has a normal way to move (including a voluntary NO-CLAIM).
         if not self._handoff_active or s.sample['clock'][0]!=self.bridge._block_start:
+            return
+        if any(p.phase in ('RETRACTION_PENDING','RETRACTING') for p in self.slots):
             return
         # Every bound transport must still have a rigid witness from the
         # previous OPEN. A temporary obstruction in any row can release it.
@@ -1267,18 +1349,21 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                    and self.native_clock()[0]!=self._initial_post)
             if retry and getattr(s,'route_wait_inputs',None) is not None:
                 retry=s.route_wait_inputs!=self.route_admission.waiting_inputs(s)
+            if s.phase=='WAIT_CONTINUATION_ROUTE' and s.departure_wait_deferred and self._handoff_active:
+                retry=True
             if s.phase=='CLAIMED' or retry or (s.phase=='DEPARTING' and s.session.monitor.reached):self._begin_route(s)
         for s in self.slots:
             if s.phase=='WAIT_FIRST_ROUTE':
                 self._check_stationary_route_wait(s)
                 self._check_wait_progress(s)
             elif s.phase=='WAIT_CONTINUATION_ROUTE':
-                self._check_continuation_route_wait(s)
+                self._check_continuation_route_wait(s,allow_departure_hold=s.departure_wait_deferred)
         proposals=[None]*len(self.slots);carriers=[None]*len(self.slots);contexts={}
         for s in self.slots:
             r=s.robot
             require(not s.commands_this_boundary,'Team dispatch cannot write a slot twice at one boundary')
             if s.binding is not None:self.bridge.require_task_write(r,s.binding,step=self.native_clock()[0])
+            elif s.phase=='RETRACTING':self.bridge.require_retraction_write(r,s.delivery,step=self.native_clock()[0])
             elif s.session is not None:self.bridge.require_idle(r,step=self.native_clock()[0])
             if s.phase=='ROUTE' and s.route_submitted<s.plan['metrics']['submissions']:
                 carriers[r]=s.plan['C'][s.route_submitted]
@@ -1464,12 +1549,39 @@ class MultiRobotRuntime(CarrierTransferRuntime):
             session=s.session;hold=None if session is None else session.last_hold
             holding=bool(hold and hold.get('passed') and hold.get('clock')==list(s.sample['clock']))
             # Before arm, stationary/transport continuation is healthy source, not arrival.
-            if s.binding is None:holding=s.source_valid
+            moving_tail=s.phase=='RETRACTING'
+            if s.binding is None:holding=bool(s.source_valid and s.phase not in ('RETRACTION_PENDING','RETRACTING'))
             result[s.robot]=dict(physics_step=s.sample['clock'][0],holding=holding,
                 hold_basis='cancel_reference' if session is not None and session.phase=='CANCEL_HOLD' else 'scanner_task',
                 continuous_hold=bool(holding and (session is None or session.hold_failure is None)
                     and (session is None or session.phase!='CANCEL_HOLD' or hold.get('continuous'))),
                 native_valid=s.source_valid,joint_pending=bool(session and session.pending is not None),resource_healthy=s.source_valid)
+            if self.observation_vnext:
+                # This is the post-C physical fact. The receipt is issued later by the
+                # same Authority transaction, before any unowned motion can be admitted.
+                completing=s.binding is not None and session is not None and session.phase=='REQUEST_COMPLETE'
+                skip=False
+                if completing and s.departure_already_stable:
+                    geometry=scene.validate_slot_geometry(self.context['robots'][s.robot],s.sample,phase='TRANSPORT_JOINT_HOLD')
+                    skip=geometry['status']=='PASS'
+                cancelled=(s.binding is not None and session is not None and session.phase=='CANCEL_HOLD'
+                           and self.camera_team.requests[s.robot].state=='FAILED_OFF'
+                           and result[s.robot]['continuous_hold'])
+                pending=(completing and not skip) or moving_tail or s.phase=='RETRACTION_PENDING'
+                ready=bool(skip or cancelled or (s.binding is None and not pending and s.source_valid
+                           and (session is None or session.phase in ('IDLE_MAINTENANCE','REQUEST_COMPLETE','REQUEST_CANCELLED'))))
+                held_after_tail=(s.binding is None and self._confirmed_delivered_pair(s))
+                source_ok=bool((moving_tail or held_after_tail) and s.source_valid and session.pending is None
+                               and session.command is None and session.commits==session.feedback_count and s.last_feedback
+                               and s.last_feedback['clock']==list(s.sample['clock'])
+                               and (s.last_feedback.get('departure_monitor') is not None
+                                    or held_after_tail and s.last_feedback['execution_phase']=='IDLE_MAINTENANCE'))
+                result[s.robot].update(robot_ready=ready,retraction_pending=bool(pending),
+                    retraction_feedback_valid=bool(source_ok or skip))
+                if moving_tail or held_after_tail:
+                    result[s.robot]['control_segment_id']='departure:'+s.delivery.binding.capture_id
+                if s.binding is None:
+                    result[s.robot]['hold_basis']='retraction' if moving_tail else 'park'
         return result
 
     @slot_failure_context
@@ -1638,6 +1750,7 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     business_interval_limit=self.profile.BUSINESS_INTERVAL_LIMIT if self.scenario is not None else None,
                     learning=self.learning,frozen_policy=self.frozen_policy,
                     episode_horizon=getattr(self.profile, 'training_horizon', None),
+                    **({'execution_context':self} if self.observation_vnext else {}),
                     nearest_reward_path=None if getattr(self.profile,'park_after_delivery',None) else self.nearest_reward_path)
                 self.bridge.lightweight=self.lightweight
                 if self.bridge.spatial_allocation is not None and getattr(self.scenario,'route_planner',None):
@@ -1746,6 +1859,14 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     self._scope(s,"completion_tail",False);self._scope(s,"request",False)
                     s.completion_tail_started=None
                     s.binding=None;s.phase='REQUEST_COMPLETE'
+                    if self.observation_vnext:
+                        s.departure_confirmed=None
+                        if physical[r]['retraction_pending']:
+                            s.phase='RETRACTION_PENDING'
+                        else:
+                            s.departure_confirmed=self._departure_record(s)
+                            self.event('vnext_robot_ready',robot_id=r,**s.departure_confirmed,
+                                stable_samples=s.departure_stable_count,already_at_departure=True)
                 self.event('m2_evidence_checkpoint',raw_evidence_ref=copy.deepcopy(self._raw_prefix),block_index=row['block_index'])
                 representative = getattr(self.profile, 'park_after_delivery', None)
                 if (getattr(self, 'bounded_episode', None) is not None
@@ -1766,17 +1887,20 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                     self.seal()
                     return
                 if self.bridge.finished:
-                    require(all(s.session.pending is None and s.session.command is None for s in self.slots),'Final peer still has pending command')
+                    require(all(s.session is None or (s.session.pending is None and s.session.command is None)
+                                for s in self.slots),'Final peer still has pending command')
                     if self.scenario is not None:
                         for s in self.slots:
                             self._scope(s,'idle',False)
-                            s.session.stop()
+                            if s.session is not None:
+                                s.session.stop()
                         # Main service has released the callback owner here.
                         # Report its already-copied common source boundary;
                         # this event must not acquire a native-read capability.
                         self.event('m2_team_writes_closed',clock=list(self.slots[0].sample['clock']),
-                            robots=[dict(robot_id=s.robot,pending=s.session.pending,phase=s.session.phase,
-                                final_feedback=s.session.last_feedback) for s in self.slots])
+                            robots=[dict(robot_id=s.robot,pending=None if s.session is None else s.session.pending,
+                                phase=s.phase if s.session is None else s.session.phase,
+                                final_feedback=None if s.session is None else s.session.last_feedback) for s in self.slots])
                     with self.same_boundary_owner():
                         self.execution_endpoint_state_evidence=self._endpoint('execution_endpoint',self._current)
                     self._endpoint_checked=True;self._complete=True
@@ -1795,7 +1919,16 @@ class MultiRobotRuntime(CarrierTransferRuntime):
         if self._waiting_main:
             with self.same_boundary_owner():
                 for s in self.slots:
-                    if s.binding is None and s.session is not None and s.session.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED'):
+                    if s.phase=='RETRACTION_PENDING':
+                        task=s.delivery.binding.task_id
+                        self.bridge.require_retraction_write(s.robot,s.delivery,step=s.sample['clock'][0])
+                        waypoint=self.profile.departure_waypoints[f'r{s.robot}_t{task}']
+                        s.session.start_delivered_departure(s.sample,waypoint,context=self._capture_context(s.robot),
+                            source_ref=s.source_ref,receipt=s.delivery)
+                        s.phase='RETRACTING'
+                        self.event('vnext_retraction_start',robot_id=s.robot,task_id=task,capture_id=s.delivery.binding.capture_id,
+                                   source_ref=s.source_ref,clock=list(s.sample['clock']),segment=s.session.segment.record())
+                    elif s.binding is None and s.session is not None and s.session.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED'):
                         s.session.enter_idle(s.sample,context=self._capture_context(s.robot),source_ref=s.source_ref,
                             retirement_record=s.delivery.summary());s.phase='IDLE_MAINTENANCE'
                         self._scope(s,'idle',True)
@@ -1949,6 +2082,9 @@ class MultiRobotRuntime(CarrierTransferRuntime):
                 session=None if s.session is None else s.session.summary(),graphics_queries=s.graphics_queries,
                 acceleration_events=s.acceleration_events))
         business=None if self.bridge is None else self.bridge.summary()
+        if self.lightweight and business is not None:
+            from _cr12_lightweight_recording import business_summary
+            business=business_summary(business)
         # The shared entry consumes the legacy flat counter. Keep the M2
         # canonical counters nested and project only its compatibility view.
         lifecycle_business=None if business is None else dict(business,

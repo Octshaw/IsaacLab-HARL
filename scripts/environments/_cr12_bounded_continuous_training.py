@@ -48,7 +48,8 @@ class BoundedTrainingEpisode:
             tuple(EntitySlot(f"{self.taskset_id}/{key}", i, i) for i, key in enumerate(scale["ordered_task_ids"])),
             snapshot.identity,
         )
-        observation = project_bounded_policy_observation(snapshot=snapshot, actual=actual, capacity=self.capacity)
+        observation = project_bounded_policy_observation(snapshot=snapshot, actual=actual, capacity=self.capacity,
+            vnext_inputs=self.bridge.vnext_open if self.capacity.observation_vnext else None)
         return actions.lift_bounded_policy_decision(observation=observation, decision=bundle)
 
     def identity(self):

@@ -254,6 +254,8 @@ def _validate_state_invariants(
     cumulative_failed_pairs: torch.Tensor,
     completion_count: torch.Tensor,
     termination_reason: torch.Tensor,
+    robot_ready: torch.Tensor,
+    retraction_pending: torch.Tensor,
     error_type: type[_B02RuntimeError],
     stage: str,
 ) -> None:
@@ -444,7 +446,14 @@ def _validate_state_invariants(
             actual={"robot": robot, "count": int(completion_count[row, robot].item())},
         )
 
+    unavailable = robot_state == int(RobotLifecycleState.UNAVAILABLE)
+    if (robot_ready & (retraction_pending | executing | unavailable)).any() or (retraction_pending & executing).any():
+        raise error_type(
+            "robot readiness and pending retraction conflict with current execution",
+            failure_code="execution_cycle_state", stage=stage, field_name="robot_ready",
+        )
     all_completed = (task_state == int(TaskLifecycleState.COMPLETED)).all(dim=1)
+    cycle_complete = all_completed & ~retraction_pending.any(dim=1)
     all_terminal = _enum_mask(task_state, _TERMINAL_TASK_STATES).all(dim=1)
     expected_terminal_reason = torch.full_like(
         termination_reason,
@@ -453,10 +462,10 @@ def _validate_state_invariants(
     expected_terminal_reason[all_terminal & ~all_completed] = int(
         TerminationReason.NO_FEASIBLE_TASKS_REMAIN
     )
-    expected_terminal_reason[all_completed] = int(
+    expected_terminal_reason[cycle_complete] = int(
         TerminationReason.ALL_TASKS_COMPLETED
     )
-    terminal_rows = all_terminal
+    terminal_rows = (all_terminal & ~all_completed) | cycle_complete
     index = _first_true(
         terminal_rows & (termination_reason != expected_terminal_reason)
     )
@@ -494,6 +503,8 @@ class _LifecycleStoreState:
     version: int
     task_state: torch.Tensor = field(repr=False)
     robot_state: torch.Tensor = field(repr=False)
+    robot_ready: torch.Tensor = field(repr=False)
+    retraction_pending: torch.Tensor = field(repr=False)
     ownership: torch.Tensor = field(repr=False)
     cumulative_failed_pairs: torch.Tensor = field(repr=False)
     completion_count: torch.Tensor = field(repr=False)
@@ -510,6 +521,8 @@ class LifecycleStateSnapshot:
     _env_id: torch.Tensor = field(repr=False)
     _task_state: torch.Tensor = field(repr=False)
     _robot_state: torch.Tensor = field(repr=False)
+    _robot_ready: torch.Tensor = field(repr=False)
+    _retraction_pending: torch.Tensor = field(repr=False)
     _ownership: torch.Tensor = field(repr=False)
     _cumulative_failed_pairs: torch.Tensor = field(repr=False)
     _completion_count: torch.Tensor = field(repr=False)
@@ -541,6 +554,8 @@ class LifecycleStateSnapshot:
             ("_env_id", env_id),
             ("_task_state", state.task_state),
             ("_robot_state", state.robot_state),
+            ("_robot_ready", state.robot_ready),
+            ("_retraction_pending", state.retraction_pending),
             ("_ownership", state.ownership),
             ("_cumulative_failed_pairs", state.cumulative_failed_pairs),
             ("_completion_count", state.completion_count),
@@ -597,12 +612,22 @@ class LifecycleStateSnapshot:
     def termination_reason(self) -> torch.Tensor:
         return self._termination_reason.detach().clone().contiguous()
 
+    @property
+    def robot_ready(self) -> torch.Tensor:
+        return self._robot_ready.clone()
+
+    @property
+    def retraction_pending(self) -> torch.Tensor:
+        return self._retraction_pending.clone()
+
     def _tensor_mapping(self) -> Mapping[str, torch.Tensor]:
         return MappingProxyType(
             {
                 "env_id": self.env_id,
                 "task_state": self.task_state,
                 "robot_state": self.robot_state,
+                "robot_ready": self.robot_ready,
+                "retraction_pending": self.retraction_pending,
                 "ownership": self.ownership,
                 "cumulative_failed_pairs": self.cumulative_failed_pairs,
                 "completion_count": self.completion_count,
@@ -629,6 +654,7 @@ class _EpisodeRebuildInputs:
     _selected_env_ids: torch.Tensor = field(repr=False)
     _initial_task_state: torch.Tensor = field(repr=False)
     _initial_robot_state: torch.Tensor = field(repr=False)
+    _initial_robot_ready: torch.Tensor = field(repr=False)
     _initial_ownership: torch.Tensor = field(repr=False)
 
     def __init__(
@@ -640,6 +666,7 @@ class _EpisodeRebuildInputs:
         initial_task_state: torch.Tensor,
         initial_robot_state: torch.Tensor,
         initial_ownership: torch.Tensor,
+        initial_robot_ready: torch.Tensor | None = None,
     ) -> None:
         canonical_profile = _require_event_profile(
             profile,
@@ -739,6 +766,12 @@ class _EpisodeRebuildInputs:
                 stage="reset_input",
             ),
         }
+        initial = captured["initial_robot_state"]
+        captured["initial_robot_ready"] = _capture_tensor(
+            _legacy_idle_ready(initial) if initial_robot_ready is None else initial_robot_ready,
+            field_name="initial_robot_ready", shape=(selected_count, num_robots), dtype=torch.bool,
+            device=device, error_type=LifecycleEpisodeRebuildRuntimeError, stage="reset_input",
+        )
         if len(set(int(value) for value in captured["selected_env_ids"].cpu().tolist())) != selected_count:
             raise LifecycleEpisodeRebuildRuntimeError(
                 "selected episode-rebuild environment IDs must be unique",
@@ -780,12 +813,20 @@ class _EpisodeRebuildCandidate:
     selected_rows: tuple[int, ...]
     task_state: torch.Tensor = field(repr=False)
     robot_state: torch.Tensor = field(repr=False)
+    robot_ready: torch.Tensor = field(repr=False)
+    retraction_pending: torch.Tensor = field(repr=False)
     ownership: torch.Tensor = field(repr=False)
     cumulative_failed_pairs: torch.Tensor = field(repr=False)
     completion_count: torch.Tensor = field(repr=False)
     termination_reason: torch.Tensor = field(repr=False)
     expected_episode_generation: torch.Tensor = field(repr=False)
     expected_transition_generation: torch.Tensor = field(repr=False)
+
+
+def _legacy_idle_ready(robot_state: torch.Tensor) -> torch.Tensor:
+    """Pre-vNext domains have no execution tail after ownership is released."""
+    return ((robot_state != int(RobotLifecycleState.EXECUTING))
+            & (robot_state != int(RobotLifecycleState.UNAVAILABLE)))
 
 
 class LifecycleStateStore:
@@ -817,6 +858,7 @@ class LifecycleStateStore:
         cumulative_failed_pairs: torch.Tensor,
         completion_count: torch.Tensor,
         termination_reason: torch.Tensor,
+        robot_ready: torch.Tensor | None = None,
     ) -> None:
         self._profile = _require_event_profile(
             profile,
@@ -944,6 +986,12 @@ class LifecycleStateStore:
                 stage="state_initialization",
             ),
         }
+        captured["robot_ready"] = _capture_tensor(
+            _legacy_idle_ready(captured["robot_state"]) if robot_ready is None else robot_ready,
+            field_name="robot_ready", shape=(env_count, num_robots), dtype=torch.bool,
+            device=device, error_type=LifecycleStateRuntimeError, stage="state_initialization",
+        )
+        captured["retraction_pending"] = torch.zeros_like(captured["robot_ready"])
         _validate_state_invariants(
             **captured,
             error_type=LifecycleStateRuntimeError,
@@ -963,6 +1011,8 @@ class LifecycleStateStore:
             version=0,
             task_state=captured["task_state"],
             robot_state=captured["robot_state"],
+            robot_ready=captured["robot_ready"],
+            retraction_pending=captured["retraction_pending"],
             ownership=captured["ownership"],
             cumulative_failed_pairs=captured["cumulative_failed_pairs"],
             completion_count=captured["completion_count"],
@@ -1066,6 +1116,8 @@ class LifecycleStateStore:
                 (snapshot._env_id, self._env_id, "env_id"),
                 (snapshot._task_state, state.task_state, "task_state"),
                 (snapshot._robot_state, state.robot_state, "robot_state"),
+                (snapshot._robot_ready, state.robot_ready, "robot_ready"),
+                (snapshot._retraction_pending, state.retraction_pending, "retraction_pending"),
                 (snapshot._ownership, state.ownership, "ownership"),
                 (
                     snapshot._cumulative_failed_pairs,
@@ -1139,6 +1191,8 @@ class LifecycleStateStore:
             "env_id": self._env_id.detach().clone().contiguous(),
             "task_state": candidate.updated_task_state.detach().clone().contiguous(),
             "robot_state": candidate.updated_robot_state.detach().clone().contiguous(),
+            "robot_ready": candidate.updated_robot_ready.clone(),
+            "retraction_pending": candidate.updated_retraction_pending.clone(),
             "ownership": candidate.updated_ownership.detach().clone().contiguous(),
             "cumulative_failed_pairs": (
                 candidate.updated_failed_pairs.detach().clone().contiguous()
@@ -1155,6 +1209,8 @@ class LifecycleStateStore:
             version=expected_state.version + 1,
             task_state=prepared_tensors["task_state"],
             robot_state=prepared_tensors["robot_state"],
+            robot_ready=prepared_tensors["robot_ready"],
+            retraction_pending=prepared_tensors["retraction_pending"],
             ownership=prepared_tensors["ownership"],
             cumulative_failed_pairs=prepared_tensors["cumulative_failed_pairs"],
             completion_count=prepared_tensors["completion_count"],
@@ -1261,6 +1317,8 @@ class LifecycleStateStore:
             "env_id": self._env_id.detach().clone().contiguous(),
             "task_state": candidate.task_state.detach().clone().contiguous(),
             "robot_state": candidate.robot_state.detach().clone().contiguous(),
+            "robot_ready": candidate.robot_ready.clone(),
+            "retraction_pending": candidate.retraction_pending.clone(),
             "ownership": candidate.ownership.detach().clone().contiguous(),
             "cumulative_failed_pairs": (
                 candidate.cumulative_failed_pairs.detach().clone().contiguous()
@@ -1277,6 +1335,8 @@ class LifecycleStateStore:
             version=expected_state.version + 1,
             task_state=prepared_tensors["task_state"],
             robot_state=prepared_tensors["robot_state"],
+            robot_ready=prepared_tensors["robot_ready"],
+            retraction_pending=prepared_tensors["retraction_pending"],
             ownership=prepared_tensors["ownership"],
             cumulative_failed_pairs=prepared_tensors["cumulative_failed_pairs"],
             completion_count=prepared_tensors["completion_count"],
@@ -1361,6 +1421,11 @@ class LifecycleStateStore:
                 task_id = int(task_value)
                 if task_id == NO_CLAIM:
                     continue
+                if not bool(expected_state.robot_ready[domain_row, robot_id]):
+                    raise LifecycleStateRuntimeError(
+                        "initial claim requires a ready robot", failure_code="claim_robot_not_ready",
+                        stage="claim_state_prepare", field_name="robot_ready",
+                    )
                 expected_task[domain_row, task_id] = int(TaskLifecycleState.CLAIMED)
                 expected_owner[domain_row, task_id] = robot_id
 
@@ -1416,6 +1481,8 @@ class LifecycleStateStore:
         for observed, expected, field_name in (
             (candidate.task_state, expected_task, "task_state"),
             (candidate.robot_state, expected_robot, "robot_state"),
+            (candidate.robot_ready, expected_state.robot_ready & _legacy_idle_ready(expected_robot), "robot_ready"),
+            (candidate.retraction_pending, expected_state.retraction_pending, "retraction_pending"),
             (candidate.ownership, expected_owner, "ownership"),
             (
                 candidate.cumulative_failed_pairs,
@@ -1439,6 +1506,8 @@ class LifecycleStateStore:
             "env_id": self._env_id.detach().clone().contiguous(),
             "task_state": candidate.task_state.detach().clone().contiguous(),
             "robot_state": candidate.robot_state.detach().clone().contiguous(),
+            "robot_ready": candidate.robot_ready.clone(),
+            "retraction_pending": candidate.retraction_pending.clone(),
             "ownership": candidate.ownership.detach().clone().contiguous(),
             "cumulative_failed_pairs": candidate.cumulative_failed_pairs.detach().clone().contiguous(),
             "completion_count": candidate.completion_count.detach().clone().contiguous(),
@@ -1453,6 +1522,8 @@ class LifecycleStateStore:
             version=expected_state.version + 1,
             task_state=prepared_tensors["task_state"],
             robot_state=prepared_tensors["robot_state"],
+            robot_ready=prepared_tensors["robot_ready"],
+            retraction_pending=prepared_tensors["retraction_pending"],
             ownership=prepared_tensors["ownership"],
             cumulative_failed_pairs=prepared_tensors["cumulative_failed_pairs"],
             completion_count=prepared_tensors["completion_count"],
@@ -1504,6 +1575,8 @@ class _LifecycleTransitionCandidate:
     new_team_infeasible_tasks: torch.Tensor = field(repr=False)
     updated_task_state: torch.Tensor = field(repr=False)
     updated_robot_state: torch.Tensor = field(repr=False)
+    updated_robot_ready: torch.Tensor = field(repr=False)
+    updated_retraction_pending: torch.Tensor = field(repr=False)
     updated_ownership: torch.Tensor = field(repr=False)
     termination_reason: torch.Tensor = field(repr=False)
     updated_completion_count: torch.Tensor = field(repr=False)
@@ -1752,7 +1825,9 @@ class LifecycleAuthorityRuntime:
         reason[all_terminal & ~all_completed] = int(
             TerminationReason.NO_FEASIBLE_TASKS_REMAIN
         )
-        reason[all_completed] = int(TerminationReason.ALL_TASKS_COMPLETED)
+        pending1 = facts_values.get("retraction_pending", state_values["retraction_pending"])
+        ready1 = facts_values.get("robot_ready", _legacy_idle_ready(robot1) & ~pending1)
+        reason[all_completed & ~pending1.any(dim=1)] = int(TerminationReason.ALL_TASKS_COMPLETED)
 
         events = self._build_events(
             facts_values=facts_values,
@@ -1779,6 +1854,8 @@ class LifecycleAuthorityRuntime:
             new_team_infeasible_tasks=new_team.detach().clone().contiguous(),
             updated_task_state=task1.detach().clone().contiguous(),
             updated_robot_state=robot1.detach().clone().contiguous(),
+            updated_robot_ready=ready1.clone(),
+            updated_retraction_pending=pending1.clone(),
             updated_ownership=owner1.detach().clone().contiguous(),
             termination_reason=reason.detach().clone().contiguous(),
             updated_completion_count=count1.detach().clone().contiguous(),
@@ -1893,6 +1970,8 @@ class LifecycleAuthorityRuntime:
             env_id=state_values["env_id"],
             task_state=state_values["task_state"],
             robot_state=state_values["robot_state"],
+            robot_ready=state_values["robot_ready"],
+            retraction_pending=state_values["retraction_pending"],
             ownership=state_values["ownership"],
             cumulative_failed_pairs=state_values["cumulative_failed_pairs"],
             completion_count=state_values["completion_count"],
@@ -2202,6 +2281,8 @@ class LifecycleAuthorityRuntime:
             env_id=env_id,
             task_state=candidate.updated_task_state,
             robot_state=candidate.updated_robot_state,
+            robot_ready=candidate.updated_robot_ready,
+            retraction_pending=candidate.updated_retraction_pending,
             ownership=candidate.updated_ownership,
             cumulative_failed_pairs=candidate.updated_failed_pairs,
             completion_count=candidate.updated_completion_count,
@@ -2279,7 +2360,17 @@ class LifecycleAuthorityRuntime:
         expected_robot1[expected_unavailable_after] = int(
             RobotLifecycleState.UNAVAILABLE
         )
+        expected_pending = facts_values.get("retraction_pending", state_values["retraction_pending"])
+        expected_ready = facts_values.get("robot_ready", _legacy_idle_ready(expected_robot1) & ~expected_pending)
+        if ((expected_pending & ~state_values["retraction_pending"] & ~completion.any(dim=2)).any()
+                or (state_values["retraction_pending"] & ~expected_pending & ~expected_ready).any()):
+            raise LifecycleAuthorityRuntimeError(
+                "a retraction begins with a delivery and ends with observed readiness",
+                failure_code="retraction_transition", stage="authority_candidate_prevalidation",
+            )
         equations = (
+            (candidate.updated_robot_ready, expected_ready, "robot_ready"),
+            (candidate.updated_retraction_pending, expected_pending, "retraction_pending"),
             (candidate.completed_tasks, expected_completed, "completed_tasks"),
             (candidate.released_tasks, expected_release, "released_tasks"),
             (candidate.new_failed_pairs, expected_new_failed, "new_failed_pairs"),
@@ -2371,7 +2462,7 @@ class LifecycleAuthorityRuntime:
         expected_reason[all_terminal & ~all_completed] = int(
             TerminationReason.NO_FEASIBLE_TASKS_REMAIN
         )
-        expected_reason[all_completed] = int(
+        expected_reason[all_completed & ~candidate.updated_retraction_pending.any(dim=1)] = int(
             TerminationReason.ALL_TASKS_COMPLETED
         )
         if not torch.equal(candidate.termination_reason, expected_reason):
@@ -3771,6 +3862,8 @@ class LifecycleAuthorityTransactionCoordinator:
 
             task_state = snapshot._task_state.detach().clone().contiguous()
             robot_state = snapshot._robot_state.detach().clone().contiguous()
+            robot_ready = snapshot._robot_ready.clone()
+            pending = snapshot._retraction_pending.clone()
             ownership = snapshot._ownership.detach().clone().contiguous()
             failed_pairs = (
                 snapshot._cumulative_failed_pairs.detach().clone().contiguous()
@@ -3785,6 +3878,8 @@ class LifecycleAuthorityTransactionCoordinator:
             for input_row, domain_row in enumerate(selected_rows):
                 task_state[domain_row] = inputs._initial_task_state[input_row]
                 robot_state[domain_row] = inputs._initial_robot_state[input_row]
+                robot_ready[domain_row] = inputs._initial_robot_ready[input_row]
+                pending[domain_row].zero_()
                 ownership[domain_row] = inputs._initial_ownership[input_row]
                 failed_pairs[domain_row].zero_()
                 completion_count[domain_row].zero_()
@@ -3806,6 +3901,8 @@ class LifecycleAuthorityTransactionCoordinator:
                 env_id=full_env_id,
                 task_state=task_state,
                 robot_state=robot_state,
+                robot_ready=robot_ready,
+                retraction_pending=pending,
                 ownership=ownership,
                 cumulative_failed_pairs=failed_pairs,
                 completion_count=completion_count,
@@ -3820,6 +3917,8 @@ class LifecycleAuthorityTransactionCoordinator:
                 selected_rows=selected_rows,
                 task_state=task_state,
                 robot_state=robot_state,
+                robot_ready=robot_ready,
+                retraction_pending=pending,
                 ownership=ownership,
                 cumulative_failed_pairs=failed_pairs,
                 completion_count=completion_count,
@@ -4068,6 +4167,8 @@ class LifecycleAuthorityTransactionCoordinator:
         for observed, expected, field_name in (
             (published_state._task_state, snapshot._task_state, "task_state"),
             (published_state._robot_state, snapshot._robot_state, "robot_state"),
+            (published_state._robot_ready, snapshot._robot_ready, "robot_ready"),
+            (published_state._retraction_pending, snapshot._retraction_pending, "retraction_pending"),
             (published_state._ownership, snapshot._ownership, "ownership"),
             (
                 published_state._cumulative_failed_pairs,
@@ -4614,6 +4715,8 @@ class LifecycleAuthorityTransactionCoordinator:
                     env_id=snapshot._env_id,
                     task_state=candidate.task_state,
                     robot_state=candidate.robot_state,
+                    robot_ready=candidate.robot_ready,
+                    retraction_pending=candidate.retraction_pending,
                     ownership=candidate.ownership,
                     cumulative_failed_pairs=candidate.cumulative_failed_pairs,
                     completion_count=candidate.completion_count,
@@ -4787,6 +4890,8 @@ class LifecycleAuthorityTransactionCoordinator:
             (baseline._transition_generation, view.transition_generation, "transition_generation"),
             (baseline._task_state, state._task_state, "task_state"),
             (baseline._robot_state, state._robot_state, "robot_state"),
+            (baseline._robot_ready, state._robot_ready, "robot_ready"),
+            (baseline._retraction_pending, state._retraction_pending, "retraction_pending"),
             (baseline._ownership, state._ownership, "ownership"),
             (baseline._cumulative_failed_pairs, state._cumulative_failed_pairs, "cumulative_failed_pairs"),
             (baseline._completion_count, state._completion_count, "completion_count"),

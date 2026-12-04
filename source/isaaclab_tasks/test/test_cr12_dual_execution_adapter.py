@@ -55,6 +55,7 @@ class DualFakeHost:
         self.receipts = ()
         self.before_bind = self.before_finalize = self.after_finalize = self.after_ack = None
         self.auto_retire = True
+        self.at_horizon = False
         self.captured_terminal = []
         runtime = S.EventProfileSynchronousRuntimeCoordinator(environment=self,
             current_read_port=self.domain.current_read_port, production_claim_port=self.domain.production_claim_port,
@@ -106,7 +107,7 @@ class DualFakeHost:
             physical_problem_source="DualFakeHost CPU fixture")
         self.report = self.adapter.build_report(boundaries_by_robot=boundaries,
             coverage_before_transition=current.lifecycle_state.task_state == int(C.TaskLifecycleState.COMPLETED),
-            physical_truncated=torch.zeros(1, dtype=torch.bool), time_limit_reached=torch.zeros(1, dtype=torch.bool),
+            physical_truncated=torch.tensor([self.at_horizon]), time_limit_reached=torch.tensor([self.at_horizon]),
             pre_reset_critic_physical_snapshot=snapshot)
         self.validation.validate_physical_finalization_for_active_call()
         if self.before_finalize:
@@ -144,6 +145,70 @@ class DualFakeHost:
 
 
 class DualAdapterTests(unittest.TestCase):
+    def test_vnext_delivery_retract_ready_and_independent_claim(self):
+        from test_cr12_lifecycle_execution_adapter import PE, module
+        decision_module = module("assignment_event_policy_decision")
+        claim_module = module("assignment_initial_claim_runtime")
+        host = DualFakeHost()
+        host.overrides = {0: dict(robot_ready=False, retraction_pending=True),
+                          1: dict(robot_ready=True, retraction_pending=False)}
+        host.claim([0, 4], {0: "completed"})
+        state = host.latest.published_view.lifecycle_state
+        self.assertEqual(state.ownership.tolist(), [[-1] * 4])
+        self.assertEqual(state.robot_ready.tolist(), [[False, True]])
+        self.assertEqual(state.retraction_pending.tolist(), [[True, False]])
+        physical = PE.capture_event_policy_physical_problem_evidence_v2(
+            assignment_problem=host.problem, episode_progress_steps=i([1]),
+            scale_contract=host.scale_contract, physical_problem_source="CPU dual measured-tail fixture")
+        evidence = PE.capture_current_event_policy_evidence_snapshot_v2(
+            current_publication=host.domain.current_read_port.read_current(),
+            current_open_window_view=host.domain.interstep_fence_read_port.read(),
+            physical_evidence=physical, scale_contract=host.scale_contract)
+        bundle = decision_module.seal_current_event_policy_decision_bundle_v2(evidence_snapshot=evidence)
+        self.assertEqual(bundle.decision_valid_mask.flatten().tolist(), [False, True])
+        self.assertFalse(bundle.base_eligibility[0, 0].any())
+        self.assertEqual(bundle.available_actions_bool[0, 0].tolist(), [False] * 4 + [True])
+        port = host.domain.initial_claim_port
+        request = port.prepare_initial_claim(selected_env_ids=i([0]), requested_task_by_robot=i([[1, -1]]))
+        with self.assertRaisesRegex(claim_module.InitialClaimRuntimeError, "robot_not_assignable"):
+            claim_module.InitialClaimDeriver(host.profile).derive_candidate(request)
+        host.overrides = {0: dict(robot_ready=False, retraction_pending=True, holding=False, continuous_hold=False,
+                                  retraction_feedback_valid=True, control_segment_id="old-pair/departure"),
+                          1: dict(robot_ready=False, retraction_pending=False)}
+        result = host.claim([1, 2])
+        self.assertEqual(result.admitted_effective_assignment.tolist(), [[-1, 2]])
+        self.assertTrue(result.resolution.structural_rejection_mask[0, 0])
+        self.assertEqual(host.receipts, ())
+        host.overrides[0] = dict(robot_ready=True, retraction_pending=False, retraction_feedback_valid=True)
+        host.continue_step()
+        self.assertEqual(host.latest.published_view.lifecycle_state.robot_ready.tolist(), [[True, False]])
+        host.overrides[0] = dict(robot_ready=False, retraction_pending=False)
+        host.claim([1, 2])
+        self.assertEqual(host.adapter.binding_for(0).task_id, 1)
+
+    def test_vnext_final_delivery_then_cycle_success_or_timeout(self):
+        for timeout in (False, True):
+            with self.subTest(timeout=timeout):
+                host = DualFakeHost()
+                reached = dict(robot_ready=True, retraction_pending=False, retraction_feedback_valid=True)
+                pending = dict(robot_ready=False, retraction_pending=True)
+                host.overrides = {0: reached, 1: reached}
+                host.claim([0, 2], {0: "completed", 1: "completed"})
+                host.overrides[1] = pending
+                host.claim([1, 3], {0: "completed", 1: "completed"})
+                self.assertFalse(bool(host.latest.terminated.any()))
+                self.assertEqual(host.latest.published_view.lifecycle_state.completion_count.tolist(), [[2, 2]])
+                host.at_horizon = timeout
+                host.overrides[1] = pending if timeout else reached
+                host.continue_step()
+                self.assertEqual(bool(host.latest.truncated.any()), timeout)
+                self.assertEqual(bool(host.latest.terminated.any()), not timeout)
+                self.assertFalse(host.latest.result.completed_tasks.any())
+                self.assertFalse(host.latest.result.released_tasks.any())
+                self.assertFalse(host.latest.result.new_failed_pairs.any())
+                sidecar = host.captured_terminal[0].optional_sidecar
+                self.assertEqual(sidecar.bootstrap_critic_obs is not None, timeout)
+
     def test_two_births_share_batch_token_but_have_distinct_real_identity(self):
         h = DualFakeHost(); h.claim([0, 2])
         a, b = h.new_bindings

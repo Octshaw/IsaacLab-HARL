@@ -222,6 +222,8 @@ def _install_state(
             prior = store._state
             replacement = B02._LifecycleStoreState(
                 version=prior.version + 1,
+                robot_ready=B02._legacy_idle_ready(robot_state),
+                retraction_pending=prior.retraction_pending,
                 task_state=task_state.detach().clone().contiguous(),
                 robot_state=robot_state.detach().clone().contiguous(),
                 ownership=ownership.detach().clone().contiguous(),
@@ -555,6 +557,8 @@ def test_i3_t12_stale_prestate_rejection() -> dict[str, Any]:
             state = store._state
             store._state = B02._LifecycleStoreState(
                 version=state.version + 1,
+                robot_ready=state.robot_ready,
+                retraction_pending=state.retraction_pending,
                 task_state=state.task_state,
                 robot_state=state.robot_state,
                 ownership=state.ownership,

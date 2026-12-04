@@ -76,6 +76,9 @@ class BoundedOptimizationState:
             rng_sources=list(self.rng_sources), generator_names=list(self.generators),
             actor_order=dict(rule="base_seed_plus_next_update_index_minus_one",base_seed=order_seed_base))
         self.actor_steps = dict.fromkeys(self.names,0)
+        if models.capacity.observation_vnext:
+            from . import assignment_observation_vnext as vnext
+            self.semantic_config.update(validity=vnext.VALIDITY, observation=vnext.semantics())
         self.critic_steps = 0
         self.metadata = dict(schema=BOUNDED_CHECKPOINT_V1, actor_sample_counts=[0]*len(self.names),
             consumed_d12=0, completed_episodes=0, interrupted_episodes=0, restart_count=0, restart_events=[],

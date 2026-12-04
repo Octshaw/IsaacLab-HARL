@@ -73,7 +73,7 @@ def test_departure_journal_through_transport(mode,tmp_path):
         source_store_version=7,committed_store_version=8)
     binding=NS(task_id=target,summary=lambda:identity)
     slot=NS(robot=r,sample=sample,request=new,requests_started=2,binding=binding,source_ref=source(sample),
-        phase='CLAIMED',session=session,delivery=NS(summary=lambda:previous))
+        phase='CLAIMED',departure_wait_deferred=False,session=session,delivery=NS(summary=lambda:previous))
     emit(dict(event='m2_camera_retired',receipt=previous))
     emit(dict(event='m2_adapter_retired',receipt=previous))
     emit(dict(event='m2_binding',binding=identity))
@@ -114,6 +114,7 @@ def test_departure_journal_through_transport(mode,tmp_path):
         _planning_arguments=lambda:dict(planning_policy=scene.planning_policy),context=context_all,
         _capture_context=lambda r:context(f),event=event)
     team.slots=[NS(sample=v) for v in study.parked]
+    team._blocked_route_candidate=MultiRobotRuntime._blocked_route_candidate.__get__(team)
     team.slots[r]=slot
     for j in range(len(team.slots)):
         if j!=r:sink.sources[j]=team.slots[j].sample

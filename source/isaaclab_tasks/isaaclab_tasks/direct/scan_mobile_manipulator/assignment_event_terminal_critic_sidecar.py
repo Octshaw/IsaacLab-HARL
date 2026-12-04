@@ -121,6 +121,7 @@ class PreResetCriticPhysicalSnapshotV2:
     N: int
     _physical_evidence: EventPolicyPhysicalProblemEvidenceV2 = field(repr=False)
     _scale_contract: Mapping[str, object] = field(repr=False)
+    _vnext_features: Mapping[str, torch.Tensor] | None = field(repr=False)
 
     def __init__(self, *_args: object, **_kwargs: object) -> None:
         _fail(
@@ -137,6 +138,7 @@ class PreResetCriticPhysicalSnapshotV2:
         *,
         physical_evidence: EventPolicyPhysicalProblemEvidenceV2,
         scale_contract: Mapping[str, object],
+        vnext_features=None,
     ) -> "PreResetCriticPhysicalSnapshotV2":
         instance = object.__new__(cls)
         object.__setattr__(instance, "schema_version", PRE_RESET_CRITIC_PHYSICAL_SNAPSHOT_V2)
@@ -145,12 +147,15 @@ class PreResetCriticPhysicalSnapshotV2:
         object.__setattr__(instance, "N", physical_evidence.N)
         object.__setattr__(instance, "_physical_evidence", physical_evidence._clone())
         object.__setattr__(instance, "_scale_contract", _readonly_mapping(scale_contract))
+        object.__setattr__(instance, "_vnext_features", None if vnext_features is None else
+                           _readonly_mapping({k: _readonly_tensor(v) for k, v in vnext_features.items()}))
         return instance
 
     def _clone(self) -> "PreResetCriticPhysicalSnapshotV2":
         return self._create(
             physical_evidence=self._physical_evidence,
             scale_contract=self._scale_contract,
+            vnext_features=self._vnext_features,
         )
 
     @property
@@ -172,6 +177,7 @@ def capture_pre_reset_critic_physical_snapshot_v2(
     episode_progress_steps: torch.Tensor,
     scale_contract: Mapping[str, object],
     physical_problem_source: str = "ScanMobileManipulatorEnv.get_assignment_problem current mapping",
+    vnext_features=None,
 ) -> PreResetCriticPhysicalSnapshotV2:
     """Capture the fixed physical basis once, before task-environment autoreset."""
 
@@ -187,6 +193,7 @@ def capture_pre_reset_critic_physical_snapshot_v2(
     return PreResetCriticPhysicalSnapshotV2._create(
         physical_evidence=physical,
         scale_contract=descriptor["scale_contract"],
+        vnext_features=vnext_features,
     )
 
 
@@ -567,22 +574,32 @@ def build_event_terminal_critic_sidecars_v2(
     descriptor = build_assignment_event_profile_schema_v2_descriptor(
         scale_contract=snapshot.scale_contract
     )
-    common = _project_common_blocks(
-        physical=snapshot._physical_evidence,
-        task_state=tensors["task_state"],
-        robot_state=tensors["robot_state"],
-        ownership=tensors["ownership"],
-        failed_pairs=tensors["failed_pairs"],
-        completion_count=tensors["completion_count"],
-        scale=descriptor["scale_contract"],
-    )
-    critic_blocks = descriptor["critic_schema"]["blocks"]
+    if snapshot._vnext_features is None:
+        common = _project_common_blocks(
+            physical=snapshot._physical_evidence, task_state=tensors["task_state"],
+            robot_state=tensors["robot_state"], ownership=tensors["ownership"],
+            failed_pairs=tensors["failed_pairs"], completion_count=tensors["completion_count"],
+            scale=descriptor["scale_contract"])
+        critic_blocks = descriptor["critic_schema"]["blocks"]
+        expected_dimension = descriptor["critic_schema"]["dimension"]
+        critic_version = EVENT_POLICY_CRITIC_SCHEMA_V2
+    else:
+        from . import assignment_observation_vnext as vnext
+        from .assignment_event_policy_decision import derive_new_task_eligibility
+        physical = snapshot._physical_evidence
+        features = snapshot._vnext_features
+        base, legal = derive_new_task_eligibility(state.robot_state, state.task_state, state.ownership,
+            physical.explicit_physical_feasibility, state.cumulative_failed_pairs, state.robot_ready,
+            features["spatial_blocked"])
+        common = vnext.actual_inputs(physical, state, snapshot.scale_contract, features, base, legal, actor=False)
+        critic_blocks = [dict(order=i, name=name, shape=axes) for i, (name, axes) in enumerate(vnext.CRITIC, 1)]
+        expected_dimension = vnext.width(vnext.CRITIC, M, N)
+        critic_version = vnext.VERSION
     critic_layout = _layout(critic_blocks, common)
     semantic = torch.cat(
         [common[block["name"]].reshape(E, -1) for block in critic_blocks],
         dim=-1,
     ).to(torch.float32).contiguous()
-    expected_dimension = descriptor["critic_schema"]["dimension"]
     if tuple(semantic.shape) != (E, expected_dimension):
         _fail(
             "terminal projection differs from the manifest-derived critic dimension",
@@ -628,7 +645,7 @@ def build_event_terminal_critic_sidecars_v2(
         audit = TerminalAuditProjectionV2._create(
             key=key,
             termination_reason=reason,
-            critic_schema_version=EVENT_POLICY_CRITIC_SCHEMA_V2,
+            critic_schema_version=critic_version,
             semantic_evidence=semantic[row],
         )
         bootstrap = semantic[row] if reason == int(TerminationReason.TIME_LIMIT) else None
@@ -642,7 +659,7 @@ def build_event_terminal_critic_sidecars_v2(
                 source_p2_publication_identity=current_publication.publication_identity,
                 terminal_audit_projection=audit,
                 bootstrap_critic_obs=bootstrap,
-                critic_schema_version=EVENT_POLICY_CRITIC_SCHEMA_V2,
+                critic_schema_version=critic_version,
                 critic_block_layout=critic_layout,
                 physical_provenance={
                     "capture_schema_version": snapshot.schema_version,

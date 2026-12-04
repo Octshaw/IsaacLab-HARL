@@ -123,6 +123,7 @@ class MultiRobotArmSession(ArmPositioningSession):
         self.used_task_ids={self.task_id}
         self.request_index=0;self.request_arm_start_command_id=0
         self.transport_target_count=None;self.idle_q_reference=None;self.idle_reference_digest=None
+        self.retraction_capture_id=None
         self.maintenance_commits=0;self.maintenance_feedback=0
 
     def phase_context(self):
@@ -150,6 +151,8 @@ class MultiRobotArmSession(ArmPositioningSession):
     def prepare(self,sample,*,context,source_ref):
         self._current_boundary(sample,context)
         require(self.pending is None,'Previous M2 command lacks its own next actual feedback')
+        if self.retraction_capture_id is not None:
+            self._check_retraction_scope(context,self.retraction_capture_id)
         n=self.commits+1;local_n=n-self.segment_start_command_id
         require(n<=self.command_limit,'M2 per-controller command budget exhausted')
         if self.last_committed is not None:
@@ -325,14 +328,18 @@ class MultiRobotArmSession(ArmPositioningSession):
 
     def enter_idle(self,sample,*,context,source_ref,retirement_record):
         self._current_boundary(sample,context,handoff=True)
-        require(self.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED') and self.pending is None and self.command is None
+        departed=(self.segment_kind=='DEPARTURE' and self.phase=='ARM_POSITIONING'
+                  and self.monitor.reached and self.last_feedback.get('departure_monitor',{}).get('status')=='POSE_REACHED')
+        require((departed or self.phase in ('REQUEST_COMPLETE','REQUEST_CANCELLED')) and self.pending is None and self.command is None
             and self.last_feedback['clock']==list(sample['clock']) and isinstance(retirement_record,dict)
             and retirement_record,'Idle needs current final feedback and actual receipt/retirement record')
-        self.idle_q_reference=np.array(self.last_committed['q_ref' if self.standard_servo else 'q_cmd'],dtype=np.float64,copy=True)
+        reference=sample['q'] if departed else self.last_committed['q_ref' if self.standard_servo else 'q_cmd']
+        self.idle_q_reference=np.array(reference,dtype=np.float64,copy=True)
         self.idle_q_reference.setflags(write=False)
         self.idle_reference_digest=digest(dict(robot_id=self.robot_id,q_ref=self.idle_q_reference,
             last_committed=self.last_committed,last_feedback_clock=self.last_feedback['clock']))
         self.segment_kind='IDLE';self.segment_start_command_id=self.commits;self.segment_start_clock=list(sample['clock'])
+        self.retraction_capture_id=None
         self.phase='IDLE_MAINTENANCE'
         self._emit('idle_reference',clock=sample['clock'],source_ref=source_ref,q_ref_idle=self.idle_q_reference,
             reference_sha256=self.idle_reference_digest,last_committed=self.last_committed,
@@ -388,12 +395,38 @@ class MultiRobotArmSession(ArmPositioningSession):
         """The new request already owns this controller. Keep its task goal and camera pending."""
         require(self.phase=='TRANSPORT_JOINT_HOLD' and self.segment_start_command_id==self.commits
                 and self.pending is None and self.command is None,'Departure must precede the first transport target')
+        self._departure_reference(sample,waypoint)
+
+    def start_delivered_departure(self,sample,waypoint,*,context,source_ref,receipt):
+        """Use the delivered Pair's target without creating the succeeding request."""
+        self._current_boundary(sample,context,handoff=True)
+        require(self.phase=='REQUEST_COMPLETE' and self.pending is None and self.command is None
+                and self.feedback_count==self.commits and self.last_feedback['clock']==list(sample['clock'])
+                and self.task_id==receipt.binding.task_id and self.robot_id==receipt.binding.robot_id
+                and receipt.pending.outcome=='completed','Departure must retain the delivered task and its exact feedback')
+        self._check_retraction_scope(context,receipt.binding.capture_id)
+        self._departure_reference(sample,waypoint)
+        self.retraction_capture_id=receipt.binding.capture_id
+        self._emit('delivered_departure',clock=sample['clock'],source_ref=source_ref,receipt=receipt.summary(),
+            phase_context=self.phase_context(),waypoint=waypoint,segment=self.segment.record())
+
+    def _check_retraction_scope(self,context,capture_id):
+        scope=context.get('retraction_scope') or {}
+        require(scope.get('robot_id')==self.robot_id and scope.get('task_id')==self.task_id
+                and scope.get('capture_id')==capture_id and scope.get('Ak_identity'),
+                'Unowned departure requires the current admitted execution scope for the delivered Pair')
+
+    def _departure_reference(self,sample,waypoint):
         fk=self.model.forward(waypoint,sample['body_poses']['agv'])
         self.segment=ActualStartReference(sample,pc.scanner_from_ee(fk['link_6']),self.model,self.controller.limits,waypoint,scenario=self.scenario,robot=self.robot_id)
         self.monitor=make_monitor(self.segment,self.controller,
             positioning_contract=getattr(self.scenario,'departure_contract',None) if getattr(self,'standard_servo',False) else None)
         self.segment_kind='DEPARTURE'
+        self.segment_start_command_id=self.commits
+        self.segment_start_clock=list(sample['clock'])
         self.request_arm_start_command_id=self.commits
+        self.positioned=self.historical_positioned=False
+        self.last_hold=None
         self.phase='ARM_POSITIONING'
 
     def resume_transport(self,sample,count):

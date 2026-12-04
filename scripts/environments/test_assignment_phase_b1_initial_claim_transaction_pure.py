@@ -639,7 +639,9 @@ def test_b1_t17_default_off_no_production_wiring() -> dict[str, Any]:
 
 def test_b1_t18_frozen_contract_and_side_effect_audit() -> dict[str, Any]:
     expected = {
-        "assignment_lifecycle_transition_contract.py": "1BF66C6C6B51ADB8A44292910C1B11DFB1E43F31D711D3320285F3DF587B0CC9",
+        # The vNext execution contract adds the two optional, protected post-cycle facts.
+        # Archived B1 used 1BF66C6C6B51ADB8A44292910C1B11DFB1E43F31D711D3320285F3DF587B0CC9.
+        "assignment_lifecycle_transition_contract.py": "6C130294DAB09E11343E562E40E4997646450E85BC950192D80CC2483DA27CAE",
         "assignment_event_contract.py": "22194AD8671DD299BD7ACD0B837325B4C85F50B8636CB285FF4F76879467086A",
         "assignment_profile_contract.py": "ECE4A58C1636EA3F710775EAAC25E12DF4097972EF57EC0D15CEFEC5E6702500",
         "assignment_event_profile_schema_contract.py": "04EB153F296196E8A098F071FDEA3721E27893564B4FA2DF81FF91FC088859EF",

@@ -55,22 +55,22 @@ def collider_corners():
             for shape in load_accepted_inputs(DEFAULT_URDF)['colliders']]
 
 
-def peer_disks(samples, robot):
+def measured_disk(sample):
+    """Planning footprint of one measured robot, in the WORLD xy plane."""
     from _cr12_pose_control import scanner_from_ee
-    disks=[]
-    for index,sample in enumerate(samples):
-        if index==robot:
-            continue
-        poses=sample['body_poses']
-        center=np.asarray(poses['agv'])[:2,3]
-        radius=base_radius()
-        for body,corners in collider_corners():
-            tf=np.asarray(poses[body])
-            points=corners@tf[:2,:3].T+tf[:2,3]
-            radius=max(radius,float(np.linalg.norm(points-center,axis=1).max()))
-        scanner=scanner_from_ee(np.asarray(poses['link_6']))
-        disks.append([*center,max(radius,float(np.linalg.norm(scanner[:2,3]-center)))])
-    return disks
+    poses = sample['body_poses']
+    center = np.asarray(poses['agv'])[:2, 3]
+    radius = base_radius()
+    for body, corners in collider_corners():
+        transform = np.asarray(poses[body])
+        points = corners @ transform[:2, :3].T + transform[:2, 3]
+        radius = max(radius, float(np.linalg.norm(points - center, axis=1).max()))
+    scanner = scanner_from_ee(np.asarray(poses['link_6']))
+    return [*center, max(radius, float(np.linalg.norm(scanner[:2, 3] - center)))]
+
+
+def peer_disks(samples, robot):
+    return [measured_disk(sample) for index, sample in enumerate(samples) if index != robot]
 
 
 def select(start,end,bounds,peers,config,domain_m):

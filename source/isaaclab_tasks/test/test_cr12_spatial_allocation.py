@@ -75,3 +75,41 @@ def test_only_measured_rigid_base_is_a_parked_base_witness(geometry):
     samples[0] = feedback(team['robots'][0],scene.station(0,12))
     assert spatial.parked_base_blockers(samples,demand) == {(1,37):(0,)}
     assert spatial.occupied_by(samples,1,37) == (0,)
+
+
+def test_observation_gaps_share_actual_geometry_and_preserve_blocked_reasons(geometry):
+    scene, team, spatial = geometry
+    samples = [feedback(ctx, scene.initial_station(r)) for r, ctx in enumerate(team['robots'])]
+    owned = [12, -1, 16]
+    original = spatial.snapshot(samples, owned)
+    current = spatial.snapshot(samples, owned, observation=True)
+    assert current.reasons == original.reasons
+    np.testing.assert_array_equal(current.blocked, original.blocked)
+    np.testing.assert_array_equal(current.reserved_station[0], [*scene.station(0, 12)[:2], 1.])
+    np.testing.assert_array_equal(current.reserved_station[1], np.zeros(3))
+    legal = np.zeros(spatial.shape, dtype=bool)
+    legal[1, 33] = True
+    values = current.target_gaps(legal)
+    assert np.count_nonzero(values[~legal]) == 0
+    from _cr12_point_to_point import base_radius, peer_disks
+    from _cr12_multi_robot_scene import _carrier_side_boxes
+    def signed_margin(station, boxes):
+        return np.maximum(station[:, None, 0] - boxes[None, :, 1],
+                          boxes[None, :, 0] - station[:, None, 1]).max(axis=-1).min()
+    station = spatial._station(1, 33)
+    peers = [0, 2]
+    actual = [np.asarray(_carrier_side_boxes(spatial._contexts[r], samples[r])) for r in peers]
+    assert values[1, 33, 0] == min(signed_margin(station, boxes) for boxes in actual)
+    assert values[1, 33, 1] == min(signed_margin(station, spatial._station(r, owned[r])) for r in peers)
+    goal = np.asarray(scene.station(1, 33)[:2])
+    disks = peer_disks(samples, 1)
+    assert values[1, 33, 2] == min(np.linalg.norm(goal - d[:2]) - base_radius() - d[2] for d in disks)
+    for i, sample in enumerate(samples):
+        xy = sample['body_poses']['agv'][:2, 3]
+        expected = [np.linalg.norm(xy-d[:2]) - base_radius() - d[2] for d in peer_disks(samples, i)]
+        np.testing.assert_allclose(current.start_disk[i], expected)
+    all_bound = spatial.snapshot(samples, [12, 33, 16], observation=True)
+    np.testing.assert_array_equal(all_bound.start_disk, current.start_disk)
+    assert not all_bound.target_gaps(np.zeros_like(legal)).any()
+    no_reservation = spatial.snapshot(samples, [-1] * 3, observation=True)
+    assert not no_reservation.reserved_station.any() and no_reservation.target_gaps(legal)[1, 33, 1] == 0

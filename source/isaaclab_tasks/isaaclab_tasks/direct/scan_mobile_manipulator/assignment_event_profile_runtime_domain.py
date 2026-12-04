@@ -338,6 +338,8 @@ class _StagedPreResetPhysicalReport:
     _device: torch.device = field(repr=False)
     _coverage_before_transition: torch.Tensor = field(repr=False)
     _raw_new_candidate: torch.Tensor = field(repr=False)
+    _robot_ready: torch.Tensor | None = field(repr=False)
+    _retraction_pending: torch.Tensor | None = field(repr=False)
     _physical_truncated: torch.Tensor = field(repr=False)
     _time_limit_reached: torch.Tensor = field(repr=False)
     _pre_reset_critic_physical_snapshot: PreResetCriticPhysicalSnapshotV2 | None = field(
@@ -356,6 +358,8 @@ class _StagedPreResetPhysicalReport:
         physical_truncated: torch.Tensor,
         time_limit_reached: torch.Tensor,
         pre_reset_critic_physical_snapshot: PreResetCriticPhysicalSnapshotV2 | None = None,
+        robot_ready: torch.Tensor | None = None,
+        retraction_pending: torch.Tensor | None = None,
     ) -> None:
         if type(device) is not torch.device:
             raise _EventProfileLifecycleDomainRuntimeError(
@@ -424,6 +428,10 @@ class _StagedPreResetPhysicalReport:
                 actual="tensor values differ",
             )
         object.__setattr__(self, "_device", device)
+        for name, value in (("robot_ready", robot_ready), ("retraction_pending", retraction_pending)):
+            if robot_ready is not None or retraction_pending is not None:
+                value = _capture_bool_tensor(value, field_name=name, shape=(env_count, num_robots), device=device)
+            object.__setattr__(self, "_" + name, value)
         object.__setattr__(self, "_coverage_before_transition", captured["coverage"])
         object.__setattr__(self, "_raw_new_candidate", captured["candidate"])
         object.__setattr__(self, "_physical_truncated", captured["truncated"])
@@ -666,6 +674,7 @@ class _EventProfileLifecycleEnvironmentPort:
         initial_task_state: torch.Tensor,
         initial_robot_state: torch.Tensor,
         initial_ownership: torch.Tensor,
+        initial_robot_ready: torch.Tensor | None = None,
     ) -> _EnvironmentEpisodeRebuildContext:
         domain = self._domain
         with domain._operation_lock:
@@ -684,6 +693,7 @@ class _EventProfileLifecycleEnvironmentPort:
             initial_task_state=initial_task_state,
             initial_robot_state=initial_robot_state,
             initial_ownership=initial_ownership,
+            initial_robot_ready=initial_robot_ready,
         )
         inner = domain._coordinator._episode_rebuild(inputs)
         return _EnvironmentEpisodeRebuildContext(inner, domain._operation_lock)
@@ -1443,9 +1453,8 @@ class _EventProfileLifecycleRuntimeDomain:
                     terminal_pair_failure_signals=failure,
                     forced_release_signals=release,
                     robot_unavailable_signals=unavailable,
-                    physical_terminated=(
-                        report._coverage_before_transition | task_completion
-                    ).all(dim=1),
+                    physical_terminated=self._cycle_complete(report._coverage_before_transition | task_completion,
+                                                             report, revalidated),
                 )
             facts = self._producer.build_facts(transition_input)
             current = self._coordinator._transact_with_terminal_handoff(
@@ -1512,6 +1521,8 @@ class _EventProfileLifecycleRuntimeDomain:
             "_env_id",
             "_task_state",
             "_robot_state",
+            "_robot_ready",
+            "_retraction_pending",
             "_ownership",
             "_cumulative_failed_pairs",
             "_completion_count",
@@ -1532,6 +1543,11 @@ class _EventProfileLifecycleRuntimeDomain:
                 expected=(id(expected._store_identity), expected.store_version),
                 actual=(id(actual._store_identity), actual.store_version),
             )
+
+    @staticmethod
+    def _cycle_complete(coverage, report, snapshot):
+        pending = report._retraction_pending if report._retraction_pending is not None else snapshot._retraction_pending
+        return coverage.all(dim=1) & ~pending.any(dim=1)
 
     def _build_transition_input(
         self,
@@ -1568,7 +1584,7 @@ class _EventProfileLifecycleRuntimeDomain:
             )
         task_completion = completion.any(dim=1)
         prospective_coverage = report._coverage_before_transition | task_completion
-        physical_terminated = prospective_coverage.all(dim=1)
+        physical_terminated = self._cycle_complete(prospective_coverage, report, snapshot)
         episode = torch.tensor(
             tuple(context.episode_generation for context in contexts),
             dtype=torch.int64,
@@ -1612,6 +1628,8 @@ class _EventProfileLifecycleRuntimeDomain:
             task_state_before_transition=snapshot._task_state,
             robot_state_before_transition=snapshot._robot_state,
             ownership_before_transition=snapshot._ownership,
+            robot_ready=report._robot_ready,
+            retraction_pending=report._retraction_pending,
         )
         return transition_input, completion, task_completion
 

@@ -18,6 +18,46 @@ def checkpoint(journal, block):
     return journal.write(dict(event='m2_evidence_checkpoint',block_index=block),return_prefix=True)
 
 
+def test_runtime_business_summary_keeps_tail_and_legacy_counter():
+    from test_cr12_multi_robot_bridge import TeamFixture
+    from test_cr12_multi_robot_dispatcher import LightRuntime
+    from run_cr12_carrier_transfer import project_lifecycle_business_transitions
+
+    host, team = LightRuntime(), TeamFixture()
+    try:
+        rt, bridge = host.r, team.bridge
+        rt.bridge = bridge
+        rt.lightweight = True
+        empty = rt.summary()['multi_robot']['business']['business_history']
+        assert empty['last_decision'] is empty['last_block'] is None
+        team.begin(); team.intervals(); team.finish()
+        team.begin()  # An interrupted OPEN can be newer than the latest settled block.
+        rt.first_failure = dict(category='SYNTHETIC_FAILURE', where='synthetic_during_open')
+        full = bridge.summary()
+        result = dict(runtime=rt.summary())
+        project_lifecycle_business_transitions(result, SimpleNamespace(LIFECYCLE_RECONNECTION=True))
+        probe = result['runtime']
+        assert probe['first_failure'] == rt.first_failure and result['business_transitions'] == 1
+        assert probe['recording_mode'] == 'lightweight' and not probe['probe_evidence_complete']
+        summaries = [probe['multi_robot']['business'], probe['lifecycle_reconnection']['business']]
+        for summary in summaries:
+            assert 'decisions' not in summary and 'blocks' not in summary
+            history = summary['business_history']
+            assert history['decision_count'] == 2 and history['block_count'] == 1
+            assert history['last_decision'] == full['decisions'][-1]
+            assert history['last_block'] == full['blocks'][-1]
+            assert probe[history['prefix_field']] is probe['experiment_prefix']
+            assert summary['last_outcome'] == full['last_outcome']
+        rt.lightweight = False
+        full_probe = rt.summary()
+        for section in ('multi_robot', 'lifecycle_reconnection'):
+            business = full_probe[section]['business']
+            assert business['blocks'] == bridge.blocks and business['decisions'] == bridge.decisions
+            assert 'business_history' not in business
+    finally:
+        team.close(); host.close()
+
+
 def test_partial_and_poison(tmp_path,monkeypatch):
     from unittest.mock import patch
     j=LightweightJournal(tmp_path/'episode',identity={'episode':'cpu'})
